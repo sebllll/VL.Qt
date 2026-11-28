@@ -8,7 +8,7 @@ namespace VL.Qt.Elements
     /// One look for text: font, size, weight, color, spacing, decorations, variable font axes and OpenType features. Immutable;
     /// every field is optional and an unset field inherits (the pins of Text, later the role style below it). Lengths in units.
     /// </summary>
-    internal sealed record TextStyle
+    public sealed record TextStyle
     {
         /// <summary>A style with no field set: inherits everything.</summary>
         public static readonly TextStyle Empty = new();

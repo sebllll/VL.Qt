@@ -7,7 +7,7 @@
     /// <param name="Tag">Four-letter feature tag ("liga", "smcp", "tnum", "ss01", ...); another length or character outside
     /// the printable ASCII range is skipped.</param>
     /// <param name="Value">0 = off, 1 = on, higher values pick an alternate (features such as "salt"); below 0 counts as 0.</param>
-    internal readonly record struct FontFeature(string Tag, int Value = 1)
+    public readonly record struct FontFeature(string Tag, int Value = 1)
     {
         /// <summary>Returns true if <see cref="Tag"/> is a valid OpenType tag; <paramref name="packed"/> = the tag as sent.</summary>
         public bool TryGetTag(out uint packed) => FontTag.TryPack(Tag, out packed);

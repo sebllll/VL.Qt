@@ -57,6 +57,87 @@ VL.Qt | VL.Qt.Elements.Font | property Italic | bool { get; init }
 VL.Qt | VL.Qt.Elements.Font | property Size | float { get; init }
 VL.Qt | VL.Qt.Elements.Font | property Weight | int { get; init }
 VL.Qt | VL.Qt.Elements.Font | type sealed class
+VL.Qt | VL.Qt.Elements.FontAxis | ctor | new
+VL.Qt | VL.Qt.Elements.FontAxis | ctor | order Tag, Value
+VL.Qt | VL.Qt.Elements.FontAxis | ctor | pin Tag | in string | (Tag)
+VL.Qt | VL.Qt.Elements.FontAxis | ctor | pin Value | in float | (Value)
+VL.Qt | VL.Qt.Elements.FontAxis | implements System.IEquatable<VL.Qt.Elements.FontAxis>
+VL.Qt | VL.Qt.Elements.FontAxis | method Deconstruct | order Tag, Value
+VL.Qt | VL.Qt.Elements.FontAxis | method Deconstruct | pin Tag | out string | (Tag)
+VL.Qt | VL.Qt.Elements.FontAxis | method Deconstruct | pin Value | out float | (Value)
+VL.Qt | VL.Qt.Elements.FontAxis | method Deconstruct | void
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(VL.Qt.Elements.FontAxis) | bool
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(VL.Qt.Elements.FontAxis) | order Other, Result
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(VL.Qt.Elements.FontAxis) | pin Other | in VL.Qt.Elements.FontAxis | (other)
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(VL.Qt.Elements.FontAxis) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(object) | order Obj, Result
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(object) | override bool
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(object) | pin Obj | in object | (obj)
+VL.Qt | VL.Qt.Elements.FontAxis | method Equals(object) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontAxis | method GetHashCode | order Result
+VL.Qt | VL.Qt.Elements.FontAxis | method GetHashCode | override int
+VL.Qt | VL.Qt.Elements.FontAxis | method GetHashCode | pin Result | out int | (return)
+VL.Qt | VL.Qt.Elements.FontAxis | method ToString | order Result
+VL.Qt | VL.Qt.Elements.FontAxis | method ToString | override string
+VL.Qt | VL.Qt.Elements.FontAxis | method ToString | pin Result | out string | (return)
+VL.Qt | VL.Qt.Elements.FontAxis | method TryGetTag | bool
+VL.Qt | VL.Qt.Elements.FontAxis | method TryGetTag | order Packed, Result
+VL.Qt | VL.Qt.Elements.FontAxis | method TryGetTag | pin Packed | out uint | (packed)
+VL.Qt | VL.Qt.Elements.FontAxis | method TryGetTag | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Equality | order Left, Right, Result
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Equality | pin Left | in VL.Qt.Elements.FontAxis | (left)
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Equality | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Equality | pin Right | in VL.Qt.Elements.FontAxis | (right)
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Equality | static bool
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Inequality | order Left, Right, Result
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Inequality | pin Left | in VL.Qt.Elements.FontAxis | (left)
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Inequality | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Inequality | pin Right | in VL.Qt.Elements.FontAxis | (right)
+VL.Qt | VL.Qt.Elements.FontAxis | method op_Inequality | static bool
+VL.Qt | VL.Qt.Elements.FontAxis | property Tag | string { get; init }
+VL.Qt | VL.Qt.Elements.FontAxis | property Value | float { get; init }
+VL.Qt | VL.Qt.Elements.FontAxis | type struct
+VL.Qt | VL.Qt.Elements.FontFeature | ctor | new
+VL.Qt | VL.Qt.Elements.FontFeature | ctor | order Tag, Value
+VL.Qt | VL.Qt.Elements.FontFeature | ctor | pin Tag | in string | (Tag)
+VL.Qt | VL.Qt.Elements.FontFeature | ctor | pin Value | in int = 1 | (Value)
+VL.Qt | VL.Qt.Elements.FontFeature | implements System.IEquatable<VL.Qt.Elements.FontFeature>
+VL.Qt | VL.Qt.Elements.FontFeature | method Deconstruct | order Tag, Value
+VL.Qt | VL.Qt.Elements.FontFeature | method Deconstruct | pin Tag | out string | (Tag)
+VL.Qt | VL.Qt.Elements.FontFeature | method Deconstruct | pin Value | out int | (Value)
+VL.Qt | VL.Qt.Elements.FontFeature | method Deconstruct | void
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(VL.Qt.Elements.FontFeature) | bool
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(VL.Qt.Elements.FontFeature) | order Other, Result
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(VL.Qt.Elements.FontFeature) | pin Other | in VL.Qt.Elements.FontFeature | (other)
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(VL.Qt.Elements.FontFeature) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(object) | order Obj, Result
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(object) | override bool
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(object) | pin Obj | in object | (obj)
+VL.Qt | VL.Qt.Elements.FontFeature | method Equals(object) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontFeature | method GetHashCode | order Result
+VL.Qt | VL.Qt.Elements.FontFeature | method GetHashCode | override int
+VL.Qt | VL.Qt.Elements.FontFeature | method GetHashCode | pin Result | out int | (return)
+VL.Qt | VL.Qt.Elements.FontFeature | method ToString | order Result
+VL.Qt | VL.Qt.Elements.FontFeature | method ToString | override string
+VL.Qt | VL.Qt.Elements.FontFeature | method ToString | pin Result | out string | (return)
+VL.Qt | VL.Qt.Elements.FontFeature | method TryGetTag | bool
+VL.Qt | VL.Qt.Elements.FontFeature | method TryGetTag | order Packed, Result
+VL.Qt | VL.Qt.Elements.FontFeature | method TryGetTag | pin Packed | out uint | (packed)
+VL.Qt | VL.Qt.Elements.FontFeature | method TryGetTag | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Equality | order Left, Right, Result
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Equality | pin Left | in VL.Qt.Elements.FontFeature | (left)
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Equality | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Equality | pin Right | in VL.Qt.Elements.FontFeature | (right)
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Equality | static bool
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Inequality | order Left, Right, Result
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Inequality | pin Left | in VL.Qt.Elements.FontFeature | (left)
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Inequality | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Inequality | pin Right | in VL.Qt.Elements.FontFeature | (right)
+VL.Qt | VL.Qt.Elements.FontFeature | method op_Inequality | static bool
+VL.Qt | VL.Qt.Elements.FontFeature | property Tag | string { get; init }
+VL.Qt | VL.Qt.Elements.FontFeature | property Value | int { get; init }
+VL.Qt | VL.Qt.Elements.FontFeature | property WireValue | uint { get }
+VL.Qt | VL.Qt.Elements.FontFeature | type struct
 VL.Qt | VL.Qt.Elements.HorizontalAlignment | member Center = 4
 VL.Qt | VL.Qt.Elements.HorizontalAlignment | member Left = 1
 VL.Qt | VL.Qt.Elements.HorizontalAlignment | member Right = 2
@@ -578,6 +659,50 @@ VL.Qt | VL.Qt.Elements.TextRenderType | member Curve = 1
 VL.Qt | VL.Qt.Elements.TextRenderType | member DistanceField = 0
 VL.Qt | VL.Qt.Elements.TextRenderType | member Native = 2
 VL.Qt | VL.Qt.Elements.TextRenderType | type enum
+VL.Qt | VL.Qt.Elements.TextStyle | ctor | new
+VL.Qt | VL.Qt.Elements.TextStyle | field Empty | static readonly VL.Qt.Elements.TextStyle
+VL.Qt | VL.Qt.Elements.TextStyle | implements System.IEquatable<VL.Qt.Elements.TextStyle>
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(VL.Qt.Elements.TextStyle) | bool
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(VL.Qt.Elements.TextStyle) | order Other, Result
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(VL.Qt.Elements.TextStyle) | pin Other | in VL.Qt.Elements.TextStyle | (other)
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(VL.Qt.Elements.TextStyle) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(object) | order Obj, Result
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(object) | override bool
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(object) | pin Obj | in object | (obj)
+VL.Qt | VL.Qt.Elements.TextStyle | method Equals(object) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.TextStyle | method GetHashCode | order Result
+VL.Qt | VL.Qt.Elements.TextStyle | method GetHashCode | override int
+VL.Qt | VL.Qt.Elements.TextStyle | method GetHashCode | pin Result | out int | (return)
+VL.Qt | VL.Qt.Elements.TextStyle | method Merge | VL.Qt.Elements.TextStyle
+VL.Qt | VL.Qt.Elements.TextStyle | method Merge | order Over, Result
+VL.Qt | VL.Qt.Elements.TextStyle | method Merge | pin Over | in VL.Qt.Elements.TextStyle | (over)
+VL.Qt | VL.Qt.Elements.TextStyle | method Merge | pin Result | out VL.Qt.Elements.TextStyle | (return)
+VL.Qt | VL.Qt.Elements.TextStyle | method ToString | order Result
+VL.Qt | VL.Qt.Elements.TextStyle | method ToString | override string
+VL.Qt | VL.Qt.Elements.TextStyle | method ToString | pin Result | out string | (return)
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Equality | order Left, Right, Result
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Equality | pin Left | in VL.Qt.Elements.TextStyle | (left)
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Equality | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Equality | pin Right | in VL.Qt.Elements.TextStyle | (right)
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Equality | static bool
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Inequality | order Left, Right, Result
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Inequality | pin Left | in VL.Qt.Elements.TextStyle | (left)
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Inequality | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Inequality | pin Right | in VL.Qt.Elements.TextStyle | (right)
+VL.Qt | VL.Qt.Elements.TextStyle | method op_Inequality | static bool
+VL.Qt | VL.Qt.Elements.TextStyle | property Color | VL.Core.Optional<Stride.Core.Mathematics.Color4> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property Features | VL.Core.Optional<VL.Lib.Collections.Spread<VL.Qt.Elements.FontFeature>> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property FontFamily | VL.Core.Optional<string> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property FontSize | VL.Core.Optional<float> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property IsEmpty | bool { get }
+VL.Qt | VL.Qt.Elements.TextStyle | property Italic | VL.Core.Optional<bool> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property LetterSpacing | VL.Core.Optional<float> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property LineHeight | VL.Core.Optional<float> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property Strikeout | VL.Core.Optional<bool> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property Underline | VL.Core.Optional<bool> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property VariableAxes | VL.Core.Optional<VL.Lib.Collections.Spread<VL.Qt.Elements.FontAxis>> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | property Weight | VL.Core.Optional<int> { get; init }
+VL.Qt | VL.Qt.Elements.TextStyle | type sealed class
 VL.Qt | VL.Qt.Elements.TextWrap | member NoWrap = 0
 VL.Qt | VL.Qt.Elements.TextWrap | member WordWrap = 1
 VL.Qt | VL.Qt.Elements.TextWrap | member Wrap = 4
@@ -1217,6 +1342,30 @@ VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | pin Success | out bool | (s
 VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | pin Write | in bool | (write)
 VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | void
 VL.Qt | VL.Qt.Nodes.FileWriterNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FontAxisNode | attr ProcessNode(Name = "FontAxis", Category = "Qt.Text")
+VL.Qt | VL.Qt.Nodes.FontAxisNode | ctor | new
+VL.Qt | VL.Qt.Nodes.FontAxisNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FontAxisNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FontAxisNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.FontAxisNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | VL.Qt.Elements.FontAxis
+VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | order Tag, Value, Output
+VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | pin Output | out VL.Qt.Elements.FontAxis | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | pin Tag | in string = "wght" | (tag)
+VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | pin Value | in float | (value)
+VL.Qt | VL.Qt.Nodes.FontAxisNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | attr ProcessNode(Name = "FontFeature", Category = "Qt.Text")
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | ctor | new
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | method Update | VL.Qt.Elements.FontFeature
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | method Update | order Tag, Value, Output
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | method Update | pin Output | out VL.Qt.Elements.FontFeature | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | method Update | pin Tag | in string = "liga" | (tag)
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | method Update | pin Value | in int = 1 | (value)
+VL.Qt | VL.Qt.Nodes.FontFeatureNode | type sealed class
 VL.Qt | VL.Qt.Nodes.FontNodes | attr Category("Qt")
 VL.Qt | VL.Qt.Nodes.FontNodes | attr SkipCategory
 VL.Qt | VL.Qt.Nodes.FontNodes | method Font | order Family, Size, Weight, Italic, Output
@@ -2034,7 +2183,7 @@ VL.Qt | VL.Qt.Nodes.TextNode | ctor | pin Node Context | in VL.Core.NodeContext 
 VL.Qt | VL.Qt.Nodes.TextNode | implements System.IDisposable
 VL.Qt | VL.Qt.Nodes.TextNode | method Dispose | void
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | VL.Qt.Elements.IElement
-VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Render Type, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Render Type, Style, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Autofit | in VL.Qt.Elements.TextAutofit = Fixed | Pin(Visibility = PinVisibility.Optional) | (autofit)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
@@ -2056,12 +2205,34 @@ VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Output | out VL.Qt.Elements.I
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Render Type | in VL.Qt.Elements.TextRenderType = DistanceField | Pin(Visibility = PinVisibility.Optional) | (renderType)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 1 | (size)
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Style | in VL.Qt.Elements.TextStyle | Pin(Visibility = PinVisibility.Optional) | (style)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Text | in string = "Text" | (text)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Vertical Alignment | in VL.Qt.Elements.VerticalAlignment = Top | Pin(Visibility = PinVisibility.Optional) | (verticalAlignment)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Weight | in int = 400 | Pin(Visibility = PinVisibility.Optional) | (weight)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Wrap | in VL.Qt.Elements.TextWrap = NoWrap | Pin(Visibility = PinVisibility.Optional) | (wrap)
 VL.Qt | VL.Qt.Nodes.TextNode | type sealed class
+VL.Qt | VL.Qt.Nodes.TextStyleNode | attr ProcessNode(Name = "TextStyle", Category = "Qt.Text")
+VL.Qt | VL.Qt.Nodes.TextStyleNode | ctor | new
+VL.Qt | VL.Qt.Nodes.TextStyleNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.TextStyleNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | VL.Qt.Elements.TextStyle
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | order Font Family, Font Size, Weight, Italic, Color, Line Height, Letter Spacing, Underline, Strikeout, Variable Axes, Features, Output
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Color | in VL.Core.Optional<Stride.Core.Mathematics.Color4> | Pin(Visibility = PinVisibility.Optional) | (color)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Features | in VL.Core.Optional<VL.Lib.Collections.Spread<VL.Qt.Elements.FontFeature>> | Pin(Visibility = PinVisibility.Optional) | (features)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Font Family | in VL.Core.Optional<string> | Pin(Visibility = PinVisibility.Optional) | (fontFamily)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Font Size | in VL.Core.Optional<float> | Pin(Visibility = PinVisibility.Optional) | (fontSize)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Italic | in VL.Core.Optional<bool> | Pin(Visibility = PinVisibility.Optional) | (italic)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Letter Spacing | in VL.Core.Optional<float> | Pin(Visibility = PinVisibility.Optional) | (letterSpacing)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Line Height | in VL.Core.Optional<float> | Pin(Visibility = PinVisibility.Optional) | (lineHeight)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Output | out VL.Qt.Elements.TextStyle | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Strikeout | in VL.Core.Optional<bool> | Pin(Visibility = PinVisibility.Optional) | (strikeout)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Underline | in VL.Core.Optional<bool> | Pin(Visibility = PinVisibility.Optional) | (underline)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Variable Axes | in VL.Core.Optional<VL.Lib.Collections.Spread<VL.Qt.Elements.FontAxis>> | Pin(Visibility = PinVisibility.Optional) | (variableAxes)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | method Update | pin Weight | in VL.Core.Optional<int> | Pin(Visibility = PinVisibility.Optional) | (weight)
+VL.Qt | VL.Qt.Nodes.TextStyleNode | type sealed class
 VL.Qt | VL.Qt.Nodes.ToQtImageNode | attr ProcessNode(Name = "ToQtImage", Category = "Qt.Images")
 VL.Qt | VL.Qt.Nodes.ToQtImageNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ToQtImageNode | ctor | order Node Context
