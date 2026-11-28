@@ -25,7 +25,7 @@ namespace VL.Qt.Styles
         }
 
         internal FrameStyle? Frame { get; init; }
-        internal TextStyle? Text { get; init; }
+        internal TextStylePart? Text { get; init; }
         internal IndicatorStyle? Indicator { get; init; }
         internal TrackStyle? Track { get; init; }
 

@@ -1,4 +1,5 @@
 #include "elements/element_types.h"
+#include "elements/text_style.h"
 #include "app/fonts.h"
 
 #include <QtGui/QFont>
@@ -163,6 +164,18 @@ std::vector<PropDef> textProps()
 }
 
 } // namespace
+
+// ---------------------------------------------------------------------------------------------
+// Style table (SET_TEXT_STYLES): slot 0 is the Style pin, laid over the pins above (cascade: pins < Style). A set field wins
+// over its pin, an unset one shows the pin again; so the pin values have to stay known when a field overrides them, and a
+// later SET of a pin must not undo a set field. Underline, strikeout, axes and features have no pin (QFont defaults).
+
+void applyTextStylesToText(ElementEntry& n)
+{
+    // TODO: Apply slot 0 of n.textStyles (when it is listed in n.textStyles->changed) to the QQuickText: font fields and
+    // axes/features through setFont (QFont::setVariableAxis, setFeature), color, line height; unset fields restore the pin.
+    (void)n;
+}
 
 TypeDef textType()
 {

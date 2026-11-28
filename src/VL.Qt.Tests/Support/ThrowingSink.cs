@@ -1,5 +1,6 @@
 ﻿using System;
 using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Tests.Support
@@ -67,6 +68,16 @@ namespace VL.Qt.Tests.Support
         public void StyleI32(ushort field, byte state, int value) => _inner.StyleI32(field, state, value);
         public void StyleString(ushort field, byte state, ReadOnlySpan<char> value) => _inner.StyleString(field, state, value);
         public void EndStyle() => _inner.EndStyle();
+        public void BeginTextStyles(uint id, ushort flags) { Tick(); _inner.BeginTextStyles(id, flags); }
+        public void TextStyleUnset(ushort slot, ushort field) => _inner.TextStyleUnset(slot, field);
+        public void TextStyleF32(ushort slot, ushort field, float value) => _inner.TextStyleF32(slot, field, value);
+        public void TextStyleI32(ushort slot, ushort field, int value) => _inner.TextStyleI32(slot, field, value);
+        public void TextStyleBool(ushort slot, ushort field, bool value) => _inner.TextStyleBool(slot, field, value);
+        public void TextStyleColor(ushort slot, ushort field, float r, float g, float b, float a) => _inner.TextStyleColor(slot, field, r, g, b, a);
+        public void TextStyleString(ushort slot, ushort field, ReadOnlySpan<char> value) => _inner.TextStyleString(slot, field, value);
+        public void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes) => _inner.TextStyleAxes(slot, field, axes);
+        public void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features) => _inner.TextStyleFeatures(slot, field, features);
+        public void EndTextStyles() => _inner.EndTextStyles();
 
         public void BeginUniforms(uint id, ushort flags) { Tick(); _inner.BeginUniforms(id, flags); }
         public void UniformF32(ReadOnlySpan<char> name, float value) => _inner.UniformF32(name, value);

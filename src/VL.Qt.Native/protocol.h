@@ -35,6 +35,15 @@
  *               (left, top, right, bottom), f32 strength, then count uniform entries like SET_UNIFORMS
  *   SET_QML_PROPERTIES u32 id, u16 count, u16 flags (0, reserved), then count entries like SET_UNIFORMS entries
  *               (u16 valueType, u16 nameLen, name, padding to 4, value, padding to 4); STRING, LIST, DATE_TIME and FONT are allowed
+ *   SET_TEXT_STYLES u32 id, u16 count, u16 flags (vlqt_text_style_set), then count entries, each 4-byte aligned:
+ *               u16 slot, u16 field (vlqt_text_style_field), u8 valueType, 3 x u8 0 (VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE bytes),
+ *               value, padding to 4. The style table of a text element: slot 0 = Style pin, higher slots for later users
+ *               (roles, spans). valueType is the one type of the field (comment at vlqt_text_style_field) or
+ *               VLQT_TEXT_STYLE_UNSET: the field becomes unset (inherited) and no value follows. A field not named keeps
+ *               its value; a slot is created by its first entry. Axes and features are tag lists:
+ *               TAG_F32_LIST u32 count, count x (u32 tag, f32 value); TAG_U32_LIST u32 count, count x (u32 tag, u32 value);
+ *               count at most VLQT_LIST_VALUE_MAX_COUNT, tag = OpenType tag packed big-endian ('w'<<24|'g'<<16|'h'<<8|'t',
+ *               QFont::Tag::value()); a later duplicate tag wins. An empty list is a set value (no axes), unlike UNSET.
  * Values: f32, i32, bool (u8), color (4 x f32, straight alpha), rectf (4 x f32: x, y, w, h),
  *         mat4 (16 x f32, row-major like Stride), string (u32 len + UTF-8), ref (u32 id), u64,
  *         vec2/vec3/vec4 (2/3/4 x f32), ivec2 (2 x i32), sampler (8 bytes: u8 filter, u8 mip filter, u8 address U,
@@ -65,7 +74,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 29
+#define VLQT_ABI_VERSION 30
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -79,10 +88,13 @@
 #define VLQT_REPARENT_PAYLOAD 12 /* REPARENT: u32 id, u32 parent, u32 index (the whole payload) */
 #define VLQT_BIND_PAYLOAD 8 /* BIND: u32 id, u32 feedbackId (the whole payload) */
 #define VLQT_SET_FIELDS_SIZE 8 /* SET: u32 id, u16 prop, u16 valueType in front of the value */
-#define VLQT_LIST_FIELDS_SIZE 8 /* SET_STYLE, SET_UNIFORMS, SET_QML_PROPERTIES, SET_EFFECT_CHAIN: u32 id, u16 count, u16 flags in front of the entries */
+/* SET_STYLE, SET_UNIFORMS, SET_QML_PROPERTIES, SET_EFFECT_CHAIN, SET_TEXT_STYLES: u32 id, u16 count, u16 flags in front of the entries */
+#define VLQT_LIST_FIELDS_SIZE 8
 /* Entry of SET_STYLE (u16 field, u8 state, u8 valueType), SET_UNIFORMS and SET_QML_PROPERTIES (u16 valueType, u16 nameLen)
  * in front of name and value */
 #define VLQT_ENTRY_HEADER_SIZE 4
+#define VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE 8 /* entry of SET_TEXT_STYLES: u16 slot, u16 field, u8 valueType, 3 x u8 0 in front of the value */
+#define VLQT_TEXT_STYLE_UNSET 0 /* valueType of a SET_TEXT_STYLES entry whose field becomes unset; no value follows */
 #define VLQT_EFFECT_CHAIN_LINK_HEADER_SIZE 8 /* effect chain link: u16 kind, u16 count, u32 bodyLen in front of the body */
 #define VLQT_EFFECT_CHAIN_LINK_SHADER_FIXED_SIZE 20 /* SHADER link body after u16 template, u16 shaderCount and the shader ids: 4 x f32 padding, f32 strength */
 #define VLQT_EVENT_FIELDS_SIZE 4 /* poll record after its header: u32 feedbackId in front of the payload */
@@ -104,7 +116,8 @@ enum vlqt_op {
     /* 16.. commands of the effect and QML elements */
     VLQT_OP_SET_UNIFORMS = 16, /* ShaderEffect uniforms by name */
     VLQT_OP_SET_EFFECT_CHAIN = 17, /* effect chain of an element */
-    VLQT_OP_SET_QML_PROPERTIES = 18 /* properties of a QmlElement's root by name */
+    VLQT_OP_SET_QML_PROPERTIES = 18, /* properties of a QmlElement's root by name */
+    VLQT_OP_SET_TEXT_STYLES = 19 /* style table of a text element: field entries per slot */
 };
 
 /* Value types of SET and of the entries of the list commands (u16) */
@@ -128,7 +141,10 @@ enum vlqt_value_type {
     VLQT_VALUE_TYPE_VEC3 = 17,  /* 3 x f32 */
     VLQT_VALUE_TYPE_VEC4 = 18,  /* 4 x f32 (unlike COLOR not premultiplied by QtNative) */
     VLQT_VALUE_TYPE_IVEC2 = 19, /* 2 x i32 */
-    VLQT_VALUE_TYPE_SAMPLER = 20 /* 8 bytes: sampler state of a sampler2D */
+    VLQT_VALUE_TYPE_SAMPLER = 20, /* 8 bytes: sampler state of a sampler2D */
+    /* 21.. SET_TEXT_STYLES values only (not SET values) */
+    VLQT_VALUE_TYPE_TAG_F32_LIST = 21, /* u32 count, count x (u32 tag, f32 value): variable font axes */
+    VLQT_VALUE_TYPE_TAG_U32_LIST = 22  /* u32 count, count x (u32 tag, u32 value): OpenType features */
 };
 
 /* Element type ids of CREATE (u16). 2, 8 and 16 are removed, keep them unused. */
@@ -341,6 +357,26 @@ enum vlqt_style_field {
     VLQT_STYLE_FIELD_INDICATOR_BORDER_WIDTH = 98, /* f32 */
     VLQT_STYLE_FIELD_TRACK_THICKNESS = 128,  /* f32 */
     VLQT_STYLE_FIELD_TRACK_RADIUS = 129      /* f32 */
+};
+
+/* SET_TEXT_STYLES flags (u16, bit mask) */
+enum vlqt_text_style_set {
+    VLQT_TEXT_STYLE_SET_CLEAR = 1 /* empty every slot of the element's style table before applying the entries (full send) */
+};
+
+/* Fields of a SET_TEXT_STYLES entry (u16) with their one value type. Lengths in logical pixels. */
+enum vlqt_text_style_field {
+    VLQT_TEXT_STYLE_FIELD_FONT_FAMILY = 1,    /* string, "" = the default family of the app */
+    VLQT_TEXT_STYLE_FIELD_FONT_SIZE = 2,      /* f32, pixel size (the apply keeps it >= 1) */
+    VLQT_TEXT_STYLE_FIELD_WEIGHT = 3,         /* i32, 1..1000 (the apply clamps) */
+    VLQT_TEXT_STYLE_FIELD_ITALIC = 4,         /* bool */
+    VLQT_TEXT_STYLE_FIELD_COLOR = 5,          /* color, straight alpha */
+    VLQT_TEXT_STYLE_FIELD_LINE_HEIGHT = 6,    /* f32, proportional (1 = font line height) */
+    VLQT_TEXT_STYLE_FIELD_LETTER_SPACING = 7, /* f32, extra space between letters */
+    VLQT_TEXT_STYLE_FIELD_UNDERLINE = 8,      /* bool */
+    VLQT_TEXT_STYLE_FIELD_STRIKEOUT = 9,      /* bool */
+    VLQT_TEXT_STYLE_FIELD_VARIABLE_AXES = 10, /* TAG_F32_LIST */
+    VLQT_TEXT_STYLE_FIELD_FEATURES = 11       /* TAG_U32_LIST */
 };
 
 /* Event ids of the poll buffer (u16), with the payload after the feedbackId. Meaning: docs/contributing/protocol.md. */

@@ -101,6 +101,8 @@ target_sources(vlqt PRIVATE
     elements/positioner_align.h
     elements/shape_path_element.cpp
     elements/shape_path_element.h
+    elements/text_style.cpp
+    elements/text_style.h
     elements/type_controls.cpp
     elements/type_image.cpp
     elements/type_layout.cpp

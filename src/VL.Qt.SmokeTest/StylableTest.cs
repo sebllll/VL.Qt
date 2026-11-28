@@ -48,7 +48,7 @@ public static class StylableTest
     private static Style GroupStyle(uint frame, uint border, uint text, float radius) => new()
     {
         Frame = new FrameStyle { Color = All(Rgb(frame)), BorderColor = All(Rgb(border)), Radius = All(radius), BorderWidth = All(6f) },
-        Text = new TextStyle { Color = All(Rgb(text)), FontWeight = All(700), FontSize = All(24f) },
+        Text = new TextStylePart { Color = All(Rgb(text)), FontWeight = All(700), FontSize = All(24f) },
     };
 
     // Behaves like a patched widget: mutable, the reference stays; Build caches its element and rebuilds on a style or field change.

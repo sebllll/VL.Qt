@@ -20,7 +20,7 @@ namespace VL.Qt.Styles
             if (state == StyleStates.None || !(color.HasValue || fontFamily.HasValue || fontSize.HasValue || fontWeight.HasValue))
                 return input ?? Style.Empty;
             var style = input ?? Style.Empty;
-            var t = style.Text ?? new TextStyle();
+            var t = style.Text ?? new TextStylePart();
             return style with
             {
                 Text = t with

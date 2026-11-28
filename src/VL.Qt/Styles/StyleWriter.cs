@@ -51,7 +51,7 @@ namespace VL.Qt.Styles
         {
             var pass = new Pass(sink, full);
             FrameStyle.Visit(ref pass, cur.Frame, last?.Frame);
-            TextStyle.Visit(ref pass, cur.Text, last?.Text);
+            TextStylePart.Visit(ref pass, cur.Text, last?.Text);
             IndicatorStyle.Visit(ref pass, cur.Indicator, last?.Indicator);
             TrackStyle.Visit(ref pass, cur.Track, last?.Track);
             changed = pass.Changed;

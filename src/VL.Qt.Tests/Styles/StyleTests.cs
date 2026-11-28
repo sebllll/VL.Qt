@@ -64,10 +64,10 @@ namespace VL.Qt.Tests.Styles
             ("Frame.PaddingY", (f, c, t, i) => new Style { Frame = new FrameStyle { PaddingY = f } }),
             ("Frame.MinWidth", (f, c, t, i) => new Style { Frame = new FrameStyle { MinWidth = f } }),
             ("Frame.MinHeight", (f, c, t, i) => new Style { Frame = new FrameStyle { MinHeight = f } }),
-            ("Text.Color", (f, c, t, i) => new Style { Text = new TextStyle { Color = c } }),
-            ("Text.FontFamily", (f, c, t, i) => new Style { Text = new TextStyle { FontFamily = t } }),
-            ("Text.FontSize", (f, c, t, i) => new Style { Text = new TextStyle { FontSize = f } }),
-            ("Text.FontWeight", (f, c, t, i) => new Style { Text = new TextStyle { FontWeight = i } }),
+            ("Text.Color", (f, c, t, i) => new Style { Text = new TextStylePart { Color = c } }),
+            ("Text.FontFamily", (f, c, t, i) => new Style { Text = new TextStylePart { FontFamily = t } }),
+            ("Text.FontSize", (f, c, t, i) => new Style { Text = new TextStylePart { FontSize = f } }),
+            ("Text.FontWeight", (f, c, t, i) => new Style { Text = new TextStylePart { FontWeight = i } }),
             ("Indicator.Color", (f, c, t, i) => new Style { Indicator = new IndicatorStyle { Color = c } }),
             ("Indicator.Size", (f, c, t, i) => new Style { Indicator = new IndicatorStyle { Size = f } }),
             ("Indicator.Radius", (f, c, t, i) => new Style { Indicator = new IndicatorStyle { Radius = f } }),
@@ -114,7 +114,7 @@ namespace VL.Qt.Tests.Styles
             var s = new Style
             {
                 Frame = new FrameStyle { Color = default(StateValues<Color4>).With(StyleStates.Normal | StyleStates.Hovered, red) },
-                Text = new TextStyle { FontSize = V(StyleStates.All, 12) },
+                Text = new TextStylePart { FontSize = V(StyleStates.All, 12) },
             };
             Assert.That(s.ToString(), Is.EqualTo("Frame.Color[Normal,Hovered], Text.FontSize[All]"));
         }
@@ -131,7 +131,7 @@ namespace VL.Qt.Tests.Styles
         public void Merge_SharesPartsSetByOnlyOneSide()
         {
             var under = WithRadius(V(StyleStates.Normal, 4));
-            var over = new Style { Text = new TextStyle { Color = default(StateValues<Color4>).With(StyleStates.Normal, red) } };
+            var over = new Style { Text = new TextStylePart { Color = default(StateValues<Color4>).With(StyleStates.Normal, red) } };
             var m = StyleMerge.Merge(under, over);
             Assert.That(m, Is.Not.SameAs(under).And.Not.SameAs(over));
             Assert.That(m.Frame, Is.SameAs(under.Frame));
@@ -160,7 +160,7 @@ namespace VL.Qt.Tests.Styles
         private static Style BaseStyleBuild() => new()
         {
             Frame = new FrameStyle { Color = default(StateValues<Color4>).With(StyleStates.Normal, red), Radius = V(StyleStates.All, 2) },
-            Text = new TextStyle { FontFamily = default(StateValues<string>).With(StyleStates.Normal, "x") },
+            Text = new TextStylePart { FontFamily = default(StateValues<string>).With(StyleStates.Normal, "x") },
         };
 
         [Test]

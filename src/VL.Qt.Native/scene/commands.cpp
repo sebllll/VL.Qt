@@ -2,6 +2,7 @@
 #include "effects/effect_chain_desc.h"
 #include "effects/shader_item.h"
 #include "elements/group_item.h"
+#include "elements/text_style.h"
 #include "user_qml/qml_item.h"
 #include "user_qml/qml_wire.h"
 #include "scene/scene.h"
@@ -103,6 +104,7 @@ const Scene::Op* Scene::findOp(quint16 op)
         {VLQT_OP_SET_UNIFORMS, "SET_UNIFORMS", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetUniforms},
         {VLQT_OP_SET_EFFECT_CHAIN, "SET_EFFECT_CHAIN", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetEffectChain},
         {VLQT_OP_SET_QML_PROPERTIES, "SET_QML_PROPERTIES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetQmlProperties},
+        {VLQT_OP_SET_TEXT_STYLES, "SET_TEXT_STYLES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetTextStyles},
     };
     for (const Op& o : ops)
         if (o.op == op)
@@ -546,6 +548,30 @@ int Scene::opSetUniforms(WireReader& r, std::string& err)
     item->endUniforms();
     elements.syncTextureGroups(*entry); // Groups as textures go through their frame proxy
     item->refreshLayerRequests(true); // their proxies carry the layer mipmaps / format of the samplers
+    return ApplyOk;
+}
+
+int Scene::opSetTextStyles(WireReader& r, std::string& err)
+{
+    // Decodes into the element's style table (wire format: protocol.h "SET_TEXT_STYLES"), then lets the type lay the
+    // changed slots over the element.
+    const quint32 id = r.u32();
+    const int count = r.u16();
+    const quint16 flags = r.u16();
+    int rc = ApplyOk;
+    ElementEntry* entry = findElement(id, "text styles (Text only)", rc, err);
+    if (!entry)
+        return rc;
+    if (entry->type != VLQT_ELEMENT_TYPE_TEXT) {
+        err = "type " + std::to_string(entry->type) + " has no text styles (Text only)";
+        return ApplyUnknownProperty;
+    }
+    if (!entry->textStyles)
+        entry->textStyles = std::make_shared<TextStyleTable>();
+    rc = decodeTextStyles(r, count, flags, *entry->textStyles, err);
+    if (rc != ApplyOk)
+        return rc;
+    applyTextStylesToText(*entry);
     return ApplyOk;
 }
 
