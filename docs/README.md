@@ -80,6 +80,14 @@ Why things are built the way they are. Notes live in [design/](design/README.md)
 | [design/nodeset.md](design/nodeset.md) | Which parts of Qt Quick are nodes, which are left to user QML, the rules for a new node, the gaps with their issues, and the comparison with VL.Skia. |
 | [design/styles.md](design/styles.md) | Design of the nodes that build, merge and read styles for interactive widgets. |
 
+## Plans
+
+Work packages of features in progress, one file per package and PR; a plan's brainstorm lives under `topics/` until its design note replaces it.
+
+| Page | Content |
+|---|---|
+| [plans/rich-text/00_overview.md](plans/rich-text/00_overview.md) | Rich text in `Text` (#447): nine packages from render type and `TextStyle` to Html, roles, `RichText` spans and links; brainstorm in [topics/rich-text.md](topics/rich-text.md). |
+
 ## Research
 
 Dated measurements and spikes, each with machine, Qt version and the scenario to rerun.
