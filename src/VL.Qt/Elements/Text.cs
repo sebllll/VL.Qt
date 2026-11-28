@@ -32,5 +32,6 @@ namespace VL.Qt.Elements
         public TextAutofit Autofit { get; init; } = TextAutofit.Fixed;
         /// <summary>The Style pin: its set fields win over the pins above; sent as slot 0 of the style table. Null = none.</summary>
         public TextStyle? TextStyle { get; init; }
+        public TextRenderType RenderType { get; init; } = TextRenderType.DistanceField;
     }
 }

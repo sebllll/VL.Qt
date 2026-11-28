@@ -74,7 +74,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 30
+#define VLQT_ABI_VERSION 31
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -204,6 +204,7 @@ enum vlqt_property {
     VLQT_PROPERTY_LINE_HEIGHT = 521,
     VLQT_PROPERTY_LETTER_SPACING = 522,
     VLQT_PROPERTY_FONT_SIZE_MODE = 523,
+    VLQT_PROPERTY_RENDER_TYPE = 524, /* i32, Text: 0 distance field (default), 1 curve, 2 native */
     VLQT_PROPERTY_SOURCE = 544,
     VLQT_PROPERTY_FILL_MODE = 545, /* i32 vlqt_fill_mode, Image and Video (Video: no TILE) */
     VLQT_PROPERTY_SMOOTH = 546,

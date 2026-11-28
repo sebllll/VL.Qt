@@ -331,6 +331,8 @@ namespace VL.Qt.Reconciliation
             var styles = new TextStyleWriter(_sink, id);
             styles.Slot(0, n.TextStyle, p.TextStyle, _mapping, _rescale);
             styles.End();
+            if (p.RenderType != n.RenderType)
+                _sink.SetI32(id, P.RenderType, (int)n.RenderType);
         }
 
         private void DiffButton(uint id, Button p, Button n)

@@ -32,16 +32,6 @@ namespace VL.Qt.Tests.Nodes.Images
         [TearDown]
         public void TearDown() { _text.Dispose(); _image.Dispose(); }
 
-        // Pin defaults as declared on Update.
-        private Element UpdateText(string text = "Text", string family = "", float fontSize = 0.12f, int weight = 400,
-            bool italic = false, Color4? color = null, TextHorizontalAlignment h = TextHorizontalAlignment.Left,
-            VerticalAlignment v = VerticalAlignment.Top, TextWrap wrap = TextWrap.NoWrap, TextElide elide = TextElide.None,
-            float lineHeight = 1, float letterSpacing = 0, TextAutofit autofit = TextAutofit.Fixed, Vector2? size = null,
-            Interaction? interaction = null)
-            => (Element)_text.Update(size ?? DefaultSize, default, RectangleAnchor.Center, text, family, fontSize, weight, italic,
-                color ?? Color4.White, h, v, wrap, elide, lineHeight, letterSpacing, autofit, 1, false, false,
-                interaction, null, true, out _, out _);
-
         private Element UpdateImage(QtImage? image = null, FillMode fill = FillMode.Stretch, bool smooth = true)
             => (Element)_image.Update(DefaultSize, default, RectangleAnchor.Center, image, fill, smooth, 1, false, false, null, null, true, out _, out _);
 
@@ -50,7 +40,7 @@ namespace VL.Qt.Tests.Nodes.Images
         [Test]
         public void Text_Defaults_WithFeedback()
         {
-            var t = (Text)UpdateText();
+            var t = (Text)_text.UpdateText().Element;
             Assert.That(t.Size, Is.EqualTo(DefaultSize));
             Assert.That(t.Content, Is.EqualTo("Text"));
             Assert.That(t.FontFamily, Is.EqualTo(""));
@@ -63,9 +53,7 @@ namespace VL.Qt.Tests.Nodes.Images
         [Test]
         public void Text_NullStrings_BecomeEmpty()
         {
-            var e = (Text)_text.Update(DefaultSize, default, RectangleAnchor.Center, null!, null!, 0.12f, 400, false,
-                Color4.White, TextHorizontalAlignment.Left, VerticalAlignment.Top, TextWrap.NoWrap, TextElide.None, 1, 0,
-                TextAutofit.Fixed, 1, false, false, null, null, true, out _, out _);
+            var e = (Text)_text.UpdateText(text: null!, fontFamily: null!).Element;
             Assert.That(e.Content, Is.EqualTo(""));
             Assert.That(e.FontFamily, Is.EqualTo(""));
         }
@@ -73,19 +61,19 @@ namespace VL.Qt.Tests.Nodes.Images
         [Test]
         public void Text_UnchangedInputs_SameInstance_NoAllocation()
         {
-            var a = UpdateText("Hello", "Arial");
-            Assert.That(UpdateText("Hello", "Arial"), Is.SameAs(a));
+            var a = _text.UpdateText(text: "Hello", fontFamily: "Arial").Element;
+            Assert.That(_text.UpdateText(text: "Hello", fontFamily: "Arial").Element, Is.SameAs(a));
             // equal but not reference-identical strings are unchanged too
-            Assert.That(UpdateText(new string("Hello".AsSpan()), new string("Arial".AsSpan())), Is.SameAs(a));
+            Assert.That(_text.UpdateText(text: new string("Hello".AsSpan()), fontFamily: new string("Arial".AsSpan())).Element, Is.SameAs(a));
 
-            for (int i = 0; i < 100; i++) UpdateText("Hello", "Arial");
-            Assert.That(Allocations.Fewest(() => UpdateText("Hello", "Arial")), Is.EqualTo(0));
+            for (int i = 0; i < 100; i++) _text.UpdateText(text: "Hello", fontFamily: "Arial");
+            Assert.That(Allocations.Fewest(() => _text.UpdateText(text: "Hello", fontFamily: "Arial")), Is.EqualTo(0));
         }
 
         [Test]
         public void Text_EachChangedInput_NewDescription()
         {
-            var last = UpdateText();
+            var last = _text.UpdateText().Element;
             void Changed(Element e, Func<Text, bool> check, string what)
             {
                 Assert.That(e, Is.Not.SameAs(last), what);
@@ -93,32 +81,31 @@ namespace VL.Qt.Tests.Nodes.Images
                 last = e;
             }
 
-            Changed(UpdateText(text: "Other"), t => t.Content == "Other", "text");
-            Changed(UpdateText(family: "Arial"), t => t.FontFamily == "Arial", "family");
-            Changed(UpdateText(fontSize: 0.2f), t => t.FontSize == 0.2f, "fontSize");
-            Changed(UpdateText(weight: 700), t => t.Weight == 700, "weight");
-            Changed(UpdateText(italic: true), t => t.Italic, "italic");
-            Changed(UpdateText(color: Color4.Black), t => t.Color == Color4.Black, "color");
-            Changed(UpdateText(h: TextHorizontalAlignment.Center), t => t.HAlign == TextHorizontalAlignment.Center, "h");
-            Changed(UpdateText(v: VerticalAlignment.Bottom), t => t.VAlign == VerticalAlignment.Bottom, "v");
-            Changed(UpdateText(wrap: TextWrap.WordWrap), t => t.Wrap == TextWrap.WordWrap, "wrap");
-            Changed(UpdateText(elide: TextElide.Right), t => t.Elide == TextElide.Right, "elide");
-            Changed(UpdateText(lineHeight: 1.5f), t => t.LineHeight == 1.5f, "lineHeight");
-            Changed(UpdateText(letterSpacing: 0.01f), t => t.LetterSpacing == 0.01f, "letterSpacing");
-            Changed(UpdateText(autofit: TextAutofit.Fit), t => t.Autofit == TextAutofit.Fit, "autofit");
-            Changed(UpdateText(size: new Vector2(3, 4)), t => t.Size == new Vector2(3, 4), "size");
+            Changed(_text.UpdateText(text: "Other").Element, t => t.Content == "Other", "text");
+            Changed(_text.UpdateText(fontFamily: "Arial").Element, t => t.FontFamily == "Arial", "family");
+            Changed(_text.UpdateText(fontSize: 0.2f).Element, t => t.FontSize == 0.2f, "fontSize");
+            Changed(_text.UpdateText(weight: 700).Element, t => t.Weight == 700, "weight");
+            Changed(_text.UpdateText(italic: true).Element, t => t.Italic, "italic");
+            Changed(_text.UpdateText(color: Color4.Black).Element, t => t.Color == Color4.Black, "color");
+            Changed(_text.UpdateText(horizontalAlignment: TextHorizontalAlignment.Center).Element, t => t.HAlign == TextHorizontalAlignment.Center, "h");
+            Changed(_text.UpdateText(verticalAlignment: VerticalAlignment.Bottom).Element, t => t.VAlign == VerticalAlignment.Bottom, "v");
+            Changed(_text.UpdateText(wrap: TextWrap.WordWrap).Element, t => t.Wrap == TextWrap.WordWrap, "wrap");
+            Changed(_text.UpdateText(elide: TextElide.Right).Element, t => t.Elide == TextElide.Right, "elide");
+            Changed(_text.UpdateText(lineHeight: 1.5f).Element, t => t.LineHeight == 1.5f, "lineHeight");
+            Changed(_text.UpdateText(letterSpacing: 0.01f).Element, t => t.LetterSpacing == 0.01f, "letterSpacing");
+            Changed(_text.UpdateText(autofit: TextAutofit.Fit).Element, t => t.Autofit == TextAutofit.Fit, "autofit");
+            Changed(_text.UpdateText(renderType: TextRenderType.Curve).Element, t => t.RenderType == TextRenderType.Curve, "renderType");
+            Changed(_text.UpdateText(size: new Vector2(3, 4)).Element, t => t.Size == new Vector2(3, 4), "size");
             var chain = new HoverNode(new RecordingMessages().Errors).Update(null, null);
-            Changed(UpdateText(interaction: chain), t => ReferenceEquals(t.Interaction, chain), "interaction");
+            Changed(_text.UpdateText(interaction: chain).Element, t => ReferenceEquals(t.Interaction, chain), "interaction");
         }
 
         [Test]
         public void Text_MeasuredSize_FromFeedback()
         {
-            UpdateText();
+            _text.UpdateText();
             _text.Core.Feedback[0].MeasuredSize = new Vector2(0.5f, 0.15f);
-            _text.Update(DefaultSize, default, RectangleAnchor.Center, "Text", "", 0.12f, 400, false, Color4.White,
-                TextHorizontalAlignment.Left, VerticalAlignment.Top, TextWrap.NoWrap, TextElide.None, 1, 0, TextAutofit.Fixed, 1,
-                false, false, null, null, true, out var measured, out _);
+            var measured = _text.UpdateText().MeasuredSize;
             Assert.That(measured, Is.EqualTo(new Vector2(0.5f, 0.15f)));
         }
 
