@@ -1,4 +1,4 @@
-# 01 – Measure animated variable-font axes with Qt's text (Issue #TBD)
+# 01 – Measure animated variable-font axes with Qt's text (Issue #454)
 
 ## Goal
 

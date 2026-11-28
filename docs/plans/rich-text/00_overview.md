@@ -8,15 +8,15 @@ The decisions of the brainstorm are in [docs/topics/rich-text.md](../../topics/r
 
 | # | Package | Issue | Depends on |
 | --- | --- | --- | --- |
-| 01 | [Measure animated variable-font axes with Qt's text](01_axis-measurement.md) | #TBD | – |
-| 02 | [Render Type pin on Text](02_render-type.md) | #TBD | – |
-| 03 | [TextStyle node and Style pin on Text](03_text-style.md) | #TBD | – |
-| 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #TBD | 02, 03 |
-| 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #TBD | 04 |
-| 06 | [RichText chain and Rich Text pin](06_rich-text-chain.md) | #TBD | 04, 05; informed by 01 |
-| 07 | [Link interaction](07_link-interaction.md) | #TBD | 06 |
-| 08 | [FromHtml node (optional)](08_from-html.md) | #TBD | 06 |
-| 09 | [Design note and cleanup](09_design-note.md) | #TBD | 07 |
+| 01 | [Measure animated variable-font axes with Qt's text](01_axis-measurement.md) | #454 | – |
+| 02 | [Render Type pin on Text](02_render-type.md) | #455 | – |
+| 03 | [TextStyle node and Style pin on Text](03_text-style.md) | #456 | – |
+| 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #457 | 02, 03 |
+| 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 |
+| 06 | [RichText chain and Rich Text pin](06_rich-text-chain.md) | #459 | 04, 05; informed by 01 |
+| 07 | [Link interaction](07_link-interaction.md) | #460 | 06 |
+| 08 | [FromHtml node (optional)](08_from-html.md) | #461 | 06 |
+| 09 | [Design note and cleanup](09_design-note.md) | #462 | 07 |
 
 ```mermaid
 flowchart LR

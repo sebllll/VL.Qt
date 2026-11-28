@@ -1,4 +1,4 @@
-# 03 – `TextStyle` node and the `Style` pin of `Text` (Issue #TBD)
+# 03 – `TextStyle` node and the `Style` pin of `Text` (Issue #456)
 
 ## Goal
 

@@ -1,4 +1,4 @@
-# 06 – `RichText` chain and the `Rich Text` pin (Issue #TBD)
+# 06 – `RichText` chain and the `Rich Text` pin (Issue #459)
 
 ## Goal
 

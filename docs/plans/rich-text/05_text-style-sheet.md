@@ -1,4 +1,4 @@
-# 05 – `TextStyleSheet`: styles per role (Issue #TBD)
+# 05 – `TextStyleSheet`: styles per role (Issue #458)
 
 ## Goal
 

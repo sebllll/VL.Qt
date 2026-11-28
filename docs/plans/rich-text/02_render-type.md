@@ -1,4 +1,4 @@
-# 02 – `Render Type` pin on `Text` (Issue #TBD)
+# 02 – `Render Type` pin on `Text` (Issue #455)
 
 ## Goal
 

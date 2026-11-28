@@ -1,4 +1,4 @@
-# 07 – `Link` interaction (Issue #TBD)
+# 07 – `Link` interaction (Issue #460)
 
 ## Goal
 

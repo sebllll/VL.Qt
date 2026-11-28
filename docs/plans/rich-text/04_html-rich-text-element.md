@@ -1,4 +1,4 @@
-# 04 – `Format` pin: Html through the new `RICH_TEXT` element (Issue #TBD)
+# 04 – `Format` pin: Html through the new `RICH_TEXT` element (Issue #457)
 
 ## Goal
 

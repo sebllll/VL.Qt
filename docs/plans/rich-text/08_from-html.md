@@ -1,4 +1,4 @@
-# 08 – `FromHtml` node (optional) (Issue #TBD)
+# 08 – `FromHtml` node (optional) (Issue #461)
 
 ## Goal
 
