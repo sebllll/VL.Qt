@@ -24,6 +24,8 @@ A start-up check lays out a one-line probe at `wght` 100 and 1000 and aborts if 
 | `render_ms_*` | `beforeRendering` to `afterRendering`, per frame (GPU command recording, glyph cache texture upload; not the GPU execution time). |
 | `frame_ms_*` | `frameSwapped` to `frameSwapped`, per frame. With swap interval 0 this includes the back pressure of the GPU. `median`, `p99`, `max`. |
 | `warm_*` | Same statistics for the frames after the first full sweep (all instances of the sweep seen once). Empty if the run is shorter than a sweep: give `--duration` enough time, the frame rate can be low. |
+| `first_node_ms`, `first_frame_ms`, `private_mb_first_frame` | The first frame, before the run starts: node build of the whole document, time from `show()` to the first swap, private bytes after it. |
+| `cold_*`, `recur_*` | The statistics over the frames that changed the axis, split by whether the quantized value was new in this run (**cold**: new font instance) or had been used before (**recur**: instance in the cache). A triangle sweep revisits values on its way back. Compare them to see what a cache hit saves. |
 | `distinct_instances` | Number of distinct quantized values reached = font instances created. |
 | `font_engines_start/end/max` | Font engines in Qt's `QFontCache` (private API `qfont_p.h`) of the GUI/render thread: one per font instance in use. It is evicted by cost, so it plateaus and does not equal `distinct_instances`. |
 | `private_mb_start/end` | Private bytes of the process. |
@@ -64,6 +66,8 @@ src\VL.Qt.Native\bench\run-matrix.ps1               # all 12 combinations, 30 s 
 | `--csv <file>` | | append one row (header if the file is new) |
 | `--json <file>` | | write the record |
 | `--frames-csv <file>` | | one row per frame |
+| `--range <min,max>` | 100,1000 | range of the `wght` sweep (a narrow range makes a sweep short, so values recur sooner) |
+| `--static` | | never change the axis: reference run of the static document |
 | `--vsync`, `--visible`, `--allow-software` | | see above |
 
 One JSON record is always printed on stdout. Exit codes: 2 = bad option or setup, 3 = software rasterizer, 4 = no frame within 15 s (window not exposed).

@@ -98,3 +98,4 @@ Dated measurements and spikes, each with machine, Qt version and the scenario to
 | [research/poll-measurements.md](research/poll-measurements.md) | Cost of the scene poll for static scenes before and after the change-based measuring and the polish skip (win-x64). |
 | [research/pump-spikes.md](research/pump-spikes.md) | Which phase of a pump the rare long frames come from, by replaying an animated scene (win-x64). |
 | [research/shapes-benchmark.md](research/shapes-benchmark.md) | Spike and benchmark for lines and paths: Qt Quick Shapes with a custom path element, `CurveRenderer` quality, costs, recommended limits (arm64 notebook, x64 not measured). |
+| [research/rich-text-axes.md](research/rich-text-axes.md) | Animated variable-font axes with Qt's text: frame, layout and node times per render type, mode and quantization, cold vs recurring font instances, why Curve costs 450 ms per rebuild; draft verdict and quantization default (arm64 notebook, x64 open). |

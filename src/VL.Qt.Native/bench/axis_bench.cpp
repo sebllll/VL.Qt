@@ -73,6 +73,9 @@ struct Options
     bool vsync = false;
     bool visible = false;
     bool allowSoftware = false;
+    bool isStatic = false;
+    double rangeMin = 100.0;
+    double rangeMax = 1000.0;
 };
 
 double percentile(std::vector<double> v, double p)
@@ -282,6 +285,7 @@ struct FrameSample
     int fontEngines = 0;
     double privateMb = 0.0;
     bool changed = false;
+    bool fresh = false;      // changed, and the quantized value was never used before in this run (cold: new font instance)
 };
 
 // Summary of the samples of one run (all frames, or only those after the first sweep).
@@ -340,6 +344,8 @@ Options parse(QGuiApplication &app)
     p.addOption({"frames-csv", "Write one row per frame to this file.", "file"});
     p.addOption({"vsync", "Swap interval 1 (default 0: frame time is the work, not the display)."});
     p.addOption({"visible", "Put the window on screen (default: far outside the desktop)."});
+    p.addOption({"range", "Range of the wght sweep. Default 100,1000.", "min,max", "100,1000"});
+    p.addOption({"static", "Never change the axis: reference run of the static document (distinct_instances 0)."});
     p.addOption({"allow-software", "Run on a software rasterizer too (default: refuse, the numbers would mean nothing)."});
     p.process(app);
 
@@ -365,6 +371,12 @@ Options parse(QGuiApplication &app)
     o.vsync = p.isSet("vsync");
     o.visible = p.isSet("visible");
     o.allowSoftware = p.isSet("allow-software");
+    o.isStatic = p.isSet("static");
+    const QStringList range = p.value("range").split(',');
+    if (range.size() == 2) {
+        o.rangeMin = range[0].toDouble();
+        o.rangeMax = range[1].toDouble();
+    }
     return o;
 }
 
@@ -437,6 +449,10 @@ int main(int argc, char **argv)
     QElapsedTimer frameClock;
     QElapsedTimer stageClock;
     double renderMs = 0.0;
+    double firstNodeMs = 0.0;
+    double firstFrameMs = 0.0;
+    double privateAfterFirst = 0.0;
+    QElapsedTimer startupClock;
     bool started = false;
     bool finished = false;
     int step = 0;
@@ -451,18 +467,20 @@ int main(int argc, char **argv)
     const int enginesStart = fontEngineCount();
 
     auto stepAnimation = [&]() {
-        // Triangle wave through [wghtMin, wghtMax], sweepFrames per full period; frame based so that runs stay comparable
+        // Triangle wave through [rangeMin, rangeMax], sweepFrames per full period; frame based so that runs stay comparable
         // whatever the frame rate.
         const double phase = std::fmod(double(step) / double(o.sweepFrames), 1.0);
         const double tri = phase < 0.5 ? phase * 2.0 : 2.0 - phase * 2.0;
-        const double raw = wghtMin + (wghtMax - wghtMin) * tri;
-        const double quantized = std::clamp(std::round(raw / o.quant) * o.quant, wghtMin, wghtMax);
+        const double raw = o.rangeMin + (o.rangeMax - o.rangeMin) * tri;
+        const double quantized = std::clamp(std::round(raw / o.quant) * o.quant, o.rangeMin, o.rangeMax);
         pending = FrameSample();
-        if (quantized != currentQuantized) {
+        if (!o.isStatic && quantized != currentQuantized) {
+            const bool isNew = std::find(seen.begin(), seen.end(), quantized) == seen.end();
             pending.layoutMs = item->applyAxis(quantized);
             pending.changed = true;
             currentQuantized = quantized;
-            if (std::find(seen.begin(), seen.end(), quantized) == seen.end()) {
+            pending.fresh = isNew;
+            if (isNew) {
                 seen.push_back(quantized);
                 ++distinctValues;
             }
@@ -507,6 +525,10 @@ int main(int argc, char **argv)
         r["animated_glyphs"] = item->animatedGlyphCount();
         r["sweep_frames"] = o.sweepFrames;
         r["vsync"] = o.vsync;
+        r["static"] = o.isStatic;
+        r["first_node_ms"] = round3(firstNodeMs);
+        r["first_frame_ms"] = round3(firstFrameMs);
+        r["private_mb_first_frame"] = round3(privateAfterFirst);
         r["distinct_instances"] = distinctValues;
         r["probe_width_wght100"] = round3(widthLight);
         r["probe_width_wght1000"] = round3(widthHeavy);
@@ -523,6 +545,23 @@ int main(int argc, char **argv)
             r[it.key()] = it.value();
         for (auto it = warm.begin(); it != warm.end(); ++it)
             r["warm_" + it.key()] = it.value();
+        // Cold frames: the quantized value is new, so the font instance is created. Recurring frames: the value was used before
+        // (a ping-pong sweep revisits values), so the font instance is in the cache. Both only over frames that changed the axis.
+        std::vector<FrameSample> cold, recurring;
+        for (const FrameSample &fs : samples) {
+            if (fs.fresh)
+                cold.push_back(fs);
+            else if (fs.changed)
+                recurring.push_back(fs);
+        }
+        const QJsonObject coldSummary = summarize(cold, 0);
+        const QJsonObject recurSummary = summarize(recurring, 0);
+        for (auto it = coldSummary.begin(); it != coldSummary.end(); ++it)
+            r["cold_" + it.key()] = it.value();
+        for (auto it = recurSummary.begin(); it != recurSummary.end(); ++it)
+            r["recur_" + it.key()] = it.value();
+        r["range_min"] = o.rangeMin;
+        r["range_max"] = o.rangeMax;
 
         const QByteArray json = QJsonDocument(r).toJson(QJsonDocument::Compact);
         std::fwrite(json.constData(), 1, size_t(json.size()), stdout);
@@ -539,10 +578,10 @@ int main(int argc, char **argv)
             QFile f(o.framesCsv);
             if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
                 QTextStream out(&f);
-                out << "frame,frame_ms,layout_ms,node_ms,render_ms,changed,font_engines,private_mb\n";
+                out << "frame,frame_ms,layout_ms,node_ms,render_ms,changed,fresh,font_engines,private_mb\n";
                 for (size_t i = 0; i < samples.size(); ++i) {
                     const FrameSample &s = samples[i];
-                    out << i << ',' << s.frameMs << ',' << s.layoutMs << ',' << s.nodeMs << ',' << s.renderMs << ',' << int(s.changed)
+                    out << i << ',' << s.frameMs << ',' << s.layoutMs << ',' << s.nodeMs << ',' << s.renderMs << ',' << int(s.changed) << ',' << int(s.fresh)
                         << ',' << s.fontEngines << ',' << s.privateMb << '\n';
                 }
             }
@@ -556,6 +595,10 @@ int main(int argc, char **argv)
             return;
         if (!started) {
             started = true;
+            // The first frame builds the nodes of the whole document and fills the glyph caches: reported on its own.
+            firstNodeMs = item->takeNodeMs();
+            firstFrameMs = double(startupClock.nsecsElapsed()) / 1e6;
+            privateAfterFirst = privateMegabytes();
             runClock.start();
             frameClock.start();
             stepAnimation();
@@ -583,6 +626,7 @@ int main(int argc, char **argv)
             fail("no frame within 15 s (window not exposed?)", 4);
     });
 
+    startupClock.start();
     window.show();
     const int rc = app.exec();
     return rc;
