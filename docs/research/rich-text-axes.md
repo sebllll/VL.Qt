@@ -1,6 +1,6 @@
 # Animated variable-font axes with Qt's text (research, 2026-11-28)
 
-Question of package 01 of the [rich-text plan](../plans/rich-text/00_overview.md) (issue #454): does engine level 1 of [rich-text.md](../topics/rich-text.md) (Qt's text, a font instance per quantized axis value, relayout per step) animate an axis on a large block fast enough, or are levels 2 and 3 needed? The numbers are here; **the verdict and the quantization default below are drafts, task 3 of the package (an Opus review) decides them.**
+Question of package 01 of the [rich-text plan](../plans/rich-text/00_overview.md) (issue #454): does engine level 1 of [rich-text.md](../topics/rich-text.md) (Qt's text, a font instance per quantized axis value, relayout per step) animate an axis on a large block fast enough, or are levels 2 and 3 needed? The numbers, the verdict and the quantization default are here; the verdict and the default were decided in the review of task 3 (2026-11-28) and hold for arm64 until x64 is measured.
 
 ## Sources
 
@@ -88,7 +88,7 @@ Distance: a cold step (new instance) costs about 5-10 ms more than a recurring o
 - The **1 GB** is the memory of that node, not a leak and not per instance: private bytes after the first frame of a static document are 90 / 124 / 248 / 438 / 818 MB for the five sizes (about 60 KB per glyph occurrence, after 30 MB at the start), falling to 653 MB after a few seconds; with animation the process sits at 1.0-1.2 GB at the end of every Curve run, independent of the number of instances (37 to 101) and of the mode (the span mode rebuilds the whole node too, since `addTextDocument` takes the whole document).
 - Why Qt's Curve node costs this much per glyph occurrence is **not established** here (no profile taken); the measurement only shows that the cost follows the rebuilt glyph count and is independent of the font instance cache. Not a fix attempt either: Qt is not changed.
 
-Consequence for 06 on this machine: Curve cannot be used for an animated axis beyond a few hundred glyphs per rebuilt node; the node would have to be split per span so that only the animated span is rebuilt, and even then its glyph count counts.
+Consequence for 06: see the verdict below.
 
 ### Distance: glyph count at 60 fps
 
@@ -116,15 +116,27 @@ Private bytes at the end of a 30 s run, over the distinct instances reached (mat
 
 About **3-5 MB per distinct instance**, linear, no plateau within these runs; at the 31 MB start. A full sweep at q=1 is 901 instances, a full sweep at q=5 181, at q=25 37. The text here uses few distinct letters; real text with more glyphs fills more of the atlas per instance, so treat the figure as a lower bound. Curve runs do not show it (the node memory of 1 GB hides it).
 
-## Draft verdict (task 3 decides)
+## Verdict
 
-**Distance (`QtRendering`): level 1 is enough up to about 3,000 glyphs animated on every frame, and for a 13,000-glyph document if only a span of about 650 glyphs animates, at 60 fps median on this arm64 notebook under 50 % background load; p99 stays 1.5-2 times above 16.7 ms.** Above that, the cost is linear in the animated glyphs (layout and node build each about 1.5 ms per 1,000 glyphs). A faster desktop GPU/CPU (x64 workstation) will move the numbers; the verdict for x64 is open.
+Reviewed against what 06 does: one `RICH_TEXT` item, char formats per span merged into its `QTextDocument`, the whole document drawn again with `clear()` + `addTextDocument` on each change. The bench does exactly that, so its numbers transfer; the 50-70 % background load inflates p99 more than the median, which makes the limits below conservative.
 
-**Curve (`CurveRendering`): level 1 is not enough** for animated axes beyond a few hundred glyphs per rebuilt node (about 26-35 us per glyph and rebuild, 450 ms for 13,000 glyphs, 1 GB). Static Curve text is fine. Splitting the document into one node per animated span would be the first step before engines 2 or 3 are considered for Curve; with Distance there is no need for them in the measured range.
+**Distance (`QtRendering`): level 1 is enough up to about 3,000 animated glyphs per item at 60 fps** (median of the changing frames; p99 stays under 16.7 ms only up to about 650 glyphs). The limit counts the glyphs whose axis changes in a frame, not the document: a 13,000-glyph document with one animated 650-glyph span stays at 10-14 ms, because layout is per paragraph and the node build of unchanged paragraphs is cheap. Above the limit the cost grows linearly (about 2.9 ms per 1,000 animated glyphs), so the frame rate falls gently instead of breaking. Engine levels 2 and 3 are not needed. x64 is open.
 
-## Draft quantization default for 03/06 (task 3 decides)
+**Curve (`CurveRendering`): level 1 is not enough for animated axes** beyond about 300 glyphs per item: every rebuild costs 26-35 us per glyph of the **whole** document, cold or recurring, whatever the quantization (450 ms for 13,000 glyphs). Static Curve text keeps the floor frame time, but its first frame and its memory follow the same rate (about 60 KB per glyph, 650-800 MB for 13,000 glyphs).
 
-**Default 5.** What the data says: quantization does not change what a changing frame costs (q=1 and q=5 are equal within noise), it changes (a) how many frames change, (b) how many instances are created and kept: about 3-5 MB each in Distance, no eviction seen. q=1 gives 5 times the instances of q=5 and no smoother result at 60 fps (a sweep of 1 s moves about 15 units per frame, the step is already coarser than 1); q=25 saves memory (37 instances) and fewer frames change, but 25 units is an eye-visible step on slow animations. 5 keeps 181 instances over the whole range (about 600 MB for this document in Distance): if that is too much, 06 should bound the number of instances (clamp the sweep range, or q=10-25 for large blocks), which is a pin on the element, not a Qt setting. 10 was not measured. For Curve, quantization is no remedy.
+What 06 takes from this:
+
+- Render Type stays the patcher's choice; 06 does not switch Curve to Distance by itself (that changes the look). The help of the Render Type pin and the rich-text docs say: *Curve is for static or rarely changing text; for animated axes or text that changes per frame use DistanceField.*
+- One node per span (so that only the animated span is rebuilt) is not planned: it would bring Curve down to the span's glyph count, not to frame time, and Distance does not need it.
+- The cause of the Curve cost is unknown (no profile); it is Qt's, and a follow-up issue profiles it and reports it to Qt if it is a defect. It likely hits the plain `Text` element with Curve and per-frame text changes too.
+
+## Quantization default for 03/06
+
+**Default: 0.5 % of the axis range** (wght 100..1000: 4.5, i.e. the measured q=5; about 200 instances over the full range of one axis).
+
+- Quantization does not change what a changing frame costs (q=1 and q=5 are equal within noise, Curve is independent of it); it changes how many frames change and how many font instances exist. q=1 gives 5 times the instances for no visible gain at normal speeds (a 1 s sweep moves about 15 wght units per frame anyway).
+- The default is relative, not in axis units: Roboto Flex alone has `wght` 100..1000 but `slnt` -10..0 and `wdth` 25..151; an absolute 5 would step `slnt` in 3 values and `wdth` visibly. 0.5 % is the measured point on `wght` and an equal step on every axis. 03 stores it per style; a pin may override it.
+- Memory is the limit, not time: each distinct instance kept about 3-5 MB in Distance (a lower bound for real text), with no eviction seen within a run, so a full sweep at the default costs about 0.6-0.9 GB per document. 06 must therefore document the cost and keep the reachable range bounded (animate a sub-range, or a coarser step for large blocks); whether Qt frees old instances when the document no longer references their formats is open below. Several animated axes multiply the instances.
 
 ## Open
 
@@ -132,7 +144,8 @@ About **3-5 MB per distinct instance**, linear, no plateau within these runs; at
 - Profile of the Curve render phase (why 26-35 us per glyph occurrence), if Curve animation matters.
 - Growth over minutes, and whether Qt evicts distance-field glyph caches of old instances at higher instance counts.
 - A document with realistic glyph variety (more distinct letters, accents) for the memory per instance.
-- 10 as quantization; the sweep speed against the visible stepping (visual check, not measured).
+- Whether old instances are freed: the document keeps merged formats (and their fonts) in its format table, which may be why no eviction was seen; 06 should check this before it bounds instances.
+- The sweep speed against the visible stepping at the default (visual check, not measured).
 
 ## Rerun
 
