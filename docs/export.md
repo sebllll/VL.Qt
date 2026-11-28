@@ -26,7 +26,7 @@ A `.props` next to the patch wins over the command-line arguments `--rid` and `-
 `Text` and `Style` name a font only by its family. Qt looks it up among the installed fonts, and a font that is not installed on the target computer is replaced silently (on a Linux without fonts by empty boxes). Fonts that are not installed everywhere are shipped with the app and loaded from the file:
 
 1. Put the font files (TTF, OTF, TTC) in a `fonts/` folder next to the patch that you export, and put their license files there as well.
-2. In the patch, give the file to a `LoadFont` node with a `Path` IOBox that points into that folder (`fonts/MyFont.ttf`); its `Family` output goes to the `FontFamily` pin of `Text` or `Style`.
+2. In the patch, give the file to a `LoadFont` node with a `Path` IOBox that points into that folder (`fonts/MyFont.ttf`); its `Family` output goes to the `Font Family` pin of `Text` or `Style`.
 3. Export. The export copies `fonts/` next to the exe, and with `VLAssetBehavior` `RelativeToOutput` (as in the `help/*.props` export settings) vvvv writes the `Path` as `fonts/MyFont.ttf`, relative to the exe, so the loaded font is found there.
 
 vvvv does not copy files that a `Path` pin refers to by itself: with `RelativeToOutput` it only writes the path relative to the exe and expects the file to be placed there. VL.Qt does that for `fonts/` (and `qtshaders/`) of the exported document only. A font file kept elsewhere (another folder, another document, a package) has to be copied beside the exe by hand, to the same relative path it has to the exported (root) document during development. With `RelativeToDocument` the exe refers to the file where it is, which only works on the computer that has it.
