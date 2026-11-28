@@ -74,7 +74,7 @@ namespace VL.Qt.Nodes
         /// value would not be used, it would only mark the document changed). No effect in exported apps.</param>
         public RendererNode(NodeContext nodeContext,
             [Pin(Visibility = VL.Model.PinVisibility.Optional)] [DefaultValue(WindowPlacement.DefaultBoundsString)] RectangleF bounds,
-            [Pin(Visibility = VL.Model.PinVisibility.Optional)] [DefaultValue(true)] bool vSync = true,
+            [Pin(Name = "VSync", Visibility = VL.Model.PinVisibility.Optional)] [DefaultValue(true)] bool vSync = true,
             [Pin(Visibility = VL.Model.PinVisibility.Optional)] [DefaultValue(true)] bool boundToDocument = true,
             [Pin(Visibility = VL.Model.PinVisibility.Optional)] bool dialogIfDocumentChanged = false,
             [Pin(Visibility = VL.Model.PinVisibility.Optional)] [DefaultValue(true)] bool saveBounds = true)

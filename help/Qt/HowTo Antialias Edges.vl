@@ -145,7 +145,7 @@
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">Low</p:HelpFocus>
             <Pin Id="HBSH6GYA8pGp2Ww7h8mFVU" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="2vY9DwkjjgG5uT8m9E8VRU" Name="Bounds" Kind="InputPin" IsHidden="true" />
-            <Pin Id="Bc62ILcJgQGqCz9nbcUPRF" Name="V Sync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Bc62ILcJgQGqCz9nbcUPRF" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="hTOg1EMMy4FB5ZzqDXGMgH" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="Trw9yLWcZnFvTPiCiZ1DqB" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="N1UXluYtzmFOPki8XAfKuH" Name="Save Bounds" Kind="InputPin" IsHidden="true" />

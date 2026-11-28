@@ -1,6 +1,6 @@
 # Renamed VL.Qt nodes and pins and moved categories, for the patches of this repository.
-# python tools/vl-patch-migrate.py applies the rows to every patch (help/, VL.Qt.vl, VL.Qt.Stride, VL.Qt.Audio, tests/,
-# src/); --check lists what would change. A patch is derived from this file: never rename by hand in a .vl file.
+# python tools/vl-patch-migrate.py applies the rows to every patch (help/, VL.Qt.vl, VL.Qt.Stride, VL.Qt.Audio, src/,
+# tools/); --check lists what would change. A patch is derived from this file: never rename by hand in a .vl file.
 #
 # One row per line, five fields separated by "|":   step | kind | scope | old | new
 #   step   the task that adds the rows (W4-17). The rows of one step are applied together, so swaps work; the steps
@@ -193,3 +193,5 @@ W4-109 | pin | AddRoundRect      | Dir      | Direction
 W4-109 | pin | CubicTo           | EndPoint | End Point
 W4-109 | pin | CubicTo (Relative)| EndPoint | End Point
 W4-109 | pin | AddPoly           | Close    | Closed
+# VSYNC: the Renderer pin vSync shows as "V Sync"; [Pin(Name = "VSync")] spells the acronym as the docs do (AGENTS.md).
+VSYNC | pin | Qt/Renderer | V Sync | VSync
