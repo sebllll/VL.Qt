@@ -1775,13 +1775,13 @@ VL.Qt | VL.Qt.Nodes.RectangleNode | method Update | pin Transform | in Stride.Co
 VL.Qt | VL.Qt.Nodes.RectangleNode | type sealed class
 VL.Qt | VL.Qt.Nodes.RendererNode | attr ProcessNode(Name = "Renderer", Category = "Qt")
 VL.Qt | VL.Qt.Nodes.RendererNode | ctor | new
-VL.Qt | VL.Qt.Nodes.RendererNode | ctor | order Node Context, Bounds, V Sync, Bound To Document, Dialog If Document Changed, Save Bounds
+VL.Qt | VL.Qt.Nodes.RendererNode | ctor | order Node Context, Bounds, VSync, Bound To Document, Dialog If Document Changed, Save Bounds
 VL.Qt | VL.Qt.Nodes.RendererNode | ctor | pin Bound To Document | in bool = true | Pin(Visibility = PinVisibility.Optional) | (boundToDocument)
 VL.Qt | VL.Qt.Nodes.RendererNode | ctor | pin Bounds | in Stride.Core.Mathematics.RectangleF = 1000, 40, 786, 432 | Pin(Visibility = PinVisibility.Optional) | (bounds)
 VL.Qt | VL.Qt.Nodes.RendererNode | ctor | pin Dialog If Document Changed | in bool = false | Pin(Visibility = PinVisibility.Optional) | (dialogIfDocumentChanged)
 VL.Qt | VL.Qt.Nodes.RendererNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
 VL.Qt | VL.Qt.Nodes.RendererNode | ctor | pin Save Bounds | in bool = true | Pin(Visibility = PinVisibility.Optional) | (saveBounds)
-VL.Qt | VL.Qt.Nodes.RendererNode | ctor | pin V Sync | in bool = true | Pin(Visibility = PinVisibility.Optional) | (vSync)
+VL.Qt | VL.Qt.Nodes.RendererNode | ctor | pin VSync | in bool = true | Pin(Name = "VSync", Visibility = PinVisibility.Optional) | (vSync)
 VL.Qt | VL.Qt.Nodes.RendererNode | implements System.IDisposable
 VL.Qt | VL.Qt.Nodes.RendererNode | implements VL.Qt.IQtFrameParticipant
 VL.Qt | VL.Qt.Nodes.RendererNode | method Dispose | void

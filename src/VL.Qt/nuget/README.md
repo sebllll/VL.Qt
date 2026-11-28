@@ -4,7 +4,7 @@ Qt 6 (Qt Quick) for [vvvv gamma](https://visualprogramming.net), focused on 2D g
 
 ## Install
 
-Add `VL.Qt` to the dependencies of your vvvv patch (or install it with the vvvv command line: `nuget install VL.Qt`). The help patches (`HowTo ...`) are in the Help Browser under `Qt`.
+VL.Qt needs vvvv gamma 8.x (preview) on .NET 10. In vvvv, open the **References** of your document, switch to **Browse Packs**, search for `VL.Qt` and click **Add**. The help patches (`HowTo ...`) are in the Help Browser (F1) under `Qt`.
 
 ## Documentation
 

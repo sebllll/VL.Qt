@@ -12,7 +12,7 @@ Which node to use, pins and defaults, formats and alpha, input, render threads a
 
 ## Install
 
-Add `VL.Qt.Stride` to the dependencies of your vvvv patch. It pulls in `VL.Qt` with the same version; Stride (`VL.Stride`) comes with vvvv. It is built and released together with `VL.Qt` from the same repository, so the two versions always match.
+In vvvv, open the **References** of your document, switch to **Browse Packs**, search for `VL.Qt.Stride` and click **Add**. It pulls in `VL.Qt` with the same version; Stride (`VL.Stride`) comes with vvvv. It is built and released together with `VL.Qt` from the same repository, so the two versions always match.
 
 The help patches are in the Help Browser under the topic `Stride`.
 

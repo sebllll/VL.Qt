@@ -30,6 +30,7 @@ Per release:
 
 - [ ] Everything for the release is merged into `develop`; `tools/build.ps1 -Test` and the CI on `develop` are green.
 - [ ] The release notes are in `docs/releases/<version>.md` (for example `docs/releases/1.0.0.md` for the tag `v1.0.0`): the job `release` uses the file as the body of the GitHub release, and GitHub's generated notes when there is none.
+- [ ] `VersionPrefix` in `Directory.Build.props` is the version of the release, so that local builds and packs carry it too (the CI takes the version from the tag).
 - [ ] Open the PR `develop` -> `main` and merge it with a merge commit (no squash).
 - [ ] Tag the merge commit on `main`: `git tag v<version>` (for example `v1.0.0`, `v1.1.0-rc.1`) and `git push origin v<version>`. The tag name is the package version.
 - [ ] The tag starts `build.yml` with all four RIDs. Check the job `pack`: the step "Verify package" prints the package size (limit 250 MB), the `qt/<rid>/` layout and the nuspec metadata (id, version, license, repository); the steps "Verify package (VL.Qt.Stride)" and "Verify package (VL.Qt.Audio)" do the same for the companion packages.

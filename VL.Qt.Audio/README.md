@@ -17,7 +17,7 @@ Details (sync model, calibration, limits): [Video sound through VL.Audio](https:
 
 ## Install
 
-Add `VL.Qt.Audio` to the dependencies of your vvvv patch. It pulls in `VL.Qt` with the same version and `VL.Audio`. It is built and released together with `VL.Qt` from the same repository, so the two versions always match.
+In vvvv, open the **References** of your document, switch to **Browse Packs**, search for `VL.Qt.Audio` and click **Add**. It pulls in `VL.Qt` with the same version and `VL.Audio`. It is built and released together with `VL.Qt` from the same repository, so the two versions always match.
 
 ## Documentation
 

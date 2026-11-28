@@ -39,7 +39,8 @@ import vl_node_api as node_api  # noqa: E402
 
 DEFAULT_MAPPING = os.path.join(TOOLS, 'vl-patch-mapping.txt')
 DEFAULT_API = node_api.DEFAULT_API
-DEFAULT_PATCHES = ('help/**/*.vl', '*.vl', 'VL.Qt.Stride/**/*.vl', 'VL.Qt.Audio/**/*.vl', 'src/**/*.vl')
+DEFAULT_PATCHES = ('help/**/*.vl', '*.vl', 'VL.Qt.Stride/**/*.vl', 'VL.Qt.Audio/**/*.vl', 'src/**/*.vl',
+                   'tools/**/*.vl')
 SKIP_DIRS = {'bin', 'obj'}
 QT_DEPENDENCY = re.compile(r'VL\.Qt(\.|$)')
 KINDS = ('node', 'pin', 'category')
