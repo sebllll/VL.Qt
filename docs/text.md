@@ -17,8 +17,9 @@ The optional pin `Render Type` chooses how the glyphs are drawn. The text, its l
 | Value | Use it for | Notes |
 |---|---|---|
 | `DistanceField` (default) | most text, and text that is animated, scaled or moved | Smooth at every size and cheap to change. Very large text can round off sharp corners. |
-| `Curve` | very large text, or small text that is scaled up a lot | Keeps sharp outlines and corners at any size. Costs a little more when the text is prepared. |
+| `Curve` | very large text, or small text that is scaled up a lot | Keeps sharp outlines and corners at any size. For static or rarely changing text only (see below). |
 | `Native` | small text such as labels, and text that stays still | The system's own text drawing with its hinting, crisp at small sizes. Not made for animation or scaling. |
 
+- `Curve` redraws every glyph each time the text changes (new text, size, weight or an animated font axis). On the arm64 notebook a changed frame costs about 26–35 µs per glyph, so beyond a few hundred glyphs it drops below 60 fps. `DistanceField` animates about 3,000 glyphs at 60 fps. For animated text or animated font axes use `DistanceField`.
 - Leave the pin on `DistanceField` unless the edges of large text look soft (use `Curve`) or small text looks blurry (try `Native`).
 - `Native` looks different between systems (Windows, Linux), because each draws with its own rules.

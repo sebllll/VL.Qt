@@ -69,7 +69,8 @@ namespace VL.Qt.Nodes
         /// <param name="letterSpacing">Extra space between letters in units.</param>
         /// <param name="autofit">Shrink the font size to fit Size (Font Size is the maximum).</param>
         /// <param name="renderType">How the glyphs are drawn: DistanceField is smooth and cheap to animate,
-        /// Curve stays sharp at very large sizes, Native uses the system's text drawing for crisp small text.</param>
+        /// Curve stays sharp at very large sizes but redraws every glyph on each change, so use it
+        /// for static or rarely changing text only. Native uses the system's text drawing for crisp small text.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='clip']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
