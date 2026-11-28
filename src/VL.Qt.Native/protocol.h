@@ -188,6 +188,7 @@ enum vlqt_property {
     VLQT_PROPERTY_LINE_HEIGHT = 521,
     VLQT_PROPERTY_LETTER_SPACING = 522,
     VLQT_PROPERTY_FONT_SIZE_MODE = 523,
+    VLQT_PROPERTY_RENDER_TYPE = 524, /* i32, Text: 0 distance field (default), 1 curve, 2 native */
     VLQT_PROPERTY_SOURCE = 544,
     VLQT_PROPERTY_FILL_MODE = 545, /* i32 vlqt_fill_mode, Image and Video (Video: no TILE) */
     VLQT_PROPERTY_SMOOTH = 546,

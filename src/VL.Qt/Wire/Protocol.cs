@@ -215,6 +215,8 @@ namespace VL.Qt.Wire
             public const ushort LineHeight = 521;
             public const ushort LetterSpacing = 522;
             public const ushort FontSizeMode = 523;
+            /// <summary>i32, Text: 0 distance field (default), 1 curve, 2 native.</summary>
+            public const ushort RenderType = 524;
             public const ushort Source = 544;
             public const ushort FillMode = 545;
             public const ushort Smooth = 546;
