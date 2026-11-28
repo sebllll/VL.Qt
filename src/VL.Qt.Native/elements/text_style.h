@@ -6,6 +6,7 @@
 #include <QtCore/QString>
 #include <QtCore/QtTypes>
 #include <QtGui/QColor>
+#include <QtGui/QFont>
 
 #include <optional>
 #include <string>
@@ -33,10 +34,21 @@ struct TextStyleSlot {
     std::optional<std::vector<std::pair<quint32, quint32>>> features; // (tag, value), wire order; a later duplicate wins
 };
 
+/* The values of the element's own pins (Font Family .. Letter Spacing, Color, Line Height) once a style table exists: the
+ * pins write here, and applyTextStylesToText lays the set fields of slot 0 over them onto the item, so an unset field
+ * shows the pin value again. known = filled from the item by the first apply (the pins set before were written to it). */
+struct TextPins {
+    QFont font;
+    QColor color;
+    float lineHeight = 1;
+    bool known = false;
+};
+
 /* The style table of one element (ElementEntry::textStyles, made by the first SET_TEXT_STYLES). */
 struct TextStyleTable {
     std::vector<TextStyleSlot> styles; // index = slot; grows to the highest slot sent
     std::vector<quint16> changed;     // slots the last SET_TEXT_STYLES touched, ascending, each once (all of them after CLEAR)
+    TextPins pins;                    // TEXT only
 };
 
 /* Decodes the entries of a SET_TEXT_STYLES after its u32 id, u16 count and u16 flags into table: validates every entry
@@ -45,5 +57,10 @@ int decodeTextStyles(WireReader& r, int count, quint16 flags, TextStyleTable& ta
 
 /* TEXT (type_text.cpp): lays the slots of n.textStyles listed in changed over the element's pins. */
 void applyTextStylesToText(ElementEntry& n);
+
+/* TEXT, test hook of vlqt_test_text_font: the font and look of the QQuickText as "key=value" lines (family, pixelSize,
+ * weight, italic, underline, strikeout, letterSpacing, color, lineHeight, axes, features; the last two as tag:value pairs,
+ * sorted by tag). */
+QString describeTextFont(ElementEntry& n);
 
 } // namespace vlqt

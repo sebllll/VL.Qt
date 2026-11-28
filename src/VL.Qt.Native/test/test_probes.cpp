@@ -9,6 +9,7 @@
 #include "offscreen/offscreen.h"
 #include "diagnostics/perf.h"
 #include "diagnostics/perf_pages.h"
+#include "elements/text_style.h"
 #include "../protocol.h"
 #include "test_hooks.h"
 #ifdef Q_OS_WIN
@@ -265,6 +266,23 @@ VLQT_API int vlqt_test_res_read_pixels(unsigned long long id, unsigned char* out
 VLQT_API int vlqt_test_font_refs(unsigned long long handle)
 {
     return guardedGui("vlqt_test_font_refs", [&] { return vlqt::test::fontRefs(handle); });
+}
+
+VLQT_API int vlqt_test_text_font(vlqt_scene* p, unsigned int id, char* out, int cap, int* written, int* required)
+{
+    return guarded([&]() -> int {
+        if (const int rc = vlqt::beginBuffer(out, cap, written, required); rc != VLQT_OK)
+            return rc;
+        return withScene(p, "vlqt_test_text_font", [&](SceneHandle& h) -> int {
+            auto it = h.scene->nodes.find(id);
+            if (it == h.scene->nodes.end())
+                return fail(VLQT_ERR_UNKNOWN_OBJECT, "test_text_font: unknown id " + std::to_string(id));
+            if (it->second.type != VLQT_ELEMENT_TYPE_TEXT)
+                return fail(VLQT_ERR_BAD_ARGUMENT, "test_text_font: id " + std::to_string(id) + " is not a Text");
+            const QByteArray utf8 = vlqt::describeTextFont(it->second).toUtf8();
+            return vlqt::copyText(utf8.constData(), int(utf8.size()), out, cap, written, required);
+        });
+    });
 }
 
 VLQT_API int vlqt_test_offscreen_state(vlqt_scene* scene, unsigned long long* readFence, unsigned long long* writeFence,
