@@ -37,9 +37,9 @@ namespace VL.Qt.Tests.Nodes.Images
             bool italic = false, Color4? color = null, TextHorizontalAlignment h = TextHorizontalAlignment.Left,
             VerticalAlignment v = VerticalAlignment.Top, TextWrap wrap = TextWrap.NoWrap, TextElide elide = TextElide.None,
             float lineHeight = 1, float letterSpacing = 0, TextAutofit autofit = TextAutofit.Fixed, Vector2? size = null,
-            Interaction? interaction = null)
+            Interaction? interaction = null, TextRenderType renderType = TextRenderType.DistanceField)
             => (Element)_text.Update(size ?? DefaultSize, default, RectangleAnchor.Center, text, family, fontSize, weight, italic,
-                color ?? Color4.White, h, v, wrap, elide, lineHeight, letterSpacing, autofit, 1, false, false,
+                color ?? Color4.White, h, v, wrap, elide, lineHeight, letterSpacing, autofit, renderType, 1, false, false,
                 interaction, null, true, out _, out _);
 
         private Element UpdateImage(QtImage? image = null, FillMode fill = FillMode.Stretch, bool smooth = true)
@@ -65,7 +65,7 @@ namespace VL.Qt.Tests.Nodes.Images
         {
             var e = (Text)_text.Update(DefaultSize, default, RectangleAnchor.Center, null!, null!, 0.12f, 400, false,
                 Color4.White, TextHorizontalAlignment.Left, VerticalAlignment.Top, TextWrap.NoWrap, TextElide.None, 1, 0,
-                TextAutofit.Fixed, 1, false, false, null, null, true, out _, out _);
+                TextAutofit.Fixed, TextRenderType.DistanceField, 1, false, false, null, null, true, out _, out _);
             Assert.That(e.Content, Is.EqualTo(""));
             Assert.That(e.FontFamily, Is.EqualTo(""));
         }
@@ -106,6 +106,7 @@ namespace VL.Qt.Tests.Nodes.Images
             Changed(UpdateText(lineHeight: 1.5f), t => t.LineHeight == 1.5f, "lineHeight");
             Changed(UpdateText(letterSpacing: 0.01f), t => t.LetterSpacing == 0.01f, "letterSpacing");
             Changed(UpdateText(autofit: TextAutofit.Fit), t => t.Autofit == TextAutofit.Fit, "autofit");
+            Changed(UpdateText(renderType: TextRenderType.Curve), t => t.RenderType == TextRenderType.Curve, "renderType");
             Changed(UpdateText(size: new Vector2(3, 4)), t => t.Size == new Vector2(3, 4), "size");
             var chain = new HoverNode(new RecordingMessages().Errors).Update(null, null);
             Changed(UpdateText(interaction: chain), t => ReferenceEquals(t.Interaction, chain), "interaction");
@@ -117,8 +118,8 @@ namespace VL.Qt.Tests.Nodes.Images
             UpdateText();
             _text.Core.Feedback[0].MeasuredSize = new Vector2(0.5f, 0.15f);
             _text.Update(DefaultSize, default, RectangleAnchor.Center, "Text", "", 0.12f, 400, false, Color4.White,
-                TextHorizontalAlignment.Left, VerticalAlignment.Top, TextWrap.NoWrap, TextElide.None, 1, 0, TextAutofit.Fixed, 1,
-                false, false, null, null, true, out var measured, out _);
+                TextHorizontalAlignment.Left, VerticalAlignment.Top, TextWrap.NoWrap, TextElide.None, 1, 0, TextAutofit.Fixed,
+                TextRenderType.DistanceField, 1, false, false, null, null, true, out var measured, out _);
             Assert.That(measured, Is.EqualTo(new Vector2(0.5f, 0.15f)));
         }
 

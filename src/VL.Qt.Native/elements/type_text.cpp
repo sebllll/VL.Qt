@@ -135,7 +135,7 @@ bool setTextEnum(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v
 }
 
 // The wire value of VLQT_PROPERTY_RENDER_TYPE (0 distance field, 1 curve, 2 native) as Qt's render type, which orders
-// them differently. The one mapping, shared with the rich-text element.
+// them differently. Kept in one place so the rich-text element can move it to a shared header.
 bool renderTypeFromWire(const Value& v, QQuickText::RenderType& out, std::string& err)
 {
     switch (v.i) {

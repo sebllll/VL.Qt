@@ -574,6 +574,10 @@ VL.Qt | VL.Qt.Elements.TextHorizontalAlignment | member Justify = 8
 VL.Qt | VL.Qt.Elements.TextHorizontalAlignment | member Left = 1
 VL.Qt | VL.Qt.Elements.TextHorizontalAlignment | member Right = 2
 VL.Qt | VL.Qt.Elements.TextHorizontalAlignment | type enum
+VL.Qt | VL.Qt.Elements.TextRenderType | member Curve = 1
+VL.Qt | VL.Qt.Elements.TextRenderType | member DistanceField = 0
+VL.Qt | VL.Qt.Elements.TextRenderType | member Native = 2
+VL.Qt | VL.Qt.Elements.TextRenderType | type enum
 VL.Qt | VL.Qt.Elements.TextWrap | member NoWrap = 0
 VL.Qt | VL.Qt.Elements.TextWrap | member WordWrap = 1
 VL.Qt | VL.Qt.Elements.TextWrap | member Wrap = 4
@@ -2030,7 +2034,7 @@ VL.Qt | VL.Qt.Nodes.TextNode | ctor | pin Node Context | in VL.Core.NodeContext 
 VL.Qt | VL.Qt.Nodes.TextNode | implements System.IDisposable
 VL.Qt | VL.Qt.Nodes.TextNode | method Dispose | void
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | VL.Qt.Elements.IElement
-VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Render Type, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Autofit | in VL.Qt.Elements.TextAutofit = Fixed | Pin(Visibility = PinVisibility.Optional) | (autofit)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
@@ -2049,6 +2053,7 @@ VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Line Height | in float = 1 | 
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Render Type | in VL.Qt.Elements.TextRenderType = DistanceField | Pin(Visibility = PinVisibility.Optional) | (renderType)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 1 | (size)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Text | in string = "Text" | (text)
