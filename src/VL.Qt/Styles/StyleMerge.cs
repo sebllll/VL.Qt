@@ -18,7 +18,7 @@
                 return under;
 
             var frame = Merge(under.Frame, over.Frame);
-            var text = Merge(under.Text, over.Text);
+            var text = TextStates.Merge(under.Text, over.Text);
             var indicator = Merge(under.Indicator, over.Indicator);
             var track = Merge(under.Track, over.Track);
 
@@ -31,8 +31,6 @@
 
 
         public static FrameStyle? Merge(FrameStyle? under, FrameStyle? over) => FrameStyle.Merge(under, over);
-
-        public static TextStylePart? Merge(TextStylePart? under, TextStylePart? over) => TextStylePart.Merge(under, over);
 
         public static IndicatorStyle? Merge(IndicatorStyle? under, IndicatorStyle? over) => IndicatorStyle.Merge(under, over);
 

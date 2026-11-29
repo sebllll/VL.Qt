@@ -168,23 +168,19 @@ namespace VL.Qt.Tests.Wire
             var w = new CommandWriter();
             w.BeginStyle(9, 0);
             w.StyleF32(Protocol.StyleField.FrameRadius, Protocol.StyleState.Normal, 2f);
-            w.StyleI32(Protocol.StyleField.TextFontWeight, Protocol.StyleState.Disabled, 700);
-            w.StyleString(Protocol.StyleField.TextFontFamily, Protocol.StyleState.Normal, "Aä"); // 3 bytes -> 4 + 4 + 3 padded to 12
-            w.StyleString(Protocol.StyleField.TextFontFamily, Protocol.StyleState.Checked, "");
-            w.StyleColor(Protocol.StyleField.TextColor, Protocol.StyleState.Pressed, 1f, 0f, 0f, 0.5f);
+            w.StyleF32(Protocol.StyleField.IndicatorSize, Protocol.StyleState.Disabled, 7f);
+            w.StyleColor(Protocol.StyleField.TrackColor, Protocol.StyleState.Pressed, 1f, 0f, 0f, 0.5f);
             w.EndStyle();
             w.Create(1, Protocol.ElementType.Button); // the next command starts right after the style
 
             var expectedEntries =
                 Entry(Protocol.StyleField.FrameRadius, 0, Protocol.ValueType.F32, F32(2f))
-                + Entry(Protocol.StyleField.TextFontWeight, 3, Protocol.ValueType.I32, "BC020000")
-                + Entry(Protocol.StyleField.TextFontFamily, 0, Protocol.ValueType.String, U32(3) + "41C3A4" + "00")
-                + Entry(Protocol.StyleField.TextFontFamily, 4, Protocol.ValueType.String, U32(0))
-                + Entry(Protocol.StyleField.TextColor, 2, Protocol.ValueType.Color, F32(1f) + F32(0f) + F32(0f) + F32(0.5f));
+                + Entry(Protocol.StyleField.IndicatorSize, 3, Protocol.ValueType.F32, F32(7f))
+                + Entry(Protocol.StyleField.TrackColor, 2, Protocol.ValueType.Color, F32(1f) + F32(0f) + F32(0f) + F32(0.5f));
             int payload = 8 + expectedEntries.Length / 2;
             Assert.That(payload % 4, Is.EqualTo(0));
             Assert.That(Hex(w.Written.ToArray()), Is.EqualTo(
-                Hdr(Protocol.Op.SetStyle, payload) + U32(9) + U16(5) + U16(0) + expectedEntries
+                Hdr(Protocol.Op.SetStyle, payload) + U32(9) + U16(3) + U16(0) + expectedEntries
                 + Hdr(Protocol.Op.Create, 6) + U32(1) + U16(Protocol.ElementType.Button) + "0000"));
             Assert.That(w.Count, Is.EqualTo(2));
         }

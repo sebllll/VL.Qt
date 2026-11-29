@@ -25,7 +25,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="VE6OkQFa6gWC44Hk1Yp6qd" Bounds="85,85,520,94" ShowValueBox="true" isIOBox="true" Value="Style [Qt.Style] at the Style pin of a widget&#xD;&#xA;- Style nodes are chained, each adds to the style before it&#xD;&#xA;- SetColors (Frame, Text), SetFrame (Radius), SetText (Font Size)&#xD;&#xA;- SetColors States: Normal, Hovered or Pressed&#xD;&#xA;- SetRadius (Qt.Style.Frame): one field only, quick override">
+          <Pad Id="VE6OkQFa6gWC44Hk1Yp6qd" Bounds="85,85,520,94" ShowValueBox="true" isIOBox="true" Value="Style [Qt.Style] at the Style pin of a widget&#xD;&#xA;- Style nodes are chained, each adds to the style before it&#xD;&#xA;- SetColors (Frame, Text), SetFrame (Radius), SetText (TextStyle, here Font Size)&#xD;&#xA;- SetColors States: Normal, Hovered or Pressed&#xD;&#xA;- SetRadius (Qt.Style.Frame): one field only, quick override">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="AzNM4cPFxzUduJfHkHYlYs" Bounds="85,934,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Pins without a value stay unset and inherit.&#xD;&#xA;- The Style pin of a Group is inherited by the widgets inside it, see HowTo Style Widgets with a Group.&#xD;&#xA;- Hover and press need the Interaction pin of the Button unconnected (the default).">
+          <Pad Id="AzNM4cPFxzUduJfHkHYlYs" Bounds="85,959,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Pins without a value stay unset and inherit.&#xD;&#xA;- The Style pin of a Group is inherited by the widgets inside it, see HowTo Style Widgets with a Group.&#xD;&#xA;- Hover and press need the Interaction pin of the Button unconnected (the default).">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -43,12 +43,12 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="y2IRD7FsuM1G3Vg7xzHxxl" Comment="Position" Bounds="102,529,35,28" ShowValueBox="true" isIOBox="true" Value="0.55, 0.2">
+          <Pad Id="y2IRD7FsuM1G3Vg7xzHxxl" Comment="Position" Bounds="102,584,35,28" ShowValueBox="true" isIOBox="true" Value="0.55, 0.2">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Vector2" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="100,665,125,19" Id="JjFVw0ALWARc1i1P3BWOGA">
+          <Node Bounds="100,720,125,19" Id="JjFVw0ALWARc1i1P3BWOGA">
             <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
@@ -197,7 +197,7 @@
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="220,585,85,19" Id="V2mHdYtXYjG3vZr1AxkPVx">
+          <Node Bounds="220,660,85,19" Id="V2mHdYtXYjG3vZr1AxkPVx">
             <p:NodeReference LastCategoryFullName="Qt.Style.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -209,18 +209,38 @@
             </p:NodeReference>
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="Bo0hrBY77x65r856pHWtAh" Name="Input" Kind="InputPin" />
-            <Pin Id="AIF9OFsar3RNu7VUitbujF" Name="Font Family" Kind="InputPin" IsHidden="true" />
-            <Pin Id="W7ivwCz5EXjYuf441UY15K" Name="Font Size" Kind="InputPin" />
-            <Pin Id="zEZeVSI0cPD1y2skv0cxlO" Name="Font Weight" Kind="InputPin" IsHidden="true" />
+            <Pin Id="RNxetdDeBbLLitLlxyXWAa" Name="Style" Kind="InputPin" />
             <Pin Id="sgbeMCbAxQqk83YTutqPLb" Name="States" Kind="InputPin" IsHidden="true" />
             <Pin Id="WQzCuJPcRKbt4GxH7PTPSn" Name="Output" Kind="OutputPin" />
           </Node>
-          <Pad Id="mjfVh2u7VeSOGrEUc5bra2" Comment="Font Size" Bounds="242,555,35,15" ShowValueBox="true" isIOBox="true" Value="28">
+          <Node Bounds="240,600,45,19" Id="tjPWx1cYq5NJefuNBg1UkG">
+            <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="TextStyle" />
+            </p:NodeReference>
+            <Pin Id="YBbUXtu07sJkikx6beDZq6" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="goAivhCSd9xYFJbb7I1TXB" Name="Output" Kind="OutputPin" />
+            <Pin Id="8XKbs1QRKQgcXFpDCehnTb" Name="Font Family" Kind="InputPin" IsHidden="true" />
+            <Pin Id="SDqu14CIJdnMyUl2kpn5P2" Name="Font Size" Kind="InputPin" />
+            <Pin Id="hvWZQvIqIPvUOT9ttZLYb6" Name="Weight" Kind="InputPin" IsHidden="true" />
+            <Pin Id="gP7J3EGXxDGwbYGjef2RJo" Name="Italic" Kind="InputPin" IsHidden="true" />
+            <Pin Id="HSjqIrynrIklW5d0bEeM3e" Name="Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="JNAf2zOb8a7vWHB2UtyDtc" Name="Line Height" Kind="InputPin" IsHidden="true" />
+            <Pin Id="R3xnfZaN15Nd4D0PDPzddo" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
+            <Pin Id="9uJpE60yfnF3ttRODwfDr7" Name="Underline" Kind="InputPin" IsHidden="true" />
+            <Pin Id="NlGJbVJxSN0WoFWGuvr4XO" Name="Strikeout" Kind="InputPin" IsHidden="true" />
+            <Pin Id="2o36GG0hmfCFl9KeBH8yDj" Name="Variable Axes" Kind="InputPin" IsHidden="true" />
+            <Pin Id="LbOAEnRPBQAl8M1dsVigzj" Name="Features" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Pad Id="mjfVh2u7VeSOGrEUc5bra2" Comment="Font Size" Bounds="242,570,35,15" ShowValueBox="true" isIOBox="true" Value="28">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="G4Pr8EgkxwCUQf9uclhVbA" Bounds="102,307,240,34" ShowValueBox="true" isIOBox="true" Value="SetColors sets frame and text color, SetFrame the corner radius, SetText the font size.">
+          <Pad Id="G4Pr8EgkxwCUQf9uclhVbA" Bounds="102,307,240,49" ShowValueBox="true" isIOBox="true" Value="SetColors sets frame and text color, SetFrame the corner radius, SetText sets a TextStyle (here only the font size) on a widget.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -337,7 +357,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="100,765,1415,19" Id="0XQKTH5hgAPTGM94QI4TlN">
+          <Node Bounds="100,790,1415,19" Id="0XQKTH5hgAPTGM94QI4TlN">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -363,7 +383,7 @@
             <Pin Id="PsOMK5YgVQJnmUJ2tMUBDe" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="pw4L7VDRb7OapQqeVBqmZL" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,885,85,19" Id="wUX0eyREmfTHJjinlnr2nt">
+          <Node Bounds="100,910,85,19" Id="wUX0eyREmfTHJjinlnr2nt">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Renderer" />
@@ -388,17 +408,17 @@
             <Pin Id="B96NfK6dhWkOH8mLNROEIz" Name="Error" Kind="OutputPin" />
             <Pin Id="OVM3t57DYjuOGPgUIwakUr" Name="Window" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="sjLdvruX9BG7f2sBkq1AQS" Comment="Clear Color" Bounds="142,816,136,15" ShowValueBox="true" isIOBox="true" Value="0.5, 0.5, 0.5, 1">
+          <Pad Id="sjLdvruX9BG7f2sBkq1AQS" Comment="Clear Color" Bounds="142,841,136,15" ShowValueBox="true" isIOBox="true" Value="0.5, 0.5, 0.5, 1">
             <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="RGBA" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="AJJMSMWagMtHjvBBZP3a8v" Comment="Title" Bounds="182,846,240,19" ShowValueBox="true" isIOBox="true" Value="HowTo Style a Widget">
+          <Pad Id="AJJMSMWagMtHjvBBZP3a8v" Comment="Title" Bounds="182,871,240,19" ShowValueBox="true" isIOBox="true" Value="HowTo Style a Widget">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="100,615,65,19" Id="Uc3ONjkyxoPXoh8JiXuO8V">
+          <Node Bounds="100,670,65,19" Id="Uc3ONjkyxoPXoh8JiXuO8V">
             <p:NodeReference LastCategoryFullName="2D.Transform" LastDependency="CoreLibBasics.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="OperationCallFlag" Name="TransformSRT" />
@@ -446,7 +466,8 @@
         <Link Id="I7e7qRAjUUCRIgKg5eRm7d" Ids="3VCMNkWaQqBjS69SMTjdxN,qKgsgV904dy6EpnK4tFMLf" />
         <Link Id="vY1a3qqJ7f1WtpFFZ7WH7q" Ids="qgDSwoywPvOWBDcNtrZnL7,VRX517E9E8Wn8qTdK9XI9u" />
         <Link Id="ct2WgdartqSeGFDe5y4zIP" Ids="Yq0ibPwqeVrZ23NuBvv13y,Bo0hrBY77x65r856pHWtAh" />
-        <Link Id="NtTW9ojN93xZWkdaMeL2TL" Ids="mjfVh2u7VeSOGrEUc5bra2,W7ivwCz5EXjYuf441UY15K" />
+        <Link Id="7qRlcfLDE0i1H0oJhD3t0x" Ids="goAivhCSd9xYFJbb7I1TXB,RNxetdDeBbLLitLlxyXWAa" />
+        <Link Id="NtTW9ojN93xZWkdaMeL2TL" Ids="mjfVh2u7VeSOGrEUc5bra2,SDqu14CIJdnMyUl2kpn5P2" />
         <Link Id="4yUSLuRi0odTOALh01WeiS" Ids="WQzCuJPcRKbt4GxH7PTPSn,swtr6WeVu9vtohsgHQz90E" />
         <Link Id="saAYtfc0K92Xq4uyKBDOr3" Ids="p0fQ1WeHMb96dFRBxQM6rt,IgJE6aLO3IPgj3yck3AaKY" />
         <Link Id="gr7wxgXeHKnWHAdkKNXQUF" Ids="plC3ew2StfVT3QEYkPDqEW,Mt68qgUYFEH2PMOZ1sBCtd" />

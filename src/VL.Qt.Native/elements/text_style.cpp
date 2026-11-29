@@ -1,5 +1,8 @@
 #include "elements/text_style.h"
+#include "app/fonts.h"
 #include "wire.h"
+
+#include <QtGui/QGuiApplication>
 
 #include <algorithm>
 
@@ -133,6 +136,56 @@ void store(TextStyleSlot& s, const Entry& e)
 }
 
 } // namespace
+
+void applyTextStyleToFont(const TextStyleSlot& s, QFont& font)
+{
+    if (s.fontFamily) {
+        // Empty = default family, as for the Font Family pin of Text.
+        font.setFamily(s.fontFamily->isEmpty() ? QGuiApplication::font().family() : *s.fontFamily);
+        warnMissingFontFamily(*s.fontFamily);
+    }
+    if (s.fontSize) {
+        const float v = *s.fontSize;
+        font.setPixelSize(qMax(1, qRound(!(v > 0) ? 1.0f : std::min(v, 1e6f))));
+    }
+    if (s.weight)
+        font.setWeight(QFont::Weight(std::clamp(*s.weight, 1, 1000)));
+    if (s.italic)
+        font.setItalic(*s.italic);
+    if (s.letterSpacing)
+        font.setLetterSpacing(QFont::AbsoluteSpacing, *s.letterSpacing);
+    if (s.underline)
+        font.setUnderline(*s.underline);
+    if (s.strikeout)
+        font.setStrikeOut(*s.strikeout);
+    // An unset list keeps the axes and features of font; a set one is applied in wire order (a later duplicate wins).
+    if (s.axes)
+        for (const auto& [tag, value] : *s.axes)
+            if (const auto t = QFont::Tag::fromValue(tag))
+                font.setVariableAxis(*t, value);
+    if (s.features)
+        for (const auto& [tag, value] : *s.features)
+            if (const auto t = QFont::Tag::fromValue(tag))
+                font.setFeature(*t, value);
+}
+
+QString describeFont(const QFont& f)
+{
+    auto tags = [](QList<QFont::Tag> list, auto value) {
+        std::sort(list.begin(), list.end(), [](QFont::Tag a, QFont::Tag b) { return a.value() < b.value(); });
+        QStringList parts;
+        for (const QFont::Tag& t : list)
+            parts << QString::fromLatin1(t.toString()) + QLatin1Char(':') + QString::number(value(t));
+        return parts.join(QLatin1Char(','));
+    };
+    QString out;
+    out += QStringLiteral("family=%1\npixelSize=%2\nweight=%3\nitalic=%4\nunderline=%5\nstrikeout=%6\nletterSpacing=%7\n")
+               .arg(f.family()).arg(f.pixelSize()).arg(int(f.weight())).arg(f.italic()).arg(f.underline()).arg(f.strikeOut())
+               .arg(f.letterSpacing());
+    out += QStringLiteral("axes=") + tags(f.variableAxisTags(), [&](QFont::Tag t) { return f.variableAxisValue(t); }) + QLatin1Char('\n');
+    out += QStringLiteral("features=") + tags(f.featureTags(), [&](QFont::Tag t) { return f.featureValue(t); }) + QLatin1Char('\n');
+    return out;
+}
 
 int decodeTextStyles(WireReader& r, int count, quint16 flags, TextStyleTable& table, std::string& err)
 {

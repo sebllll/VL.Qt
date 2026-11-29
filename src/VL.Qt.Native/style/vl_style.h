@@ -1,22 +1,27 @@
 /* style/vl_style.h - attached object VlStyle: the resolved style of one Controls element as a table field x state,
- * written by SET_STYLE (scene/commands.cpp) and read by the VL.Qt base style (style/VLQt/*.qml, embedded module "VLQt").
+ * written by SET_STYLE (scene/commands.cpp), plus one text style per state written by SET_TEXT_STYLES (slot = state, built
+ * into a QFont and a color with elements/text_style.cpp); read by the VL.Qt base style (style/VLQt/*.qml, module "VLQt").
  *
  * QML API (see docs/styles.md):
  *   VlStyle.state                 int, writable, default STYLE_STATE_NORMAL; the style binds it to stateOf(...)
  *   VlStyle.stateOf(enabled, pressed, hovered, checked)  rank Disabled > Pressed > Hovered > Checked > Normal
  *   VlStyle.frame.{color, borderColor, radius, borderWidth, paddingX, paddingY, minWidth, minHeight}
- *   VlStyle.text.{color, font}    font: QFont from FontFamily ("" = Qt default), FontSize (px), FontWeight
+ *   VlStyle.text.{color, font}    font: QFont of the text style of the state (family, pixel size, weight, italic, letter
+ *                                 spacing, underline, strikeout, axes, features); unset fields keep the QFont defaults
+ *   VlStyle.textColor(state)      the text color of one state (SpinBox arrows)
  *   VlStyle.indicator.{color, borderColor, size, radius, borderWidth}
  *   VlStyle.track.{color, fillColor, thickness, radius}
  *   VlStyle.value(VlStyle.<Field>, state)   one value for a part with a state of its own (SpinBox arrows), see
  *                                 revision; Field = the protocol's style field ids as a Q_ENUM (VlStyle.IndicatorRadius)
  *   VlStyle.revision              int, counts table changes (NOTIFY), for bindings on value()
- * The groups hold the values for the current state. Unset (field, state) -> (field, NORMAL) -> 0 / transparent / "".
+ * The groups hold the values for the current state. Unset (field, state) -> (field, NORMAL) -> 0 / transparent. The text
+ * styles have no fallback here: the sender (C# StyleWriter.WriteText) puts the complete style of each state into its slot.
  * Signals only on a real change; nothing is allocated per frame (cells are compared before they are written).
  * Attached per object, never inherited by children (C# resolves the inheritance). */
 #pragma once
 
 #include "protocol.h"
+#include "elements/text_style.h"
 
 #include <QtCore/QObject>
 #include <QtCore/QString>
@@ -134,7 +139,6 @@ public:
     enum Field : quint16 {
         FrameColor = VLQT_STYLE_FIELD_FRAME_COLOR,
         BorderColor = VLQT_STYLE_FIELD_BORDER_COLOR,
-        TextColor = VLQT_STYLE_FIELD_TEXT_COLOR,
         IndicatorColor = VLQT_STYLE_FIELD_INDICATOR_COLOR,
         TrackColor = VLQT_STYLE_FIELD_TRACK_COLOR,
         TrackFillColor = VLQT_STYLE_FIELD_TRACK_FILL_COLOR,
@@ -144,9 +148,6 @@ public:
         FramePaddingY = VLQT_STYLE_FIELD_FRAME_PADDING_Y,
         FrameMinWidth = VLQT_STYLE_FIELD_FRAME_MIN_WIDTH,
         FrameMinHeight = VLQT_STYLE_FIELD_FRAME_MIN_HEIGHT,
-        FontFamily = VLQT_STYLE_FIELD_TEXT_FONT_FAMILY,
-        FontSize = VLQT_STYLE_FIELD_TEXT_FONT_SIZE,
-        FontWeight = VLQT_STYLE_FIELD_TEXT_FONT_WEIGHT,
         IndicatorSize = VLQT_STYLE_FIELD_INDICATOR_SIZE,
         IndicatorRadius = VLQT_STYLE_FIELD_INDICATOR_RADIUS,
         IndicatorBorderWidth = VLQT_STYLE_FIELD_INDICATOR_BORDER_WIDTH,
@@ -157,9 +158,8 @@ public:
 
     /* Row of the table: one per field, in the order of s_fieldOfSlot (vl_style.cpp), colors first. */
     enum class Slot {
-        FrameColor, BorderColor, TextColor, IndicatorColor, TrackColor, TrackFillColor,
+        FrameColor, BorderColor, IndicatorColor, TrackColor, TrackFillColor,
         FrameRadius, FrameBorderWidth, FramePaddingX, FramePaddingY, FrameMinWidth, FrameMinHeight,
-        FontFamily, FontSize, FontWeight,
         IndicatorSize, IndicatorRadius, IndicatorBorderWidth,
         TrackThickness, TrackRadius,
         Count
@@ -174,11 +174,14 @@ public:
     static quint16 valueTypeOf(Slot slot);
 
     /* SET_STYLE (scene/commands.cpp): clear() and setCell() edit the table, commit() refreshes the groups and signals.
-     * v must have the slot's value type (checked by the caller). A new font family is reported once if the system
-     * does not have it. */
+     * v must have the slot's value type (checked by the caller). */
     void clear();
     void setCell(Slot slot, int state, const Value& v);
     void commit();
+
+    /* SET_TEXT_STYLES (scene/commands.cpp): rebuilds the font and color of the states in table.changed from their slots
+     * (slots past the last state are ignored), then refreshes the text group. */
+    void setTextStyles(const TextStyleTable& table);
 
     int state() const { return m_state; }
     void setState(int state);
@@ -190,11 +193,15 @@ public:
 
     Q_INVOKABLE int stateOf(bool enabled, bool pressed, bool hovered, bool checked) const;
     Q_INVOKABLE QVariant value(Field field, int state) const;
+    Q_INVOKABLE QColor textColor(int state) const;
 
     /* Resolved values of the current state (read by the groups). */
     QColor color(Slot slot) const { return m_colors[size_t(slot)]; }
     qreal number(Slot slot) const { return m_numbers[size_t(slot)]; }
     const QFont& font() const { return m_font; }
+    QColor currentTextColor() const { return m_textColor; }
+    /* The font of one state (test hook vlqt_test_widget_font). */
+    const QFont& fontOf(int state) const;
 
 signals:
     void stateChanged();
@@ -204,14 +211,11 @@ private:
     struct Cell {
         bool set = false;
         float f[4] = {};  // color (rgba) or f32 (f[0])
-        qint32 i = 0;     // i32
-        QString s;        // string
     };
     const Cell* resolve(Slot slot, int state) const;
     QColor colorAt(Slot slot, int state) const;
     float numberAt(Slot slot, int state) const;
-    QFont fontAt(int state) const;
-    void refresh(); // current-state values from the table, signals per changed group
+    void refresh(); // current-state values from the table and the text styles, signals per changed group
 
     std::array<std::array<Cell, stateCount>, size_t(Slot::Count)> m_cells;
     int m_state = 0;
@@ -219,7 +223,10 @@ private:
     bool m_dirty = false;
     std::array<QColor, size_t(Slot::Count)> m_colors{};
     std::array<qreal, size_t(Slot::Count)> m_numbers{};
+    std::array<QFont, stateCount> m_fonts{};      // per state, from SET_TEXT_STYLES
+    std::array<QColor, stateCount> m_textColors{}; // per state, transparent = unset
     QFont m_font;
+    QColor m_textColor{Qt::transparent};
     VlStyleFrame m_frame;
     VlStyleText m_text;
     VlStyleIndicator m_indicator;

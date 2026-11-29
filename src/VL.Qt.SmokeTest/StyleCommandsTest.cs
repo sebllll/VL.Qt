@@ -15,7 +15,7 @@ using VL.Qt.Wire;
 [TestFixture, NonParallelizable]
 public static class StyleCommandsTest
 {
-    /// <summary>SET_STYLE: bad field, bad state, truncated entry, padded end.</summary>
+    /// <summary>SET_STYLE: bad field, bad state, truncated entry.</summary>
     [Test, Category("style-commands")]
     public static void StyleCommands() => Scenario.Run(Run);
 
@@ -132,27 +132,6 @@ public static class StyleCommandsTest
             int len = PayloadLen(b) - 4;
             SetPayloadLen(b, len);
             return b.AsSpan(0, Protocol.HeaderSize + len).ToArray();
-        });
-
-        // padded end: the last entry is a string of 3 bytes (4 + 4 + 3 = 11 bytes, padded to 12). Both payloadLen forms are
-        // accepted: with the padding (as the CommandWriter writes it) and without (as every other command does).
-        void Accepted(string name, Func<byte[], byte[]>? patch)
-        {
-            var got = Send(c => c.StyleString(Protocol.StyleField.TextFontFamily, Protocol.StyleState.Normal, "Abc"), patch);
-            s.Check(got == 0, $"{name} -> 0 ({got}: {(got != 0 ? Native.LastError() : "")})");
-            var c = Frame(name.Replace(' ', '_').Replace(',', '_'));
-            s.Check(Near(c, 0xFF0000), $"{name}: the entries were written, the frame is red ({c})");
-            BaseStyleAgain("back to the base style with CLEAR");
-        }
-        Accepted("padded end, payloadLen with padding", b =>
-        {
-            s.Check(PayloadLen(b) % 4 == 0, $"the CommandWriter pads the payload ({PayloadLen(b)})");
-            return b;
-        });
-        Accepted("padded end, payloadLen without padding", b =>
-        {
-            SetPayloadLen(b, PayloadLen(b) - 1);
-            return b;
         });
 
         cmd.Clear();

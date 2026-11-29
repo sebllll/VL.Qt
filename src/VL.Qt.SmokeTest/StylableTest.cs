@@ -48,7 +48,7 @@ public static class StylableTest
     private static Style GroupStyle(uint frame, uint border, uint text, float radius) => new()
     {
         Frame = new FrameStyle { Color = All(Rgb(frame)), BorderColor = All(Rgb(border)), Radius = All(radius), BorderWidth = All(6f) },
-        Text = new TextStylePart { Color = All(Rgb(text)), FontWeight = All(700), FontSize = All(24f) },
+        Text = All(new TextStyle { Color = Rgb(text), Weight = 700, FontSize = 24f }),
     };
 
     // Behaves like a patched widget: mutable, the reference stays; Build caches its element and rebuilds on a style or field change.
@@ -74,14 +74,14 @@ public static class StylableTest
             _lastWidth = Width;
             Rebuilds++;
             var frame = style.Frame;
-            var text = style.Text;
+            var text = TextStates.Resolve(style.Text, StyleState.Normal);
             var fill = frame is null ? Color4.White : frame.Color.Get(StyleState.Normal, Color4.White);
             var border = frame is null ? Color4.Black : frame.BorderColor.Get(StyleState.Normal, Color4.Black);
             var radius = frame is null ? 0f : frame.Radius.Get(StyleState.Normal, 0f);
             var borderWidth = frame is null ? 0f : frame.BorderWidth.Get(StyleState.Normal, 0f);
-            var textColor = text is null ? Color4.Black : text.Color.Get(StyleState.Normal, Color4.Black);
-            var weight = text is null ? 400 : text.FontWeight.Get(StyleState.Normal, 400);
-            var size = text is null ? 12f : text.FontSize.Get(StyleState.Normal, 12f);
+            var textColor = text.Color.HasValue ? text.Color.Value : Color4.Black;
+            var weight = text.Weight.HasValue ? text.Weight.Value : 400;
+            var size = text.FontSize.HasValue ? text.FontSize.Value : 12f;
             _element = new Group
             {
                 Size = new Vector2(Width, 0.5f), Anchor = RectangleAnchor.TopLeft, Transform = Matrix.Translation(0.2f, 0.2f, 0),

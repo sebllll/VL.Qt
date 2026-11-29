@@ -141,10 +141,11 @@ SpinBox (`i32`), CheckBox and Switch (`bool`), Slider (`f32`) and TextField (`st
 The resolved style of a widget, on Controls types (10..15) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
 
 - Without `STYLE_SET_CLEAR` the entries are laid over the table (diff); with it the table is emptied first (full send).
-- An unset (field, state) falls back to (field, `NORMAL`), then to 0, transparent or `""` (the Qt default font family). The base style values live only in C#.
+- An unset (field, state) falls back to (field, `NORMAL`), then to 0 or transparent. The base style values live only in C#.
+- The values are color or f32. The text of a widget is not a `SET_STYLE` field: it goes as `SET_TEXT_STYLES`, one slot per state ([Text styles](#text-styles)).
 - An unknown field or state is `-6`, a value type other than the field's is `-7`.
 - When several states apply, the base style picks one by rank: `DISABLED` > `PRESSED` > `HOVERED` > `CHECKED` > `NORMAL`.
-- Fields are grouped by part: colors 1.., Frame 32.., Text 64.., Indicator 96.., Track 128... Lengths are logical pixels. Frame is the background of the control (Button face, TextField and SpinBox box, the padding area of CheckBox, Switch and Slider); Indicator is the Slider handle, CheckBox check mark, Switch knob and SpinBox buttons; Track is the Slider groove, Switch track and CheckBox box, and `TRACK_FILL` the filled part (Slider value, Switch on) and the TextField selection.
+- Fields are grouped by part: colors 1.., Frame 32.., Indicator 96.., Track 128... (3 and 64..66 are retired: the old text fields). Lengths are logical pixels. Frame is the background of the control (Button face, TextField and SpinBox box, the padding area of CheckBox, Switch and Slider); Indicator is the Slider handle, CheckBox check mark, Switch knob and SpinBox buttons; Track is the Slider groove, Switch track and CheckBox box, and `TRACK_FILL` the filled part (Slider value, Switch on) and the TextField selection.
 
 ## ShaderEffect
 
@@ -241,15 +242,16 @@ A mask applies to the neighbouring merged effects of one `MULTI` link. The mask 
 
 ## Text styles
 
-`SET_TEXT_STYLES` (op 19) sends the style table of a text element (`Text`): `u32 id`, `u16 count`, `u16 flags`, then `count` entries. It is a field list like `SET_STYLE`: only set fields are sent, so "unset = inherited" costs nothing. The layout and the field enum (`vlqt_text_style_field`) are in `protocol.h`; C# writes it with `TextStyleWriter`.
+`SET_TEXT_STYLES` (op 19) sends the style table of an element (`Text` or a widget): `u32 id`, `u16 count`, `u16 flags`, then `count` entries. It is a field list like `SET_STYLE`: only set fields are sent, so "unset = inherited" costs nothing. The layout and the field enum (`vlqt_text_style_field`) are in `protocol.h`; C# writes it with `TextStyleWriter`.
 
-- An entry is `u16 slot`, `u16 field`, `u8 valueType`, 3 bytes 0, then the value. A slot is created by its first entry. Slot 0 is the `Style` pin of `Text`; higher slots are for later users (roles, spans).
+- An entry is `u16 slot`, `u16 field`, `u8 valueType`, 3 bytes 0, then the value. A slot is created by its first entry. The slot meaning depends on the element: on `Text`, slot 0 is the `Style` pin and higher slots are for later users (roles, spans); on a widget, the slot is the style state (`NORMAL` 0 .. `CHECKED` 4).
 - `valueType` is the one type of the field. `UNSET` (no value follows) makes the field unset again, so the value below it (the pin of the element) shows. A field not named keeps its value.
 - `VARIABLE_AXES` is `TAG_F32_LIST` (`u32 count`, count × (`u32 tag`, `f32 value`)), `FEATURES` is `TAG_U32_LIST` (tag, `u32 value`). Tags are packed big-endian (`'w'<<24 | 'g'<<16 | 'h'<<8 | 't'`), a later duplicate wins, an empty list is a set value ("none"), unlike `UNSET`.
 - Flag `CLEAR` empties every slot first (full send, for example after the element is rebuilt); the slots in use must then be written in full.
-- The apply lays the set fields of slot 0 over the properties of the element (cascade: properties < `Style`). Lengths are logical pixels; C# converts them from units with the mapping of the scene.
-- Only `Text` elements (`VLQT_ELEMENT_TYPE_TEXT`) accept it; on another element type the command is rejected.
-- C# sends a field-level diff against what QtNative holds: a changed axis value sends the one field `VARIABLE_AXES`; with nothing changed no command is written.
+- `Text`: the apply lays the set fields of slot 0 over the properties of the element (cascade: properties < `Style`). Lengths are logical pixels; C# converts them from units with the mapping of the scene.
+- Widget: `VlStyle` builds one `QFont` and text color per state from its slot (the same code as `Text`, `elements/text_style.cpp`); the base style binds `VlStyle.text.font` and `VlStyle.text.color` of the current state. Each slot is the complete text style of its state: C# lays the fields of `Normal` under the other states before sending (`StyleWriter.WriteText`, `TextStates.Resolve`), QtNative does no fallback between slots. An unset field keeps the Qt default. Font size and letter spacing are DIP, with no unit conversion (as the rest of the widget style).
+- Only `Text` and the widgets (Controls types) accept it; on another element type the command is rejected (`-6`).
+- C# sends a field-level diff against what QtNative holds: a changed axis value sends the one field `VARIABLE_AXES` (on a widget once per state whose resolved value changed); with nothing changed no command is written. The writer takes the element id and the slot only, so any element type can use it.
 
 ## Resources
 

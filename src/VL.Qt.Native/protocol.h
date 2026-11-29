@@ -24,7 +24,8 @@
  *   SET_CLEAR   u32 clear
  *   SET_SPACE   u32 space (vlqt_space)
  *   SET_STYLE   u32 id, u16 count, u16 flags (vlqt_style_set), then count entries, each 4-byte aligned:
- *               u16 field (vlqt_style_field), u8 state (vlqt_style_state), u8 valueType, value (like SET)
+ *               u16 field (vlqt_style_field), u8 state (vlqt_style_state), u8 valueType, value (like SET; color or f32).
+ *               The text of a widget is not part of it: it goes as SET_TEXT_STYLES, one slot per state.
  *   SET_UNIFORMS u32 id, u16 count, u16 flags (vlqt_uniform_set), then count entries, each 4-byte aligned:
  *               u16 valueType, u16 nameLen (1..VLQT_UNIFORM_NAME_MAX), name (UTF-8, no terminator), padding to 4,
  *               value (like SET), padding to 4
@@ -37,8 +38,11 @@
  *               (u16 valueType, u16 nameLen, name, padding to 4, value, padding to 4); STRING, LIST, DATE_TIME and FONT are allowed
  *   SET_TEXT_STYLES u32 id, u16 count, u16 flags (vlqt_text_style_set), then count entries, each 4-byte aligned:
  *               u16 slot, u16 field (vlqt_text_style_field), u8 valueType, 3 x u8 0 (VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE bytes),
- *               value, padding to 4. The style table of a text element: slot 0 = Style pin, higher slots for later users
- *               (roles, spans). valueType is the one type of the field (comment at vlqt_text_style_field) or
+ *               value, padding to 4. The style table of an element; the slot meaning depends on the element: TEXT uses
+ *               slot 0 for the Style pin, higher slots for later users (roles, spans); a styled widget (Controls) uses
+ *               slot = vlqt_style_state, each slot the complete text style of that state (the sender lays Normal under the
+ *               other states, QtNative does no fallback between slots) with font size in logical pixels. valueType is the
+ *               one type of the field (comment at vlqt_text_style_field) or
  *               VLQT_TEXT_STYLE_UNSET: the field becomes unset (inherited) and no value follows. A field not named keeps
  *               its value; a slot is created by its first entry. Axes and features are tag lists:
  *               TAG_F32_LIST u32 count, count x (u32 tag, f32 value); TAG_U32_LIST u32 count, count x (u32 tag, u32 value);
@@ -74,7 +78,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 31
+#define VLQT_ABI_VERSION 32
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -335,12 +339,12 @@ enum vlqt_style_state {
     VLQT_STYLE_STATE_CHECKED = 4
 };
 
-/* Style fields (u16 of a SET_STYLE entry), grouped by part: colors 1.., Frame 32.., Text 64.., Indicator 96.., Track 128..
- * The value type per field is fixed (comment). Lengths in logical pixels. What the parts are: docs/contributing/protocol.md. */
+/* Style fields (u16 of a SET_STYLE entry), grouped by part: colors 1.., Frame 32.., Indicator 96.., Track 128..
+ * The value type per field is fixed (comment). Lengths in logical pixels. What the parts are: docs/contributing/protocol.md.
+ * 3 and 64..66 (the old text fields) are retired: the text of a widget goes as SET_TEXT_STYLES. */
 enum vlqt_style_field {
     VLQT_STYLE_FIELD_FRAME_COLOR = 1,        /* color */
     VLQT_STYLE_FIELD_BORDER_COLOR = 2,       /* color, border of Frame and Indicator */
-    VLQT_STYLE_FIELD_TEXT_COLOR = 3,         /* color */
     VLQT_STYLE_FIELD_INDICATOR_COLOR = 4,    /* color */
     VLQT_STYLE_FIELD_TRACK_COLOR = 5,        /* color */
     VLQT_STYLE_FIELD_TRACK_FILL_COLOR = 6,   /* color */
@@ -350,9 +354,6 @@ enum vlqt_style_field {
     VLQT_STYLE_FIELD_FRAME_PADDING_Y = 35,   /* f32, top and bottom */
     VLQT_STYLE_FIELD_FRAME_MIN_WIDTH = 36,   /* f32, lower bound of the implicit width (AUTO_SIZE) */
     VLQT_STYLE_FIELD_FRAME_MIN_HEIGHT = 37,  /* f32, lower bound of the implicit height (AUTO_SIZE) */
-    VLQT_STYLE_FIELD_TEXT_FONT_FAMILY = 64,  /* string, "" = Qt default */
-    VLQT_STYLE_FIELD_TEXT_FONT_SIZE = 65,    /* f32, pixel size */
-    VLQT_STYLE_FIELD_TEXT_FONT_WEIGHT = 66,  /* i32, QFont::Weight 100..900 */
     VLQT_STYLE_FIELD_INDICATOR_SIZE = 96,    /* f32, edge length (Switch knob, CheckBox box, Slider handle) */
     VLQT_STYLE_FIELD_INDICATOR_RADIUS = 97,  /* f32 */
     VLQT_STYLE_FIELD_INDICATOR_BORDER_WIDTH = 98, /* f32 */

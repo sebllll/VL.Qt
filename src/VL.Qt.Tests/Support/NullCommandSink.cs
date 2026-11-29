@@ -31,8 +31,6 @@ namespace VL.Qt.Tests.Support
         public virtual void BeginStyle(uint id, ushort flags) { }
         public virtual void StyleColor(ushort field, byte state, float r, float g, float b, float a) { }
         public virtual void StyleF32(ushort field, byte state, float value) { }
-        public virtual void StyleI32(ushort field, byte state, int value) { }
-        public virtual void StyleString(ushort field, byte state, ReadOnlySpan<char> value) { }
         public virtual void EndStyle() { }
         public virtual void BeginTextStyles(uint id, ushort flags) { }
         public virtual void TextStyleUnset(ushort slot, ushort field) { }

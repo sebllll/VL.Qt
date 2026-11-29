@@ -235,11 +235,6 @@ std::vector<PropDef> textProps()
 
 namespace {
 
-// Pixel size and weight of a set style field: the wire carries the values as sent, the apply clamps them (the pins refuse
-// a bad value instead, they have an error line to show it).
-int stylePixelSize(float v) { return qMax(1, qRound(!(v > 0) ? 1.0f : std::min(v, 1e6f))); }
-int styleWeight(int v) { return std::clamp(v, 1, 1000); }
-
 // The item as the pins plus the set fields of slot 0 say. Idempotent: every field goes through a setter that does nothing
 // when the value is the same, so a field that did not change costs a comparison and nothing reaches the layout.
 void composeText(ElementEntry& n)
@@ -251,32 +246,9 @@ void composeText(ElementEntry& n)
     QColor color = pins.color;
     float lineHeight = pins.lineHeight;
     if (style) {
-        if (style->fontFamily) {
-            // Empty = default family, as for the pin.
-            font.setFamily(style->fontFamily->isEmpty() ? QGuiApplication::font().family() : *style->fontFamily);
-            warnMissingFontFamily(*style->fontFamily);
-        }
-        if (style->fontSize)
-            font.setPixelSize(stylePixelSize(*style->fontSize));
-        if (style->weight)
-            font.setWeight(QFont::Weight(styleWeight(*style->weight)));
-        if (style->italic)
-            font.setItalic(*style->italic);
-        if (style->letterSpacing)
-            font.setLetterSpacing(QFont::AbsoluteSpacing, *style->letterSpacing);
-        if (style->underline)
-            font.setUnderline(*style->underline);
-        if (style->strikeout)
-            font.setStrikeOut(*style->strikeout);
-        // The pin font has no axes or features: an unset list is the QFont default, a set one is applied in wire order.
-        if (style->axes)
-            for (const auto& [tag, value] : *style->axes)
-                if (const auto t = QFont::Tag::fromValue(tag))
-                    font.setVariableAxis(*t, value);
-        if (style->features)
-            for (const auto& [tag, value] : *style->features)
-                if (const auto t = QFont::Tag::fromValue(tag))
-                    font.setFeature(*t, value);
+        // The pin font has no axes or features: an unset list is the QFont default. The size and weight pins refuse a bad
+        // value (they have an error line), the style fields are clamped by the apply.
+        applyTextStyleToFont(*style, font);
         if (style->color)
             color = *style->color;
         if (style->lineHeight)
@@ -306,22 +278,8 @@ void applyTextStylesToText(ElementEntry& n)
 
 QString describeTextFont(ElementEntry& n)
 {
-    const QFont f = text(n)->font();
-    auto tags = [](QList<QFont::Tag> list, auto value) {
-        std::sort(list.begin(), list.end(), [](QFont::Tag a, QFont::Tag b) { return a.value() < b.value(); });
-        QStringList parts;
-        for (const QFont::Tag& t : list)
-            parts << QString::fromLatin1(t.toString()) + QLatin1Char(':') + QString::number(value(t));
-        return parts.join(QLatin1Char(','));
-    };
-    QString out;
-    out += QStringLiteral("family=%1\npixelSize=%2\nweight=%3\nitalic=%4\nunderline=%5\nstrikeout=%6\n")
-               .arg(f.family()).arg(f.pixelSize()).arg(int(f.weight())).arg(f.italic()).arg(f.underline()).arg(f.strikeOut());
-    out += QStringLiteral("letterSpacing=%1\ncolor=%2\nlineHeight=%3\n")
-               .arg(f.letterSpacing()).arg(text(n)->color().name(QColor::HexArgb)).arg(text(n)->lineHeight());
-    out += QStringLiteral("axes=") + tags(f.variableAxisTags(), [&](QFont::Tag t) { return f.variableAxisValue(t); }) + QLatin1Char('\n');
-    out += QStringLiteral("features=") + tags(f.featureTags(), [&](QFont::Tag t) { return f.featureValue(t); }) + QLatin1Char('\n');
-    return out;
+    return describeFont(text(n)->font())
+        + QStringLiteral("color=%1\nlineHeight=%2\n").arg(text(n)->color().name(QColor::HexArgb)).arg(text(n)->lineHeight());
 }
 
 TypeDef textType()
