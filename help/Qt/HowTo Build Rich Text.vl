@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="fjXKa9IEBjGFsnw5y2co9E" Bounds="85,222,830,122" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Changing the text of a span, or adding a node to the chain, builds the whole text again: animate styles, not texts.&#xD;&#xA;- A very long text with Wrap = WordWrap is measured twice on every change, so keep animated texts short.&#xD;&#xA;- Switching Text between plain text and Rich Text replaces the element; switching between Rich Text and Format = Html does not.&#xD;&#xA;- A new line in the text of a Span becomes a line break inside the paragraph.&#xD;&#xA;- Bahnschrift ships with Windows (wght 300..700); on other systems set Font Family to a variable font that has a wght axis.">
+          <Pad Id="fjXKa9IEBjGFsnw5y2co9E" Bounds="85,222,830,122" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Changing the text of a span, or adding a node to the chain, builds the whole text again: animate styles, not texts.&#xD;&#xA;- A very long text with Wrap = WordWrap is measured twice on every change, so keep animated texts short.&#xD;&#xA;- Switching Text between plain text and Rich Text replaces the element; switching between Rich Text and Format = Html does not.&#xD;&#xA;- A new line in the text of a Span becomes a line break inside the paragraph.&#xD;&#xA;- The variable font Roboto Flex (wght 100..1000) comes as a file and is loaded with LoadFont: nothing to install.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -325,6 +325,20 @@
             <Pin Id="9R1oaOhZ2wG7Nq6rNNEJ3R" Name="List Item" Kind="InputPin" IsHidden="true" />
             <Pin Id="Cr5QGyK4N9FHlFGUiXURjF" Name="Output" Kind="OutputPin" />
           </Node>
+          <Pad Id="SDp7D3sFv8NLY6Iu2qZWGq" Comment="Path" Bounds="362,1272,200,19" ShowValueBox="true" isIOBox="true" Value="fonts/RobotoFlex-VF.ttf">
+            <p:TypeAnnotation LastCategoryFullName="IO" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Path" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="360,1300,65,19" Id="L7LNY39FgnTP4R1L20XwKj">
+            <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="LoadFont" />
+            </p:NodeReference>
+            <Pin Id="SIBNWULnXYeNu4bskSSHfZ" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FJw57kp4cBMLk9U682xAHX" Name="Path" Kind="InputPin" />
+            <Pin Id="S7XyEszznO0OhXxu2jBuS9" Name="Family" Kind="OutputPin" />
+          </Node>
           <Node Bounds="300,1330,205,19" Id="BiATeJMPp2FTRjdxsvRjeS">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -339,7 +353,7 @@
             <Pin Id="VckNOyArSoFP0hmOvNFDiL" Name="Transform" Kind="InputPin" />
             <Pin Id="O3D2wz1rQYG51yVr6yhjbI" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="z5BZeEaimBGNGJdK5aWCRN" Name="Text" Kind="InputPin" />
-            <Pin Id="7fQe8P4sYzF5XWq8a3buID" Name="Font Family" Kind="InputPin" DefaultValue="Bahnschrift" />
+            <Pin Id="7fQe8P4sYzF5XWq8a3buID" Name="Font Family" Kind="InputPin" />
             <Pin Id="rN4B8dSPmYGNsM6xIWs2dG" Name="Font Size" Kind="InputPin" DefaultValue="0.24" />
             <Pin Id="P20limciiWGwwXNOqfPSzK" Name="Weight" Kind="InputPin" IsHidden="true" />
             <Pin Id="2BdOo9MC0uFEAittjGfndO" Name="Italic" Kind="InputPin" IsHidden="true" />
@@ -413,11 +427,6 @@
             <Pin Id="ObUGdqY3QqOOHcujawJyn8" Name="Input" Kind="InputPin" />
             <Pin Id="ULIDMzt2Is4QUajHlmyYFY" Name="Result" Kind="OutputPin" />
           </Node>
-          <Pad Id="Nr3vQmBo8oVOb7ITFlVRUr" Comment="Font Family" Bounds="362,1290,59,15" ShowValueBox="true" isIOBox="true" Value="Bahnschrift">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
           <Node Bounds="500,1100,45,19" Id="Snw4vGTcjOHM7OqA9dFZry">
             <p:NodeReference LastCategoryFullName="Qt.Interaction" LastDependency="VL.Qt.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -533,7 +542,6 @@
         <Link Id="LQeZO1wIasdLkafg7pjIGV" Ids="QDhNwDw6mR7OHXk50uBqNM,7hiU2PKlqUGjhahrZOiPZN" />
         <Link Id="RO01cxoDzbnQLYT5GEXaFK" Ids="Jq4chQ0fGBGRg2oI2EZddQ,ObUGdqY3QqOOHcujawJyn8" />
         <Link Id="UZsNKx8iy9iLQt4FCz9bSU" Ids="ULIDMzt2Is4QUajHlmyYFY,07KEfO3rd6Fz2sMbxeUMwK" />
-        <Link Id="BRyovLaMWyuMexoMkjp9i2" Ids="Nr3vQmBo8oVOb7ITFlVRUr,7fQe8P4sYzF5XWq8a3buID" />
         <Link Id="MDPFoDu7yiiLJ7DYlNzrgl" Ids="OUgomZvie36N2MrZyA8QX1,nvKYgMcxQmFNWlqGG9uQGI" />
         <Link Id="QkkciTTZ2DnPmnvLzfM5m6" Ids="LgL1sQ7eDQWLq10cyVc5M2,Nf5nOWKo8HGOAIcZOK6ewL" />
         <Link Id="TZ69JybBIUrOaq1nk11Mey" Ids="T92Ps2Vg07gLDyXKbCYZqo,KlUH28RGJ9CNyE0UHsgvJF" />
@@ -544,6 +552,8 @@
         <Link Id="Ruy5F88DJh2LHTbvB3Rvwv" Ids="AF3qoJpIeTBPV98Tq5Qz3g,kdaYhIae1zFK8dCGHxaLRH" />
         <Link Id="Gf8e8V5ORShOpOPkaClMzw" Ids="H9vl339UROQMkPyb3d8nzl,G1VVi4GSU2NLCSRl0H4SsU" />
         <Link Id="PFVKgOu6b37NfEUl1lyrC7" Ids="JEM5VOi9FMPPo3uiwTtRhb,3A3PxVX7vtFDZgWlnpO1uM" />
+        <Link Id="RpL0qqwzjZJMAmUAzqpWMz" Ids="SDp7D3sFv8NLY6Iu2qZWGq,FJw57kp4cBMLk9U682xAHX" />
+        <Link Id="Crtihn9qCOCQckFAUtQpLF" Ids="S7XyEszznO0OhXxu2jBuS9,7fQe8P4sYzF5XWq8a3buID" />
       </Patch>
     </Node>
   </Patch>

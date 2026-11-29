@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="SR9E0veKIcx1SUtP33AmwZ" Bounds="85,203,830,103" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- All three texts use Bahnschrift, a variable font that ships with Windows (axes wght 300..700 and wdth 75..100).&#xD;&#xA;- On other systems set Font Family on TextStyle to a variable font that has a wght axis.&#xD;&#xA;- An axis or feature the font does not have is ignored. Weight and a wght axis both set the weight, use only one of them.&#xD;&#xA;- A spread on Variable Axes or Features replaces the whole list below it, an unconnected pin inherits.">
+          <Pad Id="SR9E0veKIcx1SUtP33AmwZ" Bounds="85,203,830,103" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- All three texts use Roboto Flex, loaded from a file with LoadFont (a variable font: wght 100..1000, wdth 25..151).&#xD;&#xA;- For another variable font give its file to LoadFont, or set Font Family on TextStyle to an installed one.&#xD;&#xA;- An axis or feature the font does not have is ignored. Weight and a wght axis both set the weight, use only one of them.&#xD;&#xA;- A spread on Variable Axes or Features replaces the whole list below it, an unconnected pin inherits.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -52,7 +52,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="zFUJLV4WDOcDpCIhipYE8Z" Bounds="480,365,360,84" ShowValueBox="true" isIOBox="true" Value="2  Variable axis&#xD;&#xA;An LFO moves the wght axis through a&#xD;&#xA;FontAxis, a Cons makes the spread.&#xD;&#xA;Bahnschrift has wght from 300 to 700.">
+          <Pad Id="zFUJLV4WDOcDpCIhipYE8Z" Bounds="480,365,360,84" ShowValueBox="true" isIOBox="true" Value="2  Variable axis&#xD;&#xA;An LFO moves the wght axis through a&#xD;&#xA;FontAxis, a Cons makes the spread.&#xD;&#xA;Roboto Flex has wght from 100 to 1000.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -70,6 +70,20 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
+          <Pad Id="UphfRI5MqXYNP1wY7nQinf" Comment="Path" Bounds="182,621,200,19" ShowValueBox="true" isIOBox="true" Value="fonts/RobotoFlex-VF.ttf">
+            <p:TypeAnnotation LastCategoryFullName="IO" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Path" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="180,655,65,19" Id="MtuAmpwYldJPYWWMJ2lgYp">
+            <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="LoadFont" />
+            </p:NodeReference>
+            <Pin Id="Vp2ouLme8LlOUeiwa6V66S" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="E6utNXggdo9NgFz6UtycYd" Name="Path" Kind="InputPin" />
+            <Pin Id="NoV3VfOrSbQLSHDJ57dsuB" Name="Family" Kind="OutputPin" />
+          </Node>
           <Node Bounds="180,720,25,19" Id="3LtDHPZlacUbarskQ82pvw">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -80,7 +94,7 @@
             </p:NodeReference>
             <Pin Id="hPe7FyorotedUeABRzeV4a" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="dJWanxGkUAbK3J88qCtZfZ" Name="Output" Kind="OutputPin" />
-            <Pin Id="Up402HN4IsT5bJY3PLFYhK" Name="Font Family" Kind="InputPin" DefaultValue="Bahnschrift" />
+            <Pin Id="Up402HN4IsT5bJY3PLFYhK" Name="Font Family" Kind="InputPin" />
             <Pin Id="MkeFyyVP0mlDrbEEHo1jD2" Name="Font Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="FxGfQFPrheKOgjtXAuEi3c" Name="Weight" Kind="InputPin" IsHidden="true" />
             <Pin Id="rl1QSc3oRbyPjmKhfQdCdZ" Name="Italic" Kind="InputPin" IsHidden="true" />
@@ -205,7 +219,7 @@
             </p:NodeReference>
             <Pin Id="Oe98IqCYYX7HUug9MGQFEl" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="OkVFkm1EtbSyEQLLvbPcZQ" Name="Output" Kind="OutputPin" />
-            <Pin Id="7Kfipq6tUi62ozhxHXcjF2" Name="Font Family" Kind="InputPin" DefaultValue="Bahnschrift" />
+            <Pin Id="7Kfipq6tUi62ozhxHXcjF2" Name="Font Family" Kind="InputPin" />
             <Pin Id="PhnmJ1o50zfbnxllYg5KwK" Name="Font Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="T8j9rS9UMmjjAQM0PRzrV0" Name="Weight" Kind="InputPin" IsHidden="true" />
             <Pin Id="AbLIT8VYYanpo3oYKOE9UV" Name="Italic" Kind="InputPin" IsHidden="true" />
@@ -294,7 +308,7 @@
             </p:NodeReference>
             <Pin Id="VAVdD5z67MX4kJo6N1LZWj" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="ndYTbwUCNhlI0eBUAUy5Xs" Name="Output" Kind="OutputPin" />
-            <Pin Id="YfQgL3vyVJ7BdJlPrneP8g" Name="Font Family" Kind="InputPin" DefaultValue="Bahnschrift" />
+            <Pin Id="YfQgL3vyVJ7BdJlPrneP8g" Name="Font Family" Kind="InputPin" />
             <Pin Id="lc5bL817lFaYYbQHm7bNgH" Name="Font Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="j3nyVk8tC94vAsvoXLoGiS" Name="Weight" Kind="InputPin" IsHidden="true" />
             <Pin Id="nrXaqHGcRdGRiI1iyU2oup" Name="Italic" Kind="InputPin" IsHidden="true" />
@@ -474,6 +488,10 @@
         <Link Id="vW4TI0VQmx6Tz30GLy8Nrw" Ids="VfaN3w79BB36bghZahx2hL,32YAJ7ROGQjqqEhMwtJrAz" />
         <Link Id="gLM6dKP3kHtokqmXG0kA8T" Ids="CoZ2pjWPjg0Lp2CnSwuaTw,cZQCaJO5Bpb6L5KjA38Qfh" />
         <Link Id="JJJrb5Z9UNm5YeTWHIq9sy" Ids="UW4VBhcnXNnlG9rYjZyE3I,Soq6NyZggpLrulBQlIOyth" />
+        <Link Id="IyfQyuniN9wPdHeDcEiaIQ" Ids="UphfRI5MqXYNP1wY7nQinf,E6utNXggdo9NgFz6UtycYd" />
+        <Link Id="VgYFhOWYslIMTtvWSLy92G" Ids="NoV3VfOrSbQLSHDJ57dsuB,Up402HN4IsT5bJY3PLFYhK" />
+        <Link Id="Ohc30iENw3WNtzbCW9NqVw" Ids="NoV3VfOrSbQLSHDJ57dsuB,7Kfipq6tUi62ozhxHXcjF2" />
+        <Link Id="DaPDmgE78QJMfMoosVQttA" Ids="NoV3VfOrSbQLSHDJ57dsuB,YfQgL3vyVJ7BdJlPrneP8g" />
         <Patch Id="1Tgwd2TB3ATbwvbp8iNC3Q" Name="Create" />
         <Patch Id="l2TIc505nvKbHebdXThX95" Name="Update" />
         <ProcessDefinition Id="fgXednD3P7rIFjXKfBsB9d">

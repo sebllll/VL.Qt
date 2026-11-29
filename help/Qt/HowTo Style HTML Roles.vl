@@ -181,6 +181,20 @@
             <Pin Id="T5GHfuVGC3FRbkM1vKu7EJ" Name="List Item" Kind="InputPin" IsHidden="true" />
             <Pin Id="STE0i3Vp7iGfnEY1ZKoKsN" Name="Output" Kind="OutputPin" />
           </Node>
+          <Pad Id="NUz7CFp9SxdPMpqEchOn5X" Comment="Path" Bounds="290,661,200,19" ShowValueBox="true" isIOBox="true" Value="fonts/RobotoFlex-VF.ttf">
+            <p:TypeAnnotation LastCategoryFullName="IO" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Path" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="288,697,65,19" Id="Imwh4QpJ4XLL84auASYNZZ">
+            <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="LoadFont" />
+            </p:NodeReference>
+            <Pin Id="Tsn89JI0fLkLmwWWQBzVfz" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KQhyYGpGXRzP380guuu0ND" Name="Path" Kind="InputPin" />
+            <Pin Id="F1ELwfJX7HtPlHMgRwjsCu" Name="Family" Kind="OutputPin" />
+          </Node>
           <Node Bounds="100,730,505,19" Id="GykEgMCW30GIZrmSeFbuES">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -265,11 +279,6 @@
               <Choice Kind="TypeFlag" Name="TextFormat" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="K8m7LmueVWzLKWojR3gGQU" Comment="Font Family" Bounds="290,670,101,15" ShowValueBox="true" isIOBox="true" Value="Roboto">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
           <Pad Id="MjOYbIpWWy0QX3LBaV7v6H" Comment="Font Family" Bounds="654,530,127,15" ShowValueBox="true" isIOBox="true" Value="courier">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
@@ -297,9 +306,10 @@
         <Link Id="TicRKf1pQkoLVsUaj90X3d" Ids="HWI0T0BUEW3QVyNI0Sd9v1,qLBCVJh2GXGl7Kse7coneO" />
         <Link Id="CQzF9FWW5S1OdHiiKAFWs9" Ids="RKdYIIonIP4L7PyVVkQE46,AZ3dH65r51FDT6CzUy45ZT" />
         <Link Id="QxqXPH2apj4PavwU16Kznk" Ids="CgW8FWsdkXGgXkqoxRyx4K,UjYGwubhglGa1QfQwuyK0S" />
-        <Link Id="UI6DlnrncKTN2An11wwGyW" Ids="K8m7LmueVWzLKWojR3gGQU,NrwrMdx75BGltjjnjGDO3I" />
         <Link Id="OFkiivbDOT9OoOZTY8HnPk" Ids="MjOYbIpWWy0QX3LBaV7v6H,I5o6dQrY10FIoWhanb61AG" />
         <Link Id="MzZx4UV8leCNjLYFqqvfHJ" Ids="PDuWnJHGq43MVd3QttzBPT,hFk56OovkaG13M6TKlZ4gN" />
+        <Link Id="DeDIlvOIfskNcxH89vKtgs" Ids="NUz7CFp9SxdPMpqEchOn5X,KQhyYGpGXRzP380guuu0ND" />
+        <Link Id="I0FmQeiXHrbNbfewKYHW6z" Ids="F1ELwfJX7HtPlHMgRwjsCu,NrwrMdx75BGltjjnjGDO3I" />
       </Patch>
     </Node>
   </Patch>
