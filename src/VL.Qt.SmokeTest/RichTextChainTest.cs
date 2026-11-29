@@ -271,9 +271,13 @@ public static class RichTextChainTest
 
         // The animated span axis reaches the drawn glyphs, not only the format: a heavier wght draws more ink. Plain Text with the
         // same style is the reference that the measure sees the axis; the chain is that of the help patch (a span of an H1
-        // paragraph, a line break, a link span, a style sheet, LFO values). The font must be a variable one that is installed.
-        if (OperatingSystem.IsWindows())
+        // paragraph, a line break, a link span, a style sheet, LFO values). The font is the Roboto Flex of the help patches, loaded
+        // from its file as LoadFont does, so the check runs on every system.
+        var flexFile = ImageCompare.FindUp("help", "Qt", "fonts", "RobotoFlex-VF.ttf");
+        s.Check(flexFile != null, "help font help/Qt/fonts/RobotoFlex-VF.ttf found");
+        if (flexFile != null && Native.FontAdd(flexFile, out var flexHandle, out var flexFamilies) == Native.Result.Ok)
         {
+            var flex = flexFamilies.Split('\n')[0];
             int Ink(string what)
             {
                 s.Pump(2);
@@ -288,7 +292,7 @@ public static class RichTextChainTest
             using var plainText = new TextNode(new NodeLog().Errors);
             int Plain(float wght, string what)
             {
-                Frame(plainText.UpdateText(size: new Vector2(7, 4), text: "WWWWWWWW", fontFamily: "Bahnschrift", fontSize: 0.24f, style: Wght(wght)).Element,
+                Frame(plainText.UpdateText(size: new Vector2(7, 4), text: "WWWWWWWW", fontFamily: flex, fontSize: 0.24f, style: Wght(wght)).Element,
                     "variable axis plain text");
                 return Ink(what);
             }
@@ -306,7 +310,7 @@ public static class RichTextChainTest
                 c = sMotion.Update(c, "WWWWWWWW", Wght(wght), TextRole.None, null!);
                 c = sPlain.Update(p2.Update(c, null, TextRole.None), "Plain text, then a", null, TextRole.None, null!);
                 c = sLink.Update(br.Update(c), "link to vvvv.org", null, TextRole.None, "https://vvvv.org");
-                Frame(text.UpdateText(size: new Vector2(7, 4), text: "ignored", fontFamily: "Bahnschrift", fontSize: 0.24f, wrap: TextWrap.WordWrap,
+                Frame(text.UpdateText(size: new Vector2(7, 4), text: "ignored", fontFamily: flex, fontSize: 0.24f, wrap: TextWrap.WordWrap,
                     textStyleSheet: sheet, richText: c).Element, "variable axis span");
                 return Ink(what);
             }
@@ -318,10 +322,11 @@ public static class RichTextChainTest
             var back = Chain(300.37f, "span300again");
             s.Check(heavy > light * 1.1 && Math.Abs(back - light) <= light / 50,
                 $"animated span wght changes the drawn glyphs (wght 300: {light}, 700: {heavy}, 300 again: {back} px)");
+            s.Check(Native.vlqt_font_release(flexHandle) == Native.Result.Ok, "release Roboto Flex");
         }
         else
         {
-            s.Skip("variable axis span: Bahnschrift is a Windows font");
+            s.Check(false, $"Roboto Flex registers from the file ({Native.LastError()})");
         }
 
         Frame(Scene(Wght(650), html: "<b>BackN</b>"), "chain to Html");

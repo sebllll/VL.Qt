@@ -29,6 +29,7 @@ Status: Qt 6.12.0. Checked with every Qt update (`tools/check-licenses.ps1`, on 
 | Linux only: Qt DBus, XcbQpa, WaylandClient, WlShellIntegration, EglFSDeviceIntegration, EglFsKmsSupport, EglFsKmsGbmSupport, FFmpegStub-* (+ plugins `platforms/*`, `xcbglintegrations`, `egldeviceintegrations`, `wayland-*`, `platforminputcontexts`) | 6.12.0 | LGPL-3.0 | dynamic (`.so`), unmodified (only RUNPATH set to `$ORIGIN` with `patchelf`) | as above (`qtbase`, `qtwayland`, `qtmultimedia`) |
 | Linux only: ICU (`libicudata`, `libicui18n`, `libicuuc`), shipped by Qt | 73.2 | Unicode License (ICU), permissive | dynamic (`.so`), only RUNPATH set with `patchelf` | <https://github.com/unicode-org/icu/releases/tag/release-73-2> |
 | Linux only: DejaVu Sans Regular (`fonts/DejaVuSans.ttf`, ~0.7 MB; fallback font, QtNative registers it only if fontconfig provides no system fonts) | 2.37 | Bitstream Vera License (permissive; DejaVu changes are public domain) | file, unmodified | <https://dejavu-fonts.github.io/> |
+| Help patches: DejaVu Sans Regular (`help/Qt/fonts/DejaVuSans.ttf`, ~0.7 MB; loaded with `LoadFont` by `HowTo Use custom fonts`; the same file as the Linux fallback font) | 2.37 | Bitstream Vera License (permissive; DejaVu changes are public domain) | file, unmodified | <https://dejavu-fonts.github.io/> |
 | Help patches: Roboto Flex variable font (`help/Qt/fonts/RobotoFlex-VF.ttf`, ~1.8 MB; loaded with `LoadFont` by the rich text help patches) | 3.200 | SIL Open Font License 1.1 (no Reserved Font Name) | file, unmodified | <https://github.com/googlefonts/roboto-flex>, `ofl/robotoflex` of <https://github.com/google/fonts> |
 | VL.Qt QtNative `vlqt.dll` / `libvlqt.so` | this repo | MIT ([LICENSE](LICENSE)) | dynamic against Qt | `src/VL.Qt.Native` |
 
@@ -64,4 +65,5 @@ This is our reading of the guidelines, not legal advice. The guidelines do not m
 - `LICENSES/Qt-NOTICE.md`: Qt notice, source links, replacing the Qt DLLs
 - `LICENSES/ICU.txt` (Linux only: ICU 73.2, Unicode License, from `icu4c/LICENSE` of tag `release-73-2`)
 - `LICENSES/DejaVu-Fonts.txt` (Linux only: DejaVu Sans, Bitstream Vera License; also shipped as `fonts/DejaVu-Fonts-LICENSE.txt` in the bundle)
+- `help/Qt/fonts/DejaVu-Fonts-LICENSE.txt` (help patches: DejaVu Sans, Bitstream Vera License, next to the font file; same text as `LICENSES/DejaVu-Fonts.txt`)
 - `help/Qt/fonts/OFL-RobotoFlex.txt` (help patches: Roboto Flex, SIL Open Font License 1.1, next to the font file)
