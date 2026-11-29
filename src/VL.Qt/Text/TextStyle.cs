@@ -6,7 +6,8 @@ namespace VL.Qt.Elements
 {
     /// <summary>
     /// One look for text: font, size, weight, color, spacing, decorations, variable font axes and OpenType features. Immutable;
-    /// every field is optional and an unset field inherits (the pins of Text, later the role style below it). Lengths in units.
+    /// every field is optional and an unset field inherits (the pins of Text, later the role style below it).
+    /// Lengths are units of the scene on Text and DIP on a widget (SetText).
     /// </summary>
     public sealed record TextStyle
     {
@@ -16,7 +17,7 @@ namespace VL.Qt.Elements
         /// <summary>Font family; empty = the default family of the app.</summary>
         public Optional<string> FontFamily { get; init; }
 
-        /// <summary>Font size (pixel height) in units, rounded to whole DIP as at Text.</summary>
+        /// <summary>Font size (pixel height), rounded to whole DIP: units of the scene on Text, DIP on a widget.</summary>
         public Optional<float> FontSize { get; init; }
 
         /// <summary>Font weight 1..1000 (400 Normal, 700 Bold).</summary>
@@ -29,7 +30,7 @@ namespace VL.Qt.Elements
         /// <summary>Proportional line height (1 = font line height).</summary>
         public Optional<float> LineHeight { get; init; }
 
-        /// <summary>Extra space between letters in units.</summary>
+        /// <summary>Extra space between letters: units of the scene on Text, DIP on a widget.</summary>
         public Optional<float> LetterSpacing { get; init; }
 
         public Optional<bool> Underline { get; init; }

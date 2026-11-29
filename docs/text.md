@@ -33,6 +33,7 @@ The optional pin `Style` gives the whole text one look made with the `TextStyle`
 - **Variable axes.** `Variable Axes` takes a spread of `FontAxis` (`Tag`, `Value`), for example `wght` 650 or `wdth` 87. An axis the font does not have is ignored. A `Weight` on `TextStyle` or `Text` and a `wght` axis both set the weight; give only one of them.
 - **Features.** `Features` takes a spread of `FontFeature` (`Tag`, `Value`, default 1), for example `smcp` (small capitals), `tnum` (tabular numbers) or `ss01`. Value 0 switches a feature off, higher values pick an alternate. A feature the font does not have is ignored.
 - **Whole lists.** A connected `Variable Axes` or `Features` replaces the list below it; lists are not merged per tag. An empty spread on the pin means "none", while an unconnected pin means "inherit".
+- **Units.** `Font Size` and `Letter Spacing` are in units of the scene here (`0.12` = 12 DIP with `DIPTopLeft`). The same `TextStyle` also styles the text of widgets through `SetText`, where they are DIP (see [Styles](styles.md#text-of-a-widget)).
 - **Tags.** A tag is four printable ASCII characters ("wght"); anything else is skipped.
 - Animating one axis value changes only that value in QtNative, not the whole text style. To animate axes, keep `Render Type` on `DistanceField` (see above).
 - `TextStyle`, `FontAxis` and `FontFeature` return the same value as in the last frame while their pins do not change, so a still style costs nothing.
