@@ -22,6 +22,7 @@
 		<VLDocument link="Qt\HowTo Choose a Text Render Type.vl" tags="font typography render type distancefield curve native sharp scale" />
 		<VLDocument link="Qt\HowTo Style Text.vl" tags="font typography style textstyle variable axis wght feature opentype cascade" />
 		<VLDocument link="Qt\HowTo Show HTML Text.vl" tags="html rich text format bold italic heading list autofit" />
+		<VLDocument link="Qt\HowTo Style HTML Roles.vl" tags="html rich text textstyle stylesheet role strong emphasis heading code link quote list cascade" />
 	</Topic>
 	<Topic title="Layout">
 		<VLDocument link="Qt\HowTo Layout with Row and Column.vl" tags="auto layout stack" />
