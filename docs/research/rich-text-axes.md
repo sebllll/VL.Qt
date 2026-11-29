@@ -128,7 +128,7 @@ What 06 takes from this:
 
 - Render Type stays the patcher's choice; 06 does not switch Curve to Distance by itself (that changes the look). The help of the Render Type pin and the rich-text docs say: *Curve is for static or rarely changing text; for animated axes or text that changes per frame use DistanceField.*
 - One node per span (so that only the animated span is rebuilt) is not planned: it would bring Curve down to the span's glyph count, not to frame time, and Distance does not need it.
-- The cost is Qt's and hits the plain `Text` element with Curve and per-frame text changes too (package 10 below measured both elements and profiled the cause on x64); the verdict inherent or defect, and a report to Qt if it is a defect, are task 3 of [10_curve-profiling.md](../plans/rich-text/10_curve-profiling.md).
+- The cost is Qt's and hits the plain `Text` element with Curve and per-frame text changes too (package 10 below measured both elements and profiled the cause on x64); it is mostly inherent to Qt's curve glyph node, with an avoidable third ([verdict of package 10](#verdict-inherent-cost-with-an-avoidable-third)).
 
 ## Quantization default for 03/06
 
@@ -141,7 +141,6 @@ What 06 takes from this:
 ## Open
 
 - x64 workstation: the whole matrix and the cold/recurring runs (all "x64" cells above).
-- Profile of the Curve render phase on arm64 (x64 is done: [package 10](#profile-of-the-curve-render-phase-x64)).
 - Growth over minutes, and whether Qt evicts distance-field glyph caches of old instances at higher instance counts.
 - A document with realistic glyph variety (more distinct letters, accents) for the memory per instance.
 - Whether old instances are freed: the document keeps merged formats (and their fonts) in its format table, which may be why no eviction was seen; 06 should check this before it bounds instances.
@@ -158,7 +157,7 @@ Build and switches: [bench README](../../src/VL.Qt.Native/bench/README.md). The 
 
 ## Package 10: Curve per glyph, Text and RICH_TEXT (arm64 and x64, x64 profile)
 
-Tasks 1 and 2 of [10_curve-profiling.md](../plans/rich-text/10_curve-profiling.md) (issue #466): the per-glyph cost of `Render Type = Curve` against Distance for the plain `Text` element and for `RICH_TEXT`, measured with the second bench `vlqt-curve-bench` ([README](../../src/VL.Qt.Native/bench/README.md#vlqt-curve-bench)) on arm64 (task 1) and x64 (task 2), and a CPU profile of the Curve render phase on x64 (task 2; the arm64 profile is not taken). The numbers say how much; the [profile](#profile-of-the-curve-render-phase-x64) says where the time goes. The commands are at the end of this section.
+Tasks 1 and 2 of [10_curve-profiling.md](../plans/rich-text/10_curve-profiling.md) (issue #466): the per-glyph cost of `Render Type = Curve` against Distance for the plain `Text` element and for `RICH_TEXT`, measured with the second bench `vlqt-curve-bench` ([README](../../src/VL.Qt.Native/bench/README.md#vlqt-curve-bench)) on arm64 (task 1) and x64 (task 2), and a CPU profile of the Curve render phase on x64 (task 2). No arm64 profile is taken: the x64 profile shows the mechanism, which is Qt code independent of the CPU, and the arm64 cost is in the tables below (decided 2026-11-29). The numbers say how much; the [profile](#profile-of-the-curve-render-phase-x64) says where the time goes, and the [verdict](#verdict-inherent-cost-with-an-avoidable-third) (task 3) says why. The commands are at the end of this section.
 
 **Sources (arm64).** Same machine and build as above (Windows 11 arm64, Snapdragon X Plus, Adreno X1-45, Direct3D 11, Qt 6.12.0, RelWithDebInfo), run 2026-11-29 on the base of package 04 (the `RICH_TEXT` element exists). x64: [its own section](#x64-task-2). Background load: 58-70 % just before the run, 13-33 % measured after it; every case ran twice (`run 1 / run 2` in a cell), the two runs agree within about 15 % except where noted. Raw data: [rich-text-axes-data/arm64-curve-bench.csv](rich-text-axes-data/arm64-curve-bench.csv) (120 rows, columns in the bench README); rerun: `src/VL.Qt.Native/bench/run-curve.ps1 -Repeat 2`.
 
@@ -383,7 +382,114 @@ What the profile says:
 - **Text and RICH_TEXT run the same functions with the same split**; RICH_TEXT adds only its own polish (`RichTextItem::updatePolish` > `QTextDocument::setTextWidth` > layout, 8.3-8.6 %) and node update (`updatePaintNode`, 4.9 %). **Axis change looks like text change**: in the recorded window every `wght` value had been seen (the bench's cold half was over after about 2 s), so the atlas only looks glyphs up there too; the cold cost is the 3 ms of the table above.
 - **Distance, the contrast**: the render phase is 11.0 % (`Text`) and 3.7 % (RICH_TEXT) of the main thread, at 4-7 times the frame rate of Curve. The time goes to text layout and shaping instead: `QQuickText::setText` > `QTextEngine::shape` 55.7 % (DirectWrite caches: `HashBlob`, `ClientSideCacheContext::FindElement`), `updatePaintNode` 14.1 %; for RICH_TEXT `updatePolish` 69.3 % (document layout 45.1 %) and `updatePaintNode` 23.5 % (`QQuickTextNodeEngine::addGlyphsForRanges` 19.6 %).
 
-Input for task 3 (the verdict is not taken here): the Curve cost is the handling of already built glyph geometry, repeated for every occurrence on every rebuild (a vertex list grown by reallocation, then four copies), not curve tessellation; the reallocation path alone is about a fifth of the main thread. The profiles are not in the repository (1-1.4 MB each, on the x64 workstation under `%LOCALAPPDATA%\VL.Qt\profiling\curve_261129_x64`); the steps below reproduce them.
+In short (the [verdict](#verdict-inherent-cost-with-an-avoidable-third) follows): the Curve cost is the handling of already built glyph geometry, repeated for every occurrence on every rebuild (a vertex list grown by reallocation, then four copies), not curve tessellation; the reallocation path alone is about a fifth of the main thread. The profiles are not in the repository (1-1.4 MB each, on the x64 workstation under `%LOCALAPPDATA%\VL.Qt\profiling\curve_261129_x64`); the steps below reproduce them.
+
+### Verdict: inherent cost with an avoidable third
+
+Task 3 of [10_curve-profiling.md](../plans/rich-text/10_curve-profiling.md), read against the Qt sources of the version in use (qtdeclarative tag `v6.12.0`, `src/quick/scenegraph/`; line numbers of that tag).
+
+**Verdict: mostly inherent, with a defect on top.** Qt's curve glyph node is built to rebuild the vertices of every glyph occurrence on every change, and the scene graph then copies them through its generic upload path; that part stays as long as Qt renders curve text this way. On top of it, the node grows its vertex lists by reallocation although Qt has a `reserve()` for them, and copies the finished lists once more into the geometry: an avoidable inefficiency of about a third of the per-glyph cost, a performance defect, not a correctness bug.
+
+| Per glyph and changing frame, x64, 2,000 glyphs | Text, Curve | RICH_TEXT (Html), Curve |
+|---|---|---|
+| Measured (warm, text or axis change) | 14.5-15.0 us | 16.0-19.2 us |
+| of it the render phase | 12.4 us | 12.5 us |
+| avoidable: reallocation of the vertex list | 2.9 us (20.0 %) | 2.9 us (18.2 %) |
+| avoidable: the extra copy in `cookGeometry` | 2.0 us (13.9 %) | 2.0 us (12.6 %) |
+| avoidable: the index list | 0.7 us (5.0 %) | about 0.7 us |
+| **without the avoidable part (estimate)** | **about 9-10 us** | **about 11-14 us** |
+| Distance, for comparison | 0.5 us | 1.7-1.8 us |
+
+The microseconds are the render phase per glyph times the share of `renderSceneGraph` (the method of the profile section); the percentages are of the main thread. The kernel frames under these copies (page faults, an inference) are inside the shares. On arm64 the same proportions would bring 31-38 us to about 20-25 us. Even without the avoidable part Curve stays about 20 times Distance for `Text` (7 times for RICH_TEXT), and the x64 limit for 60 fps would move from about 800 to about 1,200 changing glyphs (estimate), so the Curve warning in [text.md](../text.md) stands as written.
+
+**What the code does on every change.** `setGlyphs` (any new text, size or font instance) marks the node dirty, and `preprocess` calls `QSGCurveGlyphNode::updateGeometry` (`qsgcurveglyphnode.cpp`):
+
+```cpp
+// qsgcurveglyphnode.cpp
+125    cleanup();                                   // deletes the previous QSGCurveFillNode (lines 37-44)
+128    curveGlyphAtlas->populate(m_glyphs.glyphIndexes());   // outlines only for glyphs not yet in the atlas
+130    m_glyphNode = new QSGCurveFillNode;          // a new node with empty vertex lists, every rebuild
+155    for (qsizetype i = 0; i < indexes.size(); ++i) {
+158        curveGlyphAtlas->addGlyph(m_glyphNode, indexes.at(i), m_position + positions.at(i), m_fontSize);
+183    m_glyphNode->cookGeometry();
+```
+
+`populate` (`qsgcurveglyphatlas.cpp:32-94`) tessellates a glyph only `if (!m_glyphs.contains(glyphIndex))` (line 35) and stores the triangles per distinct glyph in a `QHash<glyph_t, Glyph>` (`qsgcurveglyphatlas_p.h:49-63`): that is why the profile finds no outline work. `addGlyph` then copies the stored triangles into the node for this occurrence, scaled and moved to its position:
+
+```cpp
+// qsgcurveglyphatlas.cpp
+129    for (qsizetype i = 0; i < glyph.vertices.size() / 3; ++i) {
+130        node->appendTriangle(scaleFactor * glyph.vertices.at(i * 3 + 0) + v,
+                                ...                                  // three vertices, uvs, normals, duvdx/duvdy
+140                             glyph.duvdy.at(i) / scaleFactor);
+```
+
+`appendTriangle` (`qsgcurvefillnode_p.h:159-194`) appends one index and one vertex at a time, three times per triangle, to two `QList`s (lines 270-271); a vertex is `CurveNodeVertex`, 11 floats or 44 bytes (lines 258-263):
+
+```cpp
+// qsgcurvefillnode_p.h
+171        m_uncookedIndexes.append(m_uncookedVertexes.size());
+172        m_uncookedVertexes.append( { v1.x(), v1.y(), uv1.x(), uv1.y(), uv1.z(), duvdx.x(), duvdx.y(),
+                                        duvdy.x(), duvdy.y(), n1.x(), n1.y() });
+```
+
+`cookGeometry` (`qsgcurvefillnode.cpp:25-50`) allocates the geometry with the final counts, copies both lists into it, and frees them:
+
+```cpp
+// qsgcurvefillnode.cpp
+35        g->allocate(m_uncookedVertexes.size(), m_uncookedIndexes.size());
+39    memcpy(g->vertexData(), m_uncookedVertexes.constData(), g->vertexCount() * g->sizeOfVertex());
+42    memcpy(g->indexData(), m_uncookedIndexes.constData(), g->indexCount() * g->sizeOfIndex());
+46    m_uncookedIndexes.clear();
+47    m_uncookedIndexes.squeeze();
+```
+
+The answers to the three questions of the task:
+
+- **Is there a `reserve`? Yes, unused.** `QSGCurveFillNode::reserve(qsizetype size)` (`qsgcurvefillnode_p.h:211-215`) reserves both lists, but `updateGeometry` never calls it, and the node is new on every rebuild (line 130) and squeezes its lists after cooking (lines 46-49), so no capacity survives either. Every rebuild grows a list of about 2,000 glyphs times their triangles from zero by reallocation: the 20 % under `reallocateAndGrow`. The number of vertices is known before the loop (the sum of `glyph.vertices.size()` over the run, after `populate`).
+- **Is the geometry of an occurrence shared or copied? Copied.** The atlas shares the tessellation per distinct glyph, but each occurrence gets its own transformed copy of every vertex (`scaleFactor * vertex + position`, line 130 of the atlas), because one `QSGCurveFillNode` draws the whole run from one vertex buffer and the material has no per-glyph transform or instancing. Sharing would need instanced drawing, a design change in Qt; this per-occurrence write (the 12.9 % self of `emplace` plus 2.4 % of `addGlyph`) is the inherent part. The index list adds nothing either: each index is the number of vertices before it (line 171), so the indexes are 0, 1, 2, ... and the draw could be non-indexed. (The profile names it `QPodArrayOps<int>`: the list is `QList<quint32>`, and the linker probably folds the identical code of both instantiations.)
+- **Why several copies?** One is avoidable, three belong to the scene graph. (1) The vertex lists themselves, plus their reallocation copies. (2) `cookGeometry` copies them into the `QSGGeometry` (13.9 %); with the count known in advance, `appendTriangle` could write into the geometry directly. (3) The batch renderer copies every geometry into its batch buffer (`qsgbatchrenderer.cpp:2254` for unmerged batches, `2006` for merged ones). (4) It creates its buffers `QRhiBuffer::Immutable` (line 1074), so every upload goes through `uploadStaticBuffer` (line 1132), which keeps a copy until the frame is submitted (`QByteArray::assign`). (5) The D3D11 backend copies it into the GPU buffer (`UpdateSubresource`). Copies 3-5 apply to every geometry node of Qt Quick that changes; they are expensive here because a Curve glyph has many 44-byte vertices and all of them change at once.
+
+**Reproducer** (minimal, no VL.Qt): a QML window with one `Text` of about 2,000 glyphs, `renderType: Text.CurveRendering`, whose text alternates every frame; Qt 6.12.0, the `basic` render loop, Direct3D 11. The render phase of each frame (`QSG_RENDER_TIMING=1` prints it) and the profile show the same split as above; `Text.QtRendering` as the contrast. Our bench measures the same thing with the real elements: `vlqt-curve-bench --element text --render curve --change text --glyphs 2000`.
+
+```qml
+import QtQuick
+
+Window {
+    width: 1280; height: 720; visible: true
+    Text {
+        id: label
+        property bool flip: false
+        width: parent.width
+        wrapMode: Text.Wrap
+        font.pixelSize: 22
+        renderType: Text.CurveRendering   // Text.QtRendering for the contrast
+        // About 2,000 non-space glyphs; a different text every frame.
+        text: (flip ? "LOREM IPSUM DOLOR SIT AMET " : "lorem ipsum dolor sit amet ").repeat(90)
+    }
+    FrameAnimation { running: true; onTriggered: label.flip = !label.flip }
+}
+```
+
+#### Draft Qt report (not filed)
+
+Sebastian decides whether and when it goes to [bugreports.qt.io](https://bugreports.qt.io); nothing is filed.
+
+> **Title:** QSGCurveGlyphNode: every rebuild grows its vertex lists by reallocation and copies them once more in cookGeometry
+>
+> **Component:** Quick: SceneGraph · **Version:** 6.12.0 · **Type:** Bug (performance) · **Platform:** Windows 11 x64 and arm64, Direct3D 11
+>
+> **Description.** A `Text` (or a text document drawn through `QSGTextNode::addTextDocument`) with `CurveRendering` whose text, size or font changes costs about 15 µs per glyph on an i7-12700KF and 31-38 µs on a Snapdragon X Plus, against 0.5 µs with `QtRendering`; 2,000 changing glyphs take 33-36 ms per frame. A CPU profile (attached) shows no tessellation in the steady state (`QSGCurveGlyphAtlas::populate` is 0.04 %). The time goes to `QSGCurveGlyphNode::updateGeometry` (61 % of the main thread), and of that to:
+>
+> - `QSGCurveGlyphAtlas::addGlyph` > `QSGCurveFillNode::appendTriangle` > `QList<CurveNodeVertex>::emplace` > `reallocateAndGrow` (20 %): the vertex and index lists are appended one element at a time from an empty, new `QSGCurveFillNode` on every rebuild (qsgcurveglyphnode.cpp:130), although `QSGCurveFillNode::reserve()` exists (qsgcurvefillnode_p.h:211) and the total count is known after `populate()`;
+> - `QSGCurveFillNode::cookGeometry` (14 %): a second full copy of the same data into the `QSGGeometry` (qsgcurvefillnode.cpp:39-44), after which the lists are squeezed;
+> - an index list that is always 0, 1, 2, ... (qsgcurvefillnode_p.h:171), 5 %.
+>
+> **Reproducer.** The QML above; run it with `QSG_RENDER_LOOP=basic QSG_RENDER_TIMING=1` and compare `renderType: Text.CurveRendering` with `Text.QtRendering`.
+>
+> **Suggestion.** In `updateGeometry`, sum the vertex counts of the run after `populate()` (an accessor on the atlas) and write the vertices straight into the `QSGGeometry`, allocated once with that count, or at least call `reserve()` with it; draw without the identity index list. By the profile this removes about a third of the cost of a changing frame (about 5 µs of 15 µs per glyph on x64). The per-occurrence vertex write and the scene graph's upload copies remain.
+>
+> _This report was drafted by [CodeAlta](https://codealta.io)._
 
 ### Commands for task 2 (profile on x64, a person starts it)
 
