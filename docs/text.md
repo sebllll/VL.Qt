@@ -100,7 +100,7 @@ The `Link` node (category `Qt.Interaction`) tells the patch which link of a rich
 - `Hovered Link` (optional channel, string) holds the address of the link under the mouse and is empty while there is none.
 - `On Link Click` (optional channel, string) receives the address of every click on a link. A click is a press and a release on the same link, and a second click on the same link sends the same address again.
 - **The patch decides.** VL.Qt opens nothing: use the address for what you want, for example to open it in a browser with a shell node, to switch a page or to start an animation.
-- **One element.** A `Link` node acts on the one `Text` it is connected to. Like `Click`, it takes the clicks on the whole text, not only on the words; a click beside a link sends nothing.
+- **One element.** A `Link` node acts on the one `Text` it is connected to. Like `Click`, it takes the clicks on the whole text, not only on the words; a click beside a link sends nothing. Input only reaches the element within its `Size`: a link drawn beyond it (text that overflows the box) is visible but can be neither hovered nor clicked, so make `Size` large enough for the text.
 - **With Click.** `Link` and `Click` at one `Text` work together, in either order of the chain: a click on a link reaches both, a click beside it only `Click`.
 - **Mouse and touch.** Only the mouse hovers; clicks also work with touch and pen.
 - **Plain text has no links.** At a `Text` with `Format` = `PlainText` and no `Rich Text` the node does nothing and shows one warning at the node.

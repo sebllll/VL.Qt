@@ -269,6 +269,66 @@ public static class RichTextChainTest
         s.Check(animated == 1 && Counter(w, Doc, "runBuilds") == 1 && Counter(w, Doc, "slotApplications") == apps + 1 && Axes("AxisN") == "wght:650",
             $"one style command, no rebuild ({animated} commands, builds {Counter(w, Doc, "runBuilds")}, axis {Axes("AxisN")})");
 
+        // The animated span axis reaches the drawn glyphs, not only the format: a heavier wght draws more ink. Plain Text with the
+        // same style is the reference that the measure sees the axis; the chain is that of the help patch (a span of an H1
+        // paragraph, a line break, a link span, a style sheet, LFO values). The font is the Roboto Flex of the help patches, loaded
+        // from its file as LoadFont does, so the check runs on every system.
+        var flexFile = ImageCompare.FindUp("help", "Qt", "fonts", "RobotoFlex-VF.ttf");
+        s.Check(flexFile != null, "help font help/Qt/fonts/RobotoFlex-VF.ttf found");
+        if (flexFile != null && Native.FontAdd(flexFile, out var flexHandle, out var flexFamilies) == Native.Result.Ok)
+        {
+            var flex = flexFamilies.Split('\n')[0];
+            int Ink(string what)
+            {
+                s.Pump(2);
+                using var g = s.Grab(w, $"06_rich_text_axis_{what}.png");
+                var ink = 0;
+                for (var y = 0; y < g.Height; y++)
+                    for (var x = 0; x < g.Width; x++)
+                        if (g.GetPixel(x, y).G > 128)
+                            ink++;
+                return ink;
+            }
+            using var plainText = new TextNode(new NodeLog().Errors);
+            int Plain(float wght, string what)
+            {
+                Frame(plainText.UpdateText(size: new Vector2(7, 4), text: "WWWWWWWW", fontFamily: flex, fontSize: 0.24f, style: Wght(wght)).Element,
+                    "variable axis plain text");
+                return Ink(what);
+            }
+            using var p1 = new ParagraphNode(null!);
+            using var sIn = new SpanNode(null!);
+            using var sMotion = new SpanNode(null!);
+            using var p2 = new ParagraphNode(null!);
+            using var sPlain = new SpanNode(null!);
+            using var br = new LineBreakNode(null!);
+            using var sLink = new SpanNode(null!);
+            var sheet = new TextStyleSheet { Link = new TextStyle { Color = new Color4(0.15f, 0.78f, 1, 1) } };
+            int Chain(float wght, string what)
+            {
+                var c = sIn.Update(p1.Update(null, null, TextRole.H1), "Text in ", null, TextRole.None, null!);
+                c = sMotion.Update(c, "WWWWWWWW", Wght(wght), TextRole.None, null!);
+                c = sPlain.Update(p2.Update(c, null, TextRole.None), "Plain text, then a", null, TextRole.None, null!);
+                c = sLink.Update(br.Update(c), "link to vvvv.org", null, TextRole.None, "https://vvvv.org");
+                Frame(text.UpdateText(size: new Vector2(7, 4), text: "ignored", fontFamily: flex, fontSize: 0.24f, wrap: TextWrap.WordWrap,
+                    textStyleSheet: sheet, richText: c).Element, "variable axis span");
+                return Ink(what);
+            }
+            var plainLight = Plain(300, "plain300");
+            var plainHeavy = Plain(700, "plain700");
+            s.Check(plainHeavy > plainLight * 1.2, $"plain Text: wght 700 draws more ink than 300 ({plainLight} / {plainHeavy} px)");
+            var light = Chain(300.37f, "span300");
+            var heavy = Chain(699.81f, "span700");
+            var back = Chain(300.37f, "span300again");
+            s.Check(heavy > light * 1.1 && Math.Abs(back - light) <= light / 50,
+                $"animated span wght changes the drawn glyphs (wght 300: {light}, 700: {heavy}, 300 again: {back} px)");
+            s.Check(Native.vlqt_font_release(flexHandle) == Native.Result.Ok, "release Roboto Flex");
+        }
+        else
+        {
+            s.Check(false, $"Roboto Flex registers from the file ({Native.LastError()})");
+        }
+
         Frame(Scene(Wght(650), html: "<b>BackN</b>"), "chain to Html");
         s.Check(Format(w, Doc, "BackN").Count > 0 && Format(w, Doc, "AxisN").Count == 0, "Html replaces the runs, same element");
 

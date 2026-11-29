@@ -191,6 +191,17 @@ public static class LinkInteractionTest
         Exercise(s, "link-chain", (rig, chain) => rig.Text.UpdateText(size: new Vector2(6, 4), fontSize: 0.3f, wrap: TextWrap.WordWrap,
             interaction: chain, richText: RichText.Empty.AddSpan("Link", null, TextRole.None, Address).AddSpan(" and some plain text", null, TextRole.None, "")).Element);
 
+        // As in the help patch: a style sheet with a Link style, and a span whose style changes every frame (an animated axis), so
+        // the chain is another one each frame.
+        var frame = 0;
+        var linkSheet = new TextStyleSheet { Link = new TextStyle { Color = new Color4(0.15f, 0.78f, 1, 1) } };
+        Exercise(s, "link-chain-animated", (rig, chain) => rig.Text.UpdateText(size: new Vector2(6, 4), fontSize: 0.3f, wrap: TextWrap.WordWrap,
+            interaction: chain, textStyleSheet: linkSheet, richText: RichText.Empty.AddSpan("Link", null, TextRole.None, Address)
+                .AddSpan(" and ", null, TextRole.None, "")
+                .AddSpan("motion", new TextStyle { VariableAxes = VL.Lib.Collections.Spread.Create(new FontAxis("wght", 300 + frame++ % 400)) }, TextRole.None, "")
+                .AddParagraph(null, TextRole.None).AddSpan("Plain text, then a", null, TextRole.None, "").AddLineBreak()
+                .AddSpan("link to vvvv.org", null, TextRole.None, "https://vvvv.org")).Element);
+
         // Link and Click in one chain at the same Text, in both orders: two tap handlers and a hover handler; each press reports
         // to Click, the link clicks only on the link (its tap handler only watches the press and leaves it to Click).
         foreach (var clickFirst in new[] { true, false })

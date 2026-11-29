@@ -189,6 +189,46 @@ namespace VL.Qt.Tests.Nodes.TextFormatting
         }
 
         [Test]
+        public void RichText_HelpPatchChain_AnimatedAxisIsSentEveryFrame()
+        {
+            // The nodes of "HowTo Build Rich Text" as vvvv calls them, one Update per frame: an LFO value through FontAxis, a spread
+            // and TextStyle into the second span of an H1 paragraph, then a paragraph, a line break, a link span and a style sheet.
+            using var axis = new FontAxisNode(null!);
+            using var style = new TextStyleNode(null!);
+            using var linkStyle = new TextStyleNode(null!);
+            using var sheet = new TextStyleSheetNode(null!);
+            using var heading = new ParagraphNode(null!);
+            using var textIn = new SpanNode(null!);
+            using var motion = new SpanNode(null!);
+            using var paragraph = new ParagraphNode(null!);
+            using var plain = new SpanNode(null!);
+            using var brk = new LineBreakNode(null!);
+            using var link = new SpanNode(null!);
+            using var node = new TextNode(new RecordingMessages().Errors);
+            Element Patch(float wght)
+            {
+                var axes = Spread.Create(axis.Update("wght", wght));
+                var s = style.Update(default, default, default, default, default, default, default, default, default, axes, default);
+                var l = linkStyle.Update(default, default, default, default, new Color4(0.15f, 0.78f, 1, 1), default, default, default, default, default, default);
+                var chain = textIn.Update(heading.Update(null, null, TextRole.H1), "Text in ", null, TextRole.None, "");
+                chain = motion.Update(chain, "motion", s, TextRole.None, "");
+                chain = plain.Update(paragraph.Update(chain, null, TextRole.None), "Plain text, then a", null, TextRole.None, "");
+                chain = link.Update(brk.Update(chain), "link to vvvv.org", null, TextRole.None, "https://vvvv.org");
+                var stylesheet = sheet.Update(null, null, null, null, null, null, null, null, null, l, null, null);
+                return node.UpdateText(size: new Vector2(2.4f, 1.1f), fontFamily: "Roboto", fontSize: 0.24f, wrap: TextWrap.WordWrap,
+                    textStyleSheet: stylesheet, richText: chain).Element;
+            }
+            Frame(Patch(300));
+
+            foreach (var wght in new[] { 312.5f, 356.25f, 699.81f, 300.37f })
+            {
+                Frame(Patch(wght));
+                Assert.That(_sink.Commands, Is.EqualTo(new[] { $"TEXT_STYLES 1 0 {First}/{F.VariableAxes}=axes(wght:{wght.ToString(System.Globalization.CultureInfo.InvariantCulture)})" }),
+                    $"frame with wght {wght}");
+            }
+        }
+
+        [Test]
         public void RichText_ChangedText_SendsTheRunsAgain()
         {
             using var node = new TextNode(new RecordingMessages().Errors);
