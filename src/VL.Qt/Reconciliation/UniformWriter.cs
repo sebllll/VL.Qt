@@ -122,6 +122,8 @@ namespace VL.Qt.Reconciliation
                 case Protocol.ValueType.Ref: sink.UniformRef(name, (uint)v.Handle); break;
                 case Protocol.ValueType.U64: sink.UniformU64(name, v.Handle); break;
                 case Protocol.ValueType.Sampler: sink.UniformSampler(name, v.Handle); break;
+                // TODO: Write uniform arrays as LIST entries.
+                case Protocol.ValueType.List: throw new System.NotSupportedException("Uniform arrays are not written yet.");
             }
         }
     }

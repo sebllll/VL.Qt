@@ -91,6 +91,9 @@ namespace VL.Qt.Tests.Support
         public void UniformRef(ReadOnlySpan<char> name, uint refId) => _inner.UniformRef(name, refId);
         public void UniformU64(ReadOnlySpan<char> name, ulong value) => _inner.UniformU64(name, value);
         public void UniformSampler(ReadOnlySpan<char> name, ulong packed) => _inner.UniformSampler(name, packed);
+        public void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values) => _inner.UniformListF32(name, elementType, values);
+        public void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values) => _inner.UniformListI32(name, values);
+        public void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values) => _inner.UniformListBool(name, values);
         public void EndUniforms() => _inner.EndUniforms();
 
         public void BeginQmlProperties(uint id, ushort flags) { Tick(); _inner.BeginQmlProperties(id, flags); }

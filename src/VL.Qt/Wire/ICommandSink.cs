@@ -131,6 +131,19 @@ namespace VL.Qt.Wire
         /// <summary>Sampler state of the sampler2D <paramref name="name"/> (<see cref="Reconciliation.UniformWriter.PackSampler"/>).</summary>
         void UniformSampler(ReadOnlySpan<char> name, ulong packed);
 
+        /// <summary>
+        /// Uniform array of floats: <paramref name="elementType"/> is F32, Vec2, Vec3, Vec4, Color or Mat4 and <paramref name="values"/>
+        /// holds 1, 2, 3, 4, 4 or 16 floats per element (Color with straight alpha, Mat4 as M11, M12, ..., M44); at most
+        /// <see cref="Protocol.ListValueMaxCount"/> elements. Like the other Uniform* entries, valid in SET_UNIFORMS and in a SHADER link.
+        /// </summary>
+        void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values);
+
+        /// <summary>Uniform array of int (at most <see cref="Protocol.ListValueMaxCount"/> elements).</summary>
+        void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values);
+
+        /// <summary>Uniform array of bool, one byte each (at most <see cref="Protocol.ListValueMaxCount"/> elements).</summary>
+        void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values);
+
         /// <summary>Closes the SET_UNIFORMS started by <see cref="BeginUniforms"/> (entry count, payload length).</summary>
         void EndUniforms();
 

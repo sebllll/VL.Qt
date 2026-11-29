@@ -28,12 +28,12 @@
  *               The text of a widget is not part of it: it goes as SET_TEXT_STYLES, one slot per state.
  *   SET_UNIFORMS u32 id, u16 count, u16 flags (vlqt_uniform_set), then count entries, each 4-byte aligned:
  *               u16 valueType, u16 nameLen (1..VLQT_UNIFORM_NAME_MAX), name (UTF-8, no terminator), padding to 4,
- *               value (like SET), padding to 4
+ *               value (like SET, or a list for a uniform array), padding to 4
  *   SET_EFFECT_CHAIN u32 id, u16 linkCount, u16 flags (0, reserved), then linkCount links in application order, each
  *               u16 kind (vlqt_effect_chain_link), u16 count, u32 bodyLen, body (bodyLen bytes, 4-byte aligned)
  *     kind MULTI: count entries, each u16 key (vlqt_multi_effect_key), u16 valueType, value like SET, padding to 4
  *     kind SHADER: u16 template (vlqt_effect_template), u16 shaderCount, u64 shaderIds[shaderCount], 4 x f32 padding
- *               (left, top, right, bottom), f32 strength, then count uniform entries like SET_UNIFORMS
+ *               (left, top, right, bottom), f32 strength, then count uniform entries like SET_UNIFORMS (lists included)
  *   SET_QML_PROPERTIES u32 id, u16 count, u16 flags (0, reserved), then count entries like SET_UNIFORMS entries
  *               (u16 valueType, u16 nameLen, name, padding to 4, value, padding to 4); STRING, LIST, DATE_TIME and FONT are allowed
  *   SET_TEXT_STYLES u32 id, u16 count, u16 flags (vlqt_text_style_set), then count entries, each 4-byte aligned:
@@ -60,11 +60,12 @@
  *         u8 address V, 4 reserved bytes),
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
- *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY and EVENT_QML_SIGNAL only): u16 elemType, u16 0 (reserved), u32 count
- *         (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType. elemType is F32, I32, BOOL, STRING, COLOR, RECTF,
- *         VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT). A fixed-size element is encoded like its value type, without padding between the
- *         elements (BOOL: count x u8); a STRING element is u32 len + UTF-8 + zero padding to 4, the last one too. The list
- *         ends after its last element; the entry or argument around it pads it to 4 like any value.
+ *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, and uniform arrays in SET_UNIFORMS and SHADER links
+ *         only): u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
+ *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
+ *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
+ *         encoded like its value type, without padding between the elements (BOOL: count x u8); a STRING element is u32 len
+ *         + UTF-8 + zero padding to 4, the last one too. The list ends after its last element; the entry or argument around it pads it to 4 like any value.
  *         datetime (QML values only, like list): i64 milliseconds since 1970-01-01 UTC; INT64_MIN = no date (an invalid QDateTime).
  *         font (QML values only, like list): f32 pixel size, i32 weight (1..1000), u8 italic, 3 x u8 0 (reserved), u32 familyLen,
  *         family UTF-8 (empty = the default family of the app); VLQT_FONT_VALUE_HEADER_SIZE bytes in front of the family.

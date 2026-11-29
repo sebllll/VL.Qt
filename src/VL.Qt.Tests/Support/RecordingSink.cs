@@ -154,6 +154,10 @@ namespace VL.Qt.Tests.Support
         public void UniformRef(ReadOnlySpan<char> name, uint refId) => _uniforms.Append($" {name.ToString()}=ref({refId})");
         public void UniformU64(ReadOnlySpan<char> name, ulong value) => _uniforms.Append($" {name.ToString()}=u64({value})");
         public void UniformSampler(ReadOnlySpan<char> name, ulong packed) => _uniforms.Append($" {name.ToString()}=sampler({packed:x})");
+        // A uniform array is recorded like a QML list: name=list<elementType>(a,b,c).
+        public void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values) => QmlPropertyListF32(name, elementType, values);
+        public void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values) => QmlPropertyListI32(name, values);
+        public void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values) => QmlPropertyListBool(name, values);
         public void EndUniforms() => Add(_uniforms.ToString());
 
         // SET_QML_PROPERTIES is recorded as one line: "QML id flags name=value ..." (the entries use the builder of the uniforms).

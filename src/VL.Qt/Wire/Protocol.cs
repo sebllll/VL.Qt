@@ -81,7 +81,10 @@ namespace VL.Qt.Wire
             public const ushort SetClear = 9;
             /// <summary>u32 <see cref="Space"/> value; C# scales (<see cref="SpaceMapping"/>), QtNative moves the origin.</summary>
             public const ushort SetSpace = 10;
-            /// <summary>ShaderEffect uniforms by name: u32 id, u16 count, u16 <see cref="UniformSet"/> flags, entries.</summary>
+            /// <summary>
+            /// ShaderEffect uniforms by name: u32 id, u16 count, u16 <see cref="UniformSet"/> flags, entries (u16 valueType, u16 nameLen,
+            /// name, pad 4, value, pad 4). A uniform array is a <see cref="ValueType.List"/> value.
+            /// </summary>
             public const ushort SetUniforms = 16;
             /// <summary>Effect chain of an element: u32 id, u16 link count, u16 flags (0), then the links (<see cref="EffectChainLink"/>).</summary>
             public const ushort SetEffectChain = 17;
@@ -133,9 +136,10 @@ namespace VL.Qt.Wire
             /// <summary>u32 verbCount, u32 pointCount, verbs (u8, zero padded to 4 bytes), points (2 x f32 each).</summary>
             public const ushort Path = 11;
             /// <summary>
-            /// u16 element type (F32, I32, Bool, String, Color, Rectf, Vec2, Vec3, Vec4 or DateTime), u16 0, u32 count (at most
-            /// <see cref="ListValueMaxCount"/>), then the elements: fixed-size ones back to back (Bool: one byte each), a String
-            /// element as u32 length + UTF-8 + zero padding to 4. QML properties and signal arguments only.
+            /// u16 element type, u16 0, u32 count (at most <see cref="ListValueMaxCount"/>), then the elements: fixed-size ones back
+            /// to back (Bool: one byte each), a String element as u32 length + UTF-8 + zero padding to 4. QML properties and signal
+            /// arguments: F32, I32, Bool, String, Color, Rectf, Vec2, Vec3, Vec4 or DateTime. Uniform arrays (<see cref="Op.SetUniforms"/>
+            /// and the uniform entries of a SHADER link): F32, I32, Bool, Vec2, Vec3, Vec4, Color or Mat4.
             /// </summary>
             public const ushort List = 12;
             /// <summary>i64 milliseconds since 1970-01-01 UTC, long.MinValue = no date. QML properties, list elements and signal arguments only.</summary>
@@ -402,7 +406,8 @@ namespace VL.Qt.Wire
             /// <summary>One MultiEffect run: entries u16 key
             /// (<see cref="MultiEffectKey.BlurEnabled"/>..<see cref="MultiEffectKey.MaskInverted"/>), u16 value type, value.</summary>
             public const ushort Multi = 1;
-            /// <summary>Filter shader link: template, shader ids, padding, strength (Pyramid radius), uniform entries like SET_UNIFORMS.</summary>
+            /// <summary>Filter shader link: template, shader ids, padding, strength (Pyramid radius), uniform entries like SET_UNIFORMS
+            /// (<see cref="ValueType.List"/> for an array included).</summary>
             public const ushort Shader = 2;
         }
 

@@ -455,6 +455,27 @@ namespace VL.Qt.Wire
         public void UniformSampler(ReadOnlySpan<char> name, ulong packed)
             => BinaryPrimitives.WriteUInt64LittleEndian(UniformEntry(name, Protocol.ValueType.Sampler, 8), packed);
 
+        /// <summary>Uniform array: a LIST value of floats (protocol.h "list"); Mat4 elements are allowed here, unlike in QML lists.</summary>
+        public void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values)
+        {
+            int count = FloatListCount(elementType, values.Length, allowMat4: true);
+            WriteF32s(ListValue(UniformEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + values.Length * 4), elementType, count), values);
+        }
+
+        /// <summary>Uniform array of i32 (<see cref="UniformListF32"/>).</summary>
+        public void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values)
+        {
+            CheckListCount(values.Length);
+            WriteI32s(ListValue(UniformEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + values.Length * 4), Protocol.ValueType.I32, values.Length), values);
+        }
+
+        /// <summary>Uniform array of bool, one byte each (<see cref="UniformListF32"/>).</summary>
+        public void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values)
+        {
+            CheckListCount(values.Length);
+            WriteBools(ListValue(UniformEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + values.Length), Protocol.ValueType.Bool, values.Length), values);
+        }
+
         /// <summary>Closes the SET_UNIFORMS: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndUniforms() => EndList(Open.Uniforms, "SET_UNIFORMS", "EndUniforms", "BeginUniforms");
 
@@ -527,38 +548,15 @@ namespace VL.Qt.Wire
 
         /// <summary>list: u16 element type, u16 0, u32 count, floats back to back (protocol.h "list").</summary>
         public void QmlPropertyListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values)
-        {
-            int perElement = elementType switch
-            {
-                Protocol.ValueType.F32 => 1,
-                Protocol.ValueType.Vec2 => 2,
-                Protocol.ValueType.Vec3 => 3,
-                Protocol.ValueType.Color or Protocol.ValueType.Rectf or Protocol.ValueType.Vec4 => 4,
-                _ => throw new ArgumentOutOfRangeException(nameof(elementType), elementType, "Not an element type made of floats."),
-            };
-            if (values.Length % perElement != 0)
-                throw new ArgumentException($"{values.Length} floats are not a whole number of elements ({perElement} floats each).", nameof(values));
-            int count = values.Length / perElement;
-            var p = QmlPropertyList(name, elementType, count, values.Length * 4);
-            for (int i = 0; i < values.Length; i++)
-                WriteF32(p.Slice(i * 4), values[i]);
-        }
+            => WriteF32s(QmlPropertyList(name, elementType, FloatListCount(elementType, values.Length, allowMat4: false), values.Length * 4), values);
 
         /// <summary>list of i32 (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values)
-        {
-            var p = QmlPropertyList(name, Protocol.ValueType.I32, values.Length, values.Length * 4);
-            for (int i = 0; i < values.Length; i++)
-                BinaryPrimitives.WriteInt32LittleEndian(p.Slice(i * 4), values[i]);
-        }
+            => WriteI32s(QmlPropertyList(name, Protocol.ValueType.I32, values.Length, values.Length * 4), values);
 
         /// <summary>list of bool, one byte each (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values)
-        {
-            var p = QmlPropertyList(name, Protocol.ValueType.Bool, values.Length, values.Length);
-            for (int i = 0; i < values.Length; i++)
-                p[i] = values[i] ? (byte)1 : (byte)0;
-        }
+            => WriteBools(QmlPropertyList(name, Protocol.ValueType.Bool, values.Length, values.Length), values);
 
         /// <summary>list of string: each u32 byte length + UTF-8, zero padded to 4 (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListString(ReadOnlySpan<char> name, ReadOnlySpan<string> values)
@@ -589,12 +587,62 @@ namespace VL.Qt.Wire
         /// <summary>Appends a LIST entry with its header written and returns the span for the elements (<paramref name="elementBytes"/> long).</summary>
         private Span<byte> QmlPropertyList(ReadOnlySpan<char> name, ushort elementType, int count, int elementBytes)
         {
+            CheckListCount(count);
+            return ListValue(QmlPropertyEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + elementBytes), elementType, count);
+        }
+
+        // --- LIST values, shared by QML properties and uniform arrays ---
+
+        /// <summary>Writes the LIST header (u16 element type, u16 0, u32 count) into <paramref name="value"/> and returns the span of the elements.</summary>
+        private static Span<byte> ListValue(Span<byte> value, ushort elementType, int count)
+        {
+            WriteU16(value, elementType);
+            WriteU32(value.Slice(4), (uint)count);
+            return value.Slice(Protocol.ListValueHeaderSize);
+        }
+
+        private static void CheckListCount(int count)
+        {
             if (count > Protocol.ListValueMaxCount)
                 throw new ArgumentException($"A list can have at most {Protocol.ListValueMaxCount} elements, got {count}.", nameof(count));
-            var p = QmlPropertyEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + elementBytes);
-            WriteU16(p, elementType);
-            WriteU32(p.Slice(4), (uint)count);
-            return p.Slice(Protocol.ListValueHeaderSize);
+        }
+
+        /// <summary>Returns the element count of a float list and checks it; Mat4 (16 floats) only where <paramref name="allowMat4"/> (uniforms).</summary>
+        private static int FloatListCount(ushort elementType, int floatCount, bool allowMat4)
+        {
+            int perElement = elementType switch
+            {
+                Protocol.ValueType.F32 => 1,
+                Protocol.ValueType.Vec2 => 2,
+                Protocol.ValueType.Vec3 => 3,
+                Protocol.ValueType.Color or Protocol.ValueType.Vec4 => 4,
+                Protocol.ValueType.Rectf when !allowMat4 => 4,
+                Protocol.ValueType.Mat4 when allowMat4 => 16,
+                _ => throw new ArgumentOutOfRangeException(nameof(elementType), elementType, "Not an element type made of floats for this list."),
+            };
+            if (floatCount % perElement != 0)
+                throw new ArgumentException($"{floatCount} floats are not a whole number of elements ({perElement} floats each).", nameof(floatCount));
+            int count = floatCount / perElement;
+            CheckListCount(count);
+            return count;
+        }
+
+        private static void WriteF32s(Span<byte> p, ReadOnlySpan<float> values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                WriteF32(p.Slice(i * 4), values[i]);
+        }
+
+        private static void WriteI32s(Span<byte> p, ReadOnlySpan<int> values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                BinaryPrimitives.WriteInt32LittleEndian(p.Slice(i * 4), values[i]);
+        }
+
+        private static void WriteBools(Span<byte> p, ReadOnlySpan<bool> values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                p[i] = values[i] ? (byte)1 : (byte)0;
         }
 
         /// <summary>Closes the SET_QML_PROPERTIES started by <see cref="BeginQmlProperties"/> (entry count, payload length).</summary>
