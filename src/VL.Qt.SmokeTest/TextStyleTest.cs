@@ -240,6 +240,24 @@ public static class TextStyleTest
         Expect("base again", Protocol.StyleState.Hovered, ("pixelSize", "13"), ("weight", "400"), ("axes", ""), ("underline", "0"));
         Expect("base again", Protocol.StyleState.Normal, ("pixelSize", "13"), ("bound", "1"));
 
+        // A field set on Normal and then left out reverts in every state to the default (the slot is rebuilt whole in QtNative).
+        var loud = BaseStyle.Default with { Text = default(StateValues<TextStyle>).With(StyleStates.Normal,
+            new TextStyle { FontFamily = "Arial", FontSize = 18, Weight = 700, Italic = true, LetterSpacing = 2 }) };
+        cmd.Clear();
+        StyleWriter.Write(cmd, btn, loud, BaseStyle.Default);
+        Apply("normal-level text style");
+        Expect("loud", Protocol.StyleState.Normal, ("family", "Arial"), ("pixelSize", "18"), ("weight", "700"), ("italic", "1"), ("letterSpacing", "2"));
+        Expect("loud", Protocol.StyleState.Hovered, ("weight", "700"), ("italic", "1"));
+        var quiet = BaseStyle.Default with { Text = default(StateValues<TextStyle>).With(StyleStates.Normal, new TextStyle { FontSize = 18 }) };
+        cmd.Clear();
+        StyleWriter.Write(cmd, btn, quiet, loud);
+        Apply("normal-level fields unset");
+        foreach (var state in new[] { Protocol.StyleState.Normal, Protocol.StyleState.Hovered, Protocol.StyleState.Checked })
+            Expect("quiet", state, ("pixelSize", "18"), ("weight", "400"), ("italic", "0"), ("letterSpacing", "0"));
+        var family = Lines((byte[]? b, int cap, out int written, out int required)
+            => NativeTest.vlqt_test_widget_font(w, btn, Protocol.StyleState.Normal, b, cap, out written, out required))["family"];
+        s.Check(family != "Arial", $"quiet, state Normal: family is the default again (is {family})");
+
         cmd.Clear();
         cmd.Destroy(btn);
         Apply("destroy button");

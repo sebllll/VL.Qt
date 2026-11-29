@@ -10,7 +10,7 @@ The decisions of the brainstorm are in [docs/topics/rich-text.md](../../topics/r
 | --- | --- | --- | --- | --- |
 | 01 | [Measure animated variable-font axes with Qt's text](01_axis-measurement.md) | #454 | – | done (#463) |
 | 02 | [Render Type pin on Text](02_render-type.md) | #455 | – | done (#464) |
-| 03 | [TextStyle node and Style pin on Text](03_text-style.md) | #456 | – | in review (#465) |
+| 03 | [TextStyle node and Style pin on Text](03_text-style.md) | #456 | – | done (#465) |
 | 03b | [One text style type for Text and widget Style](03b_one-text-style-type.md) | #467 | 03 | in review |
 | 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #457 | 02, 03, 03b | open |
 | 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 | open |

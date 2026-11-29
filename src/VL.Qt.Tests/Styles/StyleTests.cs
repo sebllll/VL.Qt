@@ -239,6 +239,31 @@ namespace VL.Qt.Tests.Styles
         }
 
         [Test]
+        public void Writer_Text_FieldSetOnNormalThenUnset_SendsUnsetForEveryState()
+        {
+            var sink = new RecordingSink();
+            var weight = Protocol.TextStyleField.Weight;
+            var size = Protocol.TextStyleField.FontSize;
+            var last = WithText(T(StyleStates.Normal, new TextStyle { FontSize = 20, Weight = 700 }));
+            var now = WithText(T(StyleStates.Normal, new TextStyle { FontSize = 20 }));
+            Assert.That(StyleWriter.Write(sink, 1, now, last), Is.True);
+            // Normal has no Weight any more: every state resolves without it, so QtNative gets an UNSET per slot.
+            Assert.That(sink.Commands.Single(), Is.EqualTo($"TEXT_STYLES 1 0 0/{weight}=unset 1/{weight}=unset 2/{weight}=unset"
+                + $" 3/{weight}=unset 4/{weight}=unset"));
+
+            // The whole text part gone: every field of every state is unset.
+            sink.Clear();
+            Assert.That(StyleWriter.Write(sink, 1, WithText(default), now), Is.True);
+            Assert.That(sink.Commands.Single().Split(' ').Skip(3), Is.EqualTo(Enumerable.Range(0, 5).Select(s => $"{s}/{size}=unset")));
+
+            // A state value removed while Normal sets the field: the state shows the Normal value again, not unset.
+            sink.Clear();
+            var withHover = WithText(T(StyleStates.Normal, new TextStyle { Weight = 400 }).With(StyleStates.Hovered, new TextStyle { Weight = 700 }));
+            Assert.That(StyleWriter.Write(sink, 1, WithText(T(StyleStates.Normal, new TextStyle { Weight = 400 })), withHover), Is.True);
+            Assert.That(sink.Commands.Single(), Is.EqualTo($"TEXT_STYLES 1 0 1/{weight}=i32(400)"));
+        }
+
+        [Test]
         public void Writer_First_SendsClearAndAllEntries_SameStyleNothing()
         {
             var sink = new RecordingSink();
