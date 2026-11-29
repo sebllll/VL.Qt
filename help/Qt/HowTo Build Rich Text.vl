@@ -52,7 +52,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="FdM6G04F1hFEXpnHVHuqyG" Bounds="683,582,288,99" ShowValueBox="true" isIOBox="true" Value="2  A span with an animated style&#xD;&#xA;An LFO moves the wght axis through a FontAxis,&#xD;&#xA;a Cons makes the spread for the TextStyle.&#xD;&#xA;Only this one value is sent per frame.">
+          <Pad Id="FdM6G04F1hFEXpnHVHuqyG" Bounds="683,582,288,99" ShowValueBox="true" isIOBox="true" Value="2  A span with an animated style&#xD;&#xA;An LFO moves the wght axis through a FontAxis,&#xD;&#xA;a FromValue makes the spread for the TextStyle.&#xD;&#xA;Only this one value is sent per frame.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -411,7 +411,7 @@
             <Pin Id="ObUGdqY3QqOOHcujawJyn8" Name="Input" Kind="InputPin" />
             <Pin Id="ULIDMzt2Is4QUajHlmyYFY" Name="Result" Kind="OutputPin" />
           </Node>
-          <Pad Id="Nr3vQmBo8oVOb7ITFlVRUr" Comment="Font Family" Bounds="362,1050,59,15" ShowValueBox="true" isIOBox="true" Value="Roboto">
+          <Pad Id="Nr3vQmBo8oVOb7ITFlVRUr" Comment="Font Family" Bounds="362,1050,59,15" ShowValueBox="true" isIOBox="true" Value="Bahnschrift">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
