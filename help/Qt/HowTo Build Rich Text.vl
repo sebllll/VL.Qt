@@ -278,7 +278,7 @@
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="568,1170,58,19" Id="yYc9RWpPUnFfscMAHj6idE">
+          <Node Bounds="588,1185,58,19" Id="yYc9RWpPUnFfscMAHj6idE">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -295,12 +295,14 @@
             <Pin Id="VQMcfKcrT6FtgtMwg1gVsH" Name="Color" Kind="InputPin" DefaultValue="0.15, 0.78, 1, 1" />
             <Pin Id="SNgrVRaDGPGFvk3R8dD12L" Name="Line Height" Kind="InputPin" IsHidden="true" />
             <Pin Id="LJDioQvm4BGM7s66lmSLGM" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
-            <Pin Id="bSBpIHN7zDGerLqiLu6IjO" Name="Underline" Kind="InputPin" IsHidden="true" />
+            <Pin Id="bSBpIHN7zDGerLqiLu6IjO" Name="Underline" Kind="InputPin" IsHidden="true">
+              <p:DefaultValue r:IsNull="true" />
+            </Pin>
             <Pin Id="ScVyQa4kmVGwglNdm4F7dE" Name="Strikeout" Kind="InputPin" IsHidden="true" />
             <Pin Id="Rz2D2xK4jCG5uFCmNQrkFQ" Name="Variable Axes" Kind="InputPin" IsHidden="true" />
             <Pin Id="oqFvyEWP7gGRtKIRNz3g3S" Name="Features" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="548,1260,83,19" Id="tf66c1z4OnGjgdEtcqHH3F">
+          <Node Bounds="568,1275,83,19" Id="tf66c1z4OnGjgdEtcqHH3F">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -323,7 +325,7 @@
             <Pin Id="9R1oaOhZ2wG7Nq6rNNEJ3R" Name="List Item" Kind="InputPin" IsHidden="true" />
             <Pin Id="Cr5QGyK4N9FHlFGUiXURjF" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="300,1330,185,19" Id="BiATeJMPp2FTRjdxsvRjeS">
+          <Node Bounds="300,1330,205,19" Id="BiATeJMPp2FTRjdxsvRjeS">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -357,7 +359,7 @@
             <Pin Id="qciOEOB7l3FsULgypOOXIG" Name="Rich Text" Kind="InputPin" />
             <Pin Id="q8oqiryeMqGks2OT2c457H" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="iFqLcnQNMsF5JTXAkVu3dU" Name="Clip" Kind="InputPin" IsHidden="true" />
-            <Pin Id="3A3PxVX7vtFDZgWlnpO1uM" Name="Debug" Kind="InputPin" DefaultValue="True" IsHidden="true" />
+            <Pin Id="3A3PxVX7vtFDZgWlnpO1uM" Name="Debug" Kind="InputPin" DefaultValue="True" />
             <Pin Id="nvKYgMcxQmFNWlqGG9uQGI" Name="Interaction" Kind="InputPin" />
             <Pin Id="H12I4fTe1sFlfRr9PYW9UG" Name="Effect" Kind="InputPin" IsHidden="true" />
             <Pin Id="0zX0FABI3hFvGKR5hIQs0B" Name="Enabled" Kind="InputPin" IsHidden="true" />
@@ -397,7 +399,7 @@
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="QDhNwDw6mR7OHXk50uBqNM" Comment="Size" Bounds="302,1241,35,28" ShowValueBox="true" isIOBox="true" Value="2.4, 3">
+          <Pad Id="QDhNwDw6mR7OHXk50uBqNM" Comment="Size" Bounds="302,1241,35,28" ShowValueBox="true" isIOBox="true" Value="2.5, 2">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Vector2" />
             </p:TypeAnnotation>
@@ -416,7 +418,7 @@
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="480,1085,45,19" Id="Snw4vGTcjOHM7OqA9dFZry">
+          <Node Bounds="500,1100,45,19" Id="Snw4vGTcjOHM7OqA9dFZry">
             <p:NodeReference LastCategoryFullName="Qt.Interaction" LastDependency="VL.Qt.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Interaction" NeedsToBeDirectParent="true">
@@ -430,7 +432,7 @@
             <Pin Id="Gk5Qq382YyYOWKwvXZQHj4" Name="On Link Click" Kind="InputPin" />
             <Pin Id="OUgomZvie36N2MrZyA8QX1" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="500,1025,53,19" Id="JJH6aCYDYmJNQRJOagOtSV">
+          <Node Bounds="520,1040,53,19" Id="JJH6aCYDYmJNQRJOagOtSV">
             <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Channel" />
@@ -442,7 +444,7 @@
             <Pin Id="T92Ps2Vg07gLDyXKbCYZqo" Name="Value" Kind="OutputPin" />
             <Pin Id="DqZhy0J5yVaNpuuWzjgPJu" Name="Author" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="548,1076,25,19" Id="ETjOwXq35FjOpDuOjbZG0v">
+          <Node Bounds="568,1091,25,19" Id="ETjOwXq35FjOpDuOjbZG0v">
             <p:NodeReference LastCategoryFullName="Math" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="OperationCallFlag" Name="=" />
@@ -451,8 +453,8 @@
             <Pin Id="IbGdw3FbvzSM012B3PEKPq" Name="Input 2" Kind="InputPin" />
             <Pin Id="SZSC8zw2cUSLIEfqSI514z" Name="Result" Kind="OutputPin" />
           </Node>
-          <Pad Id="H9vl339UROQMkPyb3d8nzl" Comment="" Bounds="550,1115,35,35" ShowValueBox="true" isIOBox="true" />
-          <Node Bounds="588,1200,58,19" Id="AH7KPquN5BoPPHzfVHWUVt">
+          <Pad Id="H9vl339UROQMkPyb3d8nzl" Comment="" Bounds="570,1130,35,35" ShowValueBox="true" isIOBox="true" />
+          <Node Bounds="608,1215,58,19" Id="AH7KPquN5BoPPHzfVHWUVt">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -474,7 +476,7 @@
             <Pin Id="FovNn9buftLQJuU3n4FqDX" Name="Variable Axes" Kind="InputPin" IsHidden="true" />
             <Pin Id="TRs3rghYRF7N2GQjV8miNf" Name="Features" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="548,1230,45,19" Id="Idxp5VQp24FPArAQYT2yFB">
+          <Node Bounds="568,1245,45,19" Id="Idxp5VQp24FPArAQYT2yFB">
             <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="OperationCallFlag" Name="Switch (Boolean)" />
@@ -484,7 +486,7 @@
             <Pin Id="Ajm0y2lefCoLwvnB3b3itD" Name="Input 2" Kind="InputPin" />
             <Pin Id="AF3qoJpIeTBPV98Tq5Qz3g" Name="Output" Kind="OutputPin" />
           </Node>
-          <ControlPoint Id="PnyEQcHxw6YNVxQzlfrPRF" Bounds="570,1013" />
+          <ControlPoint Id="PnyEQcHxw6YNVxQzlfrPRF" Bounds="590,1006" />
           <Pad Id="MpAYVT4B2lmNXPynOQynNJ" Bounds="713,1200,190,84" ShowValueBox="true" isIOBox="true" Value="5 Hover State for the link...">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
@@ -492,6 +494,14 @@
             <p:ValueBoxSettings>
               <p:fontsize p:Type="Int32">9</p:fontsize>
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="JEM5VOi9FMPPo3uiwTtRhb" Comment="Debug" Bounds="687,1310,35,35" ShowValueBox="true" isIOBox="true" Value="True">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
             </p:ValueBoxSettings>
           </Pad>
         </Canvas>
@@ -533,6 +543,7 @@
         <Link Id="HRE01d3icP7OsdCwngC0GO" Ids="mqaxirEwl6FUTpQEW5SWVN,MZ598VxAsbbLQoFqIjVkbc" />
         <Link Id="Ruy5F88DJh2LHTbvB3Rvwv" Ids="AF3qoJpIeTBPV98Tq5Qz3g,kdaYhIae1zFK8dCGHxaLRH" />
         <Link Id="Gf8e8V5ORShOpOPkaClMzw" Ids="H9vl339UROQMkPyb3d8nzl,G1VVi4GSU2NLCSRl0H4SsU" />
+        <Link Id="PFVKgOu6b37NfEUl1lyrC7" Ids="JEM5VOi9FMPPo3uiwTtRhb,3A3PxVX7vtFDZgWlnpO1uM" />
       </Patch>
     </Node>
   </Patch>
