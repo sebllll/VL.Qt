@@ -141,6 +141,8 @@ private:
         quint16 type = 0;               // VLQT_VALUE_TYPE_*
         float f[16] = {};               // f32, vec*, color (premultiplied), mat4
         qint32 i[2] = {};               // i32, ivec2, bool (0/1)
+        quint16 elemType = 0;           // LIST: VLQT_VALUE_TYPE_* of the elements
+        std::vector<quint32> list;      // LIST: the elements back to back as 32 bit words (floats, ints, bool 0/1, color premultiplied)
         QPointer<QQuickItem> ref;       // REF
         uint64_t image = 0;             // U64 image resource id (element reference held)
         bool badImage = false;          // U64 id that is no live image resource (error line)
@@ -149,7 +151,8 @@ private:
     };
     struct Write
     {
-        int offset, size, uniform; // bytes into the block, uniform index
+        int offset, size, uniform; // bytes into the block (of one element for an array), uniform index
+        int arrayLength = 0, arrayStride = 0; // uniform array (LIST): members in the block and bytes between two of them
     };
     struct Sampler
     {
