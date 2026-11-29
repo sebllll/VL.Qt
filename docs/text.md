@@ -1,6 +1,6 @@
 # Text
 
-`Text` (category `Qt.Elements`) draws one piece of text: plain text with one style (one font, one size, one color), or HTML with bold, italic, headings, lists and more inside one text. Connect it to a `Renderer` or a `Group`. This page describes the pins that change how the text looks.
+`Text` (category `Qt.Elements`) draws one piece of text: plain text with one style (one font, one size, one color), HTML with bold, italic, headings, lists and more inside one text, or a rich text that you chain together from spans. Connect it to a `Renderer` or a `Group`. This page describes the pins that change how the text looks.
 
 ## The Text node
 
@@ -11,6 +11,7 @@
 - The optional pin `Render Type` chooses how the glyphs are drawn (see [Render type](#render-type)).
 - The optional pin `Style` takes a `TextStyle` (see [Style](#style)).
 - The optional pin `Format` says whether `Text` is plain text or HTML (see [Format](#format)).
+- The optional pin `Rich Text` takes a text chained from `Span`, `Paragraph` and `LineBreak` nodes (see [Rich Text](#rich-text)).
 - The common pins (`Opacity`, `Clip`, `Debug`, `Interaction`, `Effect`, `Enabled`) are the same as on `Rectangle`.
 
 ## Format
@@ -73,3 +74,20 @@ The optional pin `Text Style Sheet` of `Text` gives the parts of an HTML text a 
   - A `style=""` that sets a word spacing on a tagged span hides that span from `Variable Axes` and `Features` of its role.
 - **Animating.** A new `Color` or `Font Size` on a role lays the whole text out again, so animate them on short texts only. A new axis value or feature does not.
 - `TextStyleSheet` returns the same value as in the last frame while its pins do not change.
+
+## Rich Text
+
+The optional pin `Rich Text` of `Text` shows a text that you build in the patch, without HTML. Three nodes (category `Qt.Text`) make the chain, each takes the chain so far at `Input` and returns a longer one; connect the last node to `Rich Text`. The help patch `HowTo Build Rich Text` shows a heading with an animated span, a line break and a link.
+
+- `Paragraph` (`Input`, `Style`, `Role`) starts a block. The roles `H1` … `H6`, `Quote`, `ListItem` and `Code` give the block its format, as the same tags do in HTML. `Role` and `Style` may stay unset: the paragraph is then a normal block.
+- `Span` (`Input`, `Text`, `Style`, `Role`, `Link`) adds a piece of text with its own look. `Style` is a `TextStyle`; `Role` is a part such as `Strong` or `Code`. A `Link` makes the span a link: its role is `Link` unless you set a `Role`. A new line in `Text` becomes a line break inside the paragraph.
+- `LineBreak` (`Input`) ends the line inside a block.
+- **The pin wins.** With `Rich Text` connected, `Text` and `Format` are ignored. The pins of `Text` (`Font Family`, `Font Size`, `Size`, `Wrap`, alignment, `Line Height`, `Render Type`, `Autofit`), `Style` and `Text Style Sheet` work as for HTML.
+- **Cascade.** Pins of `Text` < `Style` of `Text` < role of the paragraph < `Style` of the paragraph < role of the span < `Style` of the span. A role takes its look from the [Text Style Sheet](#text-style-sheet), or the default look of its tag when the sheet leaves it out, the same as in HTML.
+- **Switching.** Changing `Text` between plain text and `Rich Text` replaces the element, so keep one of them per `Text` node where you can. Switching between `Rich Text` and `Format` = `Html` does not.
+- **Animating.** A new value in the `Style` of one span, for example a variable font axis (`Variable Axes` with `FontAxis`), changes only that value: it is cheap. A new `Text`, `Role` or `Link`, or a node added to or removed from the chain, sends the whole text again and builds it again. Animate styles, and animate texts on short texts only.
+- A chain that did not change sends nothing: the nodes return the same chain as in the last frame while their pins do not change, and a `TextStyle` returns the same style while its pins do not change.
+- **Limits** (measured on the arm64 notebook with Bahnschrift `wght` and background load; the time is the work per changed frame):
+  - Without wrapping (`Wrap` = `NoWrap`), 3,000 animated glyphs take about 6.6 ms and 6,000 about 13.4 ms.
+  - With `Wrap` = `WordWrap`, 3,000 animated glyphs take about 11.8 ms: every change measures the width of the whole text with two layouts.
+  - A very long text with wrapping gets slow even when little of it changes: 13,000 glyphs of which 650 are animated take about 5.5 ms without wrapping, but about 39.6 ms with `WordWrap`. For a long text that animates, keep `Wrap` on `NoWrap`, or keep the text short.

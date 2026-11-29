@@ -29,6 +29,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Style Text` — `Style` pin with `TextStyle`: cascade over the pins of Text, animated `wght` axis (`FontAxis`) and an OpenType feature (`FontFeature`)
 - `HowTo Show HTML Text` — `Format` = `Html`: bold, italic, heading and list in one `Text`, wrapped, and with `Autofit`
 - `HowTo Style HTML Roles` — `Text Style Sheet` pin with `TextStyleSheet`: one `TextStyle` each for Strong, H1, Code and Link of an HTML text
+- `HowTo Build Rich Text` — `Rich Text` pin: a chain of `Paragraph` (H1), `Span`, `LineBreak` and a `Span` with a link, one span with an animated `wght` axis, and a `TextStyleSheet` for the link
 
 ## Layout
 
