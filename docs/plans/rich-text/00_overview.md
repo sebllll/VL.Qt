@@ -16,8 +16,8 @@ The decisions of the brainstorm are in [docs/design/rich-text.md](../../design/r
 | 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 | done (#471) |
 | 06 | [RichText chain and Rich Text pin](06_rich-text-chain.md) | #459 | 04, 05; informed by 01 | done (#472) |
 | 07 | [Link interaction](07_link-interaction.md) | #460 | 06 | done (#476) |
-| 08 | [FromHtml node (optional)](08_from-html.md) | #461 | 06 | open |
-| 09 | [Design note and cleanup](09_design-note.md) | #462 | 07, 10 | in review |
+| 08 | [FromHtml node (optional)](08_from-html.md) | #461 | 06 | dropped |
+| 09 | [Design note and cleanup](09_design-note.md) | #462 | 07, 10 | done (#481) |
 | 10 | [Profile Qt's Curve text rebuild](10_curve-profiling.md) | #466 | 04 | done (#478) |
 
 ```mermaid
@@ -32,7 +32,7 @@ flowchart LR
   P04 --> P06[06 RichText chain]
   P05 --> P06
   P06 --> P07[07 Link interaction]
-  P06 --> P08[08 FromHtml, optional]
+  P06 -.dropped.-> P08[08 FromHtml]
   P07 --> P09[09 Design note]
   P10 --> P09
 ```
@@ -68,7 +68,6 @@ TextStyle   Font Family, Font Size, Weight, Italic, Color, Line Height, Letter S
 FontAxis    Tag ("wght"), Value      FontFeature   Tag ("smcp"), Value (default 1)
 TextStyleSheet  Strong, Emphasis, H1 … H6, Code, Link, Quote, ListItem   (each an optional TextStyle)
 Span        Input (RichText), Text, Style, Role, Link      Paragraph  Input, Style      LineBreak  Input
-FromHtml    Html → RichText                                  (optional package)
 Link        Input (Interaction), Hovered Link (channel, string), On Link Click (channel, string)
 ```
 
@@ -103,7 +102,7 @@ Every package ends with the gate of `AGENTS.md`: `tools/build.ps1 -Test`, node-A
 | Role detection (05) | Rules on the parsed formats, pre-pass only where a rule fails | Smallest step that keeps inline `style=""` on top |
 | One text style type | `TextStyle` for `Text` and for the widget `Style`, one per state, sent as `SET_TEXT_STYLES` (03b) | Two types for the same thing would double nodes, pins, docs and native code |
 | Tracking | #447 as parent with the packages as GitHub sub-issues, milestone 2.0 | GitHub shows progress itself |
-| 08 `FromHtml` | Gets an issue now, optional | Decided in review |
+| 08 `FromHtml` | Dropped (#461 closed) | `Text` with `Format = Html` shows HTML; a converted run list has no handle on the span to animate, so mixing or animating needs patched spans anyway; the C API, native walk and tests would be much surface for no concrete case |
 
 ## Risks
 
