@@ -361,6 +361,12 @@ if(WIN32 AND VLQT_BUILD_TESTKIT)
         PDB_OUTPUT_DIRECTORY "${VLQT_OUT_DIR}")
 endif()
 
+# vlqt-axis-bench (bench/): standalone bench of animated variable-font axes for the rich-text plan; off by default, not part of vlqt.dll.
+option(VLQT_BUILD_BENCH "Build vlqt-axis-bench, the bench of animated variable-font axes (bench/README.md)" OFF)
+if(VLQT_BUILD_BENCH)
+    add_subdirectory(bench)
+endif()
+
 # ShaderEffect: bundled shaders src/VL.Qt.Native/shaders/<name>.frag|.vert are baked at build time by qsb (Qt host
 # tool, build-time only: qsb is never deployed or packed) into <out>/shaders/<name>.frag.qsb|.vert.qsb next to qml/.
 # Targets: GLSL 100es/120/150 (OpenGL, GLES), HLSL 5.0 (D3D11), MSL 1.2 (Metal), plus SPIR-V (Vulkan) by default.
