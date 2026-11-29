@@ -266,6 +266,28 @@ public static class RichTextTest
         var htmlAgain = Measured();
         s.Check(htmlAgain is { } ha && html is { } h8 && ha[0] == h8[0] && ha[1] == h8[1], $"Html at 24 px again as at the start ({S(htmlAgain)})");
 
+        // Wrapped text: Fit in a small box, then Fixed again measures as Fixed did before (the natural width is that of the
+        // unscaled text, not of the fitted one) and the scale is back at 1.
+        cmd.Clear();
+        cmd.SetPlace(Doc, 20, 20, 200, 400);
+        cmd.SetI32(Doc, Protocol.PropertyId.WrapMode, 1);
+        Apply("wrapped Fixed 200 x 400");
+        var wrapFixed = Measured();
+        cmd.Clear();
+        cmd.SetPlace(Doc, 20, 20, 120, 60);
+        cmd.SetI32(Doc, Protocol.PropertyId.FontSizeMode, 3);
+        Apply("wrapped Fit 120 x 60");
+        var wrapFit = Measured();
+        float wrapFitScale = Scale();
+        cmd.Clear();
+        cmd.SetPlace(Doc, 20, 20, 200, 400);
+        cmd.SetI32(Doc, Protocol.PropertyId.FontSizeMode, 0);
+        Apply("wrapped Fixed again");
+        var wrapBack = Measured();
+        s.Check(wrapFit is { } wf && wrapFixed is { } w0 && wrapBack is { } wb && wrapFitScale < 1 && Scale() == 1 && wf[0] < w0[0]
+                && wb[0] == w0[0] && wb[1] == w0[1],
+            $"wrapped Fit then Fixed again measures as before (Fixed {S(wrapFixed)}, Fit {S(wrapFit)} scale {wrapFitScale}, again {S(wrapBack)} scale {Scale()})");
+
         // Elide is accepted and ignored; Text-only values are refused like on Text.
         cmd.Clear();
         cmd.SetI32(Doc, Protocol.PropertyId.Elide, 1);

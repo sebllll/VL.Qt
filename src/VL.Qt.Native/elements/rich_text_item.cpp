@@ -325,8 +325,12 @@ void RichTextItem::updatePolish()
     const bool wraps = wrapMode_ != QTextOption::NoWrap;
     const bool fit = fontSizeMode_ != 0;
     if (!fit) {
-        applyScale(1); // back from a fit
-        if (wraps && (d & contentBits)) {
+        // Back from a fit: the default font and the explicit sizes return to their parsed values (applyScale), and the
+        // natural width is that of the unscaled text again, not of the fitted one, so measure it also after a fit
+        // (scale_ != 1) and after a change of the mode (DirtyFit).
+        const bool wasFitted = scale_ != 1;
+        applyScale(1);
+        if (wraps && ((d & (contentBits | DirtyFit)) || wasFitted)) {
             document_.setTextWidth(-1);
             naturalWidth_ = document_.idealWidth();
         }
