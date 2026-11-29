@@ -1,0 +1,194 @@
+#include "elements/element_types.h"
+#include "elements/rich_text_item.h"
+#include "elements/text_style.h"
+
+#include <QtGui/QFont>
+#include <QtGui/QTextDocument>
+
+namespace vlqt {
+
+namespace {
+
+// ---------------------------------------------------------------------------------------------
+// Rich text: a RichTextItem (rich_text_item.h) written through its setters. The properties are those of Text where they
+// apply, with the same wire values and checks; ELIDE is checked and ignored (Qt does not elide rich text), FONT_SIZE_MODE
+// is kept for Autofit. A font field is a copy of the pin font with the one field changed, written back only when it differs.
+
+QQuickItem* makeRichText() { return new RichTextItem(); }
+
+RichTextItem* item(ElementEntry& n) { return static_cast<RichTextItem*>(n.item); }
+
+template <class Change>
+void changeFont(ElementEntry& n, Change change)
+{
+    QFont font = item(n)->pinFont();
+    change(font);
+    item(n)->setPinFont(font);
+}
+
+bool setText(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    item(n)->setText(toQString(v));
+    return true;
+}
+
+bool setFormat(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    if (!checkEnum<int(RichTextItem::Format::PlainText), int(RichTextItem::Format::Html)>(v, err))
+        return false;
+    item(n)->setFormat(RichTextItem::Format(v.i));
+    return true;
+}
+
+bool setColor(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    item(n)->setPinColor(toColor(v.f));
+    return true;
+}
+
+bool setFontFamily(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    const QString family = resolveFontFamily(toQString(v));
+    changeFont(n, [&](QFont& f) { f.setFamily(family); });
+    return true;
+}
+
+bool setFontPixelSize(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    int px = 0;
+    if (!pixelSizeFromWire(v.f[0], px, err))
+        return false;
+    changeFont(n, [&](QFont& f) { f.setPixelSize(px); });
+    return true;
+}
+
+bool setFontWeight(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    if (v.i < 1 || v.i > 1000) {
+        err = "font weight must be 1..1000";
+        return false;
+    }
+    changeFont(n, [&](QFont& f) { f.setWeight(QFont::Weight(v.i)); });
+    return true;
+}
+
+bool setFontItalic(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    changeFont(n, [&](QFont& f) { f.setItalic(v.b); });
+    return true;
+}
+
+bool setLetterSpacing(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    changeFont(n, [&](QFont& f) { f.setLetterSpacing(QFont::AbsoluteSpacing, v.f[0]); });
+    return true;
+}
+
+bool setLineHeight(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    item(n)->setPinLineHeight(v.f[0]);
+    return true;
+}
+
+bool setHAlign(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    if (!checkEnum<Qt::AlignLeft, Qt::AlignRight, Qt::AlignHCenter, Qt::AlignJustify>(v, err))
+        return false;
+    item(n)->setHAlign(Qt::Alignment(v.i));
+    return true;
+}
+
+bool setVAlign(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    if (!checkEnum<Qt::AlignTop, Qt::AlignBottom, Qt::AlignVCenter>(v, err))
+        return false;
+    item(n)->setVAlign(Qt::Alignment(v.i));
+    return true;
+}
+
+bool setWrapMode(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    // The values of Text (QQuickText::WrapMode is QTextOption's).
+    if (!checkEnum<QTextOption::NoWrap, QTextOption::WordWrap, QTextOption::WrapAnywhere, QTextOption::WrapAtWordBoundaryOrAnywhere>(v, err))
+        return false;
+    item(n)->setWrapMode(QTextOption::WrapMode(v.i));
+    return true;
+}
+
+bool setElide(Elements&, ElementEntry&, const ResolvedProp&, const Value& v, std::string& err)
+{
+    // Text's values (QQuickText ElideLeft 0, Right 1, Middle 2, None 3), accepted so that one Text node can send it to
+    // either element; rich text is not elided (docs/text.md).
+    return checkEnum<0, 1, 2, 3>(v, err);
+}
+
+bool setFontSizeMode(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    // Text's values: QQuickText FixedSize 0, HorizontalFit 1, VerticalFit 2, Fit 3.
+    if (!checkEnum<0, 1, 2, 3>(v, err))
+        return false;
+    item(n)->setFontSizeMode(v.i);
+    return true;
+}
+
+bool setRenderType(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    QSGTextNode::RenderType type;
+    if (!renderTypeFromWire(v.i, type, err))
+        return false;
+    item(n)->setRenderType(type);
+    return true;
+}
+
+std::vector<PropDef> richTextProps()
+{
+    return {
+        {VLQT_PROPERTY_TEXT, VLQT_VALUE_TYPE_STRING, setText, nullptr},
+        {VLQT_PROPERTY_TEXT_FORMAT, VLQT_VALUE_TYPE_I32, setFormat, nullptr},
+        {VLQT_PROPERTY_FONT_FAMILY, VLQT_VALUE_TYPE_STRING, setFontFamily, nullptr},
+        {VLQT_PROPERTY_FONT_SIZE, VLQT_VALUE_TYPE_F32, setFontPixelSize, nullptr},
+        {VLQT_PROPERTY_FONT_WEIGHT, VLQT_VALUE_TYPE_I32, setFontWeight, nullptr},
+        {VLQT_PROPERTY_FONT_ITALIC, VLQT_VALUE_TYPE_BOOL, setFontItalic, nullptr},
+        {VLQT_PROPERTY_COLOR, VLQT_VALUE_TYPE_COLOR, setColor, nullptr},
+        {VLQT_PROPERTY_HORIZONTAL_ALIGNMENT, VLQT_VALUE_TYPE_I32, setHAlign, nullptr},
+        {VLQT_PROPERTY_VERTICAL_ALIGNMENT, VLQT_VALUE_TYPE_I32, setVAlign, nullptr},
+        {VLQT_PROPERTY_WRAP_MODE, VLQT_VALUE_TYPE_I32, setWrapMode, nullptr},
+        {VLQT_PROPERTY_ELIDE, VLQT_VALUE_TYPE_I32, setElide, nullptr},
+        {VLQT_PROPERTY_LINE_HEIGHT, VLQT_VALUE_TYPE_F32, setLineHeight, nullptr},
+        {VLQT_PROPERTY_LETTER_SPACING, VLQT_VALUE_TYPE_F32, setLetterSpacing, nullptr},
+        {VLQT_PROPERTY_FONT_SIZE_MODE, VLQT_VALUE_TYPE_I32, setFontSizeMode, nullptr},
+        {VLQT_PROPERTY_RENDER_TYPE, VLQT_VALUE_TYPE_I32, setRenderType, nullptr},
+    };
+}
+
+} // namespace
+
+void applyTextStylesToRichText(ElementEntry& n)
+{
+    const TextStyleTable& table = *n.textStyles;
+    for (const quint16 slot : table.changed)
+        item(n)->applyStyleSlot(slot, table.styles[slot]);
+}
+
+QString describeRichTextFont(ElementEntry& n)
+{
+    RichTextItem* t = item(n);
+    // documentWidth/documentHeight: what the document measures (natural width, height at the item's width); fontScale:
+    // the factor of the last Autofit.
+    return describeFont(t->document()->defaultFont())
+        + QStringLiteral("color=%1\nlineHeight=%2\nrenderType=%3\ntextFormat=%4\ndocumentWidth=%5\ndocumentHeight=%6\nfontScale=%7\n")
+              .arg(t->color().name(QColor::HexArgb))
+              .arg(t->lineHeight())
+              .arg(int(t->renderType()))
+              .arg(int(t->format()))
+              .arg(t->document()->idealWidth())
+              .arg(t->document()->size().height())
+              .arg(t->fontScale());
+}
+
+TypeDef richTextType()
+{
+    return {VLQT_ELEMENT_TYPE_RICH_TEXT, "RICH_TEXT", nullptr, richTextProps(), makeRichText};
+}
+
+} // namespace vlqt

@@ -139,11 +139,8 @@ void store(TextStyleSlot& s, const Entry& e)
 
 void applyTextStyleToFont(const TextStyleSlot& s, QFont& font)
 {
-    if (s.fontFamily) {
-        // Empty = default family, as for the Font Family pin of Text.
-        font.setFamily(s.fontFamily->isEmpty() ? QGuiApplication::font().family() : *s.fontFamily);
-        warnMissingFontFamily(*s.fontFamily);
-    }
+    if (s.fontFamily)
+        font.setFamily(resolveFontFamily(*s.fontFamily));
     if (s.fontSize) {
         const float v = *s.fontSize;
         font.setPixelSize(qMax(1, qRound(!(v > 0) ? 1.0f : std::min(v, 1e6f))));
@@ -167,6 +164,36 @@ void applyTextStyleToFont(const TextStyleSlot& s, QFont& font)
         for (const auto& [tag, value] : *s.features)
             if (const auto t = QFont::Tag::fromValue(tag))
                 font.setFeature(*t, value);
+}
+
+QString resolveFontFamily(const QString& family)
+{
+    if (family.isEmpty())
+        return QGuiApplication::font().family();
+    warnMissingFontFamily(family);
+    return family;
+}
+
+bool pixelSizeFromWire(float size, int& px, std::string& err)
+{
+    if (!(size > 0)) {
+        err = "font size must be > 0";
+        return false;
+    }
+    // Clamped before the rounding: qRound of a float above INT_MAX is undefined.
+    px = qMax(1, qRound(std::min(size, 1e6f)));
+    return true;
+}
+
+bool renderTypeFromWire(qint32 wire, QSGTextNode::RenderType& out, std::string& err)
+{
+    switch (wire) {
+    case 0: out = QSGTextNode::QtRendering; return true;
+    case 1: out = QSGTextNode::CurveRendering; return true;
+    case 2: out = QSGTextNode::NativeRendering; return true;
+    }
+    err = "invalid render type " + std::to_string(wire);
+    return false;
 }
 
 QString describeFont(const QFont& f)

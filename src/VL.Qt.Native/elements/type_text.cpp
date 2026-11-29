@@ -1,10 +1,8 @@
 #include "elements/element_types.h"
 #include "elements/text_style.h"
-#include "app/fonts.h"
 
 #include <QtCore/QStringList>
 #include <QtGui/QFont>
-#include <QtGui/QGuiApplication>
 #include <QtQml/QQmlParserStatus>
 #include <QtQuick/private/qquicktext_p.h> // QQuickText: built in C++, typed setters
 
@@ -91,10 +89,7 @@ bool setColor(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, s
 
 bool setFontFamily(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    // Empty = default family (QGuiApplication font, like a fresh Text).
-    const QString family = v.utf8.isEmpty() ? QGuiApplication::font().family() : toQString(v);
-    if (!v.utf8.isEmpty())
-        warnMissingFontFamily(family);
+    const QString family = resolveFontFamily(toQString(v));
     QFont font = pinFont(n);
     if (font.family() != family) {
         font.setFamily(family);
@@ -105,13 +100,9 @@ bool setFontFamily(Elements&, ElementEntry& n, const ResolvedProp&, const Value&
 
 bool setFontPixelSize(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    // QFont pixel sizes are integers; fractional sizes are rounded (scale via TRANSFORM for smooth zooms). Clamped
-    // before the rounding: qRound of a float above INT_MAX is undefined.
-    if (!(v.f[0] > 0)) {
-        err = "font size must be > 0";
+    int px = 0;
+    if (!pixelSizeFromWire(v.f[0], px, err))
         return false;
-    }
-    const int px = qMax(1, qRound(std::min(v.f[0], 1e6f)));
     QFont font = pinFont(n);
     if (font.pixelSize() != px) {
         font.setPixelSize(px);
@@ -175,25 +166,17 @@ bool setTextEnum(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v
     return true;
 }
 
-// The wire value of VLQT_PROPERTY_RENDER_TYPE (0 distance field, 1 curve, 2 native) as Qt's render type, which orders
-// them differently. Kept in one place so the rich-text element can move it to a shared header.
-bool renderTypeFromWire(const Value& v, QQuickText::RenderType& out, std::string& err)
-{
-    switch (v.i) {
-    case 0: out = QQuickText::QtRendering; return true;
-    case 1: out = QQuickText::CurveRendering; return true;
-    case 2: out = QQuickText::NativeRendering; return true;
-    }
-    err = "invalid render type " + std::to_string(v.i);
-    return false;
-}
+// renderTypeFromWire (text_style.h) gives QSGTextNode's value; Qt keeps QQuickText's enum equal to it.
+static_assert(int(QQuickText::QtRendering) == int(QSGTextNode::QtRendering)
+              && int(QQuickText::NativeRendering) == int(QSGTextNode::NativeRendering)
+              && int(QQuickText::CurveRendering) == int(QSGTextNode::CurveRendering));
 
 bool setRenderType(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    QQuickText::RenderType type;
-    if (!renderTypeFromWire(v, type, err))
+    QSGTextNode::RenderType type;
+    if (!renderTypeFromWire(v.i, type, err))
         return false;
-    text(n)->setRenderType(type);
+    text(n)->setRenderType(QQuickText::RenderType(type));
     return true;
 }
 

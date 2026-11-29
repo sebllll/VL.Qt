@@ -44,7 +44,7 @@ The same instance therefore means "the same description", not "the same picture"
 - There is no `Visible` pin. `Enabled` off removes the element from the scene: it is not drawn, takes no input and, in Row/Column, takes no space (the siblings move up), while it keeps its state. `Opacity` 0 only hides it: it still takes input and keeps its gap. The widgets have an `Enabled` pin of their own that greys the control out (Qt's `enabled`, no clicks); a second pin of that name is not possible.
 - Colours are Stride `Color4`, so `RGBA`/`HSVA` nodes connect directly.
 - Image content comes from an image handle (`QtImage`), not from a file path on the element: loading on a path change stalls the frame, and Qt's asynchronous mode still stutters with large images. One route gives one behaviour.
-- Text has a single style per node; no rich text and no spans.
+- Text is drawn by two native elements behind one node: `TEXT` (a Qt Quick text item) for plain text and `RICH_TEXT` (an item that owns a text document) for HTML. The `Format` pin of `Text` picks the element type, and the reconciler replaces the element when it changes. Both take the same layout pins and the `Style` pin; one style per node still holds for plain text. Reasons: [plans/rich-text/00_overview.md](../plans/rich-text/00_overview.md#two-native-text-elements-behind-one-node).
 
 ### Geometry
 - `Transform` is a pin on the element, not a set of wrapper nodes: Qt supports a matrix per item, so no wrapper items are needed.

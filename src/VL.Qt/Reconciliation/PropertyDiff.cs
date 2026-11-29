@@ -42,7 +42,7 @@ namespace VL.Qt.Reconciliation
         private static Element DefaultOf(ElementType type) => type switch
         {
             ElementType.Rectangle => s_rectangle,
-            ElementType.Text => s_text,
+            ElementType.Text or ElementType.RichText => s_text,
             ElementType.Image => s_image,
             ElementType.Row => s_row,
             ElementType.Column => s_column,
@@ -88,7 +88,7 @@ namespace VL.Qt.Reconciliation
             switch (next.Type)
             {
                 case ElementType.Rectangle: DiffRectangle(id, (Rectangle)prev, (Rectangle)next); break;
-                case ElementType.Text: DiffText(id, created, (Text)prev, (Text)next); break;
+                case ElementType.Text or ElementType.RichText: DiffText(id, created, (Text)prev, (Text)next); break;
                 case ElementType.Image: DiffImage(id, (Image)prev, (Image)next); break;
                 case ElementType.Video: DiffVideo(id, (Video)prev, (Video)next); break;
                 case ElementType.Button:
@@ -301,6 +301,10 @@ namespace VL.Qt.Reconciliation
         /// <summary>Font size is always sent on creation: Qt's default font size is platform dependent.</summary>
         private void DiffText(uint id, bool created, Text p, Text n)
         {
+            // The format is the element type (a change replaces the element, so it is only ever "created"): the native rich text
+            // element starts as Html, which is sent anyway so that the element does not depend on its default.
+            if (created && n.Format == TextFormat.Html)
+                _sink.SetI32(id, P.TextFormat, (int)TextFormat.Html);
             if (!string.Equals(p.Content, n.Content))
                 _sink.SetString(id, P.Text, n.Content.AsSpan());
             if (!string.Equals(p.FontFamily, n.FontFamily))

@@ -135,6 +135,7 @@ bool setQmlEnum(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value&
 TypeDef groupType();      // group_item.cpp
 TypeDef rectangleType();  // type_rectangle.cpp
 TypeDef textType();       // type_text.cpp
+TypeDef richTextType();   // type_rich_text.cpp
 TypeDef imageType();      // type_image.cpp
 TypeDef rowType();        // type_layout.cpp
 TypeDef columnType();     // type_layout.cpp

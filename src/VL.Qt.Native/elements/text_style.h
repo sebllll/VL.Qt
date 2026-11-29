@@ -1,13 +1,16 @@
 /* elements/text_style.h - the style table of an element: what SET_TEXT_STYLES (protocol.h) sends, decoded into one record
- * per slot. Text: slot 0 is the Style pin, higher slots belong to later users (roles, spans). A styled widget: slot = style
- * state (VlStyle, style/vl_style.h). The table only holds the values: laying them over the element is the apply of its type
- * (TEXT: applyTextStylesToText in type_text.cpp; widgets: VlStyle::setTextStyles); applyTextStyleToFont is shared by both. */
+ * per slot. TEXT and RICH_TEXT: slot 0 is the Style pin, higher slots belong to later users (roles, spans). A styled widget:
+ * slot = style state (VlStyle, style/vl_style.h). The table only holds the values: laying them over the element is the apply
+ * of its type (TEXT: applyTextStylesToText in type_text.cpp; RICH_TEXT: applyTextStylesToRichText in type_rich_text.cpp;
+ * widgets: VlStyle::setTextStyles); applyTextStyleToFont is shared by all. Also the wire rules of the pins both text
+ * elements share (font size, render type). */
 #pragma once
 
 #include <QtCore/QString>
 #include <QtCore/QtTypes>
 #include <QtGui/QColor>
 #include <QtGui/QFont>
+#include <QtQuick/QSGTextNode>
 
 #include <optional>
 #include <string>
@@ -61,6 +64,18 @@ int decodeTextStyles(WireReader& r, int count, quint16 flags, TextStyleTable& ta
  * system lacks is reported once. Size and weight arrive as sent and are clamped here (size >= 1, weight 1..1000). */
 void applyTextStyleToFont(const TextStyleSlot& s, QFont& font);
 
+/* FONT_FAMILY pin and style field: empty = the default family of the app (as a fresh Text); a family the system lacks is
+ * reported once. */
+QString resolveFontFamily(const QString& family);
+
+/* FONT_SIZE pin of TEXT and RICH_TEXT: QFont pixel sizes are integers, a fractional size is rounded (scale via TRANSFORM
+ * for smooth zooms). Returns false + err for a size <= 0 (or NaN). */
+bool pixelSizeFromWire(float size, int& px, std::string& err);
+
+/* RENDER_TYPE of TEXT and RICH_TEXT: the wire value (0 distance field, 1 curve, 2 native) as Qt's render type, which orders
+ * them differently. QQuickText::RenderType has the values of QSGTextNode::RenderType (type_text.cpp checks it). */
+bool renderTypeFromWire(qint32 wire, QSGTextNode::RenderType& out, std::string& err);
+
 /* Test hooks: a font as "key=value" lines (family, pixelSize, weight, italic, underline, strikeout, letterSpacing, axes,
  * features; the last two as tag:value pairs, sorted by tag). */
 QString describeFont(const QFont& f);
@@ -70,5 +85,12 @@ void applyTextStylesToText(ElementEntry& n);
 
 /* TEXT, test hook of vlqt_test_text_font: describeFont of the QQuickText plus color and lineHeight. */
 QString describeTextFont(ElementEntry& n);
+
+/* RICH_TEXT (type_rich_text.cpp): lays the slots of n.textStyles listed in changed over the item (RichTextItem::applyStyleSlot). */
+void applyTextStylesToRichText(ElementEntry& n);
+
+/* RICH_TEXT, test hook of vlqt_test_text_font: describeFont of the document's default font plus color, lineHeight,
+ * renderType and textFormat. */
+QString describeRichTextFont(ElementEntry& n);
 
 } // namespace vlqt

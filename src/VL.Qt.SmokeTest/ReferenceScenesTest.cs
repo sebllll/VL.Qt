@@ -14,6 +14,7 @@ using VL.Qt.Wire;
 //   reference-widgets    Button, CheckBox, Switch and Slider in the base style and in a style with changed colors
 //   reference-image      one image in the four fill modes, smoothed, in wide frames
 //   reference-group      Group (Item) with opacity, with clip, and both, children that overlap and stick out
+//   reference-richtext   Html text (rich text element) with heading, bold, italic, underline, a colored word and a list
 [TestFixture, NonParallelizable]
 public static class ReferenceScenesTest
 {
@@ -238,6 +239,23 @@ public static class ReferenceScenesTest
             Rect(5, 160, 120, 120, Panel, 10);
             Rect(15, 180, 80, 80, Orange, 12, 0, 0.5f);
             Rect(60, 200, 80, 80, Cyan, 12, 0, 0.5f);
+        });
+
+        Render("richtext", () =>
+        {
+            Rect(10, 10, 380, 280, Panel, 10);
+            var t = next++;
+            cmd.Create(t, Protocol.ElementType.RichText);
+            cmd.SetPlace(t, 24, 22, 352, 256);
+            cmd.SetString(t, Protocol.PropertyId.Text,
+                "<h2>Rich text</h2><p>Some <b>bold</b>, <i>italic</i> and <u>underlined</u> text with a "
+                + "<span style=\"color:#ff8c33\">colored</span> word, wrapped at the width of the item.</p>"
+                + "<ul><li>first item</li><li>second <b>item</b></li></ul>");
+            if (family.Length > 0) cmd.SetString(t, Protocol.PropertyId.FontFamily, family);
+            cmd.SetF32(t, Protocol.PropertyId.FontSize, 16);
+            cmd.SetI32(t, Protocol.PropertyId.WrapMode, 1);
+            cmd.SetColor(t, Protocol.PropertyId.Color, 1, 1, 1, 1);
+            cmd.Reparent(t, 0, order++);
         });
     }
 }

@@ -3,14 +3,19 @@ using VL.Qt.Nodes;
 
 namespace VL.Qt.Elements
 {
-    /// <summary>Plain text, one style per element (Qt Text). Lengths in units.</summary>
+    /// <summary>Text, plain or Html, one style per element (Qt Text / rich text). Lengths in units.</summary>
     internal sealed class Text : Element
     {
         /// <summary>12 DIP: Qt's Windows default font (Segoe UI 9 pt at 96 dpi).</summary>
         public const float DefaultFontSize = 0.12f;
 
         public Text() : base(ElementType.Text) { }
-        internal Text(in CommonInputs common, FeedbackSlot feedback) : base(ElementType.Text, common, feedback) { }
+        internal Text(in CommonInputs common, FeedbackSlot feedback, TextFormat format = TextFormat.PlainText)
+            : base(format == TextFormat.Html ? ElementType.RichText : ElementType.Text, common, feedback) { }
+
+        /// <summary>Plain text is a native Text element, Html a native rich text element: the format is the element type, so a
+        /// change of format replaces the element.</summary>
+        public TextFormat Format => Type == ElementType.RichText ? TextFormat.Html : TextFormat.PlainText;
 
         public string Content { get; init; } = string.Empty;
         /// <summary>Empty = Qt/system default family.</summary>

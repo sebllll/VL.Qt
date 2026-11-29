@@ -650,6 +650,9 @@ VL.Qt | VL.Qt.Elements.TextElide | member Middle = 2
 VL.Qt | VL.Qt.Elements.TextElide | member None = 3
 VL.Qt | VL.Qt.Elements.TextElide | member Right = 1
 VL.Qt | VL.Qt.Elements.TextElide | type enum
+VL.Qt | VL.Qt.Elements.TextFormat | member Html = 1
+VL.Qt | VL.Qt.Elements.TextFormat | member PlainText = 0
+VL.Qt | VL.Qt.Elements.TextFormat | type enum
 VL.Qt | VL.Qt.Elements.TextHorizontalAlignment | member Center = 4
 VL.Qt | VL.Qt.Elements.TextHorizontalAlignment | member Justify = 8
 VL.Qt | VL.Qt.Elements.TextHorizontalAlignment | member Left = 1
@@ -2181,7 +2184,7 @@ VL.Qt | VL.Qt.Nodes.TextNode | ctor | pin Node Context | in VL.Core.NodeContext 
 VL.Qt | VL.Qt.Nodes.TextNode | implements System.IDisposable
 VL.Qt | VL.Qt.Nodes.TextNode | method Dispose | void
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | VL.Qt.Elements.IElement
-VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Render Type, Style, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Render Type, Style, Format, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Autofit | in VL.Qt.Elements.TextAutofit = Fixed | Pin(Visibility = PinVisibility.Optional) | (autofit)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
@@ -2192,6 +2195,7 @@ VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Elide | in VL.Qt.Elements.Tex
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Font Family | in string | (fontFamily)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Font Size | in float = 0.12 | (fontSize)
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Format | in VL.Qt.Elements.TextFormat = PlainText | Pin(Visibility = PinVisibility.Optional) | (format)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Horizontal Alignment | in VL.Qt.Elements.TextHorizontalAlignment = Left | Pin(Visibility = PinVisibility.Optional) | (horizontalAlignment)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Italic | in bool | Pin(Visibility = PinVisibility.Optional) | (italic)

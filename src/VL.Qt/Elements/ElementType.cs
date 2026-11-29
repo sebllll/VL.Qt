@@ -10,6 +10,7 @@ namespace VL.Qt.Elements
         Item = Protocol.ElementType.Group,
         Rectangle = Protocol.ElementType.Rectangle,
         Text = Protocol.ElementType.Text,
+        RichText = Protocol.ElementType.RichText,
         Image = Protocol.ElementType.Image,
         Row = Protocol.ElementType.Row,
         Column = Protocol.ElementType.Column,
