@@ -8,6 +8,8 @@
 #include <QtGui/QTextCharFormat>
 #include <QtGui/QTextCursor>
 #include <QtGui/QTextFragment>
+#include <QtGui/QTextFrame>
+#include <QtGui/QTextLayout>
 #include <QtGui/QTextList>
 #include <QtQuick/QQuickWindow>
 
@@ -870,6 +872,7 @@ void RichTextItem::setRangeFormats(QTextCursor& cursor, const std::vector<int>& 
         cursor.setPosition(g.position);
         cursor.setPosition(g.position + g.length, QTextCursor::KeepAnchor);
         cursor.setCharFormat(format);
+        staleBlocks(g.position, g.length);
         if (count)
             ++stats_.rangeApplications;
     }
@@ -893,6 +896,7 @@ void RichTextItem::setParagraphFormats(QTextCursor& cursor, quint16 slot, quint1
             block.setObjectIndex(cursor.blockFormat().objectIndex());
         cursor.setBlockFormat(block);
         cursor.setBlockCharFormat(runFormat(p.run, p.run, sized, lists));
+        staleBlocks(p.position, 0);
         const auto at = std::lower_bound(freeBlocks_.begin(), freeBlocks_.end(), p.position);
         const bool listed = at != freeBlocks_.end() && *at == p.position;
         if (own && listed)
@@ -931,6 +935,65 @@ void RichTextItem::applyPendingSlots(bool fontChanged)
     cursor.endEditBlock();
     pendingSlots_.clear();
     pendingRoles_ = 0;
+}
+
+void RichTextItem::staleBlocks(int position, int length)
+{
+    if (blockWidths_.empty())
+        return;
+    for (QTextBlock block = document_.findBlock(position); block.isValid(); block = block.next()) {
+        const size_t n = size_t(block.blockNumber());
+        if (n < blockWidths_.size())
+            blockWidths_[n] = -1;
+        if (block.position() + block.length() >= position + length)
+            break;
+    }
+}
+
+qreal RichTextItem::blockNaturalWidth(const QTextBlock& block)
+{
+    // As QTextDocumentLayout::layoutBlock without a width: each line from the left margin, the indent of the block and its
+    // list and, on the first line, the text indent; its natural text width; then the right margin.
+    const QTextBlockFormat format = block.blockFormat();
+    QTextOption option = document_.defaultTextOption();
+    option.setWrapMode(QTextOption::NoWrap);
+    option.setAlignment(Qt::AlignLeft);
+    if (format.hasProperty(QTextFormat::TabPositions))
+        option.setTabs(format.tabPositions());
+    QTextLayout layout(block.text(), document_.defaultFont());
+    layout.setTextOption(option);
+    layout.setFormats(block.textFormats());
+    qreal widest = 0;
+    bool first = true;
+    layout.beginLayout();
+    for (QTextLine line = layout.createLine(); line.isValid(); line = layout.createLine()) {
+        line.setLineWidth(qreal(1 << 24));
+        widest = qMax(widest, line.naturalTextWidth() + (first ? format.textIndent() : 0));
+        first = false;
+    }
+    layout.endLayout();
+    qreal indent = format.indent();
+    if (const QTextList* list = block.textList())
+        indent += list->format().indent();
+    ++stats_.blockMeasures;
+    return format.leftMargin() + indent * document_.indentWidth() + widest + format.rightMargin();
+}
+
+qreal RichTextItem::measureNaturalWidth(bool all)
+{
+    const size_t count = size_t(document_.blockCount());
+    if (all || blockWidths_.size() != count)
+        blockWidths_.assign(count, -1);
+    qreal widest = 0;
+    size_t n = 0;
+    for (QTextBlock block = document_.begin(); block.isValid() && n < count; block = block.next(), ++n) {
+        qreal& width = blockWidths_[n];
+        if (width < 0)
+            width = blockNaturalWidth(block);
+        widest = qMax(widest, width);
+    }
+    const QTextFrameFormat root = document_.rootFrame()->frameFormat();
+    return widest + root.leftMargin() + root.rightMargin() + 2 * (root.border() + root.padding());
 }
 
 qreal RichTextItem::topOffset() const
@@ -1030,7 +1093,11 @@ void RichTextItem::updatePolish()
         // (scale_ != 1) and after a change of the mode (DirtyFit).
         const bool wasFitted = scale_ != 1;
         applyScale(1);
-        if (wraps && ((d & (contentBits | DirtyFit)) || wasFitted)) {
+        if (wraps && runsMode_) {
+            // Per block (head comment): after only a slot change, the blocks of its ranges.
+            if ((d & (contentBits | DirtyFit)) || wasFitted)
+                naturalWidth_ = measureNaturalWidth((d & ((contentBits & ~DirtySlots) | DirtyFit)) || wasFitted);
+        } else if (wraps && ((d & (contentBits | DirtyFit)) || wasFitted)) {
             setLayoutWidth(-1);
             naturalWidth_ = document_.idealWidth();
         }
@@ -1039,14 +1106,18 @@ void RichTextItem::updatePolish()
             naturalWidth_ = document_.idealWidth();
     } else {
         // Autofit sets its own scale from the font sizes of the text, then the natural width is that of the fitted text
-        // (one more layout without the width for wrapped text).
+        // (with runs measured per block, otherwise one more layout without the width for wrapped text).
         setLayoutWidth(width() > 0 ? width() : -1);
         fitFontSize();
-        if (wraps)
-            setLayoutWidth(-1);
-        naturalWidth_ = document_.idealWidth();
-        if (wraps)
-            setLayoutWidth(width() > 0 ? width() : -1);
+        if (wraps && runsMode_) {
+            naturalWidth_ = measureNaturalWidth(true);
+        } else {
+            if (wraps)
+                setLayoutWidth(-1);
+            naturalWidth_ = document_.idealWidth();
+            if (wraps)
+                setLayoutWidth(width() > 0 ? width() : -1);
+        }
     }
 
     setImplicitSize(naturalWidth_, document_.size().height());

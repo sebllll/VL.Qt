@@ -89,9 +89,8 @@ The optional pin `Rich Text` of `Text` shows a text that you build in the patch,
 - **Animating.** A new value in the `Style` of one span, for example a variable font axis (`Variable Axes` with `FontAxis`), changes only that value: it is cheap. A new `Text`, `Role` or `Link`, or a node added to or removed from the chain, sends the whole text again and builds it again. Animate styles, and animate texts on short texts only.
 - A chain that did not change sends nothing: the nodes return the same chain as in the last frame while their pins do not change, and a `TextStyle` returns the same style while its pins do not change.
 - **Limits** (measured on the arm64 notebook with Bahnschrift `wght` and background load; the time is the work per changed frame):
-  - Without wrapping (`Wrap` = `NoWrap`), 3,000 animated glyphs take about 6.6 ms and 6,000 about 13.4 ms.
-  - With `Wrap` = `WordWrap`, 3,000 animated glyphs take about 11.8 ms: every change measures the width of the whole text with two layouts.
-  - A very long text with wrapping gets slow even when little of it changes: 13,000 glyphs of which 650 are animated take about 5.5 ms without wrapping, but about 39.6 ms with `WordWrap`. For a long text that animates, keep `Wrap` on `NoWrap`, or keep the text short.
+  - 3,000 animated glyphs take about 3.8 ms without wrapping (`Wrap` = `NoWrap`) and 4.9 ms with `WordWrap`; 6,000 about 7.4 ms without wrapping.
+  - A long text where little changes stays cheap: 13,000 glyphs of which 650 are animated take about 3.4 ms without wrapping and 4.2 ms with `WordWrap`, because only the paragraphs of the changed style are measured again.
 
 ## Links
 
