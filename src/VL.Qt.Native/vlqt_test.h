@@ -138,9 +138,19 @@ VLQT_API int   vlqt_test_font_refs(unsigned long long handle);
  * letterSpacing, color (#AARRGGBB), lineHeight, axes and features (tag:value pairs, comma separated, sorted by tag), read
  * from the QQuickText itself (what SET_TEXT_STYLES and the pins left there): a buffer export (vlqt.h). A Rich Text element
  * gives the default font of its document (polished first) and two more lines, renderType (QSGTextNode: 0 distance field,
- * 1 native, 2 curve) and textFormat (0 plain, 1 Html). VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT,
+ * 1 native, 2 curve) and textFormat (0 plain, 1 Html), the measured documentWidth, documentHeight and fontScale (Autofit),
+ * and the run counters: runs (SET_RICH_TEXT), runBuilds (documents built from runs), slotApplications (changed style slots
+ * and roles whose ranges were set again, one each) and rangeApplications (char formats set by these). VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT,
  * VLQT_ERR_BAD_ARGUMENT not a Text or Rich Text. */
 VLQT_API int   vlqt_test_text_font(vlqt_scene* window, unsigned int id, char* out, int cap, int* written, int* required);
+/* The format of the Rich Text element id at the first character of the first occurrence of find (UTF-8, case-sensitive) in
+ * its document, polished first, as "key=value" lines: position, family and pixelSize (of the glyph run drawn there),
+ * weight, italic, underline, strikeout, color (#AARRGGBB or none), letterSpacing, href, headingLevel, listItem,
+ * lineHeight, lineHeightType (QTextBlockFormat) and axes and features of the char format (tag:value pairs, sorted): a
+ * buffer export (vlqt.h); empty text (written 1) if find is not there. VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT,
+ * VLQT_ERR_BAD_ARGUMENT not a Rich Text or find null. */
+VLQT_API int   vlqt_test_rich_text_format(vlqt_scene* window, unsigned int id, const char* find, char* out, int cap,
+                                          int* written, int* required);
 /* The text font of the widget id for one style state (vlqt_style_state) as built from SET_TEXT_STYLES, in the lines of
  * vlqt_test_text_font without lineHeight, color = the text color of the state, and bound = 1 if the font property of
  * the control equals the font of its current state (the base style binds it): a buffer export (vlqt.h).

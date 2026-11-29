@@ -105,6 +105,7 @@ const Scene::Op* Scene::findOp(quint16 op)
         {VLQT_OP_SET_EFFECT_CHAIN, "SET_EFFECT_CHAIN", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetEffectChain},
         {VLQT_OP_SET_QML_PROPERTIES, "SET_QML_PROPERTIES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetQmlProperties},
         {VLQT_OP_SET_TEXT_STYLES, "SET_TEXT_STYLES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetTextStyles},
+        {VLQT_OP_SET_RICH_TEXT, "SET_RICH_TEXT", true, false, VLQT_RICH_TEXT_FIELDS_SIZE, true, &Scene::opSetRichText},
     };
     for (const Op& o : ops)
         if (o.op == op)
@@ -572,6 +573,23 @@ int Scene::opSetTextStyles(WireReader& r, std::string& err)
     }
     style->setTextStyles(*entry->textStyles);
     return ApplyOk;
+}
+
+int Scene::opSetRichText(WireReader& r, std::string& err)
+{
+    // The run list of a Rich Text element (wire format: protocol.h "SET_RICH_TEXT"); the styles of the runs come as slots
+    // of SET_TEXT_STYLES.
+    const quint32 id = r.u32();
+    const quint32 count = r.u32();
+    int rc = ApplyOk;
+    ElementEntry* entry = findElement(id, "rich text runs (Rich Text only)", rc, err);
+    if (!entry)
+        return rc;
+    if (entry->type != VLQT_ELEMENT_TYPE_RICH_TEXT) {
+        err = "type " + std::to_string(entry->type) + " has no rich text runs (Rich Text only)";
+        return ApplyUnknownProperty;
+    }
+    return applyRichTextRuns(*entry, r, count, err);
 }
 
 int Scene::opSetQmlProperties(WireReader& r, std::string& err)

@@ -11,8 +11,9 @@ namespace VL.Qt.Tests.Support
         /// </summary>
         /// <remarks>
         /// A real per-frame allocation shows in every attempt; a one-off by the runtime on this thread (tiered JIT,
-        /// lazy init in the framework, seen as ~7 KB once in a few dozen full runs) only in one. Create the delegate
-        /// before calling, so a closure is not counted.
+        /// lazy init in the framework, seen as ~7 KB once in a few dozen full runs; on linux-x64 CI as 8000 bytes in most
+        /// runs of one test, with the measured code allocating nothing) only in one. Create the delegate before calling,
+        /// so a closure is not counted.
         /// </remarks>
         public static long Fewest(Action frame, int frames = 1000)
         {

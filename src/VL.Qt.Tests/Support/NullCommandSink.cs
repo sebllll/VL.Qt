@@ -42,6 +42,7 @@ namespace VL.Qt.Tests.Support
         public virtual void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes) { }
         public virtual void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features) { }
         public virtual void EndTextStyles() { }
+        public virtual void SetRichText(uint id, RichText text) { }
         public virtual void BeginUniforms(uint id, ushort flags) { }
         public virtual void UniformF32(ReadOnlySpan<char> name, float value) { }
         public virtual void UniformI32(ReadOnlySpan<char> name, int value) { }

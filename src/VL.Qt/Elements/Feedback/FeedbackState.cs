@@ -45,6 +45,12 @@ namespace VL.Qt.Elements
         /// <summary>Clicks not yet taken by <see cref="ElementFeedback.TakeClicks"/>.</summary>
         public int PendingClicks { get; internal set; }
 
+        /// <summary>Link handler: the address of the link under the mouse, empty when none.</summary>
+        public string HoveredLink { get; internal set; } = string.Empty;
+
+        /// <summary>Link handler: addresses of the clicks not yet taken by <see cref="ElementFeedback.TakeLinkClicks"/>, in order; null if none.</summary>
+        internal List<string>? PendingLinkClicks { get; set; }
+
         /// <summary>Tap handler: tap count of the last tap (2 = double click), 0 before the first tap.</summary>
         public int TapCount { get; internal set; }
 

@@ -1,9 +1,16 @@
 #include "elements/element_types.h"
 #include "elements/rich_text_item.h"
 #include "elements/text_style.h"
+#include "wire.h"
 
 #include <QtGui/QFont>
+#include <QtGui/QGlyphRun>
+#include <QtGui/QRawFont>
+#include <QtGui/QTextBlock>
+#include <QtGui/QTextCursor>
 #include <QtGui/QTextDocument>
+#include <QtGui/QTextLayout>
+#include <QtGui/QTextList>
 
 namespace vlqt {
 
@@ -163,6 +170,55 @@ std::vector<PropDef> richTextProps()
 
 } // namespace
 
+int applyRichTextRuns(ElementEntry& n, WireReader& r, quint32 count, std::string& err)
+{
+    // Wire format: protocol.h "SET_RICH_TEXT". Every run is checked before the item gets them, so a malformed command
+    // changes nothing. A run takes at least its header and two lengths: a larger count cannot fit (and is not reserved).
+    if (qint64(count) * (VLQT_RICH_TEXT_RUN_HEADER_SIZE + 8) > r.remaining()) {
+        err = "SET_RICH_TEXT: " + std::to_string(count) + " runs do not fit in " + std::to_string(r.remaining()) + " bytes";
+        return VLQT_ERR_BAD_LENGTH;
+    }
+    std::vector<RichTextRun> runs(count);
+    for (quint32 i = 0; i < count; ++i) {
+        RichTextRun& run = runs[i];
+        run.kind = r.u16();
+        run.slot = r.u16();
+        run.role = r.u16();
+        r.u16(); // reserved
+        const quint32 textLen = r.u32();
+        const unsigned char* text = r.bytes(textLen);
+        r.align();
+        const quint32 linkLen = r.u32();
+        const unsigned char* link = r.bytes(linkLen);
+        r.align();
+        if (!r.ok()) {
+            err = "SET_RICH_TEXT: run " + std::to_string(i) + " is truncated";
+            return VLQT_ERR_BAD_LENGTH;
+        }
+        if (run.kind < VLQT_RICH_TEXT_RUN_SPAN || run.kind > VLQT_RICH_TEXT_RUN_LINE_BREAK) {
+            err = "SET_RICH_TEXT: run " + std::to_string(i) + " has the unknown kind " + std::to_string(run.kind);
+            return VLQT_ERR_BAD_ARGUMENT;
+        }
+        if (run.role > VLQT_TEXT_ROLE_LIST_ITEM) {
+            err = "SET_RICH_TEXT: run " + std::to_string(i) + " has the unknown role " + std::to_string(run.role);
+            return VLQT_ERR_BAD_ARGUMENT;
+        }
+        if (run.slot != 0 && run.slot < VLQT_TEXT_STYLE_FIRST_SPAN_SLOT) {
+            err = "SET_RICH_TEXT: run " + std::to_string(i) + " uses slot " + std::to_string(run.slot)
+                + " (0 or " + std::to_string(VLQT_TEXT_STYLE_FIRST_SPAN_SLOT) + "..)";
+            return VLQT_ERR_BAD_ARGUMENT;
+        }
+        run.text = QString::fromUtf8(reinterpret_cast<const char*>(text), qsizetype(textLen));
+        run.link = QString::fromUtf8(reinterpret_cast<const char*>(link), qsizetype(linkLen));
+    }
+    if (r.remaining() != 0) {
+        err = "SET_RICH_TEXT: " + std::to_string(r.remaining()) + " bytes after the last run";
+        return VLQT_ERR_BAD_LENGTH;
+    }
+    item(n)->setRuns(std::move(runs));
+    return VLQT_OK;
+}
+
 void applyTextStylesToRichText(ElementEntry& n)
 {
     const TextStyleTable& table = *n.textStyles;
@@ -174,7 +230,8 @@ QString describeRichTextFont(ElementEntry& n)
 {
     RichTextItem* t = item(n);
     // documentWidth/documentHeight: what the document measures (natural width, height at the item's width); fontScale:
-    // the factor of the last Autofit.
+    // the factor of the last Autofit; runs and the counters of RichTextItem::RunStats.
+    const RichTextItem::RunStats& stats = t->runStats();
     return describeFont(t->document()->defaultFont())
         + QStringLiteral("color=%1\nlineHeight=%2\nrenderType=%3\ntextFormat=%4\ndocumentWidth=%5\ndocumentHeight=%6\nfontScale=%7\n")
               .arg(t->color().name(QColor::HexArgb))
@@ -183,7 +240,67 @@ QString describeRichTextFont(ElementEntry& n)
               .arg(int(t->format()))
               .arg(t->document()->idealWidth())
               .arg(t->document()->size().height())
-              .arg(t->fontScale());
+              .arg(t->fontScale())
+        + QStringLiteral("runs=%1\nrunBuilds=%2\nslotApplications=%3\nrangeApplications=%4\n")
+              .arg(t->runCount())
+              .arg(stats.builds)
+              .arg(stats.slotApplications)
+              .arg(stats.rangeApplications);
+}
+
+QString describeRichTextRange(ElementEntry& n, const QString& find)
+{
+    QTextDocument* doc = item(n)->document();
+    const QTextCursor found = doc->find(find, 0, QTextDocument::FindCaseSensitively);
+    if (found.isNull())
+        return {};
+    const int position = found.selectionStart();
+    const QTextBlock block = doc->findBlock(position);
+    QTextCursor at(doc);
+    at.setPosition(position + 1); // the format of a cursor is that of the character before it
+    const QTextCharFormat format = at.charFormat();
+    // The size as drawn: the font of the glyph run of the character (heading sizes are relative to the default font).
+    int pixelSize = 0;
+    QString family;
+    if (const QTextLayout* layout = block.layout()) {
+        const int inBlock = position - block.position();
+        const QTextLine line = layout->lineForTextPosition(inBlock);
+        if (line.isValid()) {
+            const QList<QGlyphRun> runs = line.glyphRuns(inBlock, 1);
+            if (!runs.isEmpty()) {
+                const QRawFont raw = runs.first().rawFont();
+                pixelSize = qRound(raw.pixelSize());
+                family = raw.familyName();
+            }
+        }
+    }
+    auto tags = [](auto map) {
+        QStringList parts;
+        for (auto it = map.cbegin(); it != map.cend(); ++it)
+            parts << QString::fromLatin1(it.key().toString()) + QLatin1Char(':') + QString::number(it.value());
+        parts.sort();
+        return parts.join(QLatin1Char(','));
+    };
+    const QBrush fg = format.foreground();
+    return QStringLiteral("position=%1\nfamily=%2\npixelSize=%3\nweight=%4\nitalic=%5\nunderline=%6\nstrikeout=%7\n"
+                          "color=%8\nletterSpacing=%9\n")
+               .arg(position)
+               .arg(family)
+               .arg(pixelSize)
+               .arg(format.fontWeight())
+               .arg(format.fontItalic())
+               .arg(format.fontUnderline())
+               .arg(format.fontStrikeOut())
+               .arg(fg.style() == Qt::NoBrush ? QStringLiteral("none") : fg.color().name(QColor::HexArgb))
+               .arg(format.fontLetterSpacing())
+        + QStringLiteral("href=%1\nheadingLevel=%2\nlistItem=%3\nlineHeight=%4\nlineHeightType=%5\naxes=%6\nfeatures=%7\n")
+              .arg(format.anchorHref())
+              .arg(block.blockFormat().headingLevel())
+              .arg(block.textList() != nullptr)
+              .arg(block.blockFormat().lineHeight())
+              .arg(block.blockFormat().lineHeightType())
+              .arg(tags(format.fontVariableAxes()))
+              .arg(tags(format.fontFeatures()));
 }
 
 TypeDef richTextType()

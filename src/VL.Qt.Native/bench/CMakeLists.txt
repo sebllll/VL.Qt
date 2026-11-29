@@ -20,7 +20,7 @@ if(WIN32)
 endif()
 
 # vlqt-curve-bench: per-glyph cost of Render Type = Curve against Distance for the QQuickText and the RichTextItem of QtNative.
-# elements/rich_text_item.cpp is compiled in unchanged; the bench provides a stub of the one function it takes from text_style.cpp.
+# elements/rich_text_item.cpp is compiled in unchanged; the bench provides stubs of the two functions it takes from text_style.cpp.
 qt_add_executable(vlqt-curve-bench curve_bench.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../elements/rich_text_item.cpp)
 target_include_directories(vlqt-curve-bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(vlqt-curve-bench PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate)

@@ -15,6 +15,7 @@ using VL.Qt.Wire;
 //   reference-image      one image in the four fill modes, smoothed, in wide frames
 //   reference-group      Group (Item) with opacity, with clip, and both, children that overlap and stick out
 //   reference-richtext   Html text (rich text element) with heading, bold, italic, underline, a colored word and a list
+//   reference-richtext-roles   the same kind of Html with every role restyled: H1 (size, color), H2, Strong, Emphasis, Code, Link, Quote, ListItem
 [TestFixture, NonParallelizable]
 public static class ReferenceScenesTest
 {
@@ -255,6 +256,42 @@ public static class ReferenceScenesTest
             cmd.SetF32(t, Protocol.PropertyId.FontSize, 16);
             cmd.SetI32(t, Protocol.PropertyId.WrapMode, 1);
             cmd.SetColor(t, Protocol.PropertyId.Color, 1, 1, 1, 1);
+            cmd.Reparent(t, 0, order++);
+        });
+
+        // One role style per role (slots of SET_TEXT_STYLES); the text of the roles keeps the sizes and weights of its tags where a style leaves them unset.
+        Render("richtext-roles", () =>
+        {
+            Rect(10, 10, 380, 280, Panel, 10);
+            var t = next++;
+            cmd.Create(t, Protocol.ElementType.RichText);
+            cmd.SetPlace(t, 24, 22, 352, 256);
+            cmd.SetString(t, Protocol.PropertyId.Text,
+                "<h1>Roles</h1><h2>Second level</h2>"
+                + "<p>Plain text with <b>strong</b>, <em>emphasis</em>, <code>code</code> and a <a href=\"x\">link</a>.</p>"
+                + "<blockquote>A quote of its own</blockquote><ul><li>a list item</li></ul>");
+            if (family.Length > 0) cmd.SetString(t, Protocol.PropertyId.FontFamily, family);
+            cmd.SetF32(t, Protocol.PropertyId.FontSize, 15);
+            cmd.SetI32(t, Protocol.PropertyId.WrapMode, 1);
+            cmd.SetColor(t, Protocol.PropertyId.Color, 1, 1, 1, 1);
+            cmd.BeginTextStyles(t, 0);
+            void RoleColor(ushort role, uint rgb)
+            {
+                var (r, g, b) = C(rgb);
+                cmd.TextStyleColor(role, Protocol.TextStyleField.Color, r, g, b, 1);
+            }
+            RoleColor(Protocol.TextRole.H1, Orange);
+            cmd.TextStyleF32(Protocol.TextRole.H1, Protocol.TextStyleField.FontSize, 30);
+            RoleColor(Protocol.TextRole.H2, Cyan);
+            RoleColor(Protocol.TextRole.Strong, Pink);
+            RoleColor(Protocol.TextRole.Emphasis, Green);
+            RoleColor(Protocol.TextRole.Code, 0xFFE066);
+            cmd.TextStyleF32(Protocol.TextRole.Code, Protocol.TextStyleField.LetterSpacing, 1.5f);
+            RoleColor(Protocol.TextRole.Link, Cyan);
+            RoleColor(Protocol.TextRole.Quote, 0xB8A1FF);
+            cmd.TextStyleBool(Protocol.TextRole.Quote, Protocol.TextStyleField.Italic, true);
+            RoleColor(Protocol.TextRole.ListItem, Orange);
+            cmd.EndTextStyles();
             cmd.Reparent(t, 0, order++);
         });
     }

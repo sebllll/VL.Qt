@@ -12,6 +12,7 @@ using VL.Lib.Mathematics;
 using VL.Qt.Elements;
 using VL.Qt.Nodes;
 using VL.Qt.Reconciliation;
+using VL.Qt.Tests.Support;
 using VL.Qt.Wire;
 using Path = VL.Lib.IO.Path;
 using P = VL.Qt.Wire.Protocol.PropertyId;
@@ -267,10 +268,9 @@ namespace VL.Qt.Tests.Elements
             var c = Convert(Enumerable.Range(0, 1000).Select(i => i % 2 == 0 ? "a" : "b").ToArray().ToSpread());
             var d = Convert(Enumerable.Range(0, 1000).Select(i => i % 2 == 0 ? "a" : "b").ToArray().ToSpread());
             bool eq = a == b && c == d && QmlValue.TryConvert(a.Items, out _);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 10; i++)
-                eq &= a == b && c == d && QmlValue.TryConvert(a.Items, out _);
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+            Action compare = () => eq &= a == b && c == d && QmlValue.TryConvert(a.Items, out _);
+            // Several attempts: a single window caught a one-off of the runtime on this thread (8000 bytes on linux-x64).
+            Assert.That(Allocations.Fewest(compare, frames: 10), Is.EqualTo(0));
             Assert.That(eq, Is.True);
         }
     }

@@ -22,11 +22,12 @@ namespace VL.Qt
             TextElide elide = TextElide.None, float lineHeight = 1, float letterSpacing = 0,
             TextAutofit autofit = TextAutofit.Fixed, TextRenderType renderType = TextRenderType.DistanceField, TextStyle? style = null,
             float opacity = 1, bool clip = false, bool debug = false, Interaction? interaction = null, Effect? effect = null,
-            bool enabled = true, TextFormat format = TextFormat.PlainText)
+            bool enabled = true, TextFormat format = TextFormat.PlainText, TextStyleSheet? textStyleSheet = null,
+            RichText? richText = null)
         {
             var element = (Element)node.Update(size ?? new Vector2(1, 1), transform, anchor, text, fontFamily, fontSize, weight,
                 italic, color ?? Color4.White, horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing,
-                autofit, renderType, style, format, opacity, clip, debug, interaction, effect, enabled, out var measuredSize, out var sceneBounds);
+                autofit, renderType, style, format, textStyleSheet, richText, opacity, clip, debug, interaction, effect, enabled, out var measuredSize, out var sceneBounds);
             return new Result(element, measuredSize, sceneBounds);
         }
     }

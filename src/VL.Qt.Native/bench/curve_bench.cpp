@@ -40,9 +40,10 @@
 
 namespace vlqt
 {
-// rich_text_item.cpp calls this to compose the font of a style slot. The bench never sets a style, so a stub stands in for
+// rich_text_item.cpp calls these to compose the font of a style slot. The bench never sets a style, so stubs stand in for
 // text_style.cpp (which needs the wire reader and the app's font handling).
 void applyTextStyleToFont(const TextStyleSlot &, QFont &) {}
+QString resolveFontFamily(const QString &family) { return family; }
 } // namespace vlqt
 
 namespace

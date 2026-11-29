@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 33;
+        public const int AbiVersion = 36;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -45,6 +45,12 @@ namespace VL.Qt.Wire
         public const int TextStyleEntryHeaderSize = 8;
         /// <summary>valueType of a SET_TEXT_STYLES entry whose field becomes unset (inherited); no value follows.</summary>
         public const byte TextStyleUnset = 0;
+        /// <summary>First slot of SET_TEXT_STYLES for the styles of runs (SET_RICH_TEXT); 1..12 are the roles.</summary>
+        public const ushort TextStyleFirstSpanSlot = 13;
+        /// <summary>SET_RICH_TEXT: u32 id, u32 runCount in front of the runs.</summary>
+        public const int RichTextFieldsSize = 8;
+        /// <summary>Run of SET_RICH_TEXT: u16 kind, u16 slot, u16 role, u16 0 in front of text and link.</summary>
+        public const int RichTextRunHeaderSize = 8;
         /// <summary>Header of an effect chain link: u16 kind, u16 count, u32 bodyLen.</summary>
         public const int EffectChainLinkHeaderSize = 8;
         /// <summary>Part of a SHADER link body after u16 template, u16 shaderCount and the shader ids: 4 x f32 padding, f32 strength.</summary>
@@ -88,6 +94,11 @@ namespace VL.Qt.Wire
             /// u16 <see cref="TextStyleField"/>, u8 valueType, 3 x u8 0, value). Text: slot 0 = Style pin; widget: slot = state.
             /// </summary>
             public const ushort SetTextStyles = 19;
+            /// <summary>
+            /// Run list of a RICH_TEXT element: u32 id, u32 runCount, runs (u16 <see cref="RichTextRun"/> kind, u16 slot, u16 role,
+            /// u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4).
+            /// </summary>
+            public const ushort SetRichText = 20;
         }
 
         /// <summary>Value types of SET (u16).</summary>
@@ -199,6 +210,8 @@ namespace VL.Qt.Wire
             public const ushort PinchHandler = 37;
             /// <summary>Qt DragHandler (target null): <see cref="EventId.Active"/>, <see cref="EventId.Drag"/>; moves the item by its drag offset.</summary>
             public const ushort DragHandler = 38;
+            /// <summary>Links of a <see cref="RichText"/> element: <see cref="EventId.LinkHovered"/>, <see cref="EventId.LinkClicked"/>.</summary>
+            public const ushort LinkHandler = 39;
         }
 
         /// <summary>
@@ -472,6 +485,34 @@ namespace VL.Qt.Wire
             public const ushort Features = 11;
         }
 
+        /// <summary>Kinds of a SET_RICH_TEXT run (u16).</summary>
+        internal static class RichTextRun
+        {
+            public const ushort Span = 1;
+            public const ushort Paragraph = 2;
+            public const ushort LineBreak = 3;
+        }
+
+        /// <summary>
+        /// Roles of a RICH_TEXT element (u16): slot of the role's style in SET_TEXT_STYLES (slot 0 = Style pin). Public mirror:
+        /// <see cref="Elements.TextRole"/>.
+        /// </summary>
+        internal static class TextRole
+        {
+            public const ushort Strong = 1;
+            public const ushort Emphasis = 2;
+            public const ushort H1 = 3;
+            public const ushort H2 = 4;
+            public const ushort H3 = 5;
+            public const ushort H4 = 6;
+            public const ushort H5 = 7;
+            public const ushort H6 = 8;
+            public const ushort Code = 9;
+            public const ushort Link = 10;
+            public const ushort Quote = 11;
+            public const ushort ListItem = 12;
+        }
+
         /// <summary>Event ids of the poll buffer (u16). Payloads: protocol.h; meaning: docs/contributing/protocol.md.</summary>
         internal static class EventId
         {
@@ -507,6 +548,10 @@ namespace VL.Qt.Wire
             public const ushort QmlProperty = 18;
             /// <summary>A root signal: u16 name length, u16 argument count, name, padding to 4, count x (u16 value type, u16 0, value, padding).</summary>
             public const ushort QmlSignal = 19;
+            /// <summary>UTF-8 address of the link under the mouse (no terminator), empty = no link; on change; Link handler.</summary>
+            public const ushort LinkHovered = 20;
+            /// <summary>UTF-8 address of the clicked link (no terminator), one record per click; Link handler.</summary>
+            public const ushort LinkClicked = 21;
         }
 
         /// <summary>Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask).</summary>

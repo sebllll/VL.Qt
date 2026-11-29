@@ -23,6 +23,9 @@ namespace VL.Qt.Reconciliation
         /// <summary>Placeholder for an interaction that is active at another handler.</summary>
         public bool IsPlaceholder => Id == 0;
 
+        /// <summary>Placeholder for an interaction the element cannot have (Link at a plain Text, <see cref="InteractionRegistry.AddUnsupported"/>).</summary>
+        public bool IsUnsupported { get; init; }
+
         /// <summary>CREATE type (<see cref="Protocol.ElementType"/>, from 32).</summary>
         public ushort Type { get; }
 
