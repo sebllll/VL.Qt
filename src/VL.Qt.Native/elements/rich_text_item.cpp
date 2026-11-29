@@ -8,6 +8,7 @@
 #include <QtGui/QTextCharFormat>
 #include <QtGui/QTextCursor>
 #include <QtGui/QTextFragment>
+#include <QtGui/QTextList>
 #include <QtQuick/QQuickWindow>
 
 #include <algorithm>
@@ -35,6 +36,57 @@ constexpr int probeWordSpacing = 13;
 
 bool hasFontLists(const TextStyleSlot& s) { return s.axes.has_value() || s.features.has_value(); }
 
+// The probe parse of each role (RichTextItem::roleFormat): the tag whose look the role has. Code takes <pre> for a block.
+constexpr const char* roleProbes[RichTextItem::roleCount] = {nullptr, "<b>x</b>", "<i>x</i>", "<h1>x</h1>", "<h2>x</h2>",
+    "<h3>x</h3>", "<h4>x</h4>", "<h5>x</h5>", "<h6>x</h6>", "<code>x</code>", "<a href=\"#\">x</a>", "<blockquote>x</blockquote>",
+    "<ul><li>x</li></ul>"};
+
+bool isBlockRole(int role)
+{
+    return (role >= VLQT_TEXT_ROLE_H1 && role <= VLQT_TEXT_ROLE_H6) || role == VLQT_TEXT_ROLE_CODE || role == VLQT_TEXT_ROLE_QUOTE
+        || role == VLQT_TEXT_ROLE_LIST_ITEM;
+}
+
+// The set char fields of a style slot (the font fields of applyTextStyleToFont and the color; axes, features and line height
+// are laid over separately).
+QTextCharFormat charFormatOf(const TextStyleSlot& s)
+{
+    QTextCharFormat f;
+    if (s.fontFamily)
+        f.setFontFamilies({resolveFontFamily(*s.fontFamily)});
+    if (s.fontSize) {
+        const float v = *s.fontSize;
+        f.setProperty(QTextFormat::FontPixelSize, qMax(1, qRound(!(v > 0) ? 1.0f : std::min(v, 1e6f))));
+    }
+    if (s.weight)
+        f.setFontWeight(std::clamp(*s.weight, 1, 1000));
+    if (s.italic)
+        f.setFontItalic(*s.italic);
+    if (s.color)
+        f.setForeground(*s.color);
+    if (s.letterSpacing) {
+        f.setFontLetterSpacingType(QFont::AbsoluteSpacing);
+        f.setFontLetterSpacing(*s.letterSpacing);
+    }
+    if (s.underline)
+        f.setFontUnderline(*s.underline);
+    if (s.strikeout)
+        f.setFontStrikeOut(*s.strikeout);
+    return f;
+}
+
+// Span text: a new line inside a span is a line break of the block (U+2028), as in plain text; a block separator would
+// split the block of the paragraph.
+QString spanText(const QString& text)
+{
+    QString out = text;
+    out.replace(QLatin1String("\r\n"), QString(QChar::LineSeparator));
+    for (QChar& c : out)
+        if (c == QLatin1Char('\n') || c == QLatin1Char('\r') || c == QChar::ParagraphSeparator)
+            c = QChar::LineSeparator;
+    return out;
+}
+
 QString cssString(const QString& s)
 {
     QString out = s;
@@ -53,7 +105,7 @@ RichTextItem::RichTextItem(QQuickItem* parent) : QQuickItem(parent)
     polish();
 }
 
-void RichTextItem::markDirty(quint8 bits)
+void RichTextItem::markDirty(quint16 bits)
 {
     dirty_ |= bits;
     polish();
@@ -61,18 +113,34 @@ void RichTextItem::markDirty(quint8 bits)
 
 void RichTextItem::setText(const QString& text)
 {
-    if (text_ == text)
+    if (text_ == text && !runsMode_)
         return;
     text_ = text;
+    runsMode_ = false;
     markDirty(DirtyContent);
 }
 
 void RichTextItem::setFormat(Format format)
 {
-    if (format_ == format)
+    if (format_ == format && !runsMode_)
         return;
     format_ = format;
+    runsMode_ = false;
     markDirty(DirtyContent);
+}
+
+void RichTextItem::setRuns(std::vector<RichTextRun> runs)
+{
+    // The sender sends runs only when they changed (RichTextWriter), so they are not compared here.
+    runs_ = std::move(runs);
+    runsMode_ = true;
+    markDirty(DirtyContent);
+}
+
+void RichTextItem::setLayoutWidth(qreal width)
+{
+    if (document_.textWidth() != width)
+        document_.setTextWidth(width);
 }
 
 void RichTextItem::setPinFont(const QFont& font)
@@ -151,17 +219,37 @@ void RichTextItem::applyStyleSlot(quint16 slot, const TextStyleSlot& style)
         const bool fontLists = role.axes != style.axes || role.features != style.features;
         role = style;
         const QString css = roleStyleSheet();
-        if (css != roleCss_) {
+        const bool cssChanged = css != roleCss_;
+        if (cssChanged) {
             roleCss_ = css;
             document_.setDefaultStyleSheet(css);
-            if (format_ == Format::Html)
-                markDirty(DirtyContent);
+            // Only the probe of this role can change: the other selectors do not match its tag.
+            roleFormats_[slot].valid = false;
         }
+        if (runsMode_) {
+            if (cssChanged || fontLists) {
+                pendingRoles_ |= quint16(1 << slot);
+                markDirty(DirtySlots);
+            }
+            return;
+        }
+        if (cssChanged && format_ == Format::Html)
+            markDirty(DirtyContent);
         if (fontLists)
             markDirty(DirtyRoles);
         return;
     }
-    // TODO: span slots (06) as char formats of their cursor ranges.
+    if (slot >= VLQT_TEXT_STYLE_FIRST_SPAN_SLOT) {
+        const size_t index = size_t(slot - VLQT_TEXT_STYLE_FIRST_SPAN_SLOT);
+        if (index >= spanStyles_.size())
+            spanStyles_.resize(index + 1);
+        spanStyles_[index] = style;
+        if (std::find(pendingSlots_.begin(), pendingSlots_.end(), slot) == pendingSlots_.end())
+            pendingSlots_.push_back(slot);
+        if (runsMode_)
+            markDirty(DirtySlots);
+        return;
+    }
     if (slot != 0)
         return;
     style_ = style;
@@ -250,6 +338,18 @@ void RichTextItem::applyScale(qreal scale)
         return;
     scale_ = scale;
     document_.setDefaultFont(composedFont(scale));
+    if (runsMode_) {
+        // The sized ranges get their merged format at the new scale (runFormat).
+        QTextCursor cursor(&document_);
+        cursor.beginEditBlock();
+        std::vector<int> sized;
+        for (int i = 0; i < int(ranges_.size()); ++i)
+            if (ranges_[size_t(i)].sized)
+                sized.push_back(i);
+        setRangeFormats(cursor, sized, false);
+        cursor.endEditBlock();
+        return;
+    }
     if (explicitSizes_.empty())
         return;
     QTextCursor cursor(&document_);
@@ -532,6 +632,307 @@ void RichTextItem::applyRoleFontLists()
     cursor.endEditBlock();
 }
 
+const RichTextItem::RoleFormat& RichTextItem::roleFormat(int role)
+{
+    RoleFormat& r = roleFormats_[size_t(role)];
+    if (r.valid)
+        return r;
+    // Qt's look of the tag with the role style sheet (head comment), from the format of the probe's "x".
+    auto probe = [&](const char* html, auto take) {
+        QTextDocument doc;
+        doc.setUndoRedoEnabled(false);
+        doc.setDefaultStyleSheet(roleCss_);
+        doc.setHtml(QLatin1String(html));
+        for (QTextBlock block = doc.begin(); block.isValid(); block = block.next()) {
+            for (auto it = block.begin(); !it.atEnd(); ++it) {
+                if (it.fragment().text().contains(QLatin1Char('x'))) {
+                    take(block, it.fragment().charFormat());
+                    return;
+                }
+            }
+        }
+    };
+    r = RoleFormat{};
+    probe(roleProbes[role], [&](const QTextBlock& block, QTextCharFormat chars) {
+        // The anchor of the probe is not the run's: a run sets its own link.
+        chars.clearProperty(QTextFormat::IsAnchor);
+        chars.clearProperty(QTextFormat::AnchorHref);
+        chars.clearProperty(QTextFormat::AnchorName);
+        chars.clearProperty(QTextFormat::ObjectIndex);
+        r.chars = chars;
+        if (isBlockRole(role) && role != VLQT_TEXT_ROLE_CODE) {
+            r.block = block.blockFormat();
+            r.block.clearProperty(QTextFormat::ObjectIndex);
+        }
+        if (block.textList())
+            r.list = block.textList()->format();
+    });
+    if (role == VLQT_TEXT_ROLE_CODE)
+        probe("<pre>x</pre>", [&](const QTextBlock& block, const QTextCharFormat&) { r.block = block.blockFormat(); });
+    r.valid = true;
+    return r;
+}
+
+const TextStyleSlot* RichTextItem::spanStyle(quint16 slot) const
+{
+    if (slot < VLQT_TEXT_STYLE_FIRST_SPAN_SLOT)
+        return nullptr;
+    const size_t index = size_t(slot - VLQT_TEXT_STYLE_FIRST_SPAN_SLOT);
+    return index < spanStyles_.size() ? &spanStyles_[index] : nullptr;
+}
+
+QTextCharFormat RichTextItem::runFormat(int run, int paragraph, bool& sized, bool& lists)
+{
+    const RichTextRun& r = runs_[size_t(run)];
+    // The layers in cascade order (head comment): role and style of the paragraph, then of the span.
+    struct Layer {
+        int role;
+        const TextStyleSlot* style;
+    };
+    Layer layers[2] = {{0, nullptr}, {0, nullptr}};
+    if (paragraph >= 0)
+        layers[0] = {runs_[size_t(paragraph)].role, spanStyle(runs_[size_t(paragraph)].slot)};
+    if (r.kind == VLQT_RICH_TEXT_RUN_SPAN)
+        layers[1] = {r.role, spanStyle(r.slot)};
+
+    QTextCharFormat f;
+    std::optional<QMap<QFont::Tag, float>> axes;
+    std::optional<QMap<QFont::Tag, quint32>> features;
+    const QFont& base = document_.defaultFont();
+    auto overlay = [&](const TextStyleSlot& s) {
+        if (s.axes) {
+            if (!axes) {
+                axes.emplace();
+                for (const QFont::Tag t : base.variableAxisTags())
+                    axes->insert(t, base.variableAxisValue(t));
+            }
+            for (const auto& [tag, value] : *s.axes)
+                if (const auto t = QFont::Tag::fromValue(tag))
+                    axes->insert(*t, value);
+        }
+        if (s.features) {
+            if (!features) {
+                features.emplace();
+                for (const QFont::Tag t : base.featureTags())
+                    features->insert(t, base.featureValue(t));
+            }
+            for (const auto& [tag, value] : *s.features)
+                if (const auto t = QFont::Tag::fromValue(tag))
+                    features->insert(*t, value);
+        }
+    };
+    for (const Layer& layer : layers) {
+        if (layer.role > 0 && layer.role < roleCount) {
+            f.merge(roleFormat(layer.role).chars);
+            overlay(roles_[size_t(layer.role)]);
+        }
+        if (layer.style) {
+            f.merge(charFormatOf(*layer.style));
+            overlay(*layer.style);
+        }
+    }
+    if (r.kind == VLQT_RICH_TEXT_RUN_SPAN && !r.link.isEmpty()) {
+        f.setAnchor(true);
+        f.setAnchorHref(r.link);
+    }
+    lists = axes || features;
+    if (axes)
+        f.setFontVariableAxes(*axes);
+    if (features)
+        f.setFontFeatures(*features);
+    // An explicit size wins over the size adjustment of a heading (as in collectExplicitSizes) and follows Autofit.
+    sized = f.hasProperty(QTextFormat::FontPixelSize) || f.hasProperty(QTextFormat::FontPointSize);
+    if (sized) {
+        f.clearProperty(QTextFormat::FontSizeAdjustment);
+        if (scale_ != 1) {
+            if (f.hasProperty(QTextFormat::FontPixelSize))
+                f.setProperty(QTextFormat::FontPixelSize, qMax(1, qRound(f.intProperty(QTextFormat::FontPixelSize) * scale_)));
+            else
+                f.setFontPointSize(qMax(0.5, f.fontPointSize() * scale_));
+        }
+    }
+    return f;
+}
+
+QTextBlockFormat RichTextItem::paragraphBlockFormat(int paragraph)
+{
+    const RichTextRun& p = runs_[size_t(paragraph)];
+    QTextBlockFormat b;
+    if (p.role > 0 && p.role < roleCount)
+        b = roleFormat(p.role).block;
+    if (const TextStyleSlot* s = spanStyle(p.slot); s && s->lineHeight) {
+        const float lh = *s->lineHeight;
+        if (lh == 1)
+            b.setLineHeight(0, QTextBlockFormat::SingleHeight);
+        else
+            b.setLineHeight(qreal(lh) * 100, QTextBlockFormat::ProportionalHeight);
+    }
+    return b;
+}
+
+void RichTextItem::addRange(int position, int length, int run, int paragraph, bool sized, bool lists)
+{
+    const int index = int(ranges_.size());
+    ranges_.push_back({position, length, run, paragraph, sized, lists});
+    auto addTo = [&](std::vector<int>& list) {
+        if (list.empty() || list.back() != index)
+            list.push_back(index);
+    };
+    auto add = [&](const RichTextRun& r) {
+        if (r.slot >= VLQT_TEXT_STYLE_FIRST_SPAN_SLOT) {
+            const size_t s = size_t(r.slot - VLQT_TEXT_STYLE_FIRST_SPAN_SLOT);
+            if (s >= slotRanges_.size())
+                slotRanges_.resize(s + 1);
+            addTo(slotRanges_[s]);
+        }
+        if (r.role > 0 && r.role < roleCount)
+            addTo(roleRanges_[size_t(r.role)]);
+    };
+    if (paragraph >= 0)
+        add(runs_[size_t(paragraph)]);
+    if (runs_[size_t(run)].kind == VLQT_RICH_TEXT_RUN_SPAN)
+        add(runs_[size_t(run)]);
+}
+
+void RichTextItem::buildFromRuns()
+{
+    document_.setPlainText(QString());
+    ranges_.clear();
+    paragraphs_.clear();
+    for (std::vector<int>& list : slotRanges_)
+        list.clear();
+    for (std::vector<int>& list : roleRanges_)
+        list.clear();
+    pendingSlots_.clear();
+    pendingRoles_ = 0;
+
+    QTextCursor cursor(&document_);
+    cursor.beginEditBlock();
+    int paragraph = -1;
+    bool started = false;      // something was inserted, or a paragraph styled the first block
+    QTextList* list = nullptr; // the list of the ListItem paragraphs just before
+    bool sized = false;
+    bool lists = false;
+    for (int i = 0; i < int(runs_.size()); ++i) {
+        const RichTextRun& r = runs_[size_t(i)];
+        switch (r.kind) {
+        case VLQT_RICH_TEXT_RUN_PARAGRAPH: {
+            const QTextBlockFormat block = paragraphBlockFormat(i);
+            const QTextCharFormat chars = runFormat(i, i, sized, lists);
+            // The first block exists already: a paragraph at the start styles it instead of adding an empty one.
+            if (started) {
+                cursor.insertBlock(block, chars);
+            } else {
+                cursor.setBlockFormat(block);
+                cursor.setBlockCharFormat(chars);
+            }
+            started = true;
+            paragraph = i;
+            if (r.role == VLQT_TEXT_ROLE_LIST_ITEM) {
+                if (list)
+                    list->add(cursor.block());
+                else
+                    list = cursor.createList(roleFormat(VLQT_TEXT_ROLE_LIST_ITEM).list);
+            } else {
+                list = nullptr;
+            }
+            paragraphs_.push_back({cursor.block().position(), i});
+            break;
+        }
+        case VLQT_RICH_TEXT_RUN_LINE_BREAK: {
+            const int position = cursor.position();
+            cursor.insertText(QString(QChar::LineSeparator), runFormat(i, paragraph, sized, lists));
+            addRange(position, 1, i, paragraph, sized, lists);
+            started = true;
+            break;
+        }
+        default: {
+            const QString text = spanText(r.text);
+            if (text.isEmpty())
+                break;
+            const int position = cursor.position();
+            cursor.insertText(text, runFormat(i, paragraph, sized, lists));
+            addRange(position, int(text.size()), i, paragraph, sized, lists);
+            started = true;
+            break;
+        }
+        }
+    }
+    cursor.endEditBlock();
+    ++stats_.builds;
+}
+
+void RichTextItem::setRangeFormats(QTextCursor& cursor, const std::vector<int>& ranges, bool count)
+{
+    for (const int index : ranges) {
+        RunRange& g = ranges_[size_t(index)];
+        const QTextCharFormat format = runFormat(g.run, g.paragraph, g.sized, g.lists);
+        cursor.setPosition(g.position);
+        cursor.setPosition(g.position + g.length, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(format);
+        if (count)
+            ++stats_.rangeApplications;
+    }
+}
+
+void RichTextItem::setParagraphFormats(QTextCursor& cursor, quint16 slot, quint16 role)
+{
+    bool sized = false;
+    bool lists = false;
+    for (const ParagraphBlock& p : paragraphs_) {
+        const RichTextRun& r = runs_[size_t(p.run)];
+        if (role ? r.role != role : r.slot != slot)
+            continue;
+        QTextBlockFormat block = paragraphBlockFormat(p.run);
+        // The element line height on a block without one of its own (as updatePolish does), and the list it is in.
+        const bool own = block.hasProperty(QTextFormat::LineHeight);
+        if (!own && appliedLineHeight_ != 1)
+            block.setLineHeight(qreal(appliedLineHeight_) * 100, QTextBlockFormat::ProportionalHeight);
+        cursor.setPosition(p.position);
+        if (cursor.blockFormat().hasProperty(QTextFormat::ObjectIndex))
+            block.setObjectIndex(cursor.blockFormat().objectIndex());
+        cursor.setBlockFormat(block);
+        cursor.setBlockCharFormat(runFormat(p.run, p.run, sized, lists));
+        const auto at = std::lower_bound(freeBlocks_.begin(), freeBlocks_.end(), p.position);
+        const bool listed = at != freeBlocks_.end() && *at == p.position;
+        if (own && listed)
+            freeBlocks_.erase(at);
+        else if (!own && !listed)
+            freeBlocks_.insert(at, p.position);
+    }
+}
+
+void RichTextItem::applyPendingSlots(bool fontChanged)
+{
+    QTextCursor cursor(&document_);
+    cursor.beginEditBlock();
+    for (const quint16 slot : pendingSlots_) {
+        const size_t s = size_t(slot - VLQT_TEXT_STYLE_FIRST_SPAN_SLOT);
+        ++stats_.slotApplications;
+        if (s < slotRanges_.size())
+            setRangeFormats(cursor, slotRanges_[s], true);
+        setParagraphFormats(cursor, slot, 0);
+    }
+    for (int role = 1; role < roleCount; ++role) {
+        if (!(pendingRoles_ & (1 << role)))
+            continue;
+        ++stats_.slotApplications;
+        setRangeFormats(cursor, roleRanges_[size_t(role)], true);
+        setParagraphFormats(cursor, 0, quint16(role));
+    }
+    if (fontChanged) {
+        // Axes and features start from those of the default font.
+        std::vector<int> withLists;
+        for (int i = 0; i < int(ranges_.size()); ++i)
+            if (ranges_[size_t(i)].lists)
+                withLists.push_back(i);
+        setRangeFormats(cursor, withLists, false);
+    }
+    cursor.endEditBlock();
+    pendingSlots_.clear();
+    pendingRoles_ = 0;
+}
+
 qreal RichTextItem::topOffset() const
 {
     const qreal free = height() - document_.size().height();
@@ -547,7 +948,7 @@ void RichTextItem::updatePolish()
     // Only after a change: Scene::polish calls ensurePolished on every item twice per poll, changed or not.
     if (!dirty_)
         return;
-    quint8 d = dirty_;
+    quint16 d = dirty_;
     dirty_ = 0;
 
     const float lh = lineHeight();
@@ -566,11 +967,16 @@ void RichTextItem::updatePolish()
         if (document_.defaultFont() != base)
             document_.setDefaultFont(base);
         scale_ = 1; // the formats of the new parse are at scale 1
-        if (format_ == Format::Html)
-            document_.setHtml(text_);
-        else
-            document_.setPlainText(text_);
-        collectExplicitSizes();
+        if (runsMode_) {
+            buildFromRuns();
+            explicitSizes_.clear(); // the sized ranges follow Autofit themselves (applyScale)
+        } else {
+            if (format_ == Format::Html)
+                document_.setHtml(text_);
+            else
+                document_.setPlainText(text_);
+            collectExplicitSizes();
+        }
         freeBlocks_.clear();
         for (QTextBlock block = document_.begin(); block.isValid(); block = block.next())
             if (!block.blockFormat().hasProperty(QTextFormat::LineHeight))
@@ -601,8 +1007,11 @@ void RichTextItem::updatePolish()
         }
     }
     // Axes and features of the role styles: after a parse, a change of them, or a new default font (their base).
-    if ((d & (DirtyContent | DirtyRoles | DirtyFont)) && format_ == Format::Html)
+    if ((d & (DirtyContent | DirtyRoles | DirtyFont)) && format_ == Format::Html && !runsMode_)
         applyRoleFontLists();
+    // Runs: the ranges of changed slots and roles, without a rebuild (a build has applied them all).
+    if (runsMode_ && !(d & DirtyContent) && (d & (DirtySlots | DirtyFont)))
+        applyPendingSlots((d & DirtyFont) != 0);
     if (d & DirtyOption) {
         QTextOption option = document_.defaultTextOption();
         option.setAlignment(hAlign_);
@@ -622,22 +1031,22 @@ void RichTextItem::updatePolish()
         const bool wasFitted = scale_ != 1;
         applyScale(1);
         if (wraps && ((d & (contentBits | DirtyFit)) || wasFitted)) {
-            document_.setTextWidth(-1);
+            setLayoutWidth(-1);
             naturalWidth_ = document_.idealWidth();
         }
-        document_.setTextWidth(width() > 0 ? width() : -1);
+        setLayoutWidth(width() > 0 ? width() : -1);
         if (!wraps)
             naturalWidth_ = document_.idealWidth();
     } else {
         // Autofit sets its own scale from the font sizes of the text, then the natural width is that of the fitted text
         // (one more layout without the width for wrapped text).
-        document_.setTextWidth(width() > 0 ? width() : -1);
+        setLayoutWidth(width() > 0 ? width() : -1);
         fitFontSize();
         if (wraps)
-            document_.setTextWidth(-1);
+            setLayoutWidth(-1);
         naturalWidth_ = document_.idealWidth();
         if (wraps)
-            document_.setTextWidth(width() > 0 ? width() : -1);
+            setLayoutWidth(width() > 0 ? width() : -1);
     }
 
     setImplicitSize(naturalWidth_, document_.size().height());

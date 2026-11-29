@@ -125,6 +125,16 @@ namespace VL.Qt.Tests.Support
             _style.Append(')');
         }
         public void EndTextStyles() => Add(_style.ToString());
+        // A run list prints as kind:slot:role:text:link per run, e.g. "RICH_TEXT 1 Span:13:0:Hi: LineBreak:0:0::".
+        public void SetRichText(uint id, RichText text)
+        {
+            var sb = new System.Text.StringBuilder($"RICH_TEXT {id}");
+            var runs = text.Runs;
+            var slots = text.RunSlots;
+            for (int i = 0; i < runs.Length; i++)
+                sb.Append($" {runs[i].Kind}:{slots[i]}:{(int)runs[i].Role}:{runs[i].Text}:{runs[i].Link}");
+            Add(sb.ToString());
+        }
 
         public void SetIvec2(uint id, ushort prop, int x, int y) => AddSet(id, prop, $"ivec2({x},{y})");
 

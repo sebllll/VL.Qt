@@ -89,8 +89,13 @@ QString describeTextFont(ElementEntry& n);
 /* RICH_TEXT (type_rich_text.cpp): lays the slots of n.textStyles listed in changed over the item (RichTextItem::applyStyleSlot). */
 void applyTextStylesToRichText(ElementEntry& n);
 
+/* RICH_TEXT (type_rich_text.cpp): decodes the count runs of a SET_RICH_TEXT after its u32 id and u32 runCount, checks them
+ * all, then gives them to the item (RichTextItem::setRuns). Returns VLQT_OK or an error code with err set. */
+int applyRichTextRuns(ElementEntry& n, WireReader& r, quint32 count, std::string& err);
+
 /* RICH_TEXT, test hook of vlqt_test_text_font: describeFont of the document's default font plus color, lineHeight,
- * renderType and textFormat. */
+ * renderType, textFormat, the measured document size, fontScale and the run counters (runs, runBuilds, slotApplications,
+ * rangeApplications: RichTextItem::RunStats). */
 QString describeRichTextFont(ElementEntry& n);
 
 /* RICH_TEXT, test hook of vlqt_test_rich_text_format: the format at the first character of the first occurrence of find in

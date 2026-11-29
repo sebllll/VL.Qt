@@ -584,6 +584,22 @@ VL.Qt | VL.Qt.Elements.QmlSignal | method op_Inequality | static bool
 VL.Qt | VL.Qt.Elements.QmlSignal | property Arguments | VL.Lib.Collections.Spread<object> { get; init }
 VL.Qt | VL.Qt.Elements.QmlSignal | property Name | string { get; init }
 VL.Qt | VL.Qt.Elements.QmlSignal | type sealed class
+VL.Qt | VL.Qt.Elements.RichText | implements System.IEquatable<VL.Qt.Elements.RichText>
+VL.Qt | VL.Qt.Elements.RichText | method Equals(VL.Qt.Elements.RichText) | bool
+VL.Qt | VL.Qt.Elements.RichText | method Equals(VL.Qt.Elements.RichText) | order Other, Result
+VL.Qt | VL.Qt.Elements.RichText | method Equals(VL.Qt.Elements.RichText) | pin Other | in VL.Qt.Elements.RichText | (other)
+VL.Qt | VL.Qt.Elements.RichText | method Equals(VL.Qt.Elements.RichText) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.RichText | method Equals(object) | order Obj, Result
+VL.Qt | VL.Qt.Elements.RichText | method Equals(object) | override bool
+VL.Qt | VL.Qt.Elements.RichText | method Equals(object) | pin Obj | in object | (obj)
+VL.Qt | VL.Qt.Elements.RichText | method Equals(object) | pin Result | out bool | (return)
+VL.Qt | VL.Qt.Elements.RichText | method GetHashCode | order Result
+VL.Qt | VL.Qt.Elements.RichText | method GetHashCode | override int
+VL.Qt | VL.Qt.Elements.RichText | method GetHashCode | pin Result | out int | (return)
+VL.Qt | VL.Qt.Elements.RichText | method ToString | order Result
+VL.Qt | VL.Qt.Elements.RichText | method ToString | override string
+VL.Qt | VL.Qt.Elements.RichText | method ToString | pin Result | out string | (return)
+VL.Qt | VL.Qt.Elements.RichText | type sealed class
 VL.Qt | VL.Qt.Elements.Sampler | ctor | new
 VL.Qt | VL.Qt.Elements.Sampler | implements System.IEquatable<VL.Qt.Elements.Sampler>
 VL.Qt | VL.Qt.Elements.Sampler | method Equals(VL.Qt.Elements.Sampler) | bool

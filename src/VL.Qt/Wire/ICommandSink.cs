@@ -96,6 +96,12 @@ namespace VL.Qt.Wire
         void EndTextStyles();
 
         /// <summary>
+        /// SET_RICH_TEXT: the whole run list of the Rich Text element <paramref name="id"/>, each run with its slot of
+        /// <see cref="RichText.RunSlots"/> (<see cref="RichTextWriter"/> decides when).
+        /// </summary>
+        void SetRichText(uint id, RichText text);
+
+        /// <summary>
         /// SET_UNIFORMS: starts the command for the Shader <paramref name="id"/>, flags = <see cref="Protocol.UniformSet"/>
         /// bit mask. Followed by Uniform* entries (name 1..<see cref="Protocol.UniformNameMax"/> UTF-8 bytes) and
         /// <see cref="EndUniforms"/>; no other command in between.

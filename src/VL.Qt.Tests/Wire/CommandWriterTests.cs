@@ -25,6 +25,22 @@ namespace VL.Qt.Tests.Wire
         private static string SetHdr(int valueLen, uint id, ushort prop, ushort vt) => Hdr(Protocol.Op.Set, 8 + valueLen) + U32(id) + U16(prop) + U16(vt);
 
         [Test]
+        public void SetRichText_RunsWithSlotsAndPaddedStrings()
+        {
+            var bold = new VL.Qt.Elements.TextStyle { Weight = 700 };
+            var text = VL.Qt.Elements.RichText.Empty
+                .AddSpan("Hi", bold, VL.Qt.Elements.TextRole.None, "")
+                .AddLineBreak()
+                .AddSpan("ä", null, VL.Qt.Elements.TextRole.Link, "u");
+            // Run: u16 kind, u16 slot, u16 role, u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4.
+            var runs = U16(Protocol.RichTextRun.Span) + U16(13) + U16(0) + U16(0) + U32(2) + "48690000" + U32(0)
+                + U16(Protocol.RichTextRun.LineBreak) + U16(0) + U16(0) + U16(0) + U32(0) + U32(0)
+                + U16(Protocol.RichTextRun.Span) + U16(0) + U16(Protocol.TextRole.Link) + U16(0) + U32(2) + "C3A40000" + U32(1) + "75000000";
+            Assert.That(Hex(Write(w => w.SetRichText(3, text))),
+                Is.EqualTo(Hdr(Protocol.Op.SetRichText, 8 + runs.Length / 2) + U32(3) + U32(3) + runs));
+        }
+
+        [Test]
         public void Create() =>
             Assert.That(Hex(Write(w => w.Create(7, Protocol.ElementType.Rectangle))),
                 Is.EqualTo(Hdr(Protocol.Op.Create, 6) + U32(7) + U16(Protocol.ElementType.Rectangle) + "0000"));

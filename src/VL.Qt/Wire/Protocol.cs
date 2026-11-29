@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 34;
+        public const int AbiVersion = 35;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -45,6 +45,12 @@ namespace VL.Qt.Wire
         public const int TextStyleEntryHeaderSize = 8;
         /// <summary>valueType of a SET_TEXT_STYLES entry whose field becomes unset (inherited); no value follows.</summary>
         public const byte TextStyleUnset = 0;
+        /// <summary>First slot of SET_TEXT_STYLES for the styles of runs (SET_RICH_TEXT); 1..12 are the roles.</summary>
+        public const ushort TextStyleFirstSpanSlot = 13;
+        /// <summary>SET_RICH_TEXT: u32 id, u32 runCount in front of the runs.</summary>
+        public const int RichTextFieldsSize = 8;
+        /// <summary>Run of SET_RICH_TEXT: u16 kind, u16 slot, u16 role, u16 0 in front of text and link.</summary>
+        public const int RichTextRunHeaderSize = 8;
         /// <summary>Header of an effect chain link: u16 kind, u16 count, u32 bodyLen.</summary>
         public const int EffectChainLinkHeaderSize = 8;
         /// <summary>Part of a SHADER link body after u16 template, u16 shaderCount and the shader ids: 4 x f32 padding, f32 strength.</summary>
@@ -88,6 +94,11 @@ namespace VL.Qt.Wire
             /// u16 <see cref="TextStyleField"/>, u8 valueType, 3 x u8 0, value). Text: slot 0 = Style pin; widget: slot = state.
             /// </summary>
             public const ushort SetTextStyles = 19;
+            /// <summary>
+            /// Run list of a RICH_TEXT element: u32 id, u32 runCount, runs (u16 <see cref="RichTextRun"/> kind, u16 slot, u16 role,
+            /// u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4).
+            /// </summary>
+            public const ushort SetRichText = 20;
         }
 
         /// <summary>Value types of SET (u16).</summary>
@@ -470,6 +481,14 @@ namespace VL.Qt.Wire
             public const ushort Strikeout = 9;
             public const ushort VariableAxes = 10;
             public const ushort Features = 11;
+        }
+
+        /// <summary>Kinds of a SET_RICH_TEXT run (u16).</summary>
+        internal static class RichTextRun
+        {
+            public const ushort Span = 1;
+            public const ushort Paragraph = 2;
+            public const ushort LineBreak = 3;
         }
 
         /// <summary>
