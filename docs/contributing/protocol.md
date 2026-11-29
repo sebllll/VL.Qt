@@ -64,7 +64,7 @@ Element type ids `2`, `8` and `16` are removed; keep them unused.
 `RICH_TEXT` (27) owns a `QTextDocument` and draws it with Qt's text node; it takes the properties of Text with the same values and checks:
 
 - `TEXT_FORMAT` (`i32`): `0` plain text, `1` Html (the default; Qt's HTML subset). Another value is `-7`.
-- `ELIDE` is checked and ignored: rich text is not elided. `FONT_SIZE_MODE` is accepted; Autofit of rich text is not built yet.
+- `ELIDE` is checked and ignored: rich text is not elided. `FONT_SIZE_MODE` does Autofit: one scale factor for the default font and the explicit font sizes of the document, found by bisection (at most 8 layouts), at most 1.
 - Font pins and slot 0 of `SET_TEXT_STYLES` make the default font of the document, `COLOR` (or the style color) its default text color; formats in the text (`<b>`, `<h1>`, `style=""`) win over them. `LINE_HEIGHT` other than 1 is set on every block; 1 keeps the line heights of the text.
 - `EVENT_MEASURED` as for Text: width = the natural (unwrapped) width of the document, height = its height at the element's width.
 
