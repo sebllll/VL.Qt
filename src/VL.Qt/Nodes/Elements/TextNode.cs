@@ -11,7 +11,7 @@ using VL.Qt.Elements;
 namespace VL.Qt.Nodes
 {
     /// <summary>
-    /// Plain text with one style (Qt Text). Connect to Renderer [Qt] or a Group.
+    /// Text with one style, plain or Html (Qt Text, rich text). Connect to Renderer [Qt] or a Group.
     /// Lengths in units of the renderer's space (DIPTopLeft: 1 unit = 100 DIP); the font size is rounded to whole DIP.
     /// </summary>
     [ProcessNode(Name = "Text", Category = Categories.Elements)]
@@ -20,7 +20,7 @@ namespace VL.Qt.Nodes
         internal readonly record struct Props(
             string Content, string FontFamily, float FontSize, int Weight, bool Italic, Color4 Color,
             TextHorizontalAlignment HAlign, VerticalAlignment VAlign, TextWrap Wrap, TextElide Elide,
-            float LineHeight, float LetterSpacing, TextAutofit Autofit, TextRenderType RenderType, TextStyle? Style);
+            float LineHeight, float LetterSpacing, TextAutofit Autofit, TextRenderType RenderType, TextStyle? Style, TextFormat Format);
 
         private readonly ElementNodeCore<Text, Props> _node;
 
@@ -30,7 +30,7 @@ namespace VL.Qt.Nodes
         internal TextNode(NodeErrors messages)
             => _node = new ElementNodeCore<Text, Props>(messages, s_create);
 
-        private static readonly Func<CommonInputs, Props, FeedbackSlot, Text> s_create = static (c, p, slot) => new Text(c, slot)
+        private static readonly Func<CommonInputs, Props, FeedbackSlot, Text> s_create = static (c, p, slot) => new Text(c, slot, p.Format)
             {
                 Content = p.Content,
                 FontFamily = p.FontFamily,
@@ -55,7 +55,8 @@ namespace VL.Qt.Nodes
         /// alignment, wrapping and eliding.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='transform']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='anchor']"/>
-        /// <param name="text">The text (plain, no markup).</param>
+        /// <param name="text">The text. Plain text is shown as it is; with Format Html it is HTML (bold, italic, underline, headings, lists,
+        /// links, colors, sizes).</param>
         /// <param name="fontFamily">Font family, empty = system default.</param>
         /// <param name="fontSize">Font size (pixel height) in units, rounded to whole DIP (0.12 = 12 DIP).</param>
         /// <param name="weight">Font weight, 1..1000 (variable fonts take every value, other fonts the nearest face). Named steps: 100
@@ -74,6 +75,9 @@ namespace VL.Qt.Nodes
         /// for static or rarely changing text only. Native uses the system's text drawing for crisp small text.</param>
         /// <param name="style">One look for the whole text, made with TextStyle (font, size, weight, color, spacing, variable font axes,
         /// OpenType features). Every value set in it wins over the matching pin of this node; what it leaves unset keeps the pin value.</param>
+        /// <param name="format">How the text is read: PlainText shows it as it is, Html shows formatted text. Size, wrap, alignment,
+        /// line height, render type, Style and Measured Size work for both; Autofit works for both; Elide applies to plain text only.
+        /// Changing the format replaces the element, so use one format per node where possible.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='clip']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
@@ -104,6 +108,7 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextAutofit), nameof(TextAutofit.Fixed))] TextAutofit autofit,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextRenderType), nameof(TextRenderType.DistanceField))] TextRenderType renderType,
             [Pin(Visibility = PinVisibility.Optional)] TextStyle? style,
+            [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextFormat), nameof(TextFormat.PlainText))] TextFormat format,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(1f)] float opacity,
             [Pin(Visibility = PinVisibility.Optional)] bool clip,
             [Pin(Visibility = PinVisibility.Optional)] bool debug,
@@ -116,7 +121,7 @@ namespace VL.Qt.Nodes
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, clip, debug, interaction, effect, enabled),
                 new Props(text ?? string.Empty, fontFamily ?? string.Empty, fontSize, weight, italic, color,
-                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType, style),
+                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType, style, format),
                 out measuredSize, out sceneBounds);
         }
 

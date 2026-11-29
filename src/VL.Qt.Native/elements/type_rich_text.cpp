@@ -173,12 +173,17 @@ void applyTextStylesToRichText(ElementEntry& n)
 QString describeRichTextFont(ElementEntry& n)
 {
     RichTextItem* t = item(n);
+    // documentWidth/documentHeight: what the document measures (natural width, height at the item's width); fontScale:
+    // the factor of the last Autofit.
     return describeFont(t->document()->defaultFont())
-        + QStringLiteral("color=%1\nlineHeight=%2\nrenderType=%3\ntextFormat=%4\n")
+        + QStringLiteral("color=%1\nlineHeight=%2\nrenderType=%3\ntextFormat=%4\ndocumentWidth=%5\ndocumentHeight=%6\nfontScale=%7\n")
               .arg(t->color().name(QColor::HexArgb))
               .arg(t->lineHeight())
               .arg(int(t->renderType()))
-              .arg(int(t->format()));
+              .arg(int(t->format()))
+              .arg(t->document()->idealWidth())
+              .arg(t->document()->size().height())
+              .arg(t->fontScale());
 }
 
 TypeDef richTextType()
