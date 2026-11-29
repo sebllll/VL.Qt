@@ -26,11 +26,11 @@ The optional pin `Format` says how the `Text` pin is read.
 
 - **Same pins for both formats.** `Size`, `Wrap`, `Horizontal Alignment`, `Vertical Alignment`, `Line Height`, `Render Type`, `Style`, `Autofit`, `Measured Size` and `Scene Bounds` work as for plain text. `Font Family`, `Font Size`, `Weight`, `Italic` and `Color` (and the same fields of `Style`) are the default look: HTML that sets a font, size, weight or color itself wins over them.
 - **`Elide`** applies to plain text only. With `Html` it is ignored.
-- **`Line Height`** is applied to every block of the text and replaces line heights that the HTML sets. At 1 the line heights of the HTML are kept.
+- **`Line Height`** is applied to every block of the text that has no line height of its own: a block with a `line-height` in the HTML, or in the role style of the [Text Style Sheet](#text-style-sheet), keeps it. At 1 those blocks are single-spaced again.
 - **`Autofit`** scales the text with one factor: the default font and the sizes that the HTML sets explicitly shrink together, so headings and body text keep their ratio. It never grows the text beyond what the pins and the HTML ask for, and it works in whole pixels. `VerticalFit` and `Fit` fit again when the height of `Size` changes.
 - **Changing `Format` replaces the element.** The old element is removed and a new one is built. Keep one `Format` per `Text` node where you can, and use a second `Text` node for the other format.
 
-The help patch `HowTo Show HTML Text` shows both a wrapped HTML text and one with `Autofit`.
+The help patch `HowTo Show HTML Text` shows both a wrapped HTML text and one with `Autofit`. How the parts of an HTML text (bold, headings, code, links) get a look of their own: [Text Style Sheet](#text-style-sheet).
 
 ## Render type
 
@@ -58,3 +58,18 @@ The optional pin `Style` gives the whole text one look made with the `TextStyle`
 - **Tags.** A tag is four printable ASCII characters ("wght"); anything else is skipped.
 - Animating one axis value changes only that value in QtNative, not the whole text style. To animate axes, keep `Render Type` on `DistanceField` (see above).
 - `TextStyle`, `FontAxis` and `FontFeature` return the same value as in the last frame while their pins do not change, so a still style costs nothing.
+
+## Text Style Sheet
+
+The optional pin `Text Style Sheet` of `Text` gives the parts of an HTML text a look of their own, by role. The `TextStyleSheet` node (category `Qt.Text`) has one optional pin per role, each taking a `TextStyle`: `Strong` (`<b>`, `<strong>`), `Emphasis` (`<i>`, `<em>`), `H1` … `H6` (headings), `Code` (`<code>`, `<pre>`, `<tt>`), `Link` (`<a href>`), `Quote` (`<blockquote>`) and `ListItem` (`<li>`). Connect its output to `Text Style Sheet`. The help patch `HowTo Style HTML Roles` shows four roles.
+
+- **Format `Html` only.** With `PlainText` the pin has no effect.
+- **Cascade.** Pins of `Text` < `Style` < role style < `style=""` in the HTML. A role style is set field by field: it wins over the default look, and HTML that sets the same field itself (`<b style='color:#00ff00'>`) wins over it. A `style=""` that only looks like a tag, `<span style='font-weight:700'>`, is no role.
+- **Unset keeps the default look.** A role you do not connect, and a field you do not set on its `TextStyle`, keep the look of the tag: bold text stays bold, `<h1>` stays large, a link stays underlined.
+- **Units.** `Font Size` and `Letter Spacing` are in units of the scene, as on `Style`. A role's size is a fixed size: `Autofit` scales it with the rest of the text.
+- **Limits.**
+  - `Underline` and `Strikeout` on a role are decided together: set one and the other is the tag's. A link stays underlined.
+  - `Line Height` applies to block roles only (headings, `Quote`, `ListItem`).
+  - A `style=""` that sets a word spacing on a tagged span hides that span from `Variable Axes` and `Features` of its role.
+- **Animating.** A new `Color` or `Font Size` on a role lays the whole text out again, so animate them on short texts only. A new axis value or feature does not.
+- `TextStyleSheet` returns the same value as in the last frame while its pins do not change.

@@ -288,6 +288,26 @@ VLQT_API int vlqt_test_text_font(vlqt_scene* p, unsigned int id, char* out, int 
     });
 }
 
+VLQT_API int vlqt_test_rich_text_format(vlqt_scene* p, unsigned int id, const char* find, char* out, int cap, int* written,
+    int* required)
+{
+    return guarded([&]() -> int {
+        if (const int rc = vlqt::beginBuffer(out, cap, written, required); rc != VLQT_OK)
+            return rc;
+        if (!find)
+            return fail(VLQT_ERR_BAD_ARGUMENT, "test_rich_text_format: find is null");
+        return withScene(p, "vlqt_test_rich_text_format", [&](SceneHandle& h) -> int {
+            auto it = h.scene->nodes.find(id);
+            if (it == h.scene->nodes.end())
+                return fail(VLQT_ERR_UNKNOWN_OBJECT, "test_rich_text_format: unknown id " + std::to_string(id));
+            if (it->second.type != VLQT_ELEMENT_TYPE_RICH_TEXT)
+                return fail(VLQT_ERR_BAD_ARGUMENT, "test_rich_text_format: id " + std::to_string(id) + " is not a Rich Text");
+            const QByteArray utf8 = vlqt::describeRichTextRange(it->second, QString::fromUtf8(find)).toUtf8();
+            return vlqt::copyText(utf8.constData(), int(utf8.size()), out, cap, written, required);
+        });
+    });
+}
+
 VLQT_API int vlqt_test_widget_font(vlqt_scene* p, unsigned int id, int state, char* out, int cap, int* written, int* required)
 {
     return guarded([&]() -> int {

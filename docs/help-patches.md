@@ -28,6 +28,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Choose a Text Render Type` — `Render Type` DistanceField, Curve and Native side by side, scaled up with a Zoom pad
 - `HowTo Style Text` — `Style` pin with `TextStyle`: cascade over the pins of Text, animated `wght` axis (`FontAxis`) and an OpenType feature (`FontFeature`)
 - `HowTo Show HTML Text` — `Format` = `Html`: bold, italic, heading and list in one `Text`, wrapped, and with `Autofit`
+- `HowTo Style HTML Roles` — `Text Style Sheet` pin with `TextStyleSheet`: one `TextStyle` each for Strong, H1, Code and Link of an HTML text
 
 ## Layout
 

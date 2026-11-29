@@ -3,7 +3,13 @@
 #include "elements/text_style.h"
 
 #include <QtGui/QFont>
+#include <QtGui/QGlyphRun>
+#include <QtGui/QRawFont>
+#include <QtGui/QTextBlock>
+#include <QtGui/QTextCursor>
 #include <QtGui/QTextDocument>
+#include <QtGui/QTextLayout>
+#include <QtGui/QTextList>
 
 namespace vlqt {
 
@@ -184,6 +190,61 @@ QString describeRichTextFont(ElementEntry& n)
               .arg(t->document()->idealWidth())
               .arg(t->document()->size().height())
               .arg(t->fontScale());
+}
+
+QString describeRichTextRange(ElementEntry& n, const QString& find)
+{
+    QTextDocument* doc = item(n)->document();
+    const QTextCursor found = doc->find(find, 0, QTextDocument::FindCaseSensitively);
+    if (found.isNull())
+        return {};
+    const int position = found.selectionStart();
+    const QTextBlock block = doc->findBlock(position);
+    QTextCursor at(doc);
+    at.setPosition(position + 1); // the format of a cursor is that of the character before it
+    const QTextCharFormat format = at.charFormat();
+    // The size as drawn: the font of the glyph run of the character (heading sizes are relative to the default font).
+    int pixelSize = 0;
+    QString family;
+    if (const QTextLayout* layout = block.layout()) {
+        const int inBlock = position - block.position();
+        const QTextLine line = layout->lineForTextPosition(inBlock);
+        if (line.isValid()) {
+            const QList<QGlyphRun> runs = line.glyphRuns(inBlock, 1);
+            if (!runs.isEmpty()) {
+                const QRawFont raw = runs.first().rawFont();
+                pixelSize = qRound(raw.pixelSize());
+                family = raw.familyName();
+            }
+        }
+    }
+    auto tags = [](auto map) {
+        QStringList parts;
+        for (auto it = map.cbegin(); it != map.cend(); ++it)
+            parts << QString::fromLatin1(it.key().toString()) + QLatin1Char(':') + QString::number(it.value());
+        parts.sort();
+        return parts.join(QLatin1Char(','));
+    };
+    const QBrush fg = format.foreground();
+    return QStringLiteral("position=%1\nfamily=%2\npixelSize=%3\nweight=%4\nitalic=%5\nunderline=%6\nstrikeout=%7\n"
+                          "color=%8\nletterSpacing=%9\n")
+               .arg(position)
+               .arg(family)
+               .arg(pixelSize)
+               .arg(format.fontWeight())
+               .arg(format.fontItalic())
+               .arg(format.fontUnderline())
+               .arg(format.fontStrikeOut())
+               .arg(fg.style() == Qt::NoBrush ? QStringLiteral("none") : fg.color().name(QColor::HexArgb))
+               .arg(format.fontLetterSpacing())
+        + QStringLiteral("href=%1\nheadingLevel=%2\nlistItem=%3\nlineHeight=%4\nlineHeightType=%5\naxes=%6\nfeatures=%7\n")
+              .arg(format.anchorHref())
+              .arg(block.blockFormat().headingLevel())
+              .arg(block.textList() != nullptr)
+              .arg(block.blockFormat().lineHeight())
+              .arg(block.blockFormat().lineHeightType())
+              .arg(tags(format.fontVariableAxes()))
+              .arg(tags(format.fontFeatures()));
 }
 
 TypeDef richTextType()

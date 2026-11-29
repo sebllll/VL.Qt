@@ -11,9 +11,9 @@ The decisions of the brainstorm are in [docs/topics/rich-text.md](../../topics/r
 | 01 | [Measure animated variable-font axes with Qt's text](01_axis-measurement.md) | #454 | – | done (#463) |
 | 02 | [Render Type pin on Text](02_render-type.md) | #455 | – | done (#464) |
 | 03 | [TextStyle node and Style pin on Text](03_text-style.md) | #456 | – | done (#465) |
-| 03b | [One text style type for Text and widget Style](03b_one-text-style-type.md) | #467 | 03 | in review |
-| 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #457 | 02, 03, 03b | in review |
-| 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 | open |
+| 03b | [One text style type for Text and widget Style](03b_one-text-style-type.md) | #467 | 03 | done (#469) |
+| 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #457 | 02, 03, 03b | done (#470) |
+| 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 | in review |
 | 06 | [RichText chain and Rich Text pin](06_rich-text-chain.md) | #459 | 04, 05; informed by 01 | open |
 | 07 | [Link interaction](07_link-interaction.md) | #460 | 06 | open |
 | 08 | [FromHtml node (optional)](08_from-html.md) | #461 | 06 | open |

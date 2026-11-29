@@ -20,7 +20,8 @@ namespace VL.Qt.Nodes
         internal readonly record struct Props(
             string Content, string FontFamily, float FontSize, int Weight, bool Italic, Color4 Color,
             TextHorizontalAlignment HAlign, VerticalAlignment VAlign, TextWrap Wrap, TextElide Elide,
-            float LineHeight, float LetterSpacing, TextAutofit Autofit, TextRenderType RenderType, TextStyle? Style, TextFormat Format);
+            float LineHeight, float LetterSpacing, TextAutofit Autofit, TextRenderType RenderType, TextStyle? Style, TextFormat Format,
+            TextStyleSheet? StyleSheet);
 
         private readonly ElementNodeCore<Text, Props> _node;
 
@@ -47,6 +48,7 @@ namespace VL.Qt.Nodes
                 Autofit = p.Autofit,
                 RenderType = p.RenderType,
                 TextStyle = p.Style,
+                TextStyleSheet = p.StyleSheet,
             };
 
         internal ElementNodeCore<Text, Props> Core => _node;
@@ -78,6 +80,10 @@ namespace VL.Qt.Nodes
         /// <param name="format">How the text is read: PlainText shows it as it is, Html shows formatted text. Size, wrap, alignment,
         /// line height, render type, Style and Measured Size work for both; Autofit works for both; Elide applies to plain text only.
         /// Changing the format replaces the element, so use one format per node where possible.</param>
+        /// <param name="textStyleSheet">The look of the parts of an Html text per role (bold, italic, headings, code, links, quotes, list
+        /// items), made with TextStyleSheet. Works with Format Html only; plain text ignores it. A role style wins over Style and is
+        /// overridden by a style written inside the HTML. Roles it leaves unset keep their default look. Changing a role's color or
+        /// size lays the text out again; changing variable font axes does not.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='clip']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
@@ -109,6 +115,7 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextRenderType), nameof(TextRenderType.DistanceField))] TextRenderType renderType,
             [Pin(Visibility = PinVisibility.Optional)] TextStyle? style,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextFormat), nameof(TextFormat.PlainText))] TextFormat format,
+            [Pin(Visibility = PinVisibility.Optional)] TextStyleSheet? textStyleSheet,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(1f)] float opacity,
             [Pin(Visibility = PinVisibility.Optional)] bool clip,
             [Pin(Visibility = PinVisibility.Optional)] bool debug,
@@ -121,7 +128,7 @@ namespace VL.Qt.Nodes
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, clip, debug, interaction, effect, enabled),
                 new Props(text ?? string.Empty, fontFamily ?? string.Empty, fontSize, weight, italic, color,
-                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType, style, format),
+                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType, style, format, textStyleSheet),
                 out measuredSize, out sceneBounds);
         }
 

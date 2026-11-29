@@ -37,6 +37,9 @@ namespace VL.Qt.Elements
         public TextAutofit Autofit { get; init; } = TextAutofit.Fixed;
         /// <summary>The Style pin: its set fields win over the pins above; sent as slot 0 of the style table. Null = none.</summary>
         public TextStyle? TextStyle { get; init; }
+        /// <summary>The Text Style Sheet pin: one style per role, sent as the role slots of the style table of a rich text element
+        /// (Format Html only). Null = none.</summary>
+        public TextStyleSheet? TextStyleSheet { get; init; }
         public TextRenderType RenderType { get; init; } = TextRenderType.DistanceField;
     }
 }

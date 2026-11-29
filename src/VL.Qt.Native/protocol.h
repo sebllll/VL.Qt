@@ -39,7 +39,8 @@
  *   SET_TEXT_STYLES u32 id, u16 count, u16 flags (vlqt_text_style_set), then count entries, each 4-byte aligned:
  *               u16 slot, u16 field (vlqt_text_style_field), u8 valueType, 3 x u8 0 (VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE bytes),
  *               value, padding to 4. The style table of an element; the slot meaning depends on the element: TEXT and
- *               RICH_TEXT use slot 0 for the Style pin, higher slots for later users (roles, spans); a styled widget (Controls) uses
+ *               RICH_TEXT use slot 0 for the Style pin; RICH_TEXT uses slot = vlqt_text_role (1..12) for the role styles and
+ *               keeps higher slots for spans, TEXT ignores slots above 0; a styled widget (Controls) uses
  *               slot = vlqt_style_state, each slot the complete text style of that state (the sender lays Normal under the
  *               other states, QtNative does no fallback between slots) with font size in logical pixels. valueType is the
  *               one type of the field (comment at vlqt_text_style_field) or
@@ -78,7 +79,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 33
+#define VLQT_ABI_VERSION 34
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -381,6 +382,24 @@ enum vlqt_text_style_field {
     VLQT_TEXT_STYLE_FIELD_STRIKEOUT = 9,      /* bool */
     VLQT_TEXT_STYLE_FIELD_VARIABLE_AXES = 10, /* TAG_F32_LIST */
     VLQT_TEXT_STYLE_FIELD_FEATURES = 11       /* TAG_U32_LIST */
+};
+
+/* Roles of a RICH_TEXT element (u16) = the slot of the role's style in SET_TEXT_STYLES; slot 0 is the Style pin, slots above
+ * VLQT_TEXT_ROLE_LIST_ITEM are kept for spans. Mirror: Protocol.TextRole, public enum TextRole (VL.Qt.Elements). A role style
+ * lays its set fields over the tags of the role in Html (cascade: pins < Style < role < style="" in the text). */
+enum vlqt_text_role {
+    VLQT_TEXT_ROLE_STRONG = 1,    /* <b>, <strong> */
+    VLQT_TEXT_ROLE_EMPHASIS = 2,  /* <i>, <em> */
+    VLQT_TEXT_ROLE_H1 = 3,        /* <h1> .. <h6>: H1 + level - 1 */
+    VLQT_TEXT_ROLE_H2 = 4,
+    VLQT_TEXT_ROLE_H3 = 5,
+    VLQT_TEXT_ROLE_H4 = 6,
+    VLQT_TEXT_ROLE_H5 = 7,
+    VLQT_TEXT_ROLE_H6 = 8,
+    VLQT_TEXT_ROLE_CODE = 9,      /* <code>, <pre>, <tt> */
+    VLQT_TEXT_ROLE_LINK = 10,     /* <a href> */
+    VLQT_TEXT_ROLE_QUOTE = 11,    /* <blockquote> */
+    VLQT_TEXT_ROLE_LIST_ITEM = 12 /* <li> */
 };
 
 /* Event ids of the poll buffer (u16), with the payload after the feedbackId. Meaning: docs/contributing/protocol.md. */

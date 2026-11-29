@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 33;
+        public const int AbiVersion = 34;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -470,6 +470,26 @@ namespace VL.Qt.Wire
             public const ushort Strikeout = 9;
             public const ushort VariableAxes = 10;
             public const ushort Features = 11;
+        }
+
+        /// <summary>
+        /// Roles of a RICH_TEXT element (u16): slot of the role's style in SET_TEXT_STYLES (slot 0 = Style pin). Public mirror:
+        /// <see cref="Elements.TextRole"/>.
+        /// </summary>
+        internal static class TextRole
+        {
+            public const ushort Strong = 1;
+            public const ushort Emphasis = 2;
+            public const ushort H1 = 3;
+            public const ushort H2 = 4;
+            public const ushort H3 = 5;
+            public const ushort H4 = 6;
+            public const ushort H5 = 7;
+            public const ushort H6 = 8;
+            public const ushort Code = 9;
+            public const ushort Link = 10;
+            public const ushort Quote = 11;
+            public const ushort ListItem = 12;
         }
 
         /// <summary>Event ids of the poll buffer (u16). Payloads: protocol.h; meaning: docs/contributing/protocol.md.</summary>
