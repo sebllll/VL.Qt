@@ -38,8 +38,8 @@
  *               (u16 valueType, u16 nameLen, name, padding to 4, value, padding to 4); STRING, LIST, DATE_TIME and FONT are allowed
  *   SET_TEXT_STYLES u32 id, u16 count, u16 flags (vlqt_text_style_set), then count entries, each 4-byte aligned:
  *               u16 slot, u16 field (vlqt_text_style_field), u8 valueType, 3 x u8 0 (VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE bytes),
- *               value, padding to 4. The style table of an element; the slot meaning depends on the element: TEXT uses
- *               slot 0 for the Style pin, higher slots for later users (roles, spans); a styled widget (Controls) uses
+ *               value, padding to 4. The style table of an element; the slot meaning depends on the element: TEXT and
+ *               RICH_TEXT use slot 0 for the Style pin, higher slots for later users (roles, spans); a styled widget (Controls) uses
  *               slot = vlqt_style_state, each slot the complete text style of that state (the sender lays Normal under the
  *               other states, QtNative does no fallback between slots) with font size in logical pixels. valueType is the
  *               one type of the field (comment at vlqt_text_style_field) or
@@ -78,7 +78,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 32
+#define VLQT_ABI_VERSION 33
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -169,6 +169,7 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_SHADER = 24, /* own item with .qsb shaders and uniforms by name */
     VLQT_ELEMENT_TYPE_QML = 25, /* loads a user .qml file, properties by name through SET_QML_PROPERTIES */
     VLQT_ELEMENT_TYPE_SHAPE = 26, /* QtQuick.Shapes Shape with one ShapePath: polyline, polygon or path, fill and stroke */
+    VLQT_ELEMENT_TYPE_RICH_TEXT = 27, /* own item owning a QTextDocument (Html), drawn by QSGTextNode; the Text properties + TEXT_FORMAT */
     /* Input handlers from 32: protocol objects attached to an element by REPARENT. */
     VLQT_ELEMENT_TYPE_HOVER_HANDLER = 32, /* Qt Quick HoverHandler: EVENT_HOVER (positions: Point handler) */
     VLQT_ELEMENT_TYPE_TAP_HANDLER = 33,   /* TapHandler (ReleaseWithinBounds): EVENT_PRESS, EVENT_CLICK, EVENT_TAP_COUNT, EVENT_LONG_PRESS */
@@ -208,7 +209,8 @@ enum vlqt_property {
     VLQT_PROPERTY_LINE_HEIGHT = 521,
     VLQT_PROPERTY_LETTER_SPACING = 522,
     VLQT_PROPERTY_FONT_SIZE_MODE = 523,
-    VLQT_PROPERTY_RENDER_TYPE = 524, /* i32, Text: 0 distance field (default), 1 curve, 2 native */
+    VLQT_PROPERTY_RENDER_TYPE = 524, /* i32, Text and Rich Text: 0 distance field (default), 1 curve, 2 native */
+    VLQT_PROPERTY_TEXT_FORMAT = 525, /* i32, Rich Text: 0 plain text, 1 Html (default) */
     VLQT_PROPERTY_SOURCE = 544,
     VLQT_PROPERTY_FILL_MODE = 545, /* i32 vlqt_fill_mode, Image and Video (Video: no TILE) */
     VLQT_PROPERTY_SMOOTH = 546,

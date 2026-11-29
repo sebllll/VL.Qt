@@ -99,6 +99,8 @@ target_sources(vlqt PRIVATE
     elements/group_item.h
     elements/positioner_align.cpp
     elements/positioner_align.h
+    elements/rich_text_item.cpp
+    elements/rich_text_item.h
     elements/shape_path_element.cpp
     elements/shape_path_element.h
     elements/text_style.cpp
@@ -107,6 +109,7 @@ target_sources(vlqt PRIVATE
     elements/type_image.cpp
     elements/type_layout.cpp
     elements/type_qml.cpp
+    elements/type_rich_text.cpp
     elements/type_rectangle.cpp
     elements/type_shader.cpp
     elements/type_shape.cpp

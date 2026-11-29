@@ -538,7 +538,7 @@ int Scene::opSetUniforms(WireReader& r, std::string& err)
 int Scene::opSetTextStyles(WireReader& r, std::string& err)
 {
     // Decodes into the element's style table (wire format: protocol.h "SET_TEXT_STYLES"), then lets the element lay the
-    // changed slots over itself: Text over its pins, a widget into its VlStyle (slot = state).
+    // changed slots over itself: Text over its pins, Rich Text into its document, a widget into its VlStyle (slot = state).
     const quint32 id = r.u32();
     const int count = r.u16();
     const quint16 flags = r.u16();
@@ -547,7 +547,8 @@ int Scene::opSetTextStyles(WireReader& r, std::string& err)
     if (!entry)
         return rc;
     const bool isText = entry->type == VLQT_ELEMENT_TYPE_TEXT;
-    if (!isText && !entry->def->styled) {
+    const bool isRichText = entry->type == VLQT_ELEMENT_TYPE_RICH_TEXT;
+    if (!isText && !isRichText && !entry->def->styled) {
         err = "type " + std::to_string(entry->type) + " has no text styles (Text and widgets only)";
         return ApplyUnknownProperty;
     }
@@ -558,6 +559,10 @@ int Scene::opSetTextStyles(WireReader& r, std::string& err)
         return rc;
     if (isText) {
         applyTextStylesToText(*entry);
+        return ApplyOk;
+    }
+    if (isRichText) {
+        applyTextStylesToRichText(*entry);
         return ApplyOk;
     }
     auto* style = qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(entry->item, true));

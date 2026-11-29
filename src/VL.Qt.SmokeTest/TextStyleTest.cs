@@ -30,8 +30,8 @@ public static class TextStyleTest
 
     private delegate Native.Result FontReader(byte[]? buffer, int cap, out int written, out int required);
 
-    // The font of the Text as the dictionary of the key=value lines.
-    private static Dictionary<string, string> Font(SceneHandle w, uint id)
+    // The font of the Text (or Rich Text) as the dictionary of the key=value lines.
+    internal static Dictionary<string, string> Font(SceneHandle w, uint id)
         => Lines((byte[]? b, int cap, out int written, out int required) => NativeTest.vlqt_test_text_font(w, id, b, cap, out written, out required));
 
     private static Dictionary<string, string> Lines(FontReader read)

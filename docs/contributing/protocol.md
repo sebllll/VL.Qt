@@ -46,7 +46,7 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | Block | Used by |
 |---|---|
 | 256 | Rectangle |
-| 512 | Text |
+| 512 | Text, Rich Text (`TEXT_FORMAT` 525 only on Rich Text) |
 | 544 | Image (`SOURCE` and `FILL_MODE` are shared with Video; Image itself has no `SOURCE`, it takes an image resource, so `SOURCE` on it is `-6`) |
 | 576 | Row, Column |
 | 608, 800 | reserved (removed elements), keep unused |
@@ -60,6 +60,13 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 960 | Shape: lengths in logical pixels, dash and offset in stroke-width units |
 
 Element type ids `2`, `8` and `16` are removed; keep them unused.
+
+`RICH_TEXT` (27) owns a `QTextDocument` and draws it with Qt's text node; it takes the properties of Text with the same values and checks:
+
+- `TEXT_FORMAT` (`i32`): `0` plain text, `1` Html (the default; Qt's HTML subset). Another value is `-7`.
+- `ELIDE` is checked and ignored: rich text is not elided. `FONT_SIZE_MODE` is accepted; Autofit of rich text is not built yet.
+- Font pins and slot 0 of `SET_TEXT_STYLES` make the default font of the document, `COLOR` (or the style color) its default text color; formats in the text (`<b>`, `<h1>`, `style=""`) win over them. `LINE_HEIGHT` other than 1 is set on every block; 1 keeps the line heights of the text.
+- `EVENT_MEASURED` as for Text: width = the natural (unwrapped) width of the document, height = its height at the element's width.
 
 Defaults that QtNative sets, where they differ from Qt's: `MINIMUM` of a SpinBox is `INT32_MIN` (Qt: 0), `MAXIMUM` is `INT32_MAX` (Qt: 99); Slider `MINIMUM` 0, `MAXIMUM` 1, `STEP` 0 (continuous; above 0 it also snaps the drag).
 
@@ -244,13 +251,13 @@ A mask applies to the neighbouring merged effects of one `MULTI` link. The mask 
 
 `SET_TEXT_STYLES` (op 19) sends the style table of an element (`Text` or a widget): `u32 id`, `u16 count`, `u16 flags`, then `count` entries. It is a field list like `SET_STYLE`: only set fields are sent, so "unset = inherited" costs nothing. The layout and the field enum (`vlqt_text_style_field`) are in `protocol.h`; C# writes it with `TextStyleWriter`.
 
-- An entry is `u16 slot`, `u16 field`, `u8 valueType`, 3 bytes 0, then the value. A slot is created by its first entry. The slot meaning depends on the element: on `Text`, slot 0 is the `Style` pin and higher slots are for later users (roles, spans); on a widget, the slot is the style state (`NORMAL` 0 .. `CHECKED` 4).
+- An entry is `u16 slot`, `u16 field`, `u8 valueType`, 3 bytes 0, then the value. A slot is created by its first entry. The slot meaning depends on the element: on `Text` and `Rich Text`, slot 0 is the `Style` pin and higher slots are for later users (roles, spans); on a widget, the slot is the style state (`NORMAL` 0 .. `CHECKED` 4).
 - `valueType` is the one type of the field. `UNSET` (no value follows) makes the field unset again, so the value below it (the pin of the element) shows. A field not named keeps its value.
 - `VARIABLE_AXES` is `TAG_F32_LIST` (`u32 count`, count × (`u32 tag`, `f32 value`)), `FEATURES` is `TAG_U32_LIST` (tag, `u32 value`). Tags are packed big-endian (`'w'<<24 | 'g'<<16 | 'h'<<8 | 't'`), a later duplicate wins, an empty list is a set value ("none"), unlike `UNSET`.
 - Flag `CLEAR` empties every slot first (full send, for example after the element is rebuilt); the slots in use must then be written in full.
-- `Text`: the apply lays the set fields of slot 0 over the properties of the element (cascade: properties < `Style`). Lengths are logical pixels; C# converts them from units with the mapping of the scene.
+- `Text` and `Rich Text`: the apply lays the set fields of slot 0 over the properties of the element (cascade: properties < `Style`); on `Rich Text` the result is the default font and text color of the document. Lengths are logical pixels; C# converts them from units with the mapping of the scene.
 - Widget: `VlStyle` builds one `QFont` and text color per state from its slot (the same code as `Text`, `elements/text_style.cpp`); the base style binds `VlStyle.text.font` and `VlStyle.text.color` of the current state. Each slot is the complete text style of its state: C# lays the fields of `Normal` under the other states before sending (`StyleWriter.WriteText`, `TextStates.Resolve`), QtNative does no fallback between slots. An unset field keeps the Qt default. Font size and letter spacing are DIP, with no unit conversion (as the rest of the widget style).
-- Only `Text` and the widgets (Controls types) accept it; on another element type the command is rejected (`-6`).
+- Only `Text`, `Rich Text` and the widgets (Controls types) accept it; on another element type the command is rejected (`-6`).
 - C# sends a field-level diff against what QtNative holds: a changed axis value sends the one field `VARIABLE_AXES` (on a widget once per state whose resolved value changed); with nothing changed no command is written. The writer takes the element id and the slot only, so any element type can use it.
 
 ## Resources

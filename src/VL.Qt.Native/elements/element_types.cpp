@@ -60,6 +60,7 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_SHADER, shaderType()},
         {VLQT_ELEMENT_TYPE_QML, qmlType()},
         {VLQT_ELEMENT_TYPE_SHAPE, shapeType()},
+        {VLQT_ELEMENT_TYPE_RICH_TEXT, richTextType()},
     };
     return t;
 }

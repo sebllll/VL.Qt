@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 32;
+        public const int AbiVersion = 33;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -179,6 +179,9 @@ namespace VL.Qt.Wire
             public const ushort Qml = 25;
             /// <summary>QtQuick.Shapes Shape with one ShapePath: polyline, polygon or path, fill and stroke.</summary>
             public const ushort Shape = 26;
+            /// <summary>Own item owning a text document (Html), drawn by Qt's text node: the <see cref="Text"/> properties and
+            /// <see cref="PropertyId.TextFormat"/>.</summary>
+            public const ushort RichText = 27;
             /// <summary>
             /// Input handlers from 32: protocol objects attached to an element by REPARENT (index ignored).
             /// </summary>
@@ -231,8 +234,10 @@ namespace VL.Qt.Wire
             public const ushort LineHeight = 521;
             public const ushort LetterSpacing = 522;
             public const ushort FontSizeMode = 523;
-            /// <summary>i32, Text: 0 distance field (default), 1 curve, 2 native.</summary>
+            /// <summary>i32, Text and Rich Text: 0 distance field (default), 1 curve, 2 native.</summary>
             public const ushort RenderType = 524;
+            /// <summary>i32, Rich Text: 0 plain text, 1 Html (default).</summary>
+            public const ushort TextFormat = 525;
             public const ushort Source = 544;
             public const ushort FillMode = 545;
             public const ushort Smooth = 546;

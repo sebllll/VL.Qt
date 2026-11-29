@@ -136,8 +136,10 @@ VLQT_API int   vlqt_test_res_read_pixels(unsigned long long id, unsigned char* o
 VLQT_API int   vlqt_test_font_refs(unsigned long long handle);
 /* The font and look of the Text element id as "key=value" lines: family, pixelSize, weight, italic, underline, strikeout,
  * letterSpacing, color (#AARRGGBB), lineHeight, axes and features (tag:value pairs, comma separated, sorted by tag), read
- * from the QQuickText itself (what SET_TEXT_STYLES and the pins left there): a buffer export (vlqt.h).
- * VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT, VLQT_ERR_BAD_ARGUMENT not a Text. */
+ * from the QQuickText itself (what SET_TEXT_STYLES and the pins left there): a buffer export (vlqt.h). A Rich Text element
+ * gives the default font of its document (polished first) and two more lines, renderType (QSGTextNode: 0 distance field,
+ * 1 native, 2 curve) and textFormat (0 plain, 1 Html). VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT,
+ * VLQT_ERR_BAD_ARGUMENT not a Text or Rich Text. */
 VLQT_API int   vlqt_test_text_font(vlqt_scene* window, unsigned int id, char* out, int cap, int* written, int* required);
 /* The text font of the widget id for one style state (vlqt_style_state) as built from SET_TEXT_STYLES, in the lines of
  * vlqt_test_text_font without lineHeight, color = the text color of the state, and bound = 1 if the font property of

@@ -278,9 +278,11 @@ VLQT_API int vlqt_test_text_font(vlqt_scene* p, unsigned int id, char* out, int 
             auto it = h.scene->nodes.find(id);
             if (it == h.scene->nodes.end())
                 return fail(VLQT_ERR_UNKNOWN_OBJECT, "test_text_font: unknown id " + std::to_string(id));
-            if (it->second.type != VLQT_ELEMENT_TYPE_TEXT)
-                return fail(VLQT_ERR_BAD_ARGUMENT, "test_text_font: id " + std::to_string(id) + " is not a Text");
-            const QByteArray utf8 = vlqt::describeTextFont(it->second).toUtf8();
+            const quint16 type = it->second.type;
+            if (type != VLQT_ELEMENT_TYPE_TEXT && type != VLQT_ELEMENT_TYPE_RICH_TEXT)
+                return fail(VLQT_ERR_BAD_ARGUMENT, "test_text_font: id " + std::to_string(id) + " is not a Text or Rich Text");
+            const QByteArray utf8 = (type == VLQT_ELEMENT_TYPE_TEXT ? vlqt::describeTextFont(it->second)
+                                                                    : vlqt::describeRichTextFont(it->second)).toUtf8();
             return vlqt::copyText(utf8.constData(), int(utf8.size()), out, cap, written, required);
         });
     });
