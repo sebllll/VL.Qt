@@ -1,6 +1,7 @@
 ﻿using Stride.Core.Mathematics;
 using VL.Core;
 using VL.Core.Import;
+using VL.Qt.Elements;
 
 namespace VL.Qt.Styles
 {
@@ -20,18 +21,16 @@ namespace VL.Qt.Styles
             if (state == StyleStates.None || !(color.HasValue || fontFamily.HasValue || fontSize.HasValue || fontWeight.HasValue))
                 return input ?? Style.Empty;
             var style = input ?? Style.Empty;
-            var t = style.Text ?? new TextStylePart();
-            return style with
-            {
-                Text = t with
-                {
-                    Color = StyleNodes.Set(t.Color, color, state),
-                    FontFamily = StyleNodes.Set(t.FontFamily, fontFamily, state),
-                    FontSize = StyleNodes.Set(t.FontSize, fontSize, state),
-                    FontWeight = StyleNodes.Set(t.FontWeight, fontWeight, state),
-                },
-            };
+            // Widget text: sizes are DIP, no unit conversion.
+            var patch = new TextStyle { Color = color, FontFamily = fontFamily, FontSize = fontSize, Weight = fontWeight };
+            return style with { Text = TextStates.With(style.Text, state, patch) };
         }
+
+        // Text style of one state as it resolves: base style under the input (per state, field by field), unset fields of the state from Normal.
+        private static TextStyle Resolved(Style? input, StyleState state)
+            => TextStates.Resolve(TextStates.Merge(BaseStyle.Default.Text, input?.Text ?? default), state);
+
+        private static T Or<T>(Optional<T> value, T fallback) => value.HasValue ? value.Value : fallback;
 
         /// <summary>Returns the font of the text in one state; unset fields come from the base style.</summary>
         /// <param name="input">Style to read from. Empty or not connected reads the base style.</param>
@@ -84,27 +83,27 @@ namespace VL.Qt.Styles
         /// <returns>The text color.</returns>
         [Smell(SymbolSmell.Advanced)]
         public static Color4 Color(Style? input, StyleState state = StyleState.Normal)
-            => StyleNodes.Resolve(BaseStyle.Default.Text!.Color, input?.Text?.Color ?? default, state, default);
+            => Or(Resolved(input, state).Color, default);
         /// <summary>Returns the font family of the text, empty = the default font in one state; unset fields come from the base style.</summary>
         /// <param name="input">Style to read from. Empty or not connected reads the base style.</param>
         /// <param name="state">State to read.</param>
         /// <returns>The font family of the text, empty = the default font.</returns>
         [Smell(SymbolSmell.Advanced)]
         public static string FontFamily(Style? input, StyleState state = StyleState.Normal)
-            => StyleNodes.Resolve(BaseStyle.Default.Text!.FontFamily, input?.Text?.FontFamily ?? default, state, "");
+            => Or(Resolved(input, state).FontFamily, "");
         /// <summary>Returns the font size of the text in DIP in one state; unset fields come from the base style.</summary>
         /// <param name="input">Style to read from. Empty or not connected reads the base style.</param>
         /// <param name="state">State to read.</param>
         /// <returns>The font size of the text in DIP.</returns>
         [Smell(SymbolSmell.Advanced)]
         public static float FontSize(Style? input, StyleState state = StyleState.Normal)
-            => StyleNodes.Resolve(BaseStyle.Default.Text!.FontSize, input?.Text?.FontSize ?? default, state, 0);
+            => Or(Resolved(input, state).FontSize, 0);
         /// <summary>Returns the font weight of the text, 1..1000 (400 Normal, 700 Bold) in one state; unset fields come from the base style.</summary>
         /// <param name="input">Style to read from. Empty or not connected reads the base style.</param>
         /// <param name="state">State to read.</param>
         /// <returns>The font weight of the text, 1..1000 (400 Normal, 700 Bold).</returns>
         [Smell(SymbolSmell.Advanced)]
         public static int FontWeight(Style? input, StyleState state = StyleState.Normal)
-            => StyleNodes.Resolve(BaseStyle.Default.Text!.FontWeight, input?.Text?.FontWeight ?? default, state, 0);
+            => Or(Resolved(input, state).Weight, 0);
     }
 }

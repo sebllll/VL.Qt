@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Stride.Core.Mathematics;
 using VL.Core;
+using VL.Qt.Elements;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Styles
@@ -51,11 +52,20 @@ namespace VL.Qt.Styles
         {
             var pass = new Pass(sink, full);
             FrameStyle.Visit(ref pass, cur.Frame, last?.Frame);
-            TextStylePart.Visit(ref pass, cur.Text, last?.Text);
+            VisitText(ref pass, cur.Text, last?.Text ?? default);
             IndicatorStyle.Visit(ref pass, cur.Indicator, last?.Indicator);
             TrackStyle.Visit(ref pass, cur.Track, last?.Track);
             changed = pass.Changed;
             removed = pass.Removed;
+        }
+
+        // Old per-field wire format derived from the text style of each state; the text fields of SET_STYLE go away with SET_TEXT_STYLES.
+        private static void VisitText(ref Pass pass, in StateValues<TextStyle> cur, in StateValues<TextStyle> last)
+        {
+            pass.Color(Protocol.StyleField.TextColor, TextStates.Color(cur), TextStates.Color(last));
+            pass.Text(Protocol.StyleField.TextFontFamily, TextStates.FontFamily(cur), TextStates.FontFamily(last));
+            pass.Float(Protocol.StyleField.TextFontSize, TextStates.FontSize(cur), TextStates.FontSize(last));
+            pass.Int(Protocol.StyleField.TextFontWeight, TextStates.Weight(cur), TextStates.Weight(last));
         }
 
         /// <summary>State of one diff pass over a style: where to write, whether to write everything, what was found.</summary>

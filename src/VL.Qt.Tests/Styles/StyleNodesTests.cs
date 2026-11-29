@@ -125,7 +125,7 @@ namespace VL.Qt.Tests.Styles
         {
             Assert.That(SetColors(null, frame: O(red)).Frame!.Color.Normal.Value, Is.EqualTo(red));
             Assert.That(SetFrame(null, radius: O(3f)).Frame!.Radius.Normal.Value, Is.EqualTo(3));
-            Assert.That(SetText(null, fontFamily: O("Arial")).Text!.FontFamily.Normal.Value, Is.EqualTo("Arial"));
+            Assert.That(SetText(null, fontFamily: O("Arial")).Text.Normal.Value.FontFamily.Value, Is.EqualTo("Arial"));
             Assert.That(SetIndicator(null, size: O(20f)).Indicator!.Size.Normal.Value, Is.EqualTo(20));
             Assert.That(SetTrack(null, thickness: O(8f)).Track!.Thickness.Normal.Value, Is.EqualTo(8));
             Assert.That(FrameNodes.SetColor(null, O(red)).Frame, Is.Not.Null);
@@ -135,10 +135,10 @@ namespace VL.Qt.Tests.Styles
             Assert.That(FrameNodes.SetMinWidth(null, O(1f)).Frame, Is.Not.Null);
             Assert.That(FrameNodes.SetMinHeight(null, O(1f)).Frame, Is.Not.Null);
             Assert.That(FrameNodes.SetBorderWidth(null, O(1f)).Frame, Is.Not.Null);
-            Assert.That(TextNodes.SetColor(null, O(red)).Text, Is.Not.Null);
-            Assert.That(TextNodes.SetFontSize(null, O(1f)).Text, Is.Not.Null);
-            Assert.That(TextNodes.SetFontWeight(null, O(700)).Text, Is.Not.Null);
-            Assert.That(TextNodes.SetFontFamily(null, O("x")).Text, Is.Not.Null);
+            Assert.That(TextNodes.SetColor(null, O(red)).Text.IsEmpty, Is.False);
+            Assert.That(TextNodes.SetFontSize(null, O(1f)).Text.IsEmpty, Is.False);
+            Assert.That(TextNodes.SetFontWeight(null, O(700)).Text.IsEmpty, Is.False);
+            Assert.That(TextNodes.SetFontFamily(null, O("x")).Text.IsEmpty, Is.False);
             Assert.That(IndicatorNodes.SetColor(null, O(red)).Indicator, Is.Not.Null);
             Assert.That(IndicatorNodes.SetRadius(null, O(1f)).Indicator, Is.Not.Null);
             Assert.That(IndicatorNodes.SetBorderWidth(null, O(1f)).Indicator, Is.Not.Null);
@@ -170,12 +170,12 @@ namespace VL.Qt.Tests.Styles
             Assert.That(style.Frame!.Radius.Normal.Value, Is.EqualTo(4));
             Assert.That(style.Frame.BorderWidth.IsEmpty, Is.True);
             Assert.That(style.Frame.Color.IsEmpty, Is.True);
-            Assert.That(style.Text, Is.Null);
+            Assert.That(style.Text.IsEmpty, Is.True);
             Assert.That(style.Track, Is.Null);
 
             var colors = SetColors(null, text: O(green), state: StyleStates.Disabled);
-            Assert.That(colors.Text!.Color.Disabled.Value, Is.EqualTo(green));
-            Assert.That(colors.Text.Color.Normal.HasValue, Is.False);
+            Assert.That(colors.Text.Disabled.Value.Color.Value, Is.EqualTo(green));
+            Assert.That(colors.Text.Normal.HasValue, Is.False);
             Assert.That(colors.Frame, Is.Null);
             Assert.That(colors.Indicator, Is.Null);
             Assert.That(colors.Track, Is.Null);
