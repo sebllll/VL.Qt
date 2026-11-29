@@ -155,3 +155,148 @@ Build and switches: [bench README](../../src/VL.Qt.Native/bench/README.md). The 
 - Cold/recurring: `--mode <whole|span> --render <distance|curve> --quant 25 --range 100,1000 --sweep-frames 72`, `--quant 5 --range 100,400 --sweep-frames 120`, `--quant 1 --range 100,200 --sweep-frames 200`; `--duration 30` for Distance, 150 / 180 / 300 for Curve.
 - Static reference: `--static --render <distance|curve> --words <100|200|500|1000|2000> --duration 5`.
 - Scaling: `--mode whole --words <100|250|500|1000>` with `--render distance --quant 5 --range 100,400 --sweep-frames 120` and `--quant 25 --sweep-frames 72` (15 s), and `--render curve --quant 25 --range 100,1000 --sweep-frames 72 --words <100|200|500>` (60 s).
+
+## Package 10: Curve per glyph, Text and RICH_TEXT (arm64, before profiling)
+
+Task 1 of [10_curve-profiling.md](../plans/rich-text/10_curve-profiling.md) (issue #466): the per-glyph cost of `Render Type = Curve` against Distance for the plain `Text` element and for `RICH_TEXT`, measured with the second bench `vlqt-curve-bench` ([README](../../src/VL.Qt.Native/bench/README.md#vlqt-curve-bench)). **No profile has been taken yet**: the numbers say how much, not why. Task 2 (profile, x64) uses the commands at the end of this section.
+
+**Sources.** Same machine and build as above (Windows 11 arm64, Snapdragon X Plus, Adreno X1-45, Direct3D 11, Qt 6.12.0, RelWithDebInfo), run 2026-11-29 on the base of package 04 (the `RICH_TEXT` element exists). **x64: open.** Background load: 58-70 % just before the run, 13-33 % measured after it; every case ran twice (`run 1 / run 2` in a cell), the two runs agree within about 15 % except where noted. Raw data: [rich-text-axes-data/arm64-curve-bench.csv](rich-text-axes-data/arm64-curve-bench.csv) (120 rows, columns in the bench README); rerun: `src/VL.Qt.Native/bench/run-curve.ps1 -Repeat 2`.
+
+**What is measured.** `Text` is a `QQuickText` built as `type_text.cpp` builds it; `RICH_TEXT` is the product's `RichTextItem` (`rich_text_item.cpp`, compiled in unchanged; Html is its default format, plain shown too). Wrapped at 1280 px, 22 px Roboto Flex, exactly N non-space glyphs (N = 100, 300, 1,000, 2,000; 01 had 12,932). Per case: the first frame, 60 unchanged frames (the **floor**, about 6 ms of loop), then 240 changing frames: **text** (a new text of N glyphs per frame: `setText`), **axis** (a new `wght` per frame, 100..400 in steps of 5: `QQuickText::setFont` / `RichTextItem::setPinFont`), or none (static). **Warm** = second half of the run (axis: every value seen before, instance cached; text: second cycle), **cold** = first frames (axis: the upward sweep, a font instance per frame). us/glyph = (frame median - floor) / N. Polish+loop, Node and Render are medians of the warm frames: end of the setters to `beforeSynchronizing` (layout; 5-6 ms of it is the loop itself), `updatePaintNode`, `beforeRendering` to `afterRendering`. Growth = private bytes at the end minus before the changing frames (MB).
+
+### Summary (warm us/glyph at 2,000 glyphs, run 1 / run 2)
+
+| | Text, Distance | Text, Curve | RICH_TEXT (Html), Distance | RICH_TEXT (Html), Curve |
+|---|---|---|---|---|
+| Text changes every frame | 1.1 / 1.1 | 32.8 / 31.3 | 5.3 / 3.9 | 35.5 / 37.8 |
+| Axis changes every frame | 1.1 / 0.8 | 33.0 / 31.9 | 5.0 / 3.7 | 31.2 / 38.1 |
+| Static: memory after the first frame (KB/glyph) | 2.3 / 1.3 | 57.7 / 57.7 | 1.7 / 1.7 | 57.7 / 57.6 |
+| Static: first frame (us/glyph) | 17 / 23 | 66 / 94 | 56 / 36 | 96 / 94 |
+
+What the numbers say (observations, not causes):
+
+- **Curve costs 31-38 us per glyph and rebuild in every combination at 1,000 and 2,000 glyphs** (one noisy run 59, see below): Text and RICH_TEXT, text change and axis change, Html and plain. It is the rate 01 found at 12,932 glyphs (26-35 us), so the cost is linear in the glyphs of the node from 1,000 to 13,000. The plain `Text` with changing text pays it too, and `RICH_TEXT` adds nothing to it: whatever costs this sits in Qt's Curve node, not in the rich-text item.
+- **It is the render phase.** At 2,000 glyphs Curve spends 55-60 ms of its 68-82 ms frame between `beforeRendering` and `afterRendering` (28-30 us/glyph); polish (layout) adds about 2 ms above the loop floor for Text and about 7 ms for RICH_TEXT, `updatePaintNode` 2-4 ms. Distance spends 0.4-0.5 ms in the render phase at the same size: its frame is the loop floor (5.5 ms) plus layout.
+- **Memory follows the same rate**: a static Curve text holds about **57 KB per glyph** after its first frame (two runs, all four glyph counts agree within 3 %), Distance 1-4 KB per glyph above 1,000 glyphs (its atlas fills once; at 100 glyphs the figure is dominated by that fixed part). Changing the Curve text for 240 frames raised the private bytes by about one node's worth (94 / 119 MB at 2,000 glyphs, 40 MB at 1,000), not by one node per frame; whether it plateaus beyond 240 frames is not measured.
+- **Curve holds 60 fps (16.7 ms) only up to about 300 glyphs**: 9-14 ms at 300, 36-44 ms at 1,000 (one run 65), 68-82 ms at 2,000. Distance holds it at 2,000 glyphs for `Text` (7.8-8.1 ms) and for `RICH_TEXT` (13.4-16.8 ms, p99 up to 33 ms).
+- **RICH_TEXT costs more than Text with Distance**: 4-5 us/glyph against about 1 (2,000 glyphs, text or axis changing), polish+loop 11-13 ms against 5-8 ms: it lays the whole document out again on every change (Html or plain alike). Not a Curve question; relevant for 09.
+- **A cold axis step costs a fixed 7-9 ms more than a recurring one at every glyph count** (Distance, Text: cold 12-15 ms from 100 to 2,000 glyphs, warm 6-8 ms): the font instance and its glyph cache. With Curve the difference is a few ms at 100 glyphs and gone at 2,000. Memory of the sweep: 59-64 MB for 60 instances with Curve (about 1 MB per instance), 100-260 MB with Distance (2-4 MB per instance, as in 01).
+- Noise: Curve `RICH_TEXT` axis at 1,000 glyphs differs between the runs (64.5 / 43.2 ms, p99 211 / 89 ms), and so does the static `Text` Curve first frame at 1,000 glyphs (231 / 92 ms); both look like load disturbance. The medians of the other rows are stable.
+
+### Tables (all rows, `run 1 / run 2`)
+
+#### Changing frames (every frame changes the text or the axis; warm = second half of the run, cold = first frames: new axis values / the first cycle of texts)
+
+| Element | Render | Change | Glyphs | Warm frame median (ms) | Warm p99 (ms) | Floor (ms) | Warm us/glyph | Cold frame median (ms) | Cold us/glyph | Polish+loop (ms) | Node (ms) | Render (ms) | Growth (MB) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| RICH_TEXT (Html) | Curve | axis | 100 | 8.9 / 7.3 | 13.0 / 8.9 | 6.1 / 5.9 | 27.4 / 13.8 | 19.3 / 13.7 | 131.5 / 78.1 | 6.1 / 5.8 | 0.26 / 0.14 | 1.9 / 0.9 | 59 / 59 |
+| RICH_TEXT (Html) | Curve | axis | 300 | 13.8 / 13.5 | 19.3 / 19.0 | 6.2 / 6.1 | 25.6 / 24.5 | 17.2 / 16.9 | 37.0 / 35.9 | 7.2 / 7.1 | 0.60 / 0.53 | 4.6 / 4.2 | 64 / 64 |
+| RICH_TEXT (Html) | Curve | axis | 1000 | 64.5 / 43.2 | 210.8 / 88.8 | 5.8 / 6.1 | 58.7 / 37.1 | 94.7 / 48.8 | 88.8 / 42.7 | 9.0 / 10.0 | 2.51 / 2.83 | 41.8 / 28.4 | 118 / 153 |
+| RICH_TEXT (Html) | Curve | axis | 2000 | 68.3 / 82.0 | 88.6 / 123.0 | 5.9 / 5.8 | 31.2 / 38.1 | 84.8 / 82.2 | 39.5 / 38.2 | 11.8 / 13.4 | 3.57 / 4.70 | 50.2 / 59.2 | 305 / 128 |
+| RICH_TEXT (Html) | Distance | axis | 100 | 7.1 / 6.4 | 10.7 / 8.5 | 6.0 / 5.8 | 11.0 / 5.7 | 13.3 / 12.1 | 72.9 / 63.2 | 6.0 / 5.8 | 0.28 / 0.15 | 0.1 / 0.1 | 187 / 153 |
+| RICH_TEXT (Html) | Distance | axis | 300 | 9.5 / 7.3 | 12.1 / 8.8 | 6.2 / 6.1 | 11.1 / 4.3 | 16.5 / 13.3 | 34.5 / 24.3 | 7.6 / 6.3 | 0.77 / 0.36 | 0.2 / 0.1 | 139 / 104 |
+| RICH_TEXT (Html) | Distance | axis | 1000 | 14.3 / 9.6 | 19.0 / 11.1 | 6.2 / 5.8 | 8.1 / 3.9 | 16.9 / 15.2 | 10.8 / 9.4 | 11.6 / 8.0 | 1.75 / 1.00 | 0.4 / 0.2 | 162 / 177 |
+| RICH_TEXT (Html) | Distance | axis | 2000 | 16.0 / 13.4 | 29.7 / 15.6 | 6.1 / 5.9 | 5.0 / 3.7 | 20.0 / 20.7 | 6.9 / 7.4 | 12.4 / 10.7 | 2.31 / 1.97 | 0.5 / 0.4 | 183 / 259 |
+| RICH_TEXT (Html) | Curve | text | 100 | 9.6 / 7.5 | 13.3 / 9.1 | 6.2 / 5.9 | 33.7 / 15.3 | 7.8 / 7.8 | 15.7 / 18.9 | 6.4 / 5.9 | 0.27 / 0.14 | 2.0 / 0.9 | 4 / 4 |
+| RICH_TEXT (Html) | Curve | text | 300 | 12.1 / 11.0 | 18.7 / 19.5 | 6.1 / 6.0 | 19.8 / 16.5 | 12.1 / 13.1 | 19.9 / 23.8 | 6.8 / 6.6 | 0.38 / 0.35 | 3.5 / 3.1 | 10 / 6 |
+| RICH_TEXT (Html) | Curve | text | 1000 | 40.9 / 43.5 | 94.7 / 70.2 | 5.9 / 6.1 | 34.9 / 37.4 | 45.1 / 46.3 | 39.1 / 40.2 | 10.0 / 10.2 | 2.87 / 2.91 | 26.0 / 27.9 | 40 / 40 |
+| RICH_TEXT (Html) | Curve | text | 2000 | 76.8 / 81.5 | 139.5 / 101.7 | 5.9 / 5.9 | 35.5 / 37.8 | 77.1 / 77.4 | 35.6 / 35.8 | 12.6 / 13.2 | 3.74 / 4.58 | 57.8 / 60.3 | 94 / 119 |
+| RICH_TEXT (Html) | Distance | text | 100 | 7.3 / 6.5 | 11.9 / 7.5 | 6.1 / 5.9 | 11.8 / 5.6 | 9.0 / 6.5 | 29.3 / 5.9 | 6.1 / 5.9 | 0.30 / 0.13 | 0.1 / 0.1 | -3 / -3 |
+| RICH_TEXT (Html) | Distance | text | 300 | 8.7 / 7.0 | 13.0 / 9.9 | 6.0 / 5.8 | 9.0 / 3.8 | 10.5 / 7.0 | 15.2 / 3.9 | 7.1 / 6.2 | 0.59 / 0.24 | 0.2 / 0.1 | -3 / -3 |
+| RICH_TEXT (Html) | Distance | text | 1000 | 12.2 / 10.0 | 20.1 / 13.0 | 6.1 / 5.8 | 6.2 / 4.2 | 10.8 / 9.9 | 4.7 / 4.1 | 9.8 / 8.2 | 1.42 / 1.03 | 0.3 / 0.2 | -3 / -3 |
+| RICH_TEXT (Html) | Distance | text | 2000 | 16.8 / 13.8 | 33.0 / 16.4 | 6.2 / 6.0 | 5.3 / 3.9 | 14.5 / 14.0 | 4.1 / 4.0 | 13.4 / 11.0 | 2.35 / 1.95 | 0.5 / 0.4 | -2 / -2 |
+| RICH_TEXT (plain) | Curve | text | 100 | 8.6 / 7.4 | 13.8 / 9.5 | 6.1 / 5.9 | 24.9 / 15.3 | 11.3 / 8.1 | 51.7 / 22.3 | 6.1 / 5.8 | 0.23 / 0.15 | 1.7 / 0.9 | 4 / 4 |
+| RICH_TEXT (plain) | Curve | text | 300 | 11.0 / 12.0 | 17.7 / 21.5 | 6.0 / 6.2 | 16.6 / 19.6 | 16.1 / 17.0 | 33.8 / 36.0 | 6.6 / 6.7 | 0.35 / 0.45 | 3.0 / 3.9 | 9 / 6 |
+| RICH_TEXT (plain) | Curve | text | 1000 | 41.2 / 43.2 | 159.5 / 55.0 | 6.0 / 5.9 | 35.2 / 37.3 | 47.0 / 47.0 | 41.0 / 41.0 | 9.6 / 10.5 | 2.66 / 2.92 | 26.7 / 27.9 | 40 / 40 |
+| RICH_TEXT (plain) | Curve | text | 2000 | 68.8 / 75.8 | 91.5 / 92.8 | 6.0 / 6.3 | 31.4 / 34.8 | 86.2 / 74.9 | 40.1 / 34.3 | 12.0 / 12.7 | 3.42 / 3.80 | 51.0 / 56.1 | 118 / 89 |
+| RICH_TEXT (plain) | Distance | text | 100 | 7.2 / 6.4 | 10.9 / 7.5 | 6.0 / 6.0 | 11.1 / 4.1 | 8.3 / 6.7 | 22.2 / 7.0 | 6.2 / 5.8 | 0.28 / 0.15 | 0.1 / 0.1 | -3 / -3 |
+| RICH_TEXT (plain) | Distance | text | 300 | 8.5 / 7.3 | 13.3 / 10.7 | 6.2 / 5.9 | 7.7 / 4.5 | 10.0 / 7.5 | 12.4 / 5.3 | 7.2 / 6.3 | 0.58 / 0.33 | 0.2 / 0.1 | -3 / -3 |
+| RICH_TEXT (plain) | Distance | text | 1000 | 11.7 / 9.8 | 18.9 / 11.9 | 5.9 / 5.8 | 5.9 / 4.0 | 9.9 / 9.9 | 4.0 / 4.1 | 9.5 / 8.2 | 1.35 / 1.01 | 0.3 / 0.2 | -3 / -3 |
+| RICH_TEXT (plain) | Distance | text | 2000 | 16.8 / 13.5 | 30.2 / 16.0 | 6.1 / 6.0 | 5.4 / 3.8 | 22.7 / 13.6 | 8.3 / 3.8 | 13.2 / 10.7 | 2.31 / 1.95 | 0.5 / 0.4 | -2 / -3 |
+| Text | Curve | axis | 100 | 8.2 / 7.1 | 11.8 / 9.2 | 6.0 / 6.0 | 22.3 / 11.2 | 13.2 / 12.2 | 72.8 / 62.2 | 5.1 / 5.4 | 0.07 / 0.06 | 2.0 / 0.9 | 59 / 59 |
+| Text | Curve | axis | 300 | 9.6 / 9.3 | 14.8 / 12.1 | 5.9 / 5.8 | 12.2 / 11.7 | 14.7 / 15.5 | 29.3 / 32.3 | 5.2 / 5.5 | 0.09 / 0.07 | 2.9 / 2.7 | 64 / 64 |
+| Text | Curve | axis | 1000 | 38.2 / 36.4 | 71.1 / 44.7 | 5.8 / 5.9 | 32.4 / 30.5 | 47.7 / 43.7 | 41.9 / 37.8 | 7.0 / 6.6 | 1.90 / 1.52 | 26.2 / 26.0 | 164 / 164 |
+| Text | Curve | axis | 2000 | 72.0 / 69.7 | 126.0 / 224.6 | 6.1 / 5.8 | 33.0 / 31.9 | 81.4 / 76.3 | 37.7 / 35.2 | 7.1 / 7.3 | 2.27 / 2.30 | 57.3 / 55.4 | 282 / 304 |
+| Text | Distance | axis | 100 | 6.2 / 6.2 | 10.7 / 7.2 | 5.8 / 6.0 | 4.4 / 2.2 | 14.7 / 11.5 | 89.5 / 55.7 | 5.2 / 5.6 | 0.09 / 0.06 | 0.1 / 0.1 | 147 / 148 |
+| Text | Distance | axis | 300 | 6.9 / 6.3 | 12.6 / 7.6 | 5.8 / 5.8 | 3.7 / 1.7 | 15.7 / 12.1 | 33.0 / 21.3 | 5.3 / 5.5 | 0.15 / 0.09 | 0.2 / 0.1 | 117 / 177 |
+| Text | Distance | axis | 1000 | 7.0 / 6.9 | 9.2 / 8.5 | 5.7 / 5.8 | 1.3 / 1.1 | 12.0 / 13.0 | 6.3 / 7.2 | 5.2 / 5.4 | 0.20 / 0.18 | 0.2 / 0.2 | 115 / 221 |
+| Text | Distance | axis | 2000 | 7.8 / 7.6 | 9.6 / 8.6 | 5.6 / 5.9 | 1.1 / 0.8 | 12.6 / 13.6 | 3.5 / 3.9 | 5.3 / 5.5 | 0.31 / 0.26 | 0.4 / 0.3 | 177 / 166 |
+| Text | Curve | text | 100 | 6.8 / 7.0 | 8.5 / 8.4 | 5.6 / 5.6 | 12.1 / 13.6 | 7.0 / 6.9 | 14.7 / 12.7 | 5.3 / 5.3 | 0.05 / 0.05 | 0.9 / 0.9 | 4 / 4 |
+| Text | Curve | text | 300 | 9.1 / 9.4 | 10.5 / 12.0 | 5.7 / 5.9 | 11.4 / 11.8 | 9.3 / 9.4 | 12.0 / 11.8 | 5.3 / 5.5 | 0.07 / 0.08 | 2.5 / 2.7 | 9 / 9 |
+| Text | Curve | text | 1000 | 38.9 / 36.5 | 64.9 / 51.3 | 5.8 / 5.8 | 33.1 / 30.6 | 43.3 / 41.1 | 37.5 / 35.3 | 6.8 / 6.5 | 1.93 / 1.55 | 27.1 / 25.3 | 40 / 40 |
+| Text | Curve | text | 2000 | 71.8 / 68.5 | 123.3 / 90.5 | 6.1 / 5.9 | 32.8 / 31.3 | 83.1 / 70.3 | 38.5 / 32.2 | 7.4 / 7.4 | 2.26 / 2.30 | 57.1 / 54.8 | 114 / 119 |
+| Text | Distance | text | 100 | 6.4 / 6.2 | 9.8 / 7.6 | 5.7 / 6.1 | 7.2 / 1.5 | 6.9 / 6.5 | 11.9 / 4.7 | 5.2 / 5.6 | 0.09 / 0.07 | 0.1 / 0.1 | -4 / -3 |
+| Text | Distance | text | 300 | 6.6 / 6.4 | 12.3 / 7.5 | 5.7 / 5.9 | 3.1 / 1.6 | 7.3 / 6.6 | 5.3 / 2.3 | 5.2 / 5.5 | 0.15 / 0.10 | 0.2 / 0.1 | -3 / -3 |
+| Text | Distance | text | 1000 | 7.1 / 7.0 | 11.6 / 8.5 | 5.8 / 6.0 | 1.2 / 0.9 | 8.9 / 7.7 | 3.1 / 1.7 | 5.2 / 5.5 | 0.21 / 0.17 | 0.2 / 0.2 | -3 / -3 |
+| Text | Distance | text | 2000 | 7.8 / 8.1 | 10.8 / 9.4 | 5.7 / 5.9 | 1.1 / 1.1 | 8.2 / 8.0 | 1.3 / 1.0 | 5.2 / 5.5 | 0.29 / 0.29 | 0.4 / 0.3 | -2 / -3 |
+
+#### Static text (nothing changes after the first frame)
+
+| Element | Render | Glyphs | First frame (ms) | First frame us/glyph | Memory after first frame, above the 10-glyph window (KB/glyph) | Floor frame (ms) |
+|---|---|---|---|---|---|---|
+| RICH_TEXT (Html) | Curve | 100 | 101 / 116 | 951 / 1098 | 59.6 / 57.6 | 5.9 / 5.9 |
+| RICH_TEXT (Html) | Curve | 300 | 118 / 109 | 373 / 343 | 56.8 / 55.9 | 6.1 / 5.8 |
+| RICH_TEXT (Html) | Curve | 1000 | 157 / 152 | 150 / 146 | 57.4 / 57.3 | 6.2 / 6.1 |
+| RICH_TEXT (Html) | Curve | 2000 | 198 / 194 | 96 / 94 | 57.7 / 57.6 | 5.9 / 5.9 |
+| RICH_TEXT (Html) | Distance | 100 | 97 / 121 | 910 / 1150 | 26.5 / 18.0 | 6.4 / 5.8 |
+| RICH_TEXT (Html) | Distance | 300 | 92 / 93 | 286 / 290 | 10.3 / 13.0 | 6.2 / 5.9 |
+| RICH_TEXT (Html) | Distance | 1000 | 103 / 101 | 97 / 95 | 3.5 / 3.8 | 6.1 / 6.0 |
+| RICH_TEXT (Html) | Distance | 2000 | 118 / 78 | 56 / 36 | 1.7 / 1.7 | 6.0 / 5.9 |
+| Text | Curve | 100 | 43 / 40 | 370 / 344 | 56.1 / 56.5 | 5.7 / 5.8 |
+| Text | Curve | 300 | 59 / 47 | 177 / 137 | 56.6 / 56.8 | 5.8 / 5.9 |
+| Text | Curve | 1000 | 231 / 92 | 226 / 86 | 56.7 / 57.2 | 5.8 / 5.9 |
+| Text | Curve | 2000 | 137 / 195 | 66 / 94 | 57.7 / 57.7 | 6.1 / 5.8 |
+| Text | Distance | 100 | 47 / 39 | 413 / 335 | 26.0 / 21.5 | 5.7 / 6.0 |
+| Text | Distance | 300 | 39 / 45 | 111 / 129 | 5.4 / 10.3 | 5.8 / 6.0 |
+| Text | Distance | 1000 | 49 / 57 | 43 / 51 | 4.3 / 3.8 | 5.8 / 5.8 |
+| Text | Distance | 2000 | 39 / 52 | 17 / 23 | 2.3 / 1.3 | 5.6 / 5.9 |
+
+
+### Commands for task 2 (profile on x64, a person starts it)
+
+Goal: the hot function path of the Curve render phase (`beforeRendering` to `afterRendering`, 28-30 us per glyph) and of polish and node build, for Text and RICH_TEXT, with Distance as the contrast. The bench is a standalone program (no vvvv) that runs long enough to attach to. The same steps work on arm64 (`win-arm64`, `msvc2022_arm64`).
+
+1. **Prerequisites (x64 workstation).** Qt 6.12 x64 and its debug symbols (the Curve code is in Qt's QtQuick, so the Qt PDBs are needed to name its functions): `tools/setup-qt.ps1 -Rid win-x64 -DebugSymbols`. Visual Studio x64 C++ tools.
+2. **Build the bench** in a worktree of this branch (Developer PowerShell for x64, or after `vcvarsall.bat x64`):
+
+   ```powershell
+   cmake -S src/VL.Qt.Native -B build/win-x64-bench -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo `
+     -DCMAKE_PREFIX_PATH=C:/Qt/6.12.0/msvc2022_64 -DVLQT_RID=win-x64 -DVLQT_BUILD_BENCH=ON
+   cmake --build build/win-x64-bench --target vlqt-curve-bench
+   ```
+3. **The numbers on x64 first** (the matrix above, 2 runs, about 10 minutes; tables on stdout, CSV in `build/bench/curve-bench-x64.csv`, to be copied to `docs/research/rich-text-axes-data/x64-curve-bench.csv`):
+
+   ```powershell
+   src\VL.Qt.Native\bench\run-curve.ps1 -Repeat 2
+   ```
+4. **Profile each case with Ultra.** As `tools/profile.ps1` does it: the program is started by us and Ultra attaches by pid (not `ultra profile -- <exe>`). One **elevated** pwsh for all cases (one UAC prompt), started in the worktree:
+
+   ```powershell
+   $repo = (Get-Location).Path
+   $exe  = "$repo\build\win-x64-bench\bench\vlqt-curve-bench.exe"
+   $out  = "$env:LOCALAPPDATA\VL.Qt\profiling\curve_$(Get-Date -Format yyMMdd)_x64"
+   New-Item -ItemType Directory -Force $out | Out-Null
+   $sym  = "C:\Qt\6.12.0\msvc2022_64\bin;$repo\build\win-x64-bench\bench;SRV*$env:LOCALAPPDATA\VL.Qt\symbols*https://msdl.microsoft.com/download/symbols"
+   $env:_NT_SYMBOL_PATH = $sym
+   # name, element, render, change. 2,000 glyphs; the bench stops itself after 45 s, Ultra records 25 s starting 3 s in.
+   $cases = @(
+     @('text-curve-text',     'text', 'curve',    'text'),
+     @('rich-curve-text',     'rich', 'curve',    'text'),
+     @('text-curve-axis',     'text', 'curve',    'axis'),
+     @('rich-curve-axis',     'rich', 'curve',    'axis'),
+     @('text-distance-text',  'text', 'distance', 'text'),
+     @('rich-distance-text',  'rich', 'distance', 'text'))
+   foreach ($c in $cases) {
+     $p = Start-Process $exe -PassThru -WindowStyle Hidden -ArgumentList '--element', $c[1], '--render', $c[2], '--change', $c[3],
+            '--glyphs', 2000, '--frames', 1000000, '--max-seconds', 45, '--floor-frames', 10, '--csv', "$out\bench.csv"
+     Start-Sleep 3
+     dnx --yes -- ultra profile --pid $p.Id --duration 25 --output "$out\$($c[0])" --result-file "$out\$($c[0]).result.json" --symbol-path $sym
+     Wait-Process -Id $p.Id -Timeout 30 -ErrorAction SilentlyContinue
+     if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+   }
+   ```
+
+   Then the report per profile, as the report step of `tools/profile.ps1` does: `dnx --yes -- ultra report --top 40 <profile>` on each profile that `$out\<case>.result.json` lists under `profiles`, redirected to `$out\<case>.report.txt` (the profile file name is what Ultra wrote for `--output`; it was not run here).
+5. **Alternative without Ultra** (Windows Performance Recorder, elevated): `wpr -start CPU -filemode`, start the bench as in step 4 for 25 s, `wpr -stop "$out\text-curve-text.etl"`, open the `.etl` in Windows Performance Analyzer with the symbol path of step 4 (Trace > Configure Symbol Paths), CPU Usage (Sampled), group by Process > Stack, filter to `vlqt-curve-bench.exe`.
+6. **What to read from the profiles** (task 3 needs the function level): in the render-phase call tree, the share of the functions under the Curve glyph node (search the report for `Curve`: `QSGCurveGlyphNode`, `QSGCurveProcessor`, glyph outline and atlas functions) against the rest (RHI command recording, buffer upload, allocation and copying of vertex data); whether the time is **per glyph occurrence** (the same letter's outline processed again each time) or per distinct glyph; the allocation functions (57 KB per glyph is a clue); and whether `text-curve-text` and `rich-curve-text` show the same functions (the numbers above say they do).
+7. **First frame (static case), optional**: it costs about as much as one changed frame. To see it alone, start the bench under Ultra from its start: `dnx --yes -- ultra profile --duration 8 --output "$out\first-curve" -- $exe --element text --render curve --change none --glyphs 2000 --frames 2 --floor-frames 2 --max-seconds 8`. Untested: a window started that way may not be exposed (see `tools/profiling/README.md`); the profile of the changing text contains the same node build anyway.

@@ -35,20 +35,17 @@
 
 #include <private/qfont_p.h>
 
+#include "bench_common.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <vector>
 
-#ifdef _WIN32
-#define NOMINMAX
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <psapi.h>
-#endif
-
 namespace
 {
+using namespace vlqtbench;
+
 // wght range of Roboto Flex.
 constexpr double wghtMin = 100.0;
 constexpr double wghtMax = 1000.0;
@@ -78,70 +75,12 @@ struct Options
     double rangeMax = 1000.0;
 };
 
-double percentile(std::vector<double> v, double p)
-{
-    if (v.empty())
-        return 0.0;
-    std::sort(v.begin(), v.end());
-    const double rank = p * double(v.size() - 1);
-    const size_t lo = size_t(std::floor(rank));
-    const size_t hi = size_t(std::ceil(rank));
-    return v[lo] + (v[hi] - v[lo]) * (rank - double(lo));
-}
-
-double mean(const std::vector<double> &v)
-{
-    if (v.empty())
-        return 0.0;
-    double sum = 0.0;
-    for (double x : v)
-        sum += x;
-    return sum / double(v.size());
-}
-
-double round3(double v)
-{
-    return std::round(v * 1000.0) / 1000.0;
-}
-
-// Private bytes of the process in MB: the proxy for glyph atlas + glyph geometry + font data growth (CPU side; on integrated
-// GPUs such as the Adreno of the arm64 notebook the texture memory is system memory and shows up here too).
-double privateMegabytes()
-{
-#ifdef _WIN32
-    PROCESS_MEMORY_COUNTERS_EX pmc{};
-    pmc.cb = sizeof(pmc);
-    if (GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS *>(&pmc), sizeof(pmc)))
-        return double(pmc.PrivateUsage) / (1024.0 * 1024.0);
-    return 0.0;
-#else
-    QFile f("/proc/self/statm");
-    if (f.open(QIODevice::ReadOnly)) {
-        const QList<QByteArray> parts = f.readAll().split(' ');
-        if (parts.size() > 2)
-            return double(parts[2].toLongLong()) * 4096.0 / (1024.0 * 1024.0); // resident pages
-    }
-    return 0.0;
-#endif
-}
-
 // Number of font engines the font cache of the GUI thread holds: one per font instance (family, size, axis values).
 // With the basic render loop the GUI thread is also the render thread, so this is the cache the text node uses.
 int fontEngineCount()
 {
     QFontCache *cache = QFontCache::instance();
     return cache ? int(cache->engineCache.size()) : 0;
-}
-
-QString wordFor(int index)
-{
-    static const char *const words[] = {
-        "typography", "motion", "variable", "weight", "layout", "glyph", "axis", "render", "scenography", "media",
-        "light", "space", "time", "image", "colour", "curve", "outline", "stroke", "kerning", "baseline",
-        "paragraph", "justify", "ligature", "contrast", "width", "optical", "slant", "grade", "counter", "ascender"};
-    constexpr int count = int(sizeof(words) / sizeof(words[0]));
-    // Deterministic, not periodic with the word list.
-    return QString::fromLatin1(words[(index * 7 + index / count * 3) % count]);
 }
 
 // Width of one unwrapped line at one wght value; proves that the axis changes the glyphs.
@@ -378,31 +317,6 @@ Options parse(QGuiApplication &app)
         o.rangeMax = range[1].toDouble();
     }
     return o;
-}
-
-[[noreturn]] void fail(const QString &message, int code = 2)
-{
-    QTextStream(stderr) << "axis_bench: " << message << "\n";
-    std::exit(code);
-}
-
-void writeCsvRow(const QString &path, const QJsonObject &record)
-{
-    const bool isNew = !QFileInfo::exists(path) || QFileInfo(path).size() == 0;
-    QFile f(path);
-    if (!f.open(QIODevice::Append | QIODevice::Text))
-        fail("cannot write " + path);
-    QTextStream out(&f);
-    const QStringList keys = record.keys();
-    // QJsonObject sorts its keys; the order is stable between runs of this program.
-    if (isNew)
-        out << keys.join(',') << "\n";
-    QStringList cells;
-    for (const QString &k : keys) {
-        const QJsonValue v = record[k];
-        cells << (v.isString() ? v.toString() : v.isDouble() ? QString::number(v.toDouble(), 'g', 10) : v.toVariant().toString());
-    }
-    out << cells.join(',') << "\n";
 }
 
 } // namespace

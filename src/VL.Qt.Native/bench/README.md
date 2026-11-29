@@ -1,6 +1,8 @@
-# vlqt-axis-bench
+# vlqt-axis-bench and vlqt-curve-bench
 
-Standalone bench of animated variable-font axes with Qt's text (rich-text plan, package 01: `docs/plans/rich-text/01_axis-measurement.md`). It is **not** part of `vlqt.dll`, is never deployed to `runtimes/` and never packed; the CMake target exists only with `-DVLQT_BUILD_BENCH=ON` (off by default).
+Two standalone benches of Qt's text for the rich-text plan. **`vlqt-axis-bench`** measures animated variable-font axes (package 01: `docs/plans/rich-text/01_axis-measurement.md`); **`vlqt-curve-bench`** measures the per-glyph cost of `Render Type = Curve` against Distance for the two text elements (package 10, [below](#vlqt-curve-bench)). Neither is part of `vlqt.dll`, deployed to `runtimes/` or packed; the CMake targets exist only with `-DVLQT_BUILD_BENCH=ON` (off by default). `bench_common.h` holds what both share (statistics, process memory, word list, CSV).
+
+The rest of this part is about `vlqt-axis-bench`.
 
 ## What it measures
 
@@ -42,7 +44,7 @@ Needs Qt 6.12 (as the main build) and the C++ tools of Visual Studio. Configure 
 # in a "Developer PowerShell" / after vcvarsall.bat <arm64|x64>
 cmake -S src/VL.Qt.Native -B build/win-arm64-bench -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo `
   -DCMAKE_PREFIX_PATH=C:/Qt/6.12.0/msvc2022_arm64 -DVLQT_RID=win-arm64 -DVLQT_BUILD_BENCH=ON
-cmake --build build/win-arm64-bench --target vlqt-axis-bench
+cmake --build build/win-arm64-bench --target vlqt-axis-bench vlqt-curve-bench
 ```
 
 The exe lands in `build/<dir>/bench/` with the Qt DLLs and the platform plugin (`windeployqt` as post-build step). With the option off, the plain build (`tools/build-native.ps1`, `tools/build.ps1`) is unchanged. The default font path is the `assets/` folder of the source tree; `--font` overrides it.
@@ -73,3 +75,39 @@ src\VL.Qt.Native\bench\run-matrix.ps1               # all 12 combinations, 30 s 
 One JSON record is always printed on stdout. Exit codes: 2 = bad option or setup, 3 = software rasterizer, 4 = no frame within 15 s (window not exposed).
 
 On the arm64 notebook (~55 % background CPU load) repeat a run once before a slow number counts: `run-matrix.ps1 -Repeat 2`.
+
+## vlqt-curve-bench
+
+Package 01 found that a Curve text node costs about 26-35 us and 60 KB per glyph on every rebuild. This bench measures that per glyph for the two text elements, built the way QtNative builds them: `--element text` is a `QQuickText` created as `elements/type_text.cpp` does (the TEXT element); `--element rich` is the `RichTextItem` of `elements/rich_text_item.cpp` (the RICH_TEXT element), **compiled into the bench unchanged** (the bench stubs the one function it takes from `text_style.cpp`). Same window, render loop, font and refusal of a software rasterizer as `vlqt-axis-bench`; the text is wrapped at 1280 px, 22 px Roboto Flex, with exactly `--glyphs` non-space characters.
+
+Cases (`--change`): `text` (every frame a new text of the same glyph count, `setText`), `axis` (every frame a new `wght` value, a font instance per value: `QQuickText::setFont` / `RichTextItem::setPinFont`; the sweep `--range 100,400` in steps of `--quant 5` creates an instance per frame in its first, upward half and reuses them afterwards), `none` (static text). `--format plain|html` selects the format of the RICH_TEXT (Html is its default).
+
+A run measures, in order: the **first frame** (the node of the whole text is built once; time since `show()` and private bytes after it), `--floor-frames` (60) **unchanged frames** (the floor of the loop, about 6 ms here), then `--frames` (240) **changing frames**. Columns of the JSON/CSV record:
+
+| Column | Meaning |
+|---|---|
+| `first_frame_ms`, `first_pre_ms`, `first_sync_ms`, `first_render_ms`, `private_mb_first_frame` | The first frame: total, polish + loop, node build (`updatePaintNode`), render phase; private bytes after it (`private_mb_start` is before `show()`; the window and driver cost about 45 MB). |
+| `floor_*` | The unchanged frames: `frame` (frameSwapped to frameSwapped), `set` (the setters), `pre` (end of the setters to `beforeSynchronizing`: polish/layout and the loop), `sync` (`updatePaintNode`), `render` (`beforeRendering` to `afterRendering`; Curve builds its glyph geometry lazily, so its work shows up here). |
+| `*_median`, `*_p99`, `*_max` | The same columns over all changing frames; `warm_*` over their second half (every value and glyph shape seen once), `cold_*` over the first frames (axis: the upward half of the sweep, every value is new; text: the first cycle of texts). |
+| `us_per_glyph`, `cold_us_per_glyph` | (warm or cold `frame_ms_median` - `floor_frame_ms_median`) * 1000 / `glyphs`: the cost per glyph of a changing frame above the floor. |
+| `first_frame_us_per_glyph`, `kb_per_glyph_first`, `kb_per_glyph_end` | The first frame above the floor, and the private bytes after the first frame / at the end above the start, per glyph. The window and the driver are in them: `run-curve.ps1` subtracts a 10-glyph run. |
+
+```powershell
+build\win-arm64-bench\bench\vlqt-curve-bench.exe --element rich --render curve --change text --glyphs 1000 --csv build\bench\x.csv
+src\VL.Qt.Native\bench\run-curve.ps1 -Smoke                 # every combination at 100 and 300 glyphs, 30 frames
+src\VL.Qt.Native\bench\run-curve.ps1 -Repeat 2              # the matrix (Text and RICH_TEXT x Distance and Curve x text/axis/static x 100/300/1000/2000 glyphs); CSV in build/bench/curve-bench-<arch>.csv, tables on stdout
+src\VL.Qt.Native\bench\run-curve.ps1 -TableOnly -Csv <csv>  # the markdown tables only
+```
+
+| Switch | Default | |
+|---|---|---|
+| `--element text\|rich` | text | which element |
+| `--render distance\|curve` | curve | render type |
+| `--change text\|axis\|none` | text | what changes on every frame |
+| `--format html\|plain` | html | RICH_TEXT only |
+| `--glyphs <n>` | 1000 | non-space characters |
+| `--frames <n>`, `--floor-frames <n>`, `--max-seconds <s>` | 240, 60, 90 | changing frames, unchanged frames, cap of the changing phase |
+| `--font-size`, `--size WxH`, `--quant`, `--range`, `--font` | 22, 1280x720, 5, 100,400 | as in `vlqt-axis-bench` |
+| `--csv`, `--json`, `--vsync`, `--visible`, `--allow-software` | | as in `vlqt-axis-bench` |
+
+Exit codes as `vlqt-axis-bench` (2 bad option, 3 software rasterizer, 4 no frame within 15 s). For a profile, run it long (`--frames 100000 --max-seconds 40`) and attach to the process: see the package 10 section of `docs/research/rich-text-axes.md`.
