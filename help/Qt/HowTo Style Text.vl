@@ -25,7 +25,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="fESDcqjimlUyHNYIT57PLJ" Bounds="85,85,830,103" ShowValueBox="true" isIOBox="true" Value="Text, TextStyle, FontAxis, FontFeature [Qt]&#xD;&#xA;- Style on Text gives the whole text one look, made with a TextStyle node, and every pin on TextStyle is optional&#xD;&#xA;- A pin you leave unconnected on TextStyle is inherited from the matching pin on Text (cascade: Text pins &lt; Style)&#xD;&#xA;- Variable Axes takes a spread of FontAxis (Tag, Value), here the wght axis is animated&#xD;&#xA;- Features takes a spread of FontFeature (Tag, Value), here frac turns 1/2 and 3/4 into fractions">
+          <Pad Id="fESDcqjimlUyHNYIT57PLJ" Bounds="85,85,830,103" ShowValueBox="true" isIOBox="true" Value="Text, TextStyle, FontAxis, FontFeature [Qt]&#xD;&#xA;- Style on Text gives the whole text one look, made with a TextStyle node, and every pin on TextStyle is optional&#xD;&#xA;- A pin you leave unconnected on TextStyle is inherited from the matching pin on Text (cascade: Text pins &lt; Style)&#xD;&#xA;- Variable Axes takes a spread of FontAxis (Tag, Value), here the wght axis is animated&#xD;&#xA;- Features takes a spread of FontFeature (Tag, Value), here pnum gives the figures their own widths">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -61,7 +61,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="nrNP145HXiIWuSY1jJl5lr" Bounds="860,365,360,84" ShowValueBox="true" isIOBox="true" Value="3  OpenType feature&#xD;&#xA;FontFeature with the tag frac turns 1/2 and&#xD;&#xA;3/4 into fractions, Value 1 is on, 0 is off.&#xD;&#xA;A font ignores features it does not have.">
+          <Pad Id="nrNP145HXiIWuSY1jJl5lr" Bounds="860,365,360,84" ShowValueBox="true" isIOBox="true" Value="3  OpenType feature&#xD;&#xA;FontFeature with the tag pnum gives figures their&#xD;&#xA;own widths, so a 1 gets narrower. Value 1 is on.&#xD;&#xA;A font ignores features it does not have.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -275,7 +275,7 @@
             <Pin Id="WDAzMuMD7fUemA4OtQKV7N" Name="Value" Kind="InputPin" />
             <Pin Id="QLewpWpnQ5zjMFRPm80V8D" Name="Output" Kind="OutputPin" />
           </Node>
-          <Pad Id="8L6EFbhlMTRlzSQuMlFnMT" Comment="Tag" Bounds="1035,501,60,19" ShowValueBox="true" isIOBox="true" Value="frac">
+          <Pad Id="8L6EFbhlMTRlzSQuMlFnMT" Comment="Tag" Bounds="1035,501,60,19" ShowValueBox="true" isIOBox="true" Value="pnum">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -314,7 +314,7 @@
             <Pin Id="fZhQq4SIvmcKiNDTwbPsgw" Name="Size" Kind="InputPin" DefaultValue="2.4, 0.8" />
             <Pin Id="CpGEJ0qc0XDqfnyjmkUMil" Name="Transform" Kind="InputPin" />
             <Pin Id="DAAKQh0nsyXOJnphzb8CKT" Name="Anchor" Kind="InputPin" IsHidden="true" />
-            <Pin Id="HE9YD7UuMsQPI73sdNeuhG" Name="Text" Kind="InputPin" DefaultValue="1/2 3/4" />
+            <Pin Id="HE9YD7UuMsQPI73sdNeuhG" Name="Text" Kind="InputPin" DefaultValue="11:11 1,111" />
             <Pin Id="z0iTNZydWhTuocMVfICEId" Name="Font Family" Kind="InputPin" />
             <Pin Id="Pz1Spez0pEqdOXZtHJrVzg" Name="Font Size" Kind="InputPin" DefaultValue="0.4" />
             <Pin Id="jRKBacu8Et0I1jXXCW1qQ6" Name="Weight" Kind="InputPin" IsHidden="true" />
