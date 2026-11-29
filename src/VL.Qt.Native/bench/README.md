@@ -10,7 +10,7 @@ The path the rich-text element (package 06) will use: a `QQuickItem` that owns a
 
 - Font: Roboto Flex (SIL OFL 1.1, `assets/OFL.txt`; no Reserved Font Name), the variable TTF of `ofl/robotoflex` in `google/fonts`.
 - Document: `--words` (2000) words in `--spans` (20) paragraphs, 22 px, 1280 px wide; about 13,000 glyphs.
-- Animation: `wght` 100..1000 as a triangle wave, `--sweep-frames` (240) frames per full period, frame based so runs stay comparable at any frame rate. The value is quantized (`--quant`); a font instance is applied to the document **only when the quantized value changes** (change detection as in level 1 of `docs/topics/rich-text.md`), through `QTextCharFormat::setFontVariableAxes` on the animated range; the document default font carries `wght=400` via `QFont::setVariableAxis`.
+- Animation: `wght` 100..1000 as a triangle wave, `--sweep-frames` (240) frames per full period, frame based so runs stay comparable at any frame rate. The value is quantized (`--quant`); a font instance is applied to the document **only when the quantized value changes** (change detection as in level 1 of `docs/research/rich-text-axes.md`), through `QTextCharFormat::setFontVariableAxes` on the animated range; the document default font carries `wght=400` via `QFont::setVariableAxis`.
 - Mode `whole`: the whole document is animated. Mode `span`: 1 of the 20 paragraphs (`--animated-span`, 7) is animated, the others stay at 400.
 - Render type `distance` is `QSGTextNode::QtRendering` (distance field), `curve` is `CurveRendering`.
 - Swap interval 0 by default (`--vsync` for 1): the frame time is then the work, not the display refresh.

@@ -6,7 +6,7 @@ One look for the whole text, including variable-font axes and OpenType features,
 
 ## Context
 
-[docs/topics/rich-text.md](../../topics/rich-text.md) ("Decided"); wire format and pin list in [00_overview.md](00_overview.md). Qt 6.7+ exposes axes and features on `QFont` (`setVariableAxis`, `setFeature`).
+the brainstorm ("Decided", now [docs/design/rich-text.md](../../design/rich-text.md)); wire format and pin list in [00_overview.md](00_overview.md). Qt 6.7+ exposes axes and features on `QFont` (`setVariableAxis`, `setFeature`).
 
 ## Dependencies
 

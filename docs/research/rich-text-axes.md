@@ -1,6 +1,6 @@
 # Animated variable-font axes with Qt's text (research, 2026-11-28)
 
-Question of package 01 of the [rich-text plan](../plans/rich-text/00_overview.md) (issue #454): does engine level 1 of [rich-text.md](../topics/rich-text.md) (Qt's text, a font instance per quantized axis value, relayout per step) animate an axis on a large block fast enough, or are levels 2 and 3 needed? The numbers, the verdict and the quantization default are here; the verdict and the default were decided in the review of task 3 (2026-11-28) and hold for arm64 until x64 is measured.
+Question of package 01 of the [rich-text plan](../plans/rich-text/00_overview.md) (issue #454): does engine level 1 of [the rich-text design note](../design/rich-text.md) (Qt's text, a font instance per quantized axis value, relayout per step) animate an axis on a large block fast enough, or are levels 2 and 3 needed? The numbers, the verdict and the quantization default are here; the verdict and the default were decided in the review of task 3 (2026-11-28) and hold for arm64 until x64 is measured.
 
 ## Sources
 
@@ -473,7 +473,15 @@ Window {
 
 #### Draft Qt report (not filed)
 
-Sebastian decides whether and when it goes to [bugreports.qt.io](https://bugreports.qt.io); nothing is filed.
+Sebastian decided on 2026-11-29 not to file it for now; it stays here as documentation.
+
+Qt's tracker had no report of this defect on 2026-11-29 (search of [bugreports.qt.io](https://bugreports.qt.io) for `QSGCurveGlyphAtlas`, `QSGCurveGlyphNode`, `QSGCurveFillNode` and `CurveRendering` with performance terms). Related reports:
+
+- [QTBUG-117901](https://bugreports.qt.io/browse/QTBUG-117901) "Changing a text element can cause re-upload of entire scene", stutter with the curve renderer; fixed in 6.12.0 Beta2, so the numbers here already include that fix.
+- [QTBUG-151145](https://bugreports.qt.io/browse/QTBUG-151145) "Research SLUG algorithm in curve renderer backend" (open, 2026-10): a different GPU text algorithm for the curve renderer, which would replace the vertex path this defect is in.
+- [QTBUG-133112](https://bugreports.qt.io/browse/QTBUG-133112) "Add optimized overloads to QSGCurveProcessor" (open): faster line paths for shapes, not the glyph rebuild.
+
+Qt's sources are mirrored read-only on GitHub ([qt/qtdeclarative](https://github.com/qt/qtdeclarative)); bugs go to bugreports.qt.io and patches through Qt's Gerrit ([codereview.qt-project.org](https://codereview.qt-project.org)), not as GitHub issues or pull requests.
 
 > **Title:** QSGCurveGlyphNode: every rebuild grows its vertex lists by reallocation and copies them once more in cookGeometry
 >

@@ -6,7 +6,7 @@ The reasons for the rich-text design live in `docs/design/rich-text.md`; the bra
 
 ## Context
 
-The brainstorm is [docs/topics/rich-text.md](../../topics/rich-text.md); the build decisions are in [00_overview.md](00_overview.md) ("Decisions") and in what the packages found (research page of 01 and 10, role detection of 05, one text style type of 03b).
+The brainstorm file under `docs/topics/` is deleted by this package; the build decisions are in [00_overview.md](00_overview.md) ("Decisions") and in what the packages found (research page of 01 and 10, role detection of 05, one text style type of 03b).
 
 ## Dependencies
 
@@ -16,7 +16,7 @@ The brainstorm is [docs/topics/rich-text.md](../../topics/rich-text.md); the bui
 
 - new: `docs/design/rich-text.md` (from `docs/design/_template.md`: content of the topic doc plus what the build decided)
 - change: `docs/design/README.md` and `docs/README.md` (index), `docs/design/nodeset.md` (row "Styled and rich text")
-- delete: `docs/topics/rich-text.md` (and `docs/topics/` if empty)
+- delete: the brainstorm file under `docs/topics/` (and the folder if empty)
 
 ## Interfaces
 
@@ -24,8 +24,8 @@ None.
 
 ## Acceptance
 
-- [ ] Design note follows the template and links the research page of 01
-- [ ] Indexes and `nodeset.md` point to it; no link to the deleted topic file remains
+- [x] Design note follows the template and links the research page of 01
+- [x] Indexes and `nodeset.md` point to it; no link to the deleted topic file remains
 
 ## Task cut
 
@@ -33,4 +33,4 @@ None.
 
 ## Verification
 
-`python tools/check-source-rules.py`; search for `topics/rich-text` finds nothing.
+`python tools/check-source-rules.py`; a search for the brainstorm file name finds nothing.

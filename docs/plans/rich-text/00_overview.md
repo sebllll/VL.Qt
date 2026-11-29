@@ -2,7 +2,7 @@
 
 Today `Text` draws one style per element: no bold word in a sentence, no link, no variable-font axes. When these packages are done, `Text` takes HTML or a patched `RichText` chain, styles parts of it through `TextStyle` and `TextStyleSheet` (axes and OpenType features included), chooses its render type, and reports links through a `Link` interaction. Everything maps Qt's own text engine; a measurement at the start shows whether animated axes are fast enough with it.
 
-The decisions of the brainstorm are in [docs/topics/rich-text.md](../../topics/rich-text.md) and are not reopened here. The technical decisions the brainstorm left to the build are in the table "Decisions" below.
+The decisions of the brainstorm are in [docs/design/rich-text.md](../../design/rich-text.md) (the brainstorm file is gone) and are not reopened here. The technical decisions the brainstorm left to the build are in the table "Decisions" below.
 
 ## Packages
 
@@ -15,10 +15,10 @@ The decisions of the brainstorm are in [docs/topics/rich-text.md](../../topics/r
 | 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #457 | 02, 03, 03b | done (#470) |
 | 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 | done (#471) |
 | 06 | [RichText chain and Rich Text pin](06_rich-text-chain.md) | #459 | 04, 05; informed by 01 | done (#472) |
-| 07 | [Link interaction](07_link-interaction.md) | #460 | 06 | in review |
+| 07 | [Link interaction](07_link-interaction.md) | #460 | 06 | done (#476) |
 | 08 | [FromHtml node (optional)](08_from-html.md) | #461 | 06 | open |
-| 09 | [Design note and cleanup](09_design-note.md) | #462 | 07, 10 | open |
-| 10 | [Profile Qt's Curve text rebuild](10_curve-profiling.md) | #466 | 04 | open |
+| 09 | [Design note and cleanup](09_design-note.md) | #462 | 07, 10 | in review |
+| 10 | [Profile Qt's Curve text rebuild](10_curve-profiling.md) | #466 | 04 | done (#478) |
 
 ```mermaid
 flowchart LR
