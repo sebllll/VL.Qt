@@ -271,9 +271,20 @@ public static class ApplyTest
         // A LIST goes nowhere else.
         Case("set: DATE_TIME value refused", Protocol.Op.Set, new Pay().U32(shape).U16(Protocol.PropertyId.ShapePath).U16(Protocol.ValueType.DateTime).U64(0), Native.Result.BadArgument, "only goes into SET_QML_PROPERTIES");
         Case("set: LIST value refused", Protocol.Op.Set, new Pay().U32(shape).U16(Protocol.PropertyId.ShapePath).U16(List).Bytes(Pay.ListValue(F, 1, new byte[4])), Native.Result.BadArgument, "only goes into SET_QML_PROPERTIES");
-        Case("uniforms: LIST not allowed", uni, Pay.Head(fx, 1).Entry(List, "a", Pay.ListValue(F, 1, new byte[4])), Native.Result.BadArgument, "not allowed");
-        Case("chain: SHADER uniform LIST not allowed", chain,
-            Pay.ChainHead(rect, 1).Link(Protocol.EffectChainLink.Shader, 1, Pay.ShaderBody(Protocol.EffectTemplate.Single, 1).Entry(List, "a", Pay.ListValue(F, 1, new byte[4]))), Native.Result.BadArgument, "not allowed");
+        // Uniform arrays: a LIST of F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 goes into SET_UNIFORMS and into a SHADER link.
+        foreach (var (typeName, elemType, size) in new[] { ("F32", Protocol.ValueType.F32, 4), ("I32", Protocol.ValueType.I32, 4), ("BOOL", Protocol.ValueType.Bool, 1),
+                     ("VEC2", Protocol.ValueType.Vec2, 8), ("VEC3", Protocol.ValueType.Vec3, 12), ("VEC4", Protocol.ValueType.Vec4, 16),
+                     ("COLOR", Protocol.ValueType.Color, 16), ("MAT4", Protocol.ValueType.Mat4, 64) })
+            Case($"uniforms: {typeName} list (control)", uni, Pay.Head(fx, 1).Entry(List, "a", Pay.ListValue(elemType, 3, new byte[3 * size])), 0, "");
+        Case("uniforms: empty list (control)", uni, Pay.Head(fx, 1).Entry(List, "a", Pay.ListValue(F, 0, Array.Empty<byte>())), 0, "");
+        Case("uniforms: STRING list not allowed", uni, Pay.Head(fx, 1).Entry(List, "a", Pay.ListValue(Str, 1, Pay.StringElements("a"))), Native.Result.BadArgument, "not allowed");
+        Case("uniforms: RECTF list not allowed", uni, Pay.Head(fx, 1).Entry(List, "a", Pay.ListValue(Protocol.ValueType.Rectf, 1, new byte[16])), Native.Result.BadArgument, "not allowed");
+        Case("uniforms: list elements cut off", uni, Pay.Head(fx, 1).Entry(List, "a", Pay.ListValue(F, 3, new byte[4])), Native.Result.BadLength, "exceed the entry");
+        Case("uniforms: list count past the maximum", uni, Pay.Head(fx, 1).Entry(List, "a", Pay.ListValue(F, listMax + 1, new byte[4])), Native.Result.BadArgument, "more than");
+        Case("chain: SHADER uniform list (control)", chain,
+            Pay.ChainHead(rect, 1).Link(Protocol.EffectChainLink.Shader, 1, Pay.ShaderBody(Protocol.EffectTemplate.Single, 1).Entry(List, "a", Pay.ListValue(Protocol.ValueType.Mat4, 2, new byte[128]))), 0, "");
+        Case("chain: SHADER uniform STRING list not allowed", chain,
+            Pay.ChainHead(rect, 1).Link(Protocol.EffectChainLink.Shader, 1, Pay.ShaderBody(Protocol.EffectTemplate.Single, 1).Entry(List, "a", Pay.ListValue(Str, 1, Pay.StringElements("a")))), Native.Result.BadArgument, "not allowed");
         Case("chain: MULTI entry LIST not allowed", chain,
             Pay.ChainHead(rect, 1).Link(Protocol.EffectChainLink.Multi, 1, new Pay().U16(Protocol.MultiEffectKey.BlurEnabled).U16(List).Bytes(Pay.ListValue(F, 1, new byte[4]))), Native.Result.BadArgument, "takes");
 

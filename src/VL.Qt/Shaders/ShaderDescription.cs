@@ -33,7 +33,7 @@ namespace VL.Qt.Shaders
                 inputs.Add(Describe(ShaderElementPins.InputSampler));
             }
             foreach (var pin in layout.Pins)
-                inputs.Add(new FilePinDescription(pin.Name, UniformPin.ClrType(pin.Type), pin.Default, pin.Summary, isVisible: pin.Type != ShaderPinType.Sampler && !pin.IsOptional));
+                inputs.Add(new FilePinDescription(pin.Name, UniformPin.ClrType(pin), pin.Default, pin.Summary, isVisible: pin.Type != ShaderPinType.Sampler && !pin.IsOptional));
             foreach (var pin in ShaderElementPins.FixedInputs)
                 inputs.Add(Describe(pin));
             return inputs;

@@ -1,4 +1,5 @@
 ﻿using Stride.Core.Mathematics;
+using VL.Lib.Collections;
 using VL.Qt.Images;
 using VL.Qt.Wire;
 
@@ -22,9 +23,15 @@ namespace VL.Qt.Elements
 
         /// <summary>
         /// Wire value type of SET_UNIFORMS (<see cref="Protocol.ValueType"/>): F32, I32, Bool, Vec2/3/4, Color, Mat4, Ref (element
-        /// texture), U64 (image).
+        /// texture), U64 (image), List (array, <see cref="ElementType"/> and <see cref="Items"/>).
         /// </summary>
         internal ushort ValueType { get; }
+
+        /// <summary>List: wire type of the elements (F32, I32, Bool, Vec2/3/4, Color or Mat4), 0 otherwise.</summary>
+        internal ushort ElementType { get; private init; }
+
+        /// <summary>List: the spread of the elements (Spread of float, int, bool, Vector2/3/4, Color4 or Matrix), null otherwise.</summary>
+        internal ISpread? Items { get; private init; }
 
         /// <summary>Float, vector, color and matrix components (Float: M11; Vector2/3/4 and Color: M11..M14; Matrix: all).</summary>
         internal Matrix Numbers { get; private init; }
@@ -55,6 +62,27 @@ namespace VL.Qt.Elements
 
         /// <summary>Stride matrix, row-major on the wire like SET Transform; QtNative transposes for GLSL.</summary>
         internal static Uniform Matrix(string name, Matrix m) => new(name, Protocol.ValueType.Mat4) { Numbers = m };
+
+        // Arrays: one LIST entry with all elements; null counts as the empty spread.
+        internal static Uniform Array(string name, Spread<float>? items) => List(name, Protocol.ValueType.F32, items ?? Spread<float>.Empty);
+
+        internal static Uniform Array(string name, Spread<int>? items) => List(name, Protocol.ValueType.I32, items ?? Spread<int>.Empty);
+
+        internal static Uniform Array(string name, Spread<bool>? items) => List(name, Protocol.ValueType.Bool, items ?? Spread<bool>.Empty);
+
+        internal static Uniform Array(string name, Spread<Vector2>? items) => List(name, Protocol.ValueType.Vec2, items ?? Spread<Vector2>.Empty);
+
+        internal static Uniform Array(string name, Spread<Vector3>? items) => List(name, Protocol.ValueType.Vec3, items ?? Spread<Vector3>.Empty);
+
+        internal static Uniform Array(string name, Spread<Vector4>? items) => List(name, Protocol.ValueType.Vec4, items ?? Spread<Vector4>.Empty);
+
+        /// <summary>Straight alpha on the wire, like <see cref="Color"/>.</summary>
+        internal static Uniform Array(string name, Spread<Color4>? items) => List(name, Protocol.ValueType.Color, items ?? Spread<Color4>.Empty);
+
+        /// <summary>Row-major on the wire, like <see cref="Matrix"/>.</summary>
+        internal static Uniform Array(string name, Spread<Matrix>? items) => List(name, Protocol.ValueType.Mat4, items ?? Spread<Matrix>.Empty);
+
+        private static Uniform List(string name, ushort elementType, ISpread items) => new(name, Protocol.ValueType.List) { ElementType = elementType, Items = items };
 
         /// <summary>Texture and Image: how the sampler reads it (null = as its source made it).</summary>
         internal Sampler? Sampler { get; private init; }

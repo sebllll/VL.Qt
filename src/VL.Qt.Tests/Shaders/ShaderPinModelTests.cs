@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using NUnit.Framework;
 using Stride.Core.Mathematics;
+using VL.Lib.Collections;
 using VL.Qt.Shaders;
 
 namespace VL.Qt.Tests.Shaders
@@ -135,6 +136,43 @@ layout(std140, binding = 0) uniform buf {
         }
 
         [Test]
+        public void Pins_Element_SamplerWithElementTag_BecomesElementPinWithItsSamplerPin()
+        {
+            var m = Build("sampler source 1\nsampler mask 2\nsampler lut 3\n", blockStart + "};\nlayout(binding = 2) uniform sampler2D mask; // @element @summary Drawn as the mask.\nlayout(binding = 3) uniform sampler2D lut;\n");
+            Assert.That(m.Pins.Select(p => (p.UniformName, p.Type)), Is.EqualTo(new[]
+            {
+                ("mask", ShaderPinType.Element), ("mask", ShaderPinType.Sampler), ("lut", ShaderPinType.Image), ("lut", ShaderPinType.Sampler),
+            }));
+            Assert.That(m.Pins[0].Summary, Is.EqualTo("Drawn as the mask."));
+            Assert.That(UniformPin.ClrType(m.Pins[0]), Is.EqualTo(typeof(VL.Qt.Elements.IElement)));
+            Assert.That(m.Warnings, Is.Empty);
+        }
+
+        [Test]
+        public void Pins_Element_OnANonSamplerUniform_WarnsAndIsIgnored()
+        {
+            var m = Build("uniform a float 0\n", blockStart + "    float a; // @element\n};\n");
+            Assert.That(m.Pins.Single().Type, Is.EqualTo(ShaderPinType.Float));
+            Assert.That(m.Warnings.Single().Text, Does.Contain("@element").And.Contain("sampler2D"));
+        }
+
+        [Test]
+        public void UniformPin_Element_SendsATextureUniformOfTheElement()
+        {
+            var m = Build("sampler mask 2\n", "#version 440\nlayout(binding = 2) uniform sampler2D mask; // @element\n");
+            var pin = UniformPin.Create(m.Pins[0]);
+            Assert.That(pin.Current.ValueType, Is.EqualTo(VL.Qt.Wire.Protocol.ValueType.Ref));
+            Assert.That(pin.Current.Texture, Is.Null);
+
+            var element = new VL.Qt.Elements.Rectangle();
+            pin.Value = element;
+            Assert.That(pin.Update());
+            Assert.That(pin.Current.Name, Is.EqualTo("mask"));
+            Assert.That(pin.Current.Texture, Is.SameAs(element));
+            Assert.That(pin.Update(), Is.False);
+        }
+
+        [Test]
         public void Annotations_UnknownTag_WarnsWithLine()
         {
             var a = ShaderAnnotations.Parse("#version 440\nlayout(std140, binding = 0) uniform buf {\n    float a; // @foo 1\n};\n");
@@ -244,11 +282,44 @@ void main() {
         }
 
         [Test]
-        public void Pins_Array_SkippedWithWarning()
+        public void Pins_Array_IsSpreadPinWithEmptyDefault()
         {
-            var m = Build("uniform cols vec4 4\nuniform ok float 0\n", "");
+            var src = blockStart + "    float weights[8];\n    vec2 pts[2];\n    vec3 dirs[2];\n    vec4 cols[4]; // @color\n    vec4 v4s[2];\n    int ids[3];\n    bool on[2];\n    mat4 ms[2];\n    float ok;\n};\n";
+            var m = Build("uniform weights float 8\nuniform pts vec2 2\nuniform dirs vec3 2\nuniform cols vec4 4\nuniform v4s vec4 2\nuniform ids int 3\nuniform on uint 2\nuniform ms mat4 2\nuniform ok float 0\n", src);
+            Assert.That(m.Warnings, Is.Empty);
+            Assert.That(m.Pins.Select(p => (p.Type, p.ArrayLength)), Is.EqualTo(new[]
+            {
+                (ShaderPinType.Float, 8), (ShaderPinType.Vector2, 2), (ShaderPinType.Vector3, 2), (ShaderPinType.Color, 4),
+                (ShaderPinType.Vector4, 2), (ShaderPinType.Int, 3), (ShaderPinType.Bool, 2), (ShaderPinType.Matrix, 2), (ShaderPinType.Float, 0),
+            }));
+            Assert.That(m.Pins.Take(8).Select(UniformPin.ClrType), Is.EqualTo(new[]
+            {
+                typeof(Spread<float>), typeof(Spread<Vector2>), typeof(Spread<Vector3>), typeof(Spread<Color4>),
+                typeof(Spread<Vector4>), typeof(Spread<int>), typeof(Spread<bool>), typeof(Spread<Matrix>),
+            }));
+            Assert.That(m.Pins.Take(8).Select(p => ((ISpread)p.Default!).Count), Is.All.EqualTo(0));
+            Assert.That(m.Pins[0].Default, Is.SameAs(Spread<float>.Empty));
+            Assert.That(UniformPin.ClrType(m.Pins[8]), Is.EqualTo(typeof(float)));
+        }
+
+        [Test]
+        public void Pins_Array_DefaultIgnoredWithWarning_MinMaxPerElement()
+        {
+            var src = blockStart + "    float weights[4]; // @default 1 @min 0 @max 2\n};\n";
+            var m = Build("uniform weights float 4\n", src);
+            var pin = m.Pins.Single();
+            Assert.That(pin.Default, Is.SameAs(Spread<float>.Empty));
+            Assert.That(pin.Min, Is.EqualTo(0f));
+            Assert.That(pin.Max, Is.EqualTo(2f));
+            Assert.That(m.Warnings.Single().Text, Does.Contain("@default").And.Contain("weights").And.Contain("ignored"));
+        }
+
+        [Test]
+        public void Pins_Array_UnsupportedElementTypeSkippedWithWarning()
+        {
+            var m = Build("uniform m3 mat3 2\nuniform ok float 0\n", blockStart + "    mat3 m3[2];\n    float ok;\n};\n");
             Assert.That(m.Pins.Select(p => p.UniformName), Is.EqualTo(new[] { "ok" }));
-            Assert.That(m.Warnings.Single().Text, Does.Contain("cols").And.Contain("array"));
+            Assert.That(m.Warnings.Single().Text, Does.Contain("m3").And.Contain("not supported"));
         }
 
         [Test]

@@ -525,6 +525,110 @@ namespace VL.Qt.Tests.Wire
         }
 
         [Test]
+        public void UniformList_IsEncodedLikeQmlPropertyList()
+        {
+            var uniforms = Write(w =>
+            {
+                w.BeginUniforms(7, 0);
+                w.UniformListF32("f", Protocol.ValueType.F32, new[] { 1f, 2f, 3f });
+                w.UniformListF32("v", Protocol.ValueType.Vec3, new[] { 1f, 2f, 3f });
+                w.UniformListF32("c", Protocol.ValueType.Color, new[] { 1f, 0.5f, 0.25f, 0.75f });
+                w.UniformListI32("i", new[] { -1, 258 });
+                w.UniformListBool("b", new[] { true, false, true });
+                w.UniformListF32("e", Protocol.ValueType.Vec4, ReadOnlySpan<float>.Empty);
+                w.EndUniforms();
+            });
+            var qml = Write(w =>
+            {
+                w.BeginQmlProperties(7, 0);
+                w.QmlPropertyListF32("f", Protocol.ValueType.F32, new[] { 1f, 2f, 3f });
+                w.QmlPropertyListF32("v", Protocol.ValueType.Vec3, new[] { 1f, 2f, 3f });
+                w.QmlPropertyListF32("c", Protocol.ValueType.Color, new[] { 1f, 0.5f, 0.25f, 0.75f });
+                w.QmlPropertyListI32("i", new[] { -1, 258 });
+                w.QmlPropertyListBool("b", new[] { true, false, true });
+                w.QmlPropertyListF32("e", Protocol.ValueType.Vec4, ReadOnlySpan<float>.Empty);
+                w.EndQmlProperties();
+            });
+            Assert.That(uniforms[0] | uniforms[1] << 8, Is.EqualTo((int)Protocol.Op.SetUniforms));
+            Assert.That(uniforms[2..], Is.EqualTo(qml[2..]), "everything but the op is the same");
+        }
+
+        [Test]
+        public void UniformList_Mat4_SixteenFloatsPerElement()
+        {
+            var floats = new float[32];
+            for (int i = 0; i < floats.Length; i++)
+                floats[i] = i;
+            var hex = Write(w => { w.BeginUniforms(7, 0); w.UniformListF32("m", Protocol.ValueType.Mat4, floats); w.EndUniforms(); });
+            var elements = string.Concat(Array.ConvertAll(floats, F32));
+            var entry = ListEntry("6D", Protocol.ValueType.Mat4, 2, elements);
+            Assert.That(Hex(hex), Is.EqualTo(Hdr(Protocol.Op.SetUniforms, 8 + entry.Length / 2) + U32(7) + U16(1) + U16(0) + entry));
+        }
+
+        [Test]
+        public void UniformList_Invalid_Throws_AndLeavesTheCommandAsItWas()
+        {
+            var expected = Write(w => { w.BeginUniforms(7, 0); w.UniformF32("a", 1); w.UniformF32("b", 2); w.EndUniforms(); });
+            var actual = Write(w =>
+            {
+                w.BeginUniforms(7, 0);
+                w.UniformF32("a", 1);
+                Assert.Throws<ArgumentException>(() => w.UniformListF32("", Protocol.ValueType.F32, new[] { 1f }));
+                Assert.Throws<ArgumentException>(() => w.UniformListF32("l", Protocol.ValueType.Mat4, new float[15]), "not a whole number of elements");
+                Assert.Throws<ArgumentOutOfRangeException>(() => w.UniformListF32("l", Protocol.ValueType.Rectf, new float[4]), "rect is no uniform element");
+                Assert.Throws<ArgumentOutOfRangeException>(() => w.UniformListF32("l", Protocol.ValueType.I32, new[] { 1f }));
+                Assert.Throws<ArgumentException>(() => w.UniformListF32("l", Protocol.ValueType.F32, new float[Protocol.ListValueMaxCount + 1]));
+                Assert.Throws<ArgumentException>(() => w.UniformListI32("l", new int[Protocol.ListValueMaxCount + 1]));
+                Assert.Throws<ArgumentException>(() => w.UniformListBool("l", new bool[Protocol.ListValueMaxCount + 1]));
+                w.UniformF32("b", 2);
+                w.EndUniforms();
+            });
+            Assert.That(Hex(actual), Is.EqualTo(Hex(expected)));
+        }
+
+        [Test]
+        public void QmlPropertyList_Mat4_Throws()
+        {
+            var w = new CommandWriter();
+            w.BeginQmlProperties(7, 0);
+            Assert.Throws<ArgumentOutOfRangeException>(() => w.QmlPropertyListF32("m", Protocol.ValueType.Mat4, new float[16]));
+        }
+
+        [Test]
+        public void UniformList_InShaderLink_IsTheSameEntryAsInSetUniforms()
+        {
+            var uniforms = Write(w => { w.BeginUniforms(7, 0); w.UniformListF32("w", Protocol.ValueType.F32, new[] { 0.5f, 0.25f }); w.EndUniforms(); });
+            var entry = uniforms[16..];
+            var linkOnly = Write(w =>
+            {
+                w.BeginEffectChain(7);
+                w.BeginEffectChainLink(Protocol.EffectTemplate.Single, new ulong[] { 5 }, 0, 0, 0, 0, 0);
+                w.EndLink();
+                w.EndEffectChain();
+            });
+            var withList = Write(w =>
+            {
+                w.BeginEffectChain(7);
+                w.BeginEffectChainLink(Protocol.EffectTemplate.Single, new ulong[] { 5 }, 0, 0, 0, 0, 0);
+                w.UniformListF32("w", Protocol.ValueType.F32, new[] { 0.5f, 0.25f });
+                w.EndLink();
+                w.EndEffectChain();
+            });
+            Assert.That(withList.Length, Is.EqualTo(linkOnly.Length + entry.Length));
+            Assert.That(withList[^entry.Length..], Is.EqualTo(entry));
+        }
+
+        [Test]
+        public void UniformList_OutsideOfUniforms_Throws()
+        {
+            var w = new CommandWriter();
+            Assert.Throws<InvalidOperationException>(() => w.UniformListF32("a", Protocol.ValueType.F32, new[] { 1f }));
+            w.BeginQmlProperties(1, 0);
+            Assert.Throws<InvalidOperationException>(() => w.UniformListI32("a", new[] { 1 }));
+            Assert.Throws<InvalidOperationException>(() => w.UniformListBool("a", new[] { true }));
+        }
+
+        [Test]
         public void ThrowingEntry_LeavesTheOpenCommandAsItWas()
         {
             var expected = Write(w => { w.BeginUniforms(1, 0); w.UniformF32("a", 1); w.UniformF32("b", 2); w.EndUniforms(); });

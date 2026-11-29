@@ -56,6 +56,9 @@ namespace VL.Qt.Tests.Support
         public virtual void UniformRef(ReadOnlySpan<char> name, uint refId) { }
         public virtual void UniformU64(ReadOnlySpan<char> name, ulong value) { }
         public virtual void UniformSampler(ReadOnlySpan<char> name, ulong packed) { }
+        public virtual void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values) { }
+        public virtual void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values) { }
+        public virtual void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values) { }
         public virtual void EndUniforms() { }
         public virtual void BeginQmlProperties(uint id, ushort flags) { }
         public virtual void QmlPropertyF32(ReadOnlySpan<char> name, float value) { }

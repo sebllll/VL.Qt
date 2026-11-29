@@ -105,9 +105,23 @@ inline int verbPoints(unsigned char verb)
 }
 
 /* Bytes of one element of a LIST of this element type, 0 = STRING (u32 length + UTF-8 + padding to 4), -1 = not an element
- * type (LIST included). */
-inline int listElementSize(quint16 elemType)
+ * type (LIST included). uniform = the list of a uniform array (SET_UNIFORMS, SHADER links): F32, I32, BOOL, VEC2, VEC3,
+ * VEC4, COLOR and MAT4, no other type. */
+inline int listElementSize(quint16 elemType, bool uniform = false)
 {
+    if (uniform) {
+        switch (elemType) {
+        case VLQT_VALUE_TYPE_BOOL: return 1;
+        case VLQT_VALUE_TYPE_F32:
+        case VLQT_VALUE_TYPE_I32: return 4;
+        case VLQT_VALUE_TYPE_VEC2: return 8;
+        case VLQT_VALUE_TYPE_VEC3: return 12;
+        case VLQT_VALUE_TYPE_COLOR:
+        case VLQT_VALUE_TYPE_VEC4: return 16;
+        case VLQT_VALUE_TYPE_MAT4: return 64;
+        default: return -1;
+        }
+    }
     switch (elemType) {
     case VLQT_VALUE_TYPE_STRING: return 0;
     case VLQT_VALUE_TYPE_BOOL: return 1;
@@ -267,13 +281,15 @@ struct NamedEntryRules {
     bool string = false; // a STRING value is allowed (its length follows the u32); other variable-length types never are
     bool sampler = false; // a SAMPLER value is checked (samplerValueOk)
     bool list = false; // a LIST value is allowed (SET_QML_PROPERTIES; its elements are checked by readListLength)
+    bool uniformList = false; // a LIST value of a uniform array is allowed (SET_UNIFORMS, SHADER links; list stays false)
     bool qml = false; // DATE_TIME and FONT values are allowed (SET_QML_PROPERTIES; a FONT has its family length at byte 12)
 };
 
 /* Checks the LIST value at the start of r (protocol.h "Values") and gives its length in valueLen (header and elements,
  * without the padding). r is not advanced. VLQT_ERR_BAD_ARGUMENT: elemType not an element type, reserved field not 0 or
- * count above VLQT_LIST_VALUE_MAX_COUNT; VLQT_ERR_BAD_LENGTH: header or elements leave r. */
-inline int readListLength(WireReader r, qint64& valueLen, std::string& err)
+ * count above VLQT_LIST_VALUE_MAX_COUNT; VLQT_ERR_BAD_LENGTH: header or elements leave r. uniform: the element types of
+ * a uniform array (listElementSize). */
+inline int readListLength(WireReader r, qint64& valueLen, std::string& err, bool uniform = false)
 {
     if (r.remaining() < VLQT_LIST_VALUE_HEADER_SIZE) {
         err = "list: truncated header";
@@ -282,7 +298,7 @@ inline int readListLength(WireReader r, qint64& valueLen, std::string& err)
     const quint16 elemType = r.u16();
     const quint16 reserved = r.u16();
     const quint32 count = r.u32();
-    const int elemSize = listElementSize(elemType);
+    const int elemSize = listElementSize(elemType, uniform);
     if (elemSize < 0) {
         err = "list: element type " + std::to_string(elemType) + " not allowed";
         return VLQT_ERR_BAD_ARGUMENT;
@@ -341,7 +357,7 @@ inline int readNamedEntry(WireReader& r, const NamedEntryRules& rules, int index
             err = label() + ": value type " + std::to_string(out.type) + " not allowed";
             return VLQT_ERR_BAD_ARGUMENT;
         }
-    } else if (fixedValueSize(out.type) < 0) {
+    } else if (fixedValueSize(out.type) < 0 && !(rules.uniformList && out.type == VLQT_VALUE_TYPE_LIST)) {
         err = label() + ": value type " + std::to_string(out.type) + " not allowed";
         return VLQT_ERR_BAD_ARGUMENT;
     }
@@ -361,7 +377,7 @@ inline int readNamedEntry(WireReader& r, const NamedEntryRules& rules, int index
         valueLen += family.peek<quint32>();
     }
     if (out.name && out.type == VLQT_VALUE_TYPE_LIST) {
-        const int rc = readListLength(r, valueLen, err);
+        const int rc = readListLength(r, valueLen, err, rules.uniformList);
         if (rc != VLQT_OK) {
             err = label() + ": " + err;
             return rc;

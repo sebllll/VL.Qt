@@ -44,11 +44,16 @@ quint16 effectValueType(quint16 prop)
     }
 }
 
-/* Copies a value (type already checked, size = fixedValueSize >= 0, vp holds it padded) from the wire; refs stay ids. */
-EffectValue readEffectValue(quint16 vt, const unsigned char* vp)
+/* Copies a value (type already checked, vp holds it padded) from the wire; refs stay ids. size = fixedValueSize >= 0, for a
+ * LIST (uniform arrays) listLen = its length without padding. */
+EffectValue readEffectValue(quint16 vt, const unsigned char* vp, int listLen = 0)
 {
     EffectValue v;
     v.type = vt;
+    if (vt == VLQT_VALUE_TYPE_LIST) {
+        v.list.assign(vp, vp + listLen);
+        return v;
+    }
     const int size = fixedValueSize(vt);
     WireReader r(vp, size);
     switch (vt) {
@@ -500,6 +505,7 @@ int Scene::opSetUniforms(WireReader& r, std::string& err)
     NamedEntryRules rules;
     rules.noun = "uniform";
     rules.sampler = true;
+    rules.uniformList = true;
     entryScratch.clear();
     for (int i = 0; i < count; ++i) {
         NamedEntry e;
@@ -769,12 +775,13 @@ int Scene::opSetEffectChain(WireReader& r, std::string& err)
             rules.scope = &at;
             rules.region = "body";
             rules.sampler = true;
+            rules.uniformList = true;
             for (int i = 0; i < count; ++i) {
                 NamedEntry e;
                 rc = readNamedEntry(body, rules, i, e, err);
                 if (rc != ApplyOk)
                     return rc;
-                EffectUniform u{QByteArray(reinterpret_cast<const char*>(e.name), e.nameLen), readEffectValue(e.type, e.value)};
+                EffectUniform u{QByteArray(reinterpret_cast<const char*>(e.name), e.nameLen), readEffectValue(e.type, e.value, e.valueLen)};
                 if (e.type == VLQT_VALUE_TYPE_REF && !knownRef(u.value.ref)) {
                     err = at + " uniform #" + std::to_string(i) + ": unknown ref id " + std::to_string(u.value.ref);
                     return ApplyUnknownId;

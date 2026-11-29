@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Stride.Core.Mathematics;
 using VL.Core;
 using VL.Core.Diagnostics;
+using VL.Lib.Collections;
 using VL.Qt.Elements;
 using VL.Qt.Shaders;
 using VL.Qt.Tests.Support;
@@ -189,6 +190,42 @@ void main() { fragColor = texture(source, qt_TexCoord0) * tint * amount * qt_Opa
             Assert.That(second, Is.Not.SameAs(first));
             Assert.That(second[1].Numbers.M12, Is.EqualTo(4f));
             Assert.That(second[0], Is.SameAs(first[0]), "unchanged uniforms are reused");
+        }
+
+        [Test]
+        public void Uniforms_ArrayPin_SendsListAndRebuildsOnNewSpread()
+        {
+            const string source = "#version 440\nlayout(std140, binding = 0) uniform buf {\n    mat4 qt_Matrix;\n    float qt_Opacity;\n    float weights[4];\n    vec4 cols[2]; // @color\n};\n";
+            const string arrays = "ok\nuniform qt_Matrix mat4 0\nuniform qt_Opacity float 0\nuniform weights float 4\nuniform cols vec4 2\nsampler source 1\n";
+            var layout = Load(source, arrays);
+            var uniforms = new ShaderUniforms(layout.Pins);
+
+            var first = uniforms.Update();
+            Assert.That(first.Select(u => (u.Name, u.ValueType, u.ElementType)), Is.EqualTo(new[]
+            {
+                ("weights", Protocol.ValueType.List, Protocol.ValueType.F32),
+                ("cols", Protocol.ValueType.List, Protocol.ValueType.Color),
+            }));
+            Assert.That(first[0].Items!.Count, Is.EqualTo(0), "default: the empty spread");
+            Assert.That(uniforms.Update(), Is.SameAs(first), "nothing changed");
+
+            var weights = new[] { 1f, 2f, 3f }.ToSpread();
+            ((IVLPin<Spread<float>>)uniforms.Pins[0]).Value = weights;
+            var second = uniforms.Update();
+            Assert.That(second, Is.Not.SameAs(first));
+            Assert.That(second[0].Items, Is.SameAs(weights));
+            Assert.That(second[1], Is.SameAs(first[1]), "unchanged uniforms are reused");
+            Assert.That(uniforms.Update(), Is.SameAs(second), "same spread again");
+        }
+
+        [Test]
+        public void Description_ArrayPin_IsSpreadWithEmptyDefault()
+        {
+            const string source = "#version 440\nlayout(std140, binding = 0) uniform buf {\n    mat4 qt_Matrix;\n    float qt_Opacity;\n    float weights[4];\n};\n";
+            var layout = Load(source, "ok\nuniform qt_Matrix mat4 0\nuniform qt_Opacity float 0\nuniform weights float 4\n");
+            var pin = ShaderDescription.Inputs(layout).Single(i => i.Name == "Weights");
+            Assert.That(pin.Type, Is.EqualTo(typeof(Spread<float>)));
+            Assert.That(pin.DefaultValue, Is.SameAs(Spread<float>.Empty));
         }
 
         // The pin texts that generated shader nodes share with the element nodes come from CommonPins.xml (written once).

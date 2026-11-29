@@ -129,7 +129,7 @@ namespace VL.Qt.Reconciliation
                     handle = image.Id;
                 if (u.ValueType != Protocol.ValueType.Sampler)
                 {
-                    UniformWriter.WriteEntry(sink, u.Name, new UniformValue(u.ValueType, u.Numbers, u.Integer, handle));
+                    UniformWriter.WriteEntry(sink, u.Name, new UniformValue(u.ValueType, u.Numbers, u.Integer, handle, u.Items));
                 }
                 if (u.Sampler is { } sampler)
                     sink.UniformSampler(u.Name, UniformWriter.PackSampler(sampler));

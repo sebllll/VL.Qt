@@ -13,5 +13,7 @@
     /// <param name="IsOptional">@optional given: the pin is optional (hidden until shown).</param>
     /// <param name="Summary">@summary incl. continuation lines without tag, null if not given.</param>
     /// <param name="Line">1-based line of the uniform declaration (for warnings of the pin model).</param>
-    internal sealed record UniformAnnotation(string? Default, string? Min, string? Max, bool IsColor, bool IsOptional, string? Summary, int Line);
+    /// <param name="IsElement">@element given: a sampler2D becomes an element pin instead of an image pin.</param>
+    internal sealed record UniformAnnotation(string? Default, string? Min, string? Max, bool IsColor, bool IsOptional, string? Summary, int Line,
+        bool IsElement = false);
 }

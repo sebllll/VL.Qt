@@ -51,6 +51,19 @@ int valueBytes(quint16 vt)
     }
 }
 
+// 32 bit words of one element of a uniform list (a bool is one word like in the block); 0 = not an element type.
+int listElementWords(quint16 et)
+{
+    switch (et) {
+    case VLQT_VALUE_TYPE_F32: case VLQT_VALUE_TYPE_I32: case VLQT_VALUE_TYPE_BOOL: return 1;
+    case VLQT_VALUE_TYPE_VEC2: return 2;
+    case VLQT_VALUE_TYPE_VEC3: return 3;
+    case VLQT_VALUE_TYPE_VEC4: case VLQT_VALUE_TYPE_COLOR: return 4;
+    case VLQT_VALUE_TYPE_MAT4: return 16;
+    default: return 0;
+    }
+}
+
 // Copies bytes into a stored value; true if they differ from it.
 bool assign(void* dst, const void* src, size_t n)
 {
@@ -74,6 +87,7 @@ const char* valueTypeName(quint16 vt)
     case VLQT_VALUE_TYPE_VEC3: return "Vector3";
     case VLQT_VALUE_TYPE_VEC4: return "Vector4";
     case VLQT_VALUE_TYPE_IVEC2: return "Int2";
+    case VLQT_VALUE_TYPE_LIST: return "Spread";
     default: return "?";
     }
 }
@@ -321,6 +335,7 @@ void ShaderItem::releaseUniform(Uniform& u)
     u.imageContent.reset();
     retireImageTexture(u.imageTexture);
     u.ref = nullptr;
+    u.list.clear();
 }
 
 void ShaderItem::beginUniforms(bool clear)
@@ -392,6 +407,40 @@ bool ShaderItem::setUniform(const char* name, int nameLen, quint16 vt, const uns
     case VLQT_VALUE_TYPE_BOOL: {
         const qint32 b = value[0] != 0 ? 1 : 0;
         changed = assign(u.i, &b, 4) || changed;
+        break;
+    }
+    case VLQT_VALUE_TYPE_LIST: { // checked by readListLength (uniform element types, the elements lie inside the value)
+        quint16 et;
+        quint32 count;
+        std::memcpy(&et, value, 2);
+        std::memcpy(&count, value + 4, 4);
+        if (u.elemType != et) {
+            u.elemType = et;
+            m_structureChanged = changed = true;
+        }
+        const size_t words = size_t(listElementWords(et));
+        if (u.list.size() != size_t(count) * words) {
+            u.list.resize(size_t(count) * words);
+            changed = true;
+        }
+        const unsigned char* src = value + VLQT_LIST_VALUE_HEADER_SIZE;
+        for (quint32 k = 0; k < count; ++k) {
+            quint32 w[16];
+            if (et == VLQT_VALUE_TYPE_BOOL) {
+                w[0] = src[k] != 0 ? 1 : 0;
+            } else {
+                std::memcpy(w, src + size_t(k) * words * 4, words * 4);
+                if (et == VLQT_VALUE_TYPE_COLOR) { // straight on the wire, premultiplied like a single Color
+                    float c[4];
+                    std::memcpy(c, w, 16);
+                    c[0] *= c[3];
+                    c[1] *= c[3];
+                    c[2] *= c[3];
+                    std::memcpy(w, c, 16);
+                }
+            }
+            changed = assign(u.list.data() + size_t(k) * words, w, words * 4) || changed;
+        }
         break;
     }
     case VLQT_VALUE_TYPE_REF:
@@ -481,6 +530,7 @@ void ShaderItem::rebuild()
             int offset, size;
             QShaderDescription::VariableType type;
             bool array;
+            int arrayDims, arrayLength, arrayStride; // dimensions, members of the first one, bytes between two members
         };
         std::vector<Member> members;
         struct SamplerDesc
@@ -497,7 +547,8 @@ void ShaderItem::rebuild()
                 for (const auto& m : b.members) {
                     auto it = std::find_if(members.begin(), members.end(), [&](const Member& x) { return x.name == m.name; });
                     if (it == members.end())
-                        members.push_back({m.name, m.offset, m.size, m.type, !m.arrayDims.isEmpty()});
+                        members.push_back({m.name, m.offset, m.size, m.type, !m.arrayDims.isEmpty(), int(m.arrayDims.size()),
+                            m.arrayDims.isEmpty() ? 0 : m.arrayDims.first(), m.arrayStride});
                     else if (it->offset != m.offset || it->type != m.type)
                         errors << QStringLiteral("uniform '%1' differs between vertex and fragment shader (the blocks must be identical)")
                                       .arg(QString::fromUtf8(m.name));
@@ -601,13 +652,35 @@ void ShaderItem::rebuild()
                     errors << QStringLiteral("unknown uniform '%1' (not in the shaders)").arg(name);
                 continue;
             }
-            if (mit->array) {
-                errors << QStringLiteral("uniform '%1': arrays are not supported").arg(name);
-                continue;
-            }
             const char* glsl = glslName(mit->type);
             if (!glsl) {
                 errors << QStringLiteral("uniform '%1': this GLSL type is not supported").arg(name);
+                continue;
+            }
+            if (mit->arrayDims > 1) {
+                errors << QStringLiteral("uniform '%1': arrays of arrays are not supported").arg(name);
+                continue;
+            }
+            if (u.type == VLQT_VALUE_TYPE_LIST) {
+                if (!mit->array) {
+                    errors << QStringLiteral("uniform '%1' is a %2, not an array (got a spread of %3, use a single value)")
+                                  .arg(name, QLatin1StringView(glsl), QLatin1StringView(valueTypeName(u.elemType)));
+                    continue;
+                }
+                if (!accepts(mit->type, u.elemType)) {
+                    errors << QStringLiteral("uniform '%1' is an array of %2 %3, got a spread of %4")
+                                  .arg(name).arg(mit->arrayLength).arg(QLatin1StringView(glsl), QLatin1StringView(valueTypeName(u.elemType)));
+                    continue;
+                }
+                const int elem = listElementWords(u.elemType) * 4;
+                const int stride = mit->arrayStride > 0 ? mit->arrayStride : (u.elemType == VLQT_VALUE_TYPE_MAT4 ? 64 : 16);
+                if (mit->arrayLength > 0 && mit->offset + (mit->arrayLength - 1) * stride + elem <= m_ubufSize)
+                    m_writes.push_back({mit->offset, elem, k, mit->arrayLength, stride});
+                continue;
+            }
+            if (mit->array) {
+                errors << QStringLiteral("uniform '%1' is an array of %2 %3, use a spread")
+                              .arg(name).arg(mit->arrayLength).arg(QLatin1StringView(glsl));
                 continue;
             }
             if (!accepts(mit->type, u.type)) {
@@ -811,6 +884,18 @@ QSGNode* ShaderItem::updatePaintNode(QSGNode* old, UpdatePaintNodeData*)
     char* ub = mat.ubuf.data();
     for (const Write& wr : m_writes) {
         const Uniform& u = m_uniforms[size_t(wr.uniform)];
+        if (wr.arrayLength) { // elements past the array are dropped, missing ones are 0
+            const size_t words = size_t(wr.size / 4);
+            const size_t count = u.list.size() / words;
+            for (int k = 0; k < wr.arrayLength; ++k) {
+                char* dst = ub + wr.offset + k * wr.arrayStride;
+                if (size_t(k) < count)
+                    std::memcpy(dst, u.list.data() + size_t(k) * words, size_t(wr.size));
+                else
+                    std::memset(dst, 0, size_t(wr.size));
+            }
+            continue;
+        }
         const bool ints = u.type == VLQT_VALUE_TYPE_I32 || u.type == VLQT_VALUE_TYPE_IVEC2 || u.type == VLQT_VALUE_TYPE_BOOL;
         std::memcpy(ub + wr.offset, ints ? static_cast<const void*>(u.i) : static_cast<const void*>(u.f), size_t(wr.size));
     }
