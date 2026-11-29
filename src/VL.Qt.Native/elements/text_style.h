@@ -93,4 +93,8 @@ void applyTextStylesToRichText(ElementEntry& n);
  * renderType and textFormat. */
 QString describeRichTextFont(ElementEntry& n);
 
+/* RICH_TEXT, test hook of vlqt_test_rich_text_format: the format at the first character of the first occurrence of find in
+ * the document's text (polished first), empty if find is not there. */
+QString describeRichTextRange(ElementEntry& n, const QString& find);
+
 } // namespace vlqt

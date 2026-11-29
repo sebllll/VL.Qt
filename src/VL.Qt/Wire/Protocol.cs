@@ -472,6 +472,26 @@ namespace VL.Qt.Wire
             public const ushort Features = 11;
         }
 
+        /// <summary>
+        /// Roles of a RICH_TEXT element (u16): slot of the role's style in SET_TEXT_STYLES (slot 0 = Style pin). Public mirror:
+        /// <see cref="Elements.TextRole"/>.
+        /// </summary>
+        internal static class TextRole
+        {
+            public const ushort Strong = 1;
+            public const ushort Emphasis = 2;
+            public const ushort H1 = 3;
+            public const ushort H2 = 4;
+            public const ushort H3 = 5;
+            public const ushort H4 = 6;
+            public const ushort H5 = 7;
+            public const ushort H6 = 8;
+            public const ushort Code = 9;
+            public const ushort Link = 10;
+            public const ushort Quote = 11;
+            public const ushort ListItem = 12;
+        }
+
         /// <summary>Event ids of the poll buffer (u16). Payloads: protocol.h; meaning: docs/contributing/protocol.md.</summary>
         internal static class EventId
         {

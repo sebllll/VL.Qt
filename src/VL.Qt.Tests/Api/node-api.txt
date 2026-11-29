@@ -662,6 +662,20 @@ VL.Qt | VL.Qt.Elements.TextRenderType | member Curve = 1
 VL.Qt | VL.Qt.Elements.TextRenderType | member DistanceField = 0
 VL.Qt | VL.Qt.Elements.TextRenderType | member Native = 2
 VL.Qt | VL.Qt.Elements.TextRenderType | type enum
+VL.Qt | VL.Qt.Elements.TextRole | member Code = 9
+VL.Qt | VL.Qt.Elements.TextRole | member Emphasis = 2
+VL.Qt | VL.Qt.Elements.TextRole | member H1 = 3
+VL.Qt | VL.Qt.Elements.TextRole | member H2 = 4
+VL.Qt | VL.Qt.Elements.TextRole | member H3 = 5
+VL.Qt | VL.Qt.Elements.TextRole | member H4 = 6
+VL.Qt | VL.Qt.Elements.TextRole | member H5 = 7
+VL.Qt | VL.Qt.Elements.TextRole | member H6 = 8
+VL.Qt | VL.Qt.Elements.TextRole | member Link = 10
+VL.Qt | VL.Qt.Elements.TextRole | member ListItem = 12
+VL.Qt | VL.Qt.Elements.TextRole | member None = 0
+VL.Qt | VL.Qt.Elements.TextRole | member Quote = 11
+VL.Qt | VL.Qt.Elements.TextRole | member Strong = 1
+VL.Qt | VL.Qt.Elements.TextRole | type enum
 VL.Qt | VL.Qt.Elements.TextStyle | ctor | new
 VL.Qt | VL.Qt.Elements.TextStyle | field Empty | static readonly VL.Qt.Elements.TextStyle
 VL.Qt | VL.Qt.Elements.TextStyle | implements System.IEquatable<VL.Qt.Elements.TextStyle>

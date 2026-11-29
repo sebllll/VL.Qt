@@ -9,10 +9,23 @@
  * the font size is found again (up to 8 layouts, see fitFontSize). Nothing is allocated per frame without a change.
  *
  * Measured size (implicit size, EVENT_MEASURED) as QQuickText: width = the natural width of the text (unwrapped), height =
- * the document height at the item's width. Public Qt API only. */
+ * the document height at the item's width. Public Qt API only.
+ *
+ * Role styles (slots 1..12 of SET_TEXT_STYLES = vlqt_text_role, 05): the parsed formats cannot tell a tag from a style=""
+ * that does the same (<b> and font-weight:bold both give weight 700; <blockquote> and a margin both give margins), so a
+ * role cannot be found from them and a role style laid over them afterwards could not let style="" win. Qt's own CSS
+ * engine does the pre-pass instead: the role styles become the document's default style sheet with the tags of each role as
+ * selectors (b, strong { ... }), which Qt's importer applies above the defaults of the tags and below style="" in the text,
+ * field by field, nested tags included. So the cascade (pins < Style < role < style="") and "an unset field keeps Qt's
+ * look of the tag" are Qt's, the styles survive a new text (setHtml applies the sheet again), and font sizes of a role are
+ * explicit sizes that Autofit scales. Qt's CSS has no variable axes and no features: these two fields are laid over the
+ * ranges of the role after the parse (applyRoleFontLists), found from the formats where they are unambiguous (heading
+ * level, list, anchor href) and, for b/strong, i/em, code/pre/tt and blockquote, by a probe parse with a marker in the
+ * style sheet (detectRoleRuns). */
 #pragma once
 
 #include "elements/text_style.h"
+#include "protocol.h"
 
 #include <QtCore/QString>
 #include <QtGui/QColor>
@@ -22,6 +35,7 @@
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QSGTextNode>
 
+#include <array>
 #include <optional>
 #include <vector>
 
@@ -53,15 +67,20 @@ public:
     // Read back (test hook): the factor of the last fit, 1 = none.
     qreal fontScale() const { return scale_; }
 
+    // Slots of the role styles: 1..roleCount - 1 (vlqt_text_role); 0 is the Style pin.
+    static constexpr int roleCount = VLQT_TEXT_ROLE_LIST_ITEM + 1;
+
     /* Lays one slot of the element's style table over the document. Slot 0 is the Style pin: the default font of the
-     * document (applyTextStyleToFont over the pin font), the default text color and the line height. Other slots (roles of
-     * 05, spans of 06) are not used yet. */
+     * document (applyTextStyleToFont over the pin font), the default text color and the line height. Slots 1..12 are the
+     * role styles (vlqt_text_role, head comment): Html only, parsed again when the CSS of the roles changed, only the axes
+     * and features laid over again when only these changed. Higher slots (spans of 06) are not used yet. */
     void applyStyleSlot(quint16 slot, const TextStyleSlot& style);
 
     /* The document, laid out for the current state (polishes first). For 05-07: a caller that edits it (char formats of
      * a role, runs) calls invalidateLayout() afterwards; a later text or format change parses the document again and drops
      * such edits.
-     * TODO: font sizes that such an edit sets are not scaled by Autofit (only the sizes of the parse are); 05-07 decide. */
+     * TODO: font sizes that such an edit sets are not scaled by Autofit (only the sizes of the parse are, role sizes
+     * included); 06-07 decide. */
     QTextDocument* document();
     /* The document changed outside the setters: lay it out and draw it again (next polish). */
     void invalidateLayout();
@@ -88,22 +107,30 @@ private:
         DirtyOption = 8,     // wrap mode, horizontal alignment: default text option
         DirtyWidth = 16,     // item width: layout width only
         DirtyLayout = 32,    // the document was edited from outside (invalidateLayout)
-        DirtyFit = 64        // item height or font size mode: only Autofit looks at it
+        DirtyFit = 64,       // item height or font size mode: only Autofit looks at it
+        DirtyRoles = 128     // axes or features of a role style: laid over the role ranges again (applyRoleFontLists)
     };
     // After these the natural width is measured again (not only the layout width).
-    static constexpr quint8 contentBits = DirtyContent | DirtyFont | DirtyLineHeight | DirtyOption | DirtyLayout;
+    static constexpr quint8 contentBits = DirtyContent | DirtyFont | DirtyLineHeight | DirtyOption | DirtyLayout | DirtyRoles;
     void markDirty(quint8 bits);
     // The pin font with the style laid over it, its size times scale (Autofit).
     QFont composedFont(qreal scale = 1) const;
     // The factor on the default font and on the explicit sizes of the fragments; layouts nothing itself.
     void applyScale(qreal scale);
-    // Records the explicit font sizes of the parsed document (the baseline applyScale multiplies).
+    // Records the explicit font sizes of the parsed document (the baseline applyScale multiplies) and drops the size
+    // adjustment of a heading where an explicit size is set.
     void collectExplicitSizes();
     // Largest overshoot of the laid-out document against the item for the fitted axes: <= 1 fits.
     qreal overshoot() const;
     // Finds the scale that fits the item (see updatePolish) and leaves the document laid out with it.
     void fitFontSize();
     qreal topOffset() const; // vertical alignment of the document inside the item
+    // The default style sheet of the role styles (head comment); empty when no role sets a field CSS has.
+    QString roleStyleSheet() const;
+    // Fills roleRuns_ for the current parse: the roles of every character, as runs.
+    void detectRoleRuns();
+    // Lays the axes and features of the role styles over their runs (and removes those of a role no longer set).
+    void applyRoleFontLists();
 
     QTextDocument document_;
     QString text_;
@@ -129,7 +156,21 @@ private:
     std::vector<ExplicitSize> explicitSizes_; // of the last parse, at scale 1
     qreal scale_ = 1;                         // applied to the default font and to explicitSizes_
     qreal naturalWidth_ = 0;             // unwrapped width of the document, valid after the last content/font/option change
-    float appliedLineHeight_ = 1;        // line height in the block formats; 1 = the parsed ones of the text
+    float appliedLineHeight_ = 1;        // line height of the blocks in freeBlocks_; 1 = single
+    std::vector<int> freeBlocks_;        // positions of the blocks without a line height of their own in the parse
+    std::array<TextStyleSlot, roleCount> roles_{}; // index = role; [0] unused (the Style pin is style_)
+    QString roleCss_;                    // roleStyleSheet() as set on the document
+    // A run of characters with the same roles (bit 1 << role), from detectRoleRuns.
+    struct RoleRun
+    {
+        int position;
+        int length;
+        quint16 roles;
+    };
+    std::vector<RoleRun> roleRuns_;
+    bool roleRunsValid_ = false;         // roleRuns_ belong to the current parse
+    quint16 probedRoles_ = 0;            // roles whose ranges came from a probe parse in detectRoleRuns
+    bool roleFontListsApplied_ = false;  // a fragment carries axes or features of a role
     quint8 dirty_ = DirtyContent | DirtyFont | DirtyOption | DirtyWidth;
 };
 
