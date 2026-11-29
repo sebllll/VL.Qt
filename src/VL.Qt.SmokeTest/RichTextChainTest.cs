@@ -86,6 +86,20 @@ public static class RichTextChainTest
                     wrong.Add($"{key}={f.GetValueOrDefault(key) ?? "?"} (want {value})");
             s.Check(wrong.Count == 0, $"{what}: {find} {(wrong.Count == 0 ? "ok" : string.Join(", ", wrong))}");
         }
+        double Natural(uint id) => double.TryParse(Font(w, id).GetValueOrDefault("naturalWidth"), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : -1;
+        // The natural width with wrapping (per block) is the one Qt's layout gives without wrapping.
+        void CheckNaturalWidth(uint id, string what)
+        {
+            var wrapped = Natural(id);
+            cmd.Clear();
+            cmd.SetI32(id, Protocol.PropertyId.WrapMode, 0);
+            Apply($"{what}: no wrap");
+            var unwrapped = Natural(id);
+            s.Check(wrapped > 0 && Math.Abs(wrapped - unwrapped) < 0.1, $"{what}: natural width per block {wrapped:F2}, without wrapping {unwrapped:F2}");
+            cmd.Clear();
+            cmd.SetI32(id, Protocol.PropertyId.WrapMode, 1);
+            Apply($"{what}: wrap again");
+        }
         RichText? sent = null;
         // One apply as the Text node writes it: runs, then the span slots of the style table.
         void Send(RichText text)
@@ -146,6 +160,7 @@ public static class RichTextChainTest
 
         // Animating the shared style: one slot, its two ranges, no rebuild.
         var ranges = Counter(w, Doc, "rangeApplications");
+        var measures = Counter(w, Doc, "blockMeasures");
         cmd.Clear();
         Send(Build(Wght(600)));
         s.Check(cmd.Count == 1, $"animated weight writes one command ({cmd.Count})");
@@ -155,6 +170,29 @@ public static class RichTextChainTest
         Expect("animated weight", "SharedA", ("axes", "wght:600"));
         Expect("animated weight, second range", "SharedB", ("axes", "wght:600"), ("color", "#ff00ff00"));
         Expect("other spans keep their format", "RedA", ("color", "#ffff0000"), ("axes", ""));
+        s.Check(Counter(w, Doc, "blockMeasures") == measures + 2,
+            $"natural width: only the 2 blocks of the slot measured again ({Counter(w, Doc, "blockMeasures") - measures})");
+        CheckNaturalWidth(Doc, "after the animated weight");
+
+        // Margins, indents and line breaks of the per-block natural width against Qt's layout without wrapping.
+        cmd.Clear();
+        cmd.Create(3, Protocol.ElementType.RichText);
+        cmd.SetPlace(3, 10, 420, 200, 100);
+        cmd.SetF32(3, Protocol.PropertyId.FontSize, 20);
+        cmd.SetI32(3, Protocol.PropertyId.WrapMode, 1);
+        cmd.Reparent(3, 0, 1);
+        cmd.SetRichText(3, RichText.Empty
+            .AddParagraph(null, TextRole.Quote).AddSpan("A quoted paragraph that is wider than the item", null, TextRole.None, null)
+            .AddParagraph(null, TextRole.ListItem).AddSpan("A list item that is also wider than the item, a bit", null, TextRole.None, null)
+            .AddLineBreak().AddSpan("short", null, TextRole.None, null)
+            .AddParagraph(null, TextRole.Code).AddSpan("code\tblock", null, TextRole.None, null)
+            .AddParagraph(null, TextRole.H2).AddSpan("Heading", null, TextRole.Emphasis, null));
+        Apply("margins and indents");
+        s.Check(Natural(3) > 200, $"natural width wider than the wrapped item ({Natural(3):F1})");
+        CheckNaturalWidth(3, "margins and indents");
+        cmd.Clear();
+        cmd.Destroy(3);
+        Apply("margins and indents gone");
 
         // A role style restyles the ranges of its role.
         apps = Counter(w, Doc, "slotApplications");

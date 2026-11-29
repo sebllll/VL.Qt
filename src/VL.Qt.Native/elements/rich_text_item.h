@@ -35,7 +35,14 @@
  * block of a paragraph only. The document keeps per style slot and per role the ranges whose format reads it: a changed slot
  * merges the formats of these ranges again and sets them (setCharFormat on each range), without a rebuild; Qt lays out only
  * the blocks that changed. Font sizes of the layers are explicit sizes that Autofit scales (the sized ranges are set again
- * per trial). */
+ * per trial).
+ *
+ * Natural width with wrapping (runs): the document is laid out at the item's width, so its unwrapped width cannot be read
+ * from it; laying it out again without a width and back would be two layouts of the whole document per change
+ * (setTextWidth lays out every block). Instead each block keeps its unwrapped width, measured with a QTextLayout of its text
+ * and formats plus its margins and indent (what QTextDocumentLayout adds for idealWidth), and a changed slot or role measures
+ * only the blocks of its ranges again; the natural width is the widest block plus the margins of the root frame. Html and
+ * plain text (tables, images, nested frames) keep the layout without a width. */
 #pragma once
 
 #include "elements/text_style.h"
@@ -44,6 +51,7 @@
 #include <QtCore/QString>
 #include <QtGui/QColor>
 #include <QtGui/QFont>
+#include <QtGui/QTextBlock>
 #include <QtGui/QTextCharFormat>
 #include <QtGui/QTextCursor>
 #include <QtGui/QTextDocument>
@@ -108,11 +116,13 @@ public:
     void applyStyleSlot(quint16 slot, const TextStyleSlot& style);
 
     /* Read back (test hooks): what the runs cost. builds = documents built from runs; slotApplications = style slots and
-     * roles whose ranges were set again after a change (one per changed slot); rangeApplications = char formats set by these. */
+     * roles whose ranges were set again after a change (one per changed slot); rangeApplications = char formats set by these;
+     * blockMeasures = blocks whose unwrapped width was measured (head comment). */
     struct RunStats {
         qint64 builds = 0;
         qint64 slotApplications = 0;
         qint64 rangeApplications = 0;
+        qint64 blockMeasures = 0;
     };
     const RunStats& runStats() const { return stats_; }
     int runCount() const { return int(runs_.size()); }
@@ -211,6 +221,11 @@ private:
     void setParagraphFormats(QTextCursor& cursor, quint16 slot, quint16 role);
     // Sets the ranges of the pending slots and roles again, and those with axes or features after a new default font.
     void applyPendingSlots(bool fontChanged);
+    // The unwrapped width of the document from the widths of its blocks (head comment); all = measure every block again.
+    qreal measureNaturalWidth(bool all);
+    qreal blockNaturalWidth(const QTextBlock& block);
+    // Marks the blocks of a range for measureNaturalWidth.
+    void staleBlocks(int position, int length);
 
     QTextDocument document_;
     QString text_;
@@ -261,6 +276,7 @@ private:
     std::vector<quint16> pendingSlots_;     // changed span slots, each once
     quint16 pendingRoles_ = 0;              // changed roles (bit 1 << role) while runs are shown
     std::array<RoleFormat, roleCount> roleFormats_{};
+    std::vector<qreal> blockWidths_;        // index = block number: unwrapped width, < 0 = measure again
     RunStats stats_;
     quint16 dirty_ = DirtyContent | DirtyFont | DirtyOption | DirtyWidth;
 };

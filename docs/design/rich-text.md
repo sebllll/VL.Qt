@@ -75,7 +75,7 @@ An axis value is quantized before it reaches Qt: Qt keeps one font instance per 
 ## Consequences
 
 - Animate styles, not texts: an axis value in a span's `TextStyle` is cheap, a new text or a new chain is not. For animated axes keep `Render Type` on `DistanceField`.
-- A long text with `WordWrap` costs more per change than with `NoWrap`, because every change measures the width with two layouts; for an animated long text keep `NoWrap`.
+- With `WordWrap`, the natural width of a text built from runs is kept per paragraph and only the paragraphs of a changed style are measured again, so an animated long text costs about as much as with `NoWrap`. HTML and plain text still measure the whole text with two layouts per change.
 - Several animated axes multiply the font instances and so the memory.
 - `TextStyle` has two units: scene units on `Text`, DIP on widgets. The pins say so.
 - A role is found from its tag, never from a look: `<span style='font-weight:700'>` is no `Strong`.

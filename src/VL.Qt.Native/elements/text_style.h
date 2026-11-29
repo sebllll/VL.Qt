@@ -94,8 +94,8 @@ void applyTextStylesToRichText(ElementEntry& n);
 int applyRichTextRuns(ElementEntry& n, WireReader& r, quint32 count, std::string& err);
 
 /* RICH_TEXT, test hook of vlqt_test_text_font: describeFont of the document's default font plus color, lineHeight,
- * renderType, textFormat, the measured document size, fontScale and the run counters (runs, runBuilds, slotApplications,
- * rangeApplications: RichTextItem::RunStats). */
+ * renderType, textFormat, the document size at the item's width, fontScale, the run counters (runs, runBuilds,
+ * slotApplications, rangeApplications, blockMeasures: RichTextItem::RunStats) and naturalWidth. */
 QString describeRichTextFont(ElementEntry& n);
 
 /* RICH_TEXT, test hook of vlqt_test_rich_text_format: the format at the first character of the first occurrence of find in

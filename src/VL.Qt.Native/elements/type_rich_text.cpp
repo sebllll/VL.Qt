@@ -229,23 +229,27 @@ void applyTextStylesToRichText(ElementEntry& n)
 QString describeRichTextFont(ElementEntry& n)
 {
     RichTextItem* t = item(n);
-    // documentWidth/documentHeight: what the document measures (natural width, height at the item's width); fontScale:
-    // the factor of the last Autofit; runs and the counters of RichTextItem::RunStats.
+    // documentWidth/documentHeight: what the document measures at the item's width; fontScale: the factor of the last
+    // Autofit; runs and the counters of RichTextItem::RunStats; naturalWidth: the measured (implicit) width.
+    // document() polishes first, before the counters and the natural width are read.
+    const QTextDocument* doc = t->document();
     const RichTextItem::RunStats& stats = t->runStats();
-    return describeFont(t->document()->defaultFont())
+    return describeFont(doc->defaultFont())
         + QStringLiteral("color=%1\nlineHeight=%2\nrenderType=%3\ntextFormat=%4\ndocumentWidth=%5\ndocumentHeight=%6\nfontScale=%7\n")
               .arg(t->color().name(QColor::HexArgb))
               .arg(t->lineHeight())
               .arg(int(t->renderType()))
               .arg(int(t->format()))
-              .arg(t->document()->idealWidth())
-              .arg(t->document()->size().height())
+              .arg(doc->idealWidth())
+              .arg(doc->size().height())
               .arg(t->fontScale())
-        + QStringLiteral("runs=%1\nrunBuilds=%2\nslotApplications=%3\nrangeApplications=%4\n")
+        + QStringLiteral("runs=%1\nrunBuilds=%2\nslotApplications=%3\nrangeApplications=%4\nblockMeasures=%5\nnaturalWidth=%6\n")
               .arg(t->runCount())
               .arg(stats.builds)
               .arg(stats.slotApplications)
-              .arg(stats.rangeApplications);
+              .arg(stats.rangeApplications)
+              .arg(stats.blockMeasures)
+              .arg(t->implicitWidth());
 }
 
 QString describeRichTextRange(ElementEntry& n, const QString& find)
