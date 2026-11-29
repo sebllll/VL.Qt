@@ -41,6 +41,7 @@
   <!-- A node message store that throws when the node shows a message. -->
   <ItemGroup>
     <Compile Include="..\VL.Qt.TestSupport\UnexpectedMessages.cs" Link="UnexpectedMessages.cs" />
+    <Compile Include="..\VL.Qt.TestSupport\TextNodeCall.cs" Link="TextNodeCall.cs" />
   </ItemGroup>
 
   <ItemGroup>

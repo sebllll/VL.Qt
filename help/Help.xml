@@ -19,6 +19,7 @@
 		<VLDocument link="Qt\HowTo Draw Text.vl" tags="font typography" />
 		<VLDocument link="Qt\HowTo Use custom fonts.vl" tags="font ttf otf loadfont typography" />
 		<VLDocument link="Qt\HowTo Measure Text.vl" tags="" />
+		<VLDocument link="Qt\HowTo Choose a Text Render Type.vl" tags="font typography render type distancefield curve native sharp scale" />
 	</Topic>
 	<Topic title="Layout">
 		<VLDocument link="Qt\HowTo Layout with Row and Column.vl" tags="auto layout stack" />

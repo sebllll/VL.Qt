@@ -134,6 +134,28 @@ bool setTextEnum(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v
     return true;
 }
 
+// The wire value of VLQT_PROPERTY_RENDER_TYPE (0 distance field, 1 curve, 2 native) as Qt's render type, which orders
+// them differently. Kept in one place so the rich-text element can move it to a shared header.
+bool renderTypeFromWire(const Value& v, QQuickText::RenderType& out, std::string& err)
+{
+    switch (v.i) {
+    case 0: out = QQuickText::QtRendering; return true;
+    case 1: out = QQuickText::CurveRendering; return true;
+    case 2: out = QQuickText::NativeRendering; return true;
+    }
+    err = "invalid render type " + std::to_string(v.i);
+    return false;
+}
+
+bool setRenderType(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    QQuickText::RenderType type;
+    if (!renderTypeFromWire(v, type, err))
+        return false;
+    text(n)->setRenderType(type);
+    return true;
+}
+
 std::vector<PropDef> textProps()
 {
     return {
@@ -159,6 +181,7 @@ std::vector<PropDef> textProps()
         // Text.FixedSize/HorizontalFit/VerticalFit/Fit
         {VLQT_PROPERTY_FONT_SIZE_MODE, VLQT_VALUE_TYPE_I32,
          setTextEnum<QQuickText::FontSizeMode, &QQuickText::setFontSizeMode, QQuickText::FixedSize, QQuickText::HorizontalFit, QQuickText::VerticalFit, QQuickText::Fit>, nullptr},
+        {VLQT_PROPERTY_RENDER_TYPE, VLQT_VALUE_TYPE_I32, setRenderType, nullptr},
     };
 }
 

@@ -14,6 +14,7 @@ For vvvv users. The user pages carry a contributor note only as a closing "for c
 | [export.md](export.md) | Exporting a standalone app with vvvvc and what the export bundles. |
 | [linux.md](linux.md) | Exporting for Linux, running the result (WSL or native), fonts, building the Linux runtime from source. |
 | [coordinates.md](coordinates.md) | The `Space` pin (origin and unit of all lengths) and the layout with `Row` and `Column`. |
+| [text.md](text.md) | `Text`: the pins of one-style text and `Render Type` (`DistanceField`, `Curve`, `Native`): when to use which. |
 | [shapes.md](shapes.md) | `Line`, `Polyline` and `Polygon`: pins, geometry space, stroke and fill defaults (like Skia), dash and trim, limits (cost of changing points). |
 | [styles.md](styles.md) | The VLQt base style, the `Style` pin, style nodes, and stylable widgets (`IStylable`). |
 | [images.md](images.md) | `QtImage` as GPU resource, the loader nodes, `ToQtImage`, `Snapshot`, mipmaps and frame budget. |

@@ -327,6 +327,8 @@ namespace VL.Qt.Reconciliation
                 _sink.SetF32(id, P.LetterSpacing, _mapping.ToQt(n.LetterSpacing));
             if (p.Autofit != n.Autofit)
                 _sink.SetI32(id, P.FontSizeMode, (int)n.Autofit);
+            if (p.RenderType != n.RenderType)
+                _sink.SetI32(id, P.RenderType, (int)n.RenderType);
         }
 
         private void DiffButton(uint id, Button p, Button n)

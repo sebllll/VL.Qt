@@ -30,5 +30,6 @@ namespace VL.Qt.Elements
         /// <summary>Extra space between letters in units.</summary>
         public float LetterSpacing { get; init; }
         public TextAutofit Autofit { get; init; } = TextAutofit.Fixed;
+        public TextRenderType RenderType { get; init; } = TextRenderType.DistanceField;
     }
 }

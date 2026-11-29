@@ -25,6 +25,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Draw Text` — typography, font families, alignment, wrapping
 - `HowTo Use custom fonts` — `LoadFont` with a font file shipped next to the patch
 - `HowTo Measure Text` — measured size of text
+- `HowTo Choose a Text Render Type` — `Render Type` DistanceField, Curve and Native side by side, scaled up with a Zoom pad
 
 ## Layout
 
