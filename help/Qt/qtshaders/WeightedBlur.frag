@@ -7,11 +7,11 @@
 
 // Example of a uniform array: "float weights[8]" becomes the pin "Weights", a spread of float.
 // The spread has no @default (the pin starts as an empty spread); missing weights are 0, a spread with more than 8
-// values is cut off. Without any weight the picture stays unblurred (the center weight is 0, so it goes black):
-// fill the pin with e.g. a spread of 8 values 1, 0.8, 0.6, ... and the shader divides by their sum.
-// @min and @max would apply to every weight of the spread (limits of the pad only).
-// "Direction" is the step between two samples; "Radius" is the distance of the last sample in DIP (the pin of
-// @padding, so the node also works in an effect chain, see RGBSplit.frag).
+// values is cut off. Without any weight every weight is 0 and the picture goes black: fill the pin with e.g. a
+// spread of 8 values 1, 0.8, 0.6, ... and the shader divides by their sum.
+// The annotations min and max would apply to every weight of the spread (limits of the pad only).
+// "Direction" is the step between two samples; "Radius" is the distance of the last sample in DIP (the pin named by
+// the padding annotation, so the node also works in an effect chain, see RGBSplit.frag).
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;

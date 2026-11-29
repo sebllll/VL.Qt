@@ -8,7 +8,7 @@
 // Example of an element as texture: "// @element" on a sampler2D makes the pin "Map" take an element (a Group
 // works too, it is drawn over its own frame) instead of an image. The element is drawn into a texture that
 // the shader reads like source; a "Map Sampler" pin next to it sets the filter and the address mode.
-// @element on a uniform that is not a sampler2D is ignored with a warning.
+// The element annotation on a uniform that is not a sampler2D is ignored with a warning.
 //
 // The map is read with the texture coordinates of the shader, so it lines up with the element. Both textures are
 // premultiplied: the map is divided by its alpha to get the straight red and green back.
