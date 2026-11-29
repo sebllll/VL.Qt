@@ -26,7 +26,7 @@ The optional pin `Format` says how the `Text` pin is read.
 
 - **Same pins for both formats.** `Size`, `Wrap`, `Horizontal Alignment`, `Vertical Alignment`, `Line Height`, `Render Type`, `Style`, `Autofit`, `Measured Size` and `Scene Bounds` work as for plain text. `Font Family`, `Font Size`, `Weight`, `Italic` and `Color` (and the same fields of `Style`) are the default look: HTML that sets a font, size, weight or color itself wins over them.
 - **`Elide`** applies to plain text only. With `Html` it is ignored.
-- **`Line Height`** is applied to every block of the text and replaces line heights that the HTML sets. At 1 the line heights of the HTML are kept.
+- **`Line Height`** is applied to every block of the text that has no line height of its own: a block with a `line-height` in the HTML, or in the role style of the [Text Style Sheet](#text-style-sheet), keeps it. At 1 those blocks are single-spaced again.
 - **`Autofit`** scales the text with one factor: the default font and the sizes that the HTML sets explicitly shrink together, so headings and body text keep their ratio. It never grows the text beyond what the pins and the HTML ask for, and it works in whole pixels. `VerticalFit` and `Fit` fit again when the height of `Size` changes.
 - **Changing `Format` replaces the element.** The old element is removed and a new one is built. Keep one `Format` per `Text` node where you can, and use a second `Text` node for the other format.
 
