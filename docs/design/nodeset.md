@@ -36,7 +36,7 @@ A Qt feature becomes a node when all of these hold:
 | Controls: ComboBox, RadioButton, ProgressBar, TextArea, Dial | not yet | added one by one when a patch needs them, see [#446](https://github.com/sebllll/VL.Qt/issues/446); until then `IStylable` or user QML |
 | Dialogs, popups, menus, tab bars, scroll views | none | they bring their own windows or navigation state |
 | Pointer, hover, tap, drag, pinch, wheel, touch handlers | `Interaction` chain: `Click`, `Hover`, `Drag`, `Pinch`, `Wheel`, `Point`, `TouchPoints` | the patch needs the values; [input.md](input.md) |
-| Keyboard (`Keys`, focus) | only in widgets and user QML | gap, see [#448](https://github.com/sebllll/VL.Qt/issues/448) |
+| Keyboard (`Keys`, focus) | `Key` in the `Interaction` chain; widgets and user QML handle their own keys | arrow keys, a key per cue and shortcuts on an element; [input.md](input.md#keyboard-and-focus), [#448](https://github.com/sebllll/VL.Qt/issues/448) |
 | Styled and rich text | `Format`, `Style`, `Text Style Sheet` and `Rich Text` pins on `Text`; `TextStyle`, `TextStyleSheet`, `Span`, `Paragraph`, `LineBreak`, `Link` | one text element with several styles instead of a node per run; [rich-text.md](rich-text.md) |
 | Layer effects (`MultiEffect`), `ShaderEffect` | the `Effect` chain, `ShaderEffect`, shader nodes from `.frag` files | effects are chain steps, not wrapper elements ([effects.md](effects.md)) |
 | Animation, `Behavior`, `State`, `Transition` | no nodes; animations in user QML follow `IFrameClock` | the patch owns the time (rule above) |
@@ -89,7 +89,6 @@ The consequence is that a Skia patcher finds `Transform` and `Enabled` where the
 
 - Grid and Flow containers: [#445](https://github.com/sebllll/VL.Qt/issues/445).
 - Widgets beyond the five: [#446](https://github.com/sebllll/VL.Qt/issues/446).
-- Keyboard and focus as an `Interaction` node: [#448](https://github.com/sebllll/VL.Qt/issues/448).
 - Gradient fills, lines and the Skia adapter: [#155](https://github.com/sebllll/VL.Qt/issues/155).
 - Animation events and a set of nodes on Qt's animation system are open only if a use case appears that vvvv's animators cannot cover; there is no issue for it.
 

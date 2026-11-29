@@ -124,6 +124,8 @@ Records of the poll buffer, per record 4-byte aligned. Positions are item-local 
 | `PINCH` | scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space), while active; the last one comes before `ACTIVE 0` (never the 1/0/0 Qt resets to) |
 | `LINK_HOVERED` | UTF-8 address of the link under the mouse (no terminator), empty = no link; on change; asked at every poll while the mouse is over the item |
 | `LINK_CLICKED` | UTF-8 address of the clicked link (no terminator), one record per click: press and release on the same link |
+| `KEY` | `i32` key (`Qt::Key`), `u32` modifiers (`Qt::KeyboardModifiers`), `u32` flags (`vlqt_key_record`: release, auto-repeat); one record per key event since the last poll, in order |
+| `FOCUS` | `u8` 0/1 on change: the item or an item inside it has the keyboard focus, and its window or scene has the focus |
 | `VALUE` | `u16 valueType`, `u16 0`, value like `SET` |
 | `QML_PROPERTY`, `QML_SIGNAL` | see [QmlElement](#qmlelement) |
 
@@ -137,6 +139,7 @@ Per handler:
 - Touch Points: `TOUCH_POINTS` on change.
 - Pinch: `ACTIVE` on change and `PINCH` while active.
 - Link: `LINK_HOVERED` on change and `LINK_CLICKED` per click.
+- Key: `KEY` per key event, then `FOCUS` on change.
 
 ### Value inputs
 

@@ -1625,6 +1625,24 @@ VL.Qt | VL.Qt.Nodes.InputStringNode | method Update | pin Style | in VL.Qt.Style
 VL.Qt | VL.Qt.Nodes.InputStringNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.InputStringNode | method Update | pin Value | out string | (value)
 VL.Qt | VL.Qt.Nodes.InputStringNode | type sealed class
+VL.Qt | VL.Qt.Nodes.KeyNode | attr ProcessNode(Name = "Key", Category = "Qt.Interaction")
+VL.Qt | VL.Qt.Nodes.KeyNode | ctor | new
+VL.Qt | VL.Qt.Nodes.KeyNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.KeyNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.KeyNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.KeyNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | VL.Qt.Elements.Interaction
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | order Input, On Key Down, Is Focused, Focus, On Key Up, Pressed Keys, Auto Repeat, Focus On Press, Output
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin Auto Repeat | in bool = false | Pin(Visibility = PinVisibility.Optional) | (autoRepeat)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin Focus On Press | in bool = true | Pin(Visibility = PinVisibility.Optional) | (focusOnPress)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin Focus | in bool | (focus)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin Input | in VL.Qt.Elements.Interaction | (input)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin Is Focused | in VL.Lib.Reactive.IChannel<bool> = null | (isFocused)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin On Key Down | in VL.Lib.Reactive.IChannel<VL.Lib.IO.Keys> = null | (onKeyDown)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin On Key Up | in VL.Lib.Reactive.IChannel<VL.Lib.IO.Keys> = null | Pin(Visibility = PinVisibility.Optional) | (onKeyUp)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin Output | out VL.Qt.Elements.Interaction | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.KeyNode | method Update | pin Pressed Keys | in VL.Lib.Reactive.IChannel<VL.Lib.Collections.Spread<VL.Lib.IO.Keys>> = null | Pin(Visibility = PinVisibility.Optional) | (pressedKeys)
+VL.Qt | VL.Qt.Nodes.KeyNode | type sealed class
 VL.Qt | VL.Qt.Nodes.LabeledNode | attr ProcessNode(Name = "Labeled", Category = "Qt.Elements")
 VL.Qt | VL.Qt.Nodes.LabeledNode | ctor | new
 VL.Qt | VL.Qt.Nodes.LabeledNode | ctor | order Node Context

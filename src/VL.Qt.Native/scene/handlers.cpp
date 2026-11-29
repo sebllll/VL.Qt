@@ -1,5 +1,6 @@
 #include "scene/handlers.h"
 #include "scene/scene.h"
+#include "scene/key_handler.h"
 #include "scene/touch_handler.h"
 #include "elements/rich_text_item.h"
 
@@ -58,12 +59,20 @@ void resetSent(Scene& scene, HandlerEntry& hn)
         }
         if (!sent.link.isEmpty())
             scene.events.push(VLQT_EVENT_LINK_HOVERED, hn.feedbackId, nullptr, 0);
+        if (sent.focus)
+            scene.events.pushFlag(VLQT_EVENT_FOCUS, hn.feedbackId, false);
         if (sent.touch.size() > 4) { // points were sent: the old sink sees them go
             const quint32 zero = 0;
             scene.events.push(VLQT_EVENT_TOUCH_POINTS, hn.feedbackId, &zero, sizeof zero);
         }
     }
     hn.sent = {};
+}
+
+/* The KeyHandler of a Key handler (its object, no QML type), else nullptr. */
+KeyHandler* keyHandler(const HandlerEntry& hn)
+{
+    return hn.type == VLQT_ELEMENT_TYPE_KEY_HANDLER ? static_cast<KeyHandler*>(hn.objects.object.data()) : nullptr;
 }
 
 /* The TouchPointsHandler of a Touch Points handler (its object, no QML type), else nullptr. */
@@ -77,7 +86,7 @@ constexpr quint32 handlerBit(int type)
 {
     return 1u << (type - VLQT_ELEMENT_TYPE_HOVER_HANDLER);
 }
-static_assert(VLQT_ELEMENT_TYPE_LINK_HANDLER - VLQT_ELEMENT_TYPE_HOVER_HANDLER < 32, "handler types fit HandlerProp::types");
+static_assert(VLQT_ELEMENT_TYPE_KEY_HANDLER - VLQT_ELEMENT_TYPE_HOVER_HANDLER < 32, "handler types fit HandlerProp::types");
 
 /* The properties of the input handlers: one row per property. setHandler checks a SET against this table (handler
  * type, value type), then applies it in one switch. A new property adds its id to protocol.h and Protocol.cs, one row
@@ -92,6 +101,7 @@ constexpr quint32 kButtonHandlers = handlerBit(VLQT_ELEMENT_TYPE_TAP_HANDLER) | 
     | handlerBit(VLQT_ELEMENT_TYPE_DRAG_HANDLER);
 constexpr quint32 kDrag = handlerBit(VLQT_ELEMENT_TYPE_DRAG_HANDLER);
 constexpr quint32 kPinch = handlerBit(VLQT_ELEMENT_TYPE_PINCH_HANDLER);
+constexpr quint32 kKey = handlerBit(VLQT_ELEMENT_TYPE_KEY_HANDLER);
 
 // 768 (the former REPORT_POSITION of the Hover handler) is reserved: unknown like any other id.
 constexpr HandlerProp kHandlerProps[] = {
@@ -104,6 +114,8 @@ constexpr HandlerProp kHandlerProps[] = {
     {VLQT_PROPERTY_MINIMUM_POINT_COUNT, VLQT_VALUE_TYPE_I32, kPinch},
     {VLQT_PROPERTY_MAXIMUM_POINT_COUNT, VLQT_VALUE_TYPE_I32, kPinch},
     {VLQT_PROPERTY_OCCLUSION, VLQT_VALUE_TYPE_BOOL, handlerBit(VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER)},
+    {VLQT_PROPERTY_FOCUS_ON_PRESS, VLQT_VALUE_TYPE_BOOL, kKey},
+    {VLQT_PROPERTY_TAKE_FOCUS, VLQT_VALUE_TYPE_BOOL, kKey},
 };
 
 /* The row of prop if handler type takes it, else nullptr. */
@@ -391,6 +403,9 @@ QObject* Handlers::createHandler(quint16 type, QQuickItem* item)
     case VLQT_ELEMENT_TYPE_PINCH_HANDLER:
         obj = create(component(HandlerComponent::Pinch), kPinchUrl, item);
         break;
+    case VLQT_ELEMENT_TYPE_KEY_HANDLER:
+        obj = new KeyHandler(item); // no QML type: own C++ handler (scene/key_handler.h)
+        break;
     default:
         return nullptr;
     }
@@ -460,7 +475,7 @@ bool isHandlerType(quint16 type)
 {
     return type == VLQT_ELEMENT_TYPE_HOVER_HANDLER || type == VLQT_ELEMENT_TYPE_TAP_HANDLER || type == VLQT_ELEMENT_TYPE_POINT_HANDLER
         || type == VLQT_ELEMENT_TYPE_WHEEL_HANDLER || type == VLQT_ELEMENT_TYPE_DRAG_HANDLER || type == VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER
-        || type == VLQT_ELEMENT_TYPE_PINCH_HANDLER || type == VLQT_ELEMENT_TYPE_LINK_HANDLER;
+        || type == VLQT_ELEMENT_TYPE_PINCH_HANDLER || type == VLQT_ELEMENT_TYPE_LINK_HANDLER || type == VLQT_ELEMENT_TYPE_KEY_HANDLER;
 }
 
 int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quint32 parentId, std::string& err)
@@ -524,6 +539,12 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
     }
     if (handler.type == VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER)
         static_cast<TouchPointsHandler*>(obj)->setOcclusion(config.occlusion);
+    if (handler.type == VLQT_ELEMENT_TYPE_KEY_HANDLER) {
+        auto* key = static_cast<KeyHandler*>(obj);
+        key->focusOnPress = config.focusOnPress;
+        if (config.takeFocus)
+            key->takeFocus();
+    }
     if (handler.type == VLQT_ELEMENT_TYPE_PINCH_HANDLER) {
         if (config.minimumPointCount)
             applyPointCount(obj, VLQT_PROPERTY_MINIMUM_POINT_COUNT, *config.minimumPointCount);
@@ -597,6 +618,18 @@ int setHandler(Scene& scene, HandlerEntry& handler, quint16 prop, const Value& v
         if (TouchPointsHandler* points = touchPoints(handler))
             points->setOcclusion(v.b); // from the next press on
         return ApplyOk;
+    case VLQT_PROPERTY_FOCUS_ON_PRESS:
+        config.focusOnPress = v.b;
+        if (KeyHandler* key = keyHandler(handler))
+            key->focusOnPress = v.b; // from the next press on
+        return ApplyOk;
+    case VLQT_PROPERTY_TAKE_FOCUS: {
+        const bool rise = v.b && !config.takeFocus;
+        config.takeFocus = v.b;
+        if (KeyHandler* key = keyHandler(handler); key && rise)
+            key->takeFocus();
+        return ApplyOk;
+    }
     case VLQT_PROPERTY_MINIMUM_POINT_COUNT:
     case VLQT_PROPERTY_MAXIMUM_POINT_COUNT: {
         // Not checked against each other: the host sets them one by one (Qt never activates while min > max).
@@ -641,6 +674,8 @@ void bindHandler(Scene& scene, HandlerEntry& handler, quint32 handle)
         qt.tap->cancel(scene.handlers.isPressed(qt.object));
     if (qt.link)
         qt.link->cancel(scene.handlers.isPressed(qt.object));
+    if (KeyHandler* key = keyHandler(handler))
+        key->cancel();
     float drop[2];
     if (handler.type == VLQT_ELEMENT_TYPE_WHEEL_HANDLER && qt.object)
         scene.handlers.takeWheel(qt.object, drop);
@@ -833,6 +868,19 @@ void collectPinch(Scene& scene, HandlerEntry& hn)
     sent.active = ps.running;
 }
 
+/* Key: the records since the last poll in order, then the focus on change. */
+void collectKey(Scene& scene, HandlerEntry& hn)
+{
+    KeyHandler* key = keyHandler(hn);
+    for (const KeyHandler::Record& r : key->takeRecords())
+        scene.events.push(VLQT_EVENT_KEY, hn.feedbackId, &r, sizeof r);
+    const bool focused = key->focused();
+    if (focused != hn.sent.focus) {
+        hn.sent.focus = focused;
+        scene.events.pushFlag(VLQT_EVENT_FOCUS, hn.feedbackId, focused);
+    }
+}
+
 } // namespace
 
 /* Events of the input handlers, only while bound. */
@@ -851,6 +899,7 @@ void collectHandlers(Scene& scene)
         case VLQT_ELEMENT_TYPE_DRAG_HANDLER: collectDrag(scene, hn); break;
         case VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER: collectTouchPoints(scene, hn); break;
         case VLQT_ELEMENT_TYPE_PINCH_HANDLER: collectPinch(scene, hn); break;
+        case VLQT_ELEMENT_TYPE_KEY_HANDLER: collectKey(scene, hn); break;
         default: break;
         }
     }

@@ -93,7 +93,8 @@ Pointer and keyboard input inside the file are supported, so a widget can be wri
 - **Esc** is a key like any other and reaches the file; the focus stays. Only the built-in `Input (String)` and `Input (Int)` use Esc to discard an edit and release the focus.
 - **Keys the renderer keeps:** F2, F5, F6 and F7 open the [diagnostics](diagnostics.md), F11 and Alt+Enter switch fullscreen. With the optional `Enable Keyboard Shortcuts` pin of `Renderer [Qt]` off, all of them reach the file; the `Fullscreen` pin still switches fullscreen.
 - **Hot reload during a press** ends the press: the new instance starts without it and the release clicks nothing.
-- **Other elements** are not reached from inside the file. A widget that acts on other elements emits a signal or changes a property, and the patch passes it on (an on-screen keyboard: a signal per key, a channel into the value of an `Input (String)`). Setting the focus from the patch is not possible.
+- **Other elements** are not reached from inside the file. A widget that acts on other elements emits a signal or changes a property, and the patch passes it on (an on-screen keyboard: a signal per key, a channel into the value of an `Input (String)`).
+- **Focus from the patch.** The patch can give the element the keyboard focus: the `Focus` pin of a `Key` node on the element does it on a rising edge, and `Is Focused` tells whether the element or an item of its file has it (help patch `HowTo React to Keys`).
 
 ## Hot reload
 

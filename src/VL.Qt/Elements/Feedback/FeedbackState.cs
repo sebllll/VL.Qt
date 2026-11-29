@@ -90,6 +90,15 @@ namespace VL.Qt.Elements
         /// <summary>Pinch handler: number of EVENT_PINCH received, so an equal value (new gesture) is still seen as new.</summary>
         public int PinchUpdates { get; internal set; }
 
+        /// <summary>Key handler: the item (or an item inside it) has the keyboard focus; true while <see cref="FocusCount"/> is above 0.</summary>
+        public bool IsFocused { get; internal set; }
+
+        /// <summary>Number of feedback ids bound to this slot whose Key handler has the focus; <see cref="IsFocused"/> is true while it is above 0.</summary>
+        internal int FocusCount { get; set; }
+
+        /// <summary>Key handler: key records not yet taken by <see cref="ElementFeedback.TakeKeys"/>, in order of arrival; null if none ever came.</summary>
+        internal List<KeyRecord>? PendingKeys { get; set; }
+
         // --- Value input (router writes, the node takes it) ---
 
         /// <summary>

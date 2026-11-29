@@ -46,6 +46,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Use the Mouse Wheel` — Wheel node, zoom via the Value channel, reset
 - `HowTo Pinch to Zoom and Rotate` — two-finger pinch and rotate
 - `HowTo Use Touch Points` — all touch points, pen and finger apart
+- `HowTo React to Keys` — Key node: arrow keys that move an element (`Pressed Keys`), a key per cue (`On Key Down`), a shortcut (Control + S), `Focus` and `Is Focused`
 - `HowTo Stack Interactive Elements` — the topmost element wins hover and click, elements without an Interaction node let input through
 
 ## Widgets and Styles

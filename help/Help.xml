@@ -38,6 +38,7 @@
 		<VLDocument link="Qt\HowTo Use the Mouse Wheel.vl" tags="zoom scroll" />
 		<VLDocument link="Qt\HowTo Pinch to Zoom and Rotate.vl" tags="touch gesture" />
 		<VLDocument link="Qt\HowTo Use Touch Points.vl" tags="touch pen finger" />
+		<VLDocument link="Qt\HowTo React to Keys.vl" tags="keyboard key arrow shortcut focus hotkey" />
 		<VLDocument link="Qt\HowTo Stack Interactive Elements.vl" tags="overlap hit" />
 	</Topic>
 	<Topic title="Widgets and Styles">

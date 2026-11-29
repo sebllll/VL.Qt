@@ -216,6 +216,8 @@ namespace VL.Qt.Wire
             public const ushort DragHandler = 38;
             /// <summary>Links of a <see cref="RichText"/> element: <see cref="EventId.LinkHovered"/>, <see cref="EventId.LinkClicked"/>.</summary>
             public const ushort LinkHandler = 39;
+            /// <summary>Own QtNative handler (event filter at the item, makes it focusable): <see cref="EventId.Key"/>, <see cref="EventId.Focus"/>.</summary>
+            public const ushort KeyHandler = 40;
         }
 
         /// <summary>
@@ -304,6 +306,10 @@ namespace VL.Qt.Wire
             public const ushort MaximumPointCount = 775;
             /// <summary>bool, Touch Points handler: ignore presses an element on top grabs (default true).</summary>
             public const ushort Occlusion = 776;
+            /// <summary>bool, Key handler: a press inside the item gives it the keyboard focus (default true).</summary>
+            public const ushort FocusOnPress = 777;
+            /// <summary>bool, Key handler: the change from false to true gives the item the keyboard focus (default false).</summary>
+            public const ushort TakeFocus = 778;
             /// <summary>u64 shader resource id (<see cref="ResourceKind.Shader"/>, stage fragment), 0 = none.</summary>
             public const ushort FragmentShader = 896;
             /// <summary>u64 shader resource id (stage vertex), 0 = Qt's default vertex shader.</summary>
@@ -557,6 +563,20 @@ namespace VL.Qt.Wire
             public const ushort LinkHovered = 20;
             /// <summary>UTF-8 address of the clicked link (no terminator), one record per click; Link handler.</summary>
             public const ushort LinkClicked = 21;
+            /// <summary>i32 key (Qt::Key), u32 modifiers (Qt::KeyboardModifiers), u32 flags (<see cref="KeyRecordFlags"/>);
+            /// one record per key event; Key handler.</summary>
+            public const ushort Key = 22;
+            /// <summary>u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change; Key handler.</summary>
+            public const ushort Focus = 23;
+        }
+
+        /// <summary>Flags of an <see cref="EventId.Key"/> record (u32 bit mask); a press without flags is the first press of a key.</summary>
+        internal static class KeyRecordFlags
+        {
+            /// <summary>Key release, else a press.</summary>
+            public const uint Release = 1;
+            /// <summary>A press or release the system repeats while the key is held.</summary>
+            public const uint AutoRepeat = 2;
         }
 
         /// <summary>Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask).</summary>

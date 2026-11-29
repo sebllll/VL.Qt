@@ -75,5 +75,67 @@ namespace VL.Qt.Tests.Scene
             Assert.That(InputMapping.IsKeypad(Keys.D5), Is.False);
             Assert.That(InputMapping.IsKeypad(Keys.F1), Is.False);
         }
+
+        // The keys that are not their own canonical form: aliases and the two keys Qt names differently.
+        private static Keys Canonical(Keys key) => key switch
+        {
+            Keys.LShiftKey or Keys.RShiftKey => Keys.ShiftKey,
+            Keys.LControlKey or Keys.RControlKey => Keys.ControlKey,
+            Keys.LMenu or Keys.RMenu => Keys.Menu,
+            Keys.Print => Keys.PrintScreen,
+            _ => key,
+        };
+
+        [Test]
+        public void FromQtKey_InvertsToQtKey_ForEveryKey()
+        {
+            var checkedKeys = 0;
+            foreach (Keys key in System.Enum.GetValues(typeof(Keys)))
+            {
+                if ((key & Keys.KeyCode) != key || InputMapping.ToQtKey(key) == InputMapping.QtKeyUnknown)
+                    continue;
+                var modifiers = InputMapping.IsKeypad(key) ? InputMapping.QtKeypad : 0;
+                Assert.That(InputMapping.FromQtKey(InputMapping.ToQtKey(key), modifiers), Is.EqualTo(Canonical(key)), key.ToString());
+                checkedKeys++;
+            }
+            Assert.That(checkedKeys, Is.GreaterThan(100));
+        }
+
+        [TestCase(InputMapping.QtKeypad)]
+        [TestCase(0)]
+        public void FromQtKey_KeypadFlagPicksTheKeypadKeys(int keypad)
+        {
+            Assert.That(InputMapping.FromQtKey('5', keypad), Is.EqualTo(keypad != 0 ? Keys.NumPad5 : Keys.D5));
+            Assert.That(InputMapping.FromQtKey('+', keypad), Is.EqualTo(keypad != 0 ? Keys.Add : Keys.Oemplus));
+            Assert.That(InputMapping.FromQtKey('/', keypad), Is.EqualTo(keypad != 0 ? Keys.Divide : Keys.OemQuestion));
+        }
+
+        [Test]
+        public void FromQtKey_ModifiersAreCombinedAsFlags()
+        {
+            Assert.That(InputMapping.FromQtKey('S', InputMapping.QtControl), Is.EqualTo(Keys.S | Keys.Control));
+            Assert.That(InputMapping.FromQtKey('S', InputMapping.QtControl | InputMapping.QtShift | InputMapping.QtAlt), Is.EqualTo(Keys.S | Keys.Control | Keys.Shift | Keys.Alt));
+            Assert.That(InputMapping.FromQtKey('S', InputMapping.QtMeta | InputMapping.QtKeypad), Is.EqualTo(Keys.S), "Meta and Keypad give no flag");
+            Assert.That(InputMapping.FromQtKey(0x01000012, InputMapping.QtShift), Is.EqualTo(Keys.Left | Keys.Shift));
+        }
+
+        [Test]
+        public void FromQtKey_ModifierKeyLeavesOutItsOwnFlag()
+        {
+            Assert.That(InputMapping.FromQtKey(0x01000020, InputMapping.QtShift), Is.EqualTo(Keys.ShiftKey));
+            Assert.That(InputMapping.FromQtKey(0x01000021, InputMapping.QtControl | InputMapping.QtShift), Is.EqualTo(Keys.ControlKey | Keys.Shift));
+            Assert.That(InputMapping.FromQtKey(0x01000023, InputMapping.QtAlt), Is.EqualTo(Keys.Menu));
+        }
+
+        [Test]
+        public void FromQtKey_QtSpecialsAndUnknownKeys()
+        {
+            Assert.That(InputMapping.FromQtKey(0x01000002, InputMapping.QtShift), Is.EqualTo(Keys.Tab | Keys.Shift), "Backtab");
+            Assert.That(InputMapping.FromQtKey(0x01000005, InputMapping.QtKeypad), Is.EqualTo(Keys.Return), "keypad Enter");
+            Assert.That(InputMapping.FromQtKey(0x01000022, 0), Is.EqualTo(Keys.LWin), "Meta");
+            Assert.That(InputMapping.FromQtKey(InputMapping.QtKeyUnknown, InputMapping.QtControl), Is.EqualTo(Keys.None));
+            Assert.That(InputMapping.FromQtKey(0x01001103, 0), Is.EqualTo(Keys.None), "AltGr has no vvvv key");
+            Assert.That(InputMapping.FromQtKey('!', 0), Is.EqualTo(Keys.None));
+        }
     }
 }
