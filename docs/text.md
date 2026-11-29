@@ -1,6 +1,6 @@
 # Text
 
-`Text` (category `Qt.Elements`) draws one piece of plain text with one style: one font, one size, one color. Connect it to a `Renderer` or a `Group`. This page describes the pins that change how the text looks; later pins for formatted text are added here.
+`Text` (category `Qt.Elements`) draws one piece of text: plain text with one style (one font, one size, one color), or HTML with bold, italic, headings, lists and more inside one text. Connect it to a `Renderer` or a `Group`. This page describes the pins that change how the text looks.
 
 ## The Text node
 
@@ -8,8 +8,29 @@
 - `Font Family`, `Font Size`, `Weight`, `Italic` and `Color` set the look. An empty `Font Family` is the system default.
 - `Horizontal Alignment`, `Vertical Alignment`, `Wrap`, `Elide`, `Line Height`, `Letter Spacing` and `Autofit` lay the text out inside `Size`.
 - `Measured Size` returns the size of the laid-out text of the last frame, `Scene Bounds` its place in the scene.
+- The optional pin `Render Type` chooses how the glyphs are drawn (see [Render type](#render-type)).
 - The optional pin `Style` takes a `TextStyle` (see [Style](#style)).
+- The optional pin `Format` says whether `Text` is plain text or HTML (see [Format](#format)).
 - The common pins (`Opacity`, `Clip`, `Debug`, `Interaction`, `Effect`, `Enabled`) are the same as on `Rectangle`.
+
+## Format
+
+The optional pin `Format` says how the `Text` pin is read.
+
+| Value | The text is | Use it for |
+|---|---|---|
+| `PlainText` (default) | shown as it is, in one style | labels, captions, text that gets its look from the pins and `Style` |
+| `Html` | HTML: parts of the text can differ in weight, slant, size, color and underline | a sentence with a bold word, headings, lists, links |
+
+`Html` understands the HTML 4 tags and the CSS properties that Qt's text engine knows: bold, italic, underline, headings (`<h1>` … `<h6>`), paragraphs, lists, links, colors (`<span style='color:#ff8c33'>`) and sizes. Anything else is ignored. Tags in a plain text are not read, they are drawn as typed.
+
+- **Same pins for both formats.** `Size`, `Wrap`, `Horizontal Alignment`, `Vertical Alignment`, `Line Height`, `Render Type`, `Style`, `Autofit`, `Measured Size` and `Scene Bounds` work as for plain text. `Font Family`, `Font Size`, `Weight`, `Italic` and `Color` (and the same fields of `Style`) are the default look: HTML that sets a font, size, weight or color itself wins over them.
+- **`Elide`** applies to plain text only. With `Html` it is ignored.
+- **`Line Height`** is applied to every block of the text and replaces line heights that the HTML sets. At 1 the line heights of the HTML are kept.
+- **`Autofit`** scales the text with one factor: the default font and the sizes that the HTML sets explicitly shrink together, so headings and body text keep their ratio. It never grows the text beyond what the pins and the HTML ask for, and it works in whole pixels. `VerticalFit` and `Fit` fit again when the height of `Size` changes.
+- **Changing `Format` replaces the element.** The old element is removed and a new one is built. Keep one `Format` per `Text` node where you can, and use a second `Text` node for the other format.
+
+The help patch `HowTo Show HTML Text` shows both a wrapped HTML text and one with `Autofit`.
 
 ## Render type
 
