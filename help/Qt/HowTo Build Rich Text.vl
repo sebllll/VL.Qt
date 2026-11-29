@@ -87,6 +87,7 @@
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Paragraph" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="DZCEzG3FZmGyUv8C765ZZD" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="5Ne0ZUIO6eGLF4RZJqiWoE" Name="Input" Kind="InputPin" />
             <Pin Id="pXA226vA4JGuoOoefHwvLC" Name="Style" Kind="InputPin" IsHidden="true" />
@@ -101,6 +102,7 @@
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Span" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="ls5KYoCingGNdKGXUL8HDU" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="sZS3O5jqBxGVaC3h9uciXA" Name="Input" Kind="InputPin" />
             <Pin Id="IRzZ4W6ZJRG3wuNmmRNj1E" Name="Text" Kind="InputPin" />
@@ -248,6 +250,7 @@
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="LineBreak" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="tPZ6hNZLJBG4Z0gWz4DITH" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="VOq3CUehHuGcVzHfHNn5LJ" Name="Input" Kind="InputPin" />
             <Pin Id="fPzFc1XOmmG96eAfUiOf7L" Name="Output" Kind="OutputPin" />
@@ -310,6 +313,7 @@
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="TextStyleSheet" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="66LDKQdE8WGC5hBXF4rwWA" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="mGCAfKqw4BGH6PYhWpTC4H" Name="Strong" Kind="InputPin" IsHidden="true" />
             <Pin Id="xn96Wqm08sFdmXa6R5UaKS" Name="Emphasis" Kind="InputPin" IsHidden="true" />

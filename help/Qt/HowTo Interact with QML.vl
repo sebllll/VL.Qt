@@ -53,7 +53,6 @@
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessNode" Name="Stepper" />
             </p:NodeReference>
-            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">Low</p:HelpFocus>
             <Pin Id="ZrtUWHEIjodqmSgkaWD33A" Name="Auto Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="nmtTdqawKM9oy232u8pyM4" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="s7YMIqoTsjqmmeGFvldzfM" Name="Transform" Kind="InputPin" />

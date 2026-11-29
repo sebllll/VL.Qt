@@ -119,7 +119,7 @@
             <Pin Id="TSiU17Mc0XqPDSuGhbZAxu" Name="Style" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="200,460,65,19" Id="ThC8ZJPMHnCLj8ZxV3rS59">
-            <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Images" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="FileWriter (Element)" />
             </p:NodeReference>

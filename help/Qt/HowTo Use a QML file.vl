@@ -156,6 +156,45 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
+          <Pad Id="GiJGIhehZf0U86KgoK9j7U" Bounds="470,470,420,40" ShowValueBox="true" isIOBox="true" Value="Split takes a signal apart into its Name and Arguments. ForEach, because Signals is a spread (empty in most frames).">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="470,520,200,70" Id="GTvm85PlQQwOCoOVxwzgTc">
+            <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Primitive" />
+              <Choice Kind="ApplicationStatefulRegion" Name="ForEach" />
+            </p:NodeReference>
+            <Pin Id="Gc7IyyZr5VsLR9cdYdhOy8" Name="Break" Kind="OutputPin" />
+            <Patch Id="GgBAFDsWApxAGkfMMqIbb6" ManuallySortedPins="true">
+              <Patch Id="GgyPck5Tk22HkdRNK3VUtU" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="Fe0JZeQSMPnIh9HBuB3iK9" Name="Update" ManuallySortedPins="true" />
+              <Patch Id="G0xlwxOr0tzEcqiwvHDT4z" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="480,540,65,19" Id="FtDey4bonsIM0DvoDysxL4">
+                <p:NodeReference LastCategoryFullName="Qt.Elements.QmlSignal" LastDependency="VL.Qt.dll">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="RecordType" Name="QmlSignal" NeedsToBeDirectParent="true" />
+                  <Choice Kind="OperationCallFlag" Name="Split" />
+                </p:NodeReference>
+                <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+                <Pin Id="GIXvIERr1VRD5hvgV5JF7W" Name="Input" Kind="StateInputPin" />
+                <Pin Id="FvBcOe25AhXJXDntEG1Qzb" Name="Output" Kind="OutputPin" IsHidden="true" />
+                <Pin Id="F3rDI7sA2pHPBlkFrm89A4" Name="Name" Kind="OutputPin" />
+                <Pin Id="GkGI7A9KnA5Qe0gSCzC5e1" Name="Arguments" Kind="OutputPin" />
+              </Node>
+            </Patch>
+            <ControlPoint Id="FgevMZywQu2Gz7sf03nmPA" Bounds="482,520" Alignment="Top" />
+            <ControlPoint Id="FzaZtRrPpUpVnzArBenLqU" Bounds="482,590" Alignment="Bottom" />
+            <ControlPoint Id="GX84BWdVJn7LD6fOUZxcsW" Bounds="522,590" Alignment="Bottom" />
+          </Node>
+          <Pad Id="F6CQkmNVCYWRuum7phH3Vj" Comment="Names" Bounds="482,665,200,19" ShowValueBox="true" isIOBox="true" />
+          <Pad Id="GvLQffATNptNs0bJnNvNyf" Comment="Arguments" Bounds="522,610,240,40" ShowValueBox="true" isIOBox="true" />
         </Canvas>
         <Link Id="QM2S64tbd7RPapoU8kwZi6" Ids="NKHzv7GLEmaPI1nVDD6oLx,LfFhaD59jB2N9QbZZS2ETg" />
         <Link Id="VmVUjXryl4lMRdwmLnr2vK" Ids="O4deJIykEUZP7AfsNkC0gu,TJwjvPy2GeaPgxkIs3HOnf" />
@@ -171,6 +210,12 @@
           <Fragment Id="QoBst6p1s8kMC4jDGMw9Fz" Patch="D210LpWr9jsPIYuLy77yEe" Enabled="true" />
         </ProcessDefinition>
         <Link Id="Kku2sNPFuSLL3s3al4NFuS" Ids="VRkStmpPciFPcOtDQHtaA1,RKKY6c5rdXHNfgVwoEyLQj" />
+        <Link Id="GFFxWWZPJBFQgZLxGXdFxm" Ids="JQOaQI2ffm3NaSs0kaB23z,FgevMZywQu2Gz7sf03nmPA" />
+        <Link Id="GEc2nTjFb9TG9YoajxQYv9" Ids="FgevMZywQu2Gz7sf03nmPA,GIXvIERr1VRD5hvgV5JF7W" />
+        <Link Id="GtSypZmLQt1EQWmOiGfNol" Ids="F3rDI7sA2pHPBlkFrm89A4,FzaZtRrPpUpVnzArBenLqU" />
+        <Link Id="Gg9NFlJoFoYIxELBwYu4AB" Ids="GkGI7A9KnA5Qe0gSCzC5e1,GX84BWdVJn7LD6fOUZxcsW" />
+        <Link Id="GpWmFwaW9XcKNK18lD7Z1Y" Ids="FzaZtRrPpUpVnzArBenLqU,F6CQkmNVCYWRuum7phH3Vj" />
+        <Link Id="Fqpa1XL6EiaFrvxMIZxKsq" Ids="GX84BWdVJn7LD6fOUZxcsW,GvLQffATNptNs0bJnNvNyf" />
       </Patch>
     </Node>
   </Patch>

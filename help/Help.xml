@@ -49,6 +49,7 @@
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />
+		<VLDocument link="Qt\HowTo Read and Set Style Values.vl" tags="getter setter frame indicator track radius padding advanced" />
 		<VLDocument link="Qt\HowTo Patch a Stylable Widget.vl" tags="istylable" />
 	</Topic>
 	<Topic title="Images and Video">
