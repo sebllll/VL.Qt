@@ -2499,6 +2499,57 @@ VL.Qt | VL.Qt.Nodes.UniformNodes | method Vector4 | pin Result | out VL.Qt.Eleme
 VL.Qt | VL.Qt.Nodes.UniformNodes | method Vector4 | pin Value | in Stride.Core.Mathematics.Vector4 | (value)
 VL.Qt | VL.Qt.Nodes.UniformNodes | method Vector4 | static VL.Qt.Elements.Uniform
 VL.Qt | VL.Qt.Nodes.UniformNodes | type static class
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | attr Category("Qt.Elements.Shaders.Uniform.Spread")
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | attr SkipCategory
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Bool | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Bool | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Bool | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Bool | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Bool | pin Values | in VL.Lib.Collections.Spread<bool> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Bool | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Color | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Color | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Color | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Color | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Color | pin Values | in VL.Lib.Collections.Spread<Stride.Core.Mathematics.Color4> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Color | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Float | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Float | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Float | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Float | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Float | pin Values | in VL.Lib.Collections.Spread<float> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Float | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Int | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Int | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Int | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Int | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Int | pin Values | in VL.Lib.Collections.Spread<int> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Int | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Matrix | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Matrix | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Matrix | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Matrix | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Matrix | pin Values | in VL.Lib.Collections.Spread<Stride.Core.Mathematics.Matrix> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Matrix | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector2 | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector2 | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector2 | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector2 | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector2 | pin Values | in VL.Lib.Collections.Spread<Stride.Core.Mathematics.Vector2> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector2 | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector3 | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector3 | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector3 | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector3 | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector3 | pin Values | in VL.Lib.Collections.Spread<Stride.Core.Mathematics.Vector3> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector3 | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector4 | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector4 | order Name, Values, Result
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector4 | pin Name | in string | (name)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector4 | pin Result | out VL.Qt.Elements.Uniform | (return)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector4 | pin Values | in VL.Lib.Collections.Spread<Stride.Core.Mathematics.Vector4> | (values)
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | method Vector4 | static VL.Qt.Elements.Uniform
+VL.Qt | VL.Qt.Nodes.UniformSpreadNodes | type static class
 VL.Qt | VL.Qt.Nodes.VideoNode | attr ProcessNode(Name = "Video", Category = "Qt.Elements")
 VL.Qt | VL.Qt.Nodes.VideoNode | ctor | new
 VL.Qt | VL.Qt.Nodes.VideoNode | ctor | order Node Context

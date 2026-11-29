@@ -1,4 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Stride.Core.Mathematics;
+using VL.Lib.Collections;
 using VL.Qt.Elements;
 using VL.Qt.Shaders;
 using VL.Qt.Wire;
@@ -103,7 +107,7 @@ namespace VL.Qt.Reconciliation
             {
                 handle = image.Id;
             }
-            return new UniformValue(u.ValueType, u.Numbers, u.Integer, handle);
+            return new UniformValue(u.ValueType, u.Numbers, u.Integer, handle, u.Items);
         }
 
         internal static void WriteEntry(ICommandSink sink, string name, in UniformValue v)
@@ -122,9 +126,30 @@ namespace VL.Qt.Reconciliation
                 case Protocol.ValueType.Ref: sink.UniformRef(name, (uint)v.Handle); break;
                 case Protocol.ValueType.U64: sink.UniformU64(name, v.Handle); break;
                 case Protocol.ValueType.Sampler: sink.UniformSampler(name, v.Handle); break;
-                // TODO: Write uniform arrays as LIST entries.
-                case Protocol.ValueType.List: throw new System.NotSupportedException("Uniform arrays are not written yet.");
+                case Protocol.ValueType.List: WriteList(sink, name, v.Items); break;
             }
         }
+
+        // The spread goes to the wire as it is (no copy); elements past ListValueMaxCount are dropped, as QtNative ignores the
+        // ones past the array length anyway.
+        private static void WriteList(ICommandSink sink, string name, ISpread? items)
+        {
+            const int max = Protocol.ListValueMaxCount;
+            switch (items)
+            {
+                case Spread<float> s: sink.UniformListF32(name, Protocol.ValueType.F32, Cap(s.AsSpan(), max)); break;
+                case Spread<int> s: sink.UniformListI32(name, Cap(s.AsSpan(), max)); break;
+                case Spread<bool> s: sink.UniformListBool(name, Cap(s.AsSpan(), max)); break;
+                case Spread<Vector2> s: sink.UniformListF32(name, Protocol.ValueType.Vec2, Floats(Cap(s.AsSpan(), max))); break;
+                case Spread<Vector3> s: sink.UniformListF32(name, Protocol.ValueType.Vec3, Floats(Cap(s.AsSpan(), max))); break;
+                case Spread<Vector4> s: sink.UniformListF32(name, Protocol.ValueType.Vec4, Floats(Cap(s.AsSpan(), max))); break;
+                case Spread<Color4> s: sink.UniformListF32(name, Protocol.ValueType.Color, Floats(Cap(s.AsSpan(), max))); break;
+                case Spread<Matrix> s: sink.UniformListF32(name, Protocol.ValueType.Mat4, Floats(Cap(s.AsSpan(), max))); break;
+            }
+        }
+
+        private static ReadOnlySpan<T> Cap<T>(ReadOnlySpan<T> items, int max) => items.Length > max ? items[..max] : items;
+
+        private static ReadOnlySpan<float> Floats<T>(ReadOnlySpan<T> items) where T : unmanaged => MemoryMarshal.Cast<T, float>(items);
     }
 }
