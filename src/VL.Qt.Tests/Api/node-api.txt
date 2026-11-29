@@ -1651,6 +1651,17 @@ VL.Qt | VL.Qt.Nodes.LabeledNode | method Update | pin Spacing | in float = 0.1 |
 VL.Qt | VL.Qt.Nodes.LabeledNode | method Update | pin Text | in string = "Label" | (text)
 VL.Qt | VL.Qt.Nodes.LabeledNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.LabeledNode | type sealed class
+VL.Qt | VL.Qt.Nodes.LineBreakNode | attr ProcessNode(Name = "LineBreak", Category = "Qt.Text")
+VL.Qt | VL.Qt.Nodes.LineBreakNode | ctor | new
+VL.Qt | VL.Qt.Nodes.LineBreakNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.LineBreakNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.LineBreakNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.LineBreakNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.LineBreakNode | method Update | VL.Qt.Elements.RichText
+VL.Qt | VL.Qt.Nodes.LineBreakNode | method Update | order Input, Output
+VL.Qt | VL.Qt.Nodes.LineBreakNode | method Update | pin Input | in VL.Qt.Elements.RichText | (input)
+VL.Qt | VL.Qt.Nodes.LineBreakNode | method Update | pin Output | out VL.Qt.Elements.RichText | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.LineBreakNode | type sealed class
 VL.Qt | VL.Qt.Nodes.LineNode | attr ProcessNode(Name = "Line", Category = "Qt.Elements")
 VL.Qt | VL.Qt.Nodes.LineNode | ctor | new
 VL.Qt | VL.Qt.Nodes.LineNode | ctor | order Node Context
@@ -1778,6 +1789,19 @@ VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | method Update | pin Input | in VL.Qt.Pa
 VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | method Update | pin Output | out VL.Qt.Paths.QtPath | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | method Update | pin Point | in Stride.Core.Mathematics.Vector2 | (point)
 VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | type sealed class
+VL.Qt | VL.Qt.Nodes.ParagraphNode | attr ProcessNode(Name = "Paragraph", Category = "Qt.Text")
+VL.Qt | VL.Qt.Nodes.ParagraphNode | ctor | new
+VL.Qt | VL.Qt.Nodes.ParagraphNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.ParagraphNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.ParagraphNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.ParagraphNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.ParagraphNode | method Update | VL.Qt.Elements.RichText
+VL.Qt | VL.Qt.Nodes.ParagraphNode | method Update | order Input, Style, Role, Output
+VL.Qt | VL.Qt.Nodes.ParagraphNode | method Update | pin Input | in VL.Qt.Elements.RichText | (input)
+VL.Qt | VL.Qt.Nodes.ParagraphNode | method Update | pin Output | out VL.Qt.Elements.RichText | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.ParagraphNode | method Update | pin Role | in VL.Qt.Elements.TextRole = None | Pin(Visibility = PinVisibility.Optional) | (role)
+VL.Qt | VL.Qt.Nodes.ParagraphNode | method Update | pin Style | in VL.Qt.Elements.TextStyle | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.ParagraphNode | type sealed class
 VL.Qt | VL.Qt.Nodes.PathNode | attr ProcessNode(Name = "Path", Category = "Qt.Elements")
 VL.Qt | VL.Qt.Nodes.PathNode | ctor | new
 VL.Qt | VL.Qt.Nodes.PathNode | ctor | order Node Context
@@ -2227,6 +2251,21 @@ VL.Qt | VL.Qt.Nodes.SnapshotNode | method Update | pin Input | in VL.Qt.Elements
 VL.Qt | VL.Qt.Nodes.SnapshotNode | method Update | pin Is Ready | out bool | (isReady)
 VL.Qt | VL.Qt.Nodes.SnapshotNode | method Update | pin Scale | in float = 1 | (scale)
 VL.Qt | VL.Qt.Nodes.SnapshotNode | type sealed class
+VL.Qt | VL.Qt.Nodes.SpanNode | attr ProcessNode(Name = "Span", Category = "Qt.Text")
+VL.Qt | VL.Qt.Nodes.SpanNode | ctor | new
+VL.Qt | VL.Qt.Nodes.SpanNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.SpanNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.SpanNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.SpanNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | VL.Qt.Elements.RichText
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | order Input, Text, Style, Role, Link, Output
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | pin Input | in VL.Qt.Elements.RichText | (input)
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | pin Link | in string | Pin(Visibility = PinVisibility.Optional) | (link)
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | pin Output | out VL.Qt.Elements.RichText | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | pin Role | in VL.Qt.Elements.TextRole = None | Pin(Visibility = PinVisibility.Optional) | (role)
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | pin Style | in VL.Qt.Elements.TextStyle | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.SpanNode | method Update | pin Text | in string = "Text" | (text)
+VL.Qt | VL.Qt.Nodes.SpanNode | type sealed class
 VL.Qt | VL.Qt.Nodes.SplineBSplineNode | attr ProcessNode(Name = "Spline (BSpline)", Category = "Qt.Paths")
 VL.Qt | VL.Qt.Nodes.SplineBSplineNode | ctor | new
 VL.Qt | VL.Qt.Nodes.SplineBSplineNode | method Update | VL.Qt.Paths.QtPath
@@ -2254,7 +2293,7 @@ VL.Qt | VL.Qt.Nodes.TextNode | ctor | pin Node Context | in VL.Core.NodeContext 
 VL.Qt | VL.Qt.Nodes.TextNode | implements System.IDisposable
 VL.Qt | VL.Qt.Nodes.TextNode | method Dispose | void
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | VL.Qt.Elements.IElement
-VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Render Type, Style, Format, Text Style Sheet, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | order Size, Transform, Anchor, Text, Font Family, Font Size, Weight, Italic, Color, Horizontal Alignment, Vertical Alignment, Wrap, Elide, Line Height, Letter Spacing, Autofit, Render Type, Style, Format, Text Style Sheet, Rich Text, Opacity, Clip, Debug, Interaction, Effect, Enabled, Measured Size, Scene Bounds, Output
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Autofit | in VL.Qt.Elements.TextAutofit = Fixed | Pin(Visibility = PinVisibility.Optional) | (autofit)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
@@ -2275,6 +2314,7 @@ VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Measured Size | out Stride.Co
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Render Type | in VL.Qt.Elements.TextRenderType = DistanceField | Pin(Visibility = PinVisibility.Optional) | (renderType)
+VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Rich Text | in VL.Qt.Elements.RichText | Pin(Visibility = PinVisibility.Optional) | (richText)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 1 | (size)
 VL.Qt | VL.Qt.Nodes.TextNode | method Update | pin Style | in VL.Qt.Elements.TextStyle | Pin(Visibility = PinVisibility.Optional) | (style)

@@ -10,6 +10,8 @@ using VL.Lib.Collections;
 using VL.Qt;
 using VL.Qt.Elements;
 using VL.Qt.Interop;
+using VL.Qt.Nodes;
+using VL.Qt.Reconciliation;
 using VL.Qt.Wire;
 using F = VL.Qt.Wire.Protocol.TextStyleField;
 
@@ -30,6 +32,10 @@ public static class RichTextChainTest
     /// <summary>Frame work of animated span weights (reported, loosely bounded).</summary>
     [Test, Category("richtext")]
     public static void RichTextChainPerf() => Scenario.Run(RunPerf);
+
+    /// <summary>A Rich Text built by Span and Paragraph nodes through the Text node and the Reconciler.</summary>
+    [Test, Category("richtext")]
+    public static void RichTextNodePath() => Scenario.Run(RunNodePath);
 
     private delegate Native.Result Reader(byte[]? buffer, int cap, out int written, out int required);
 
@@ -208,6 +214,63 @@ public static class RichTextChainTest
         cmd.Clear();
         cmd.SetRichText(2, RichText.Empty.AddSpan("x", null, TextRole.None, null));
         s.Check(Native.Apply(w, cmd.EndFrame()) != 0, "SET_RICH_TEXT on a Text element is refused");
+
+        Native.vlqt_scene_destroy(w);
+    }
+
+    private static void RunNodePath(Scenario s)
+    {
+        var w = NativeCalls.CreateWindow(800, 600, "VL.Qt rich text node path test");
+        s.Check(w != SceneHandle.Null, "window_create");
+        Native.vlqt_window_show(w);
+        var cmd = new CommandWriter();
+        var rec = new Reconciler(cmd, new IdAllocator(), new OccurrenceRegistry(), new InteractionRegistry());
+        using var text = new TextNode(new NodeLog().Errors);
+        using var title = new ParagraphNode(null!);
+        using var plain = new SpanNode(null!);
+        using var axis = new SpanNode(null!);
+        using var strong = new SpanNode(null!);
+
+        // One renderer frame, as Renderer does it. Returns the number of commands written.
+        int Frame(Element element, string what)
+        {
+            cmd.Clear();
+            rec.Update(element, SpaceMapping.Default);
+            var written = cmd.Count;
+            if (cmd.Length > 0)
+            {
+                var rc = Native.Apply(w, cmd.EndFrame());
+                s.Check(rc == 0, $"{what} ({rc}) {(rc != 0 ? Native.LastError() : "")}");
+            }
+            s.Pump(2);
+            return written;
+        }
+        Element Scene(TextStyle animated, string? html = null)
+        {
+            var chain = title.Update(null, null, TextRole.H1);
+            chain = plain.Update(chain, "TitleN ", null, TextRole.None, null!);
+            chain = axis.Update(chain, "AxisN", animated, TextRole.None, null!);
+            chain = strong.Update(chain, " StrongN", null, TextRole.Strong, null!);
+            return text.UpdateText(size: new Vector2(6, 4), text: html ?? "ignored", fontSize: 0.2f, wrap: TextWrap.WordWrap,
+                format: html is null ? TextFormat.PlainText : TextFormat.Html, richText: html is null ? chain : null).Element;
+        }
+        string? Axes(string find) => Format(w, Doc, find).GetValueOrDefault("axes");
+
+        var shared = Wght(400);
+        var first = Frame(Scene(shared), "chain scene");
+        s.Check(first > 0 && Counter(w, Doc, "runs") == 4 && Counter(w, Doc, "runBuilds") == 1, $"the chain builds one document of 4 runs ({Font(w, Doc).GetValueOrDefault("runs")} runs)");
+        s.Check(Format(w, Doc, "TitleN").GetValueOrDefault("headingLevel") == "1" && Axes("AxisN") == "wght:400", $"H1 paragraph and span axis ({Axes("AxisN")})");
+        s.Check(Format(w, Doc, "StrongN").GetValueOrDefault("weight") == "700", "strong role");
+
+        s.Check(Frame(Scene(shared), "same chain") == 0, "an unchanged chain writes nothing");
+
+        var apps = Counter(w, Doc, "slotApplications");
+        var animated = Frame(Scene(Wght(650)), "animated axis");
+        s.Check(animated == 1 && Counter(w, Doc, "runBuilds") == 1 && Counter(w, Doc, "slotApplications") == apps + 1 && Axes("AxisN") == "wght:650",
+            $"one style command, no rebuild ({animated} commands, builds {Counter(w, Doc, "runBuilds")}, axis {Axes("AxisN")})");
+
+        Frame(Scene(Wght(650), html: "<b>BackN</b>"), "chain to Html");
+        s.Check(Format(w, Doc, "BackN").Count > 0 && Format(w, Doc, "AxisN").Count == 0, "Html replaces the runs, same element");
 
         Native.vlqt_scene_destroy(w);
     }
