@@ -11,8 +11,8 @@ namespace VL.Qt.Shaders
     /// <summary>
     /// Pins of a generated shader node from the reflection of .frag (and optional .vert) plus their annotations.
     /// Holds all pin rules of the shader node factory (docs/effects-and-shaders.md): filter qt_Matrix/qt_Opacity, sampler2D source →
-    /// Input, merge vert/frag (same name once), type mapping incl. @color and bool regex, skipped types and arrays as
-    /// warnings, defaults. Order: further samplers (Image) first, then uniforms, each in source order.
+    /// Input, merge vert/frag (same name once), type mapping incl. @color and bool regex, skipped types as warnings,
+    /// array uniforms as Spread pins (empty default), defaults. Order: further samplers (Image) first, then uniforms, each in source order.
     /// </summary>
     /// <param name="HasInput">The fragment (or vertex) shader declares sampler2D source → node has an Input pin.</param>
     /// <param name="Pins">Uniform pins in pin order, without Input and without the fixed Shader pins.</param>
@@ -88,11 +88,6 @@ namespace VL.Qt.Shaders
                     var annotation = FindAnnotation(uniform.Name, fragA, vertA);
                     var line = annotation?.Line ?? 0;
 
-                    if (uniform.ArrayLength > 0)
-                    {
-                        warnings.Add(new(line, $"uniform '{uniform.Name}' is an array, not supported (skipped)"));
-                        continue;
-                    }
                     var type = MapType(uniform.Type, uniform.Name, annotation, declared);
                     if (type is null)
                     {
@@ -152,12 +147,23 @@ namespace VL.Qt.Shaders
                 return null;
             }
 
-            var def = Read("default", annotation?.Default, false) ?? ZeroValue(type);
-            if (annotation?.Default is null && type == ShaderPinType.Color)
-                def = Color4.White;
+            object? def;
+            if (uniform.ArrayLength > 0)
+            {
+                // An array pin is a Spread starting empty; a single @default has no meaning for it.
+                if (annotation?.Default is not null)
+                    warnings.Add(new(line, $"@default on uniform '{name}' is ignored (an array pin starts as the empty spread)"));
+                def = UniformPin.EmptyArray(type);
+            }
+            else
+            {
+                def = Read("default", annotation?.Default, false) ?? ZeroValue(type);
+                if (annotation?.Default is null && type == ShaderPinType.Color)
+                    def = Color4.White;
+            }
             var min = Read("min", annotation?.Min, true);
             var max = Read("max", annotation?.Max, true);
-            return new ShaderPin(PinNames.FromIdentifier(name, splitDigits: true), name, type, def, min, max, annotation?.Summary, annotation?.IsOptional ?? false);
+            return new ShaderPin(PinNames.FromIdentifier(name, splitDigits: true), name, type, def, min, max, annotation?.Summary, annotation?.IsOptional ?? false, uniform.ArrayLength);
         }
 
         private static object? ZeroValue(ShaderPinType type) => type switch

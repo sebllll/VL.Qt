@@ -27,7 +27,7 @@ namespace VL.Qt.Shaders
         {
             var inputs = new List<IVLPinDescription> { new FilePinDescription("Input", typeof(Effect), null, inputSummary) };
             foreach (var pin in layout.Pins)
-                inputs.Add(new FilePinDescription(pin.Name, UniformPin.ClrType(pin.Type), pin.Default, pin.Summary, isVisible: pin.Type != ShaderPinType.Sampler && !pin.IsOptional));
+                inputs.Add(new FilePinDescription(pin.Name, UniformPin.ClrType(pin), pin.Default, pin.Summary, isVisible: pin.Type != ShaderPinType.Sampler && !pin.IsOptional));
             inputs.Add(new FilePinDescription("Apply", typeof(bool), true, applySummary, isVisible: false));
             return inputs;
         }

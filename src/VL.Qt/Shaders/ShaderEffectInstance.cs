@@ -55,7 +55,7 @@ namespace VL.Qt.Shaders
                     // The layout only holds a uniform that is a float pin of its pins.
                     for (var i = 0; i < layout.Pins.Length; i++)
                     {
-                        if (layout.Pins[i].Type == ShaderPinType.Float && layout.Pins[i].UniformName == uniformPadding.Uniform)
+                        if (layout.Pins[i].Type == ShaderPinType.Float && layout.Pins[i].ArrayLength == 0 && layout.Pins[i].UniformName == uniformPadding.Uniform)
                         {
                             _paddingPin = (IVLPin<float>)_uniforms.Pins[i];
                             _paddingFactor = uniformPadding.Factor;
