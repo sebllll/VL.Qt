@@ -10,7 +10,7 @@ The brainstorm file under `docs/topics/` is deleted by this package; the build d
 
 ## Dependencies
 
-- needs: 07 (and 08 if it was done), 10 (Curve profile for the limits of `Render Type`)  · blocks: –
+- needs: 07, 10 (Curve profile for the limits of `Render Type`)  · blocks: –
 
 ## Files
 

@@ -1,5 +1,8 @@
 # 08 – `FromHtml` node (optional) (Issue #461)
 
+> [!NOTE]
+> Dropped on 2026-11-29, #461 closed: see the decision in [00_overview.md](00_overview.md#decisions). The plan stays as a record.
+
 ## Goal
 
 Turn an HTML string into a `RichText` chain so it can be mixed with patched spans.
