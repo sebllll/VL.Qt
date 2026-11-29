@@ -56,7 +56,7 @@ Own fragment shaders (optionally with a vertex shader) are written in Qt's GLSL 
 
 **Shader nodes from files (normal way):** every `.frag` file in a `qtshaders/` folder becomes a node with one pin per uniform (see [Shader nodes from files](#shader-nodes-from-files)).
 
-**ShaderEffect node (runtime variant, `Qt.Elements.Shaders`):** for shader code that is built, generated or loaded at runtime, which a file cannot cover. The node is marked advanced, so it only shows in the node browser with the advanced filter. The shader code goes into the `Fragment Code` string pin, or `Fragment Shader` points to a pre-baked `.qsb` file. VL.Qt bakes it in a worker; while a new version is baking or has errors, the last working one keeps drawing. Compile errors show at the node and in the log with their line number. Uniforms come from the nodes in `Qt.Elements.Shaders.Uniform` (also advanced) and are matched by name, an element or Group on `Input` becomes the `source` texture.
+**ShaderEffect node (runtime variant, `Qt.Elements.Shaders`):** for shader code that is built, generated or loaded at runtime, which a file cannot cover. The node is marked advanced, so it only shows in the node browser with the advanced filter. The shader code goes into the `Fragment Code` string pin, or `Fragment Shader` points to a pre-baked `.qsb` file. VL.Qt bakes it in a worker; while a new version is baking or has errors, the last working one keeps drawing. Compile errors show at the node and in the log with their line number. Uniforms come from the nodes in `Qt.Elements.Shaders.Uniform` (also advanced; arrays from `Qt.Elements.Shaders.Uniform.Spread`, see [Uniform arrays](#uniform-arrays)) and are matched by name, an element or Group on `Input` becomes the `source` texture.
 
 ### Sampler node
 
@@ -67,10 +67,10 @@ Own fragment shaders (optionally with a vertex shader) are written in Qt's GLSL 
 Every `.frag` file in a folder named `qtshaders` next to the patch becomes a node, with one pin per uniform (the screenshot shows the help patch). Middle click on the node (or right click > Definition > Open) opens the `.frag`, and a `.vert` with the same name, in your default editor. Edit, save, and the node updates while vvvv runs.
 
 - `RGBSplit.frag` gives the node `RGBSplit`, a `.vert` with the same name belongs to it. Subfolders count too.
-- A `sampler2D source` becomes the `Input` pin: the shader is a filter. Without it, it is a generator without Input pin. Further `sampler2D` become image pins.
-- Uniforms become pins in the order of the file, the name split into words at a lower-to-upper case change, at `_` and before a digit (`pixelSize` → `Pixel Size`, `pass1` → `Pass 1`, `tint_color` → `Tint Color`). Types: `float`, `vec2`, `vec3`, `vec4`, `int`, `bool`, `mat4`.
-- Annotations as `//` comments, see [Annotations](#annotations): file head tags (`@category`, `@summary`, `@remarks`, `@tags`, `@padding`, `@passes`, `@chainonly`) and uniform tags (`@default`, `@min`, `@max`, `@color`, `@optional`, `@summary`).
-- Pins with the same name keep their links and values when the file changes. Compile errors, unknown annotations and unsupported uniform types (`uint`, `ivec`, `mat3`, arrays) show at the node. While a file does not compile or cannot be read, the node keeps the pins and the shader of its last version that worked, so a typo loses no links or values; the error shows at the node and in the log.
+- A `sampler2D source` becomes the `Input` pin: the shader is a filter. Without it, it is a generator without Input pin. Further `sampler2D` become image pins, or element pins with `@element`; each has a `… Sampler` pin.
+- Uniforms become pins in the order of the file, the name split into words at a lower-to-upper case change, at `_` and before a digit (`pixelSize` → `Pixel Size`, `pass1` → `Pass 1`, `tint_color` → `Tint Color`). Types: `float`, `vec2`, `vec3`, `vec4`, `int`, `bool`, `mat4`, and arrays of them (a spread pin, see [Uniform arrays](#uniform-arrays)).
+- Annotations as `//` comments, see [Annotations](#annotations): file head tags (`@category`, `@summary`, `@remarks`, `@tags`, `@padding`, `@passes`, `@chainonly`) and uniform tags (`@default`, `@min`, `@max`, `@color`, `@optional`, `@element`, `@summary`).
+- Pins with the same name keep their links and values when the file changes. Compile errors, unknown annotations and unsupported uniform types (`uint`, `ivec`, `mat3`, arrays of arrays, sampler arrays) show at the node. While a file does not compile or cannot be read, the node keeps the pins and the shader of its last version that worked, so a typo loses no links or values; the error shows at the node and in the log.
 - A shader with a `sampler2D source` also makes a shader effect node, see [Shaders in the effect chain](#shaders-in-the-effect-chain).
 
 <img src="images/shader-nodes-from-files.png" width="820" alt="Help patch 'HowTo Create Shader Nodes from Files': two shader nodes generated from .frag files, the Qt window and the shader source in VS Code">
@@ -117,6 +117,12 @@ void main()
 
 The full, commented templates are `help/Qt/qtshaders/RGBSplit.frag` (filter) and `Stripes.frag` (generator).
 
+### Uniform arrays
+
+A uniform array (`float weights[8];`, also `int`, `bool`, `vec2`, `vec3`, `vec4`, `mat4`, and a `vec4` with `@color`) becomes a pin of type `Spread` of its element type; the default is the empty spread. The array length of the shader is the number of elements that count: missing elements are 0, extra ones are ignored, so a spread whose length changes in the patch needs no message. `@min` and `@max` apply to each element, `@default` is ignored on an array (a warning shows at the node). Arrays of arrays and arrays of `sampler2D` are not supported.
+
+The ShaderEffect node takes arrays from the nodes in `Qt.Elements.Shaders.Uniform.Spread` (`Float`, `Int`, `Bool`, `Vector2`, `Vector3`, `Vector4`, `Color`, `Matrix`: name and values), matched by name like the single-value nodes. A spread for a uniform that is no array, or a single value for an array, is an error at the node. The example `help/Qt/qtshaders/WeightedBlur.frag` reads a `float weights[8]`.
+
 ### Annotations
 
 Annotations are `//` comments. Unknown tags show at the node.
@@ -134,7 +140,9 @@ Annotations are `//` comments. Unknown tags show at the node.
 | `@passes 1\|2` | `2`: the shader effect node runs the shader twice, the second pass on the result of the first (default 1, other numbers are an error at the node) |
 | `@chainonly` | the file makes only the shader effect node, no element node; without `sampler2D source` the node shows the "not a filter" error |
 
-**Uniform** (directly above it or at the end of its line): `@default`, `@min`, `@max` (limits of the pad only), `@color` (a `vec4` becomes a color), `@optional` (the pin is hidden until shown, like an optional pin of a C# node; its default still applies; on a `sampler2D` it hides the image pin), `@summary`.
+**Uniform** (directly above it or at the end of its line): `@default`, `@min`, `@max` (limits of the pad only), `@color` (a `vec4` becomes a color), `@optional` (the pin is hidden until shown, like an optional pin of a C# node; its default still applies; on a `sampler2D` it hides the image pin), `@element` (on a `sampler2D`: the pin takes an element instead of an image, see below; on any other uniform it is ignored with a warning), `@summary`.
+
+**`@element`:** the element on the pin is drawn into a texture that the shader reads, like the `Input`: a `Group` is rendered over its own frame. It is hidden from the scene, and the `… Sampler` pin of the uniform still sets how it is read. The shader reads it with its own texture coordinates (`qt_TexCoord0`), so a mask or a displacement map lines up with the element. The example `help/Qt/qtshaders/ElementMask.frag` uses a `sampler2D mask` with `@element`.
 
 **Units:** a uniform of a file shader reaches the shader as it is, so a length uniform is in DIP (the renderer's space does not scale it), like `@padding`. Document it as DIP in its `@summary`. To turn a length in DIP into texture coordinates, multiply it by `dpr * texelSize` (see the next paragraph); the same value then looks the same at every device pixel ratio and on a scaled element.
 
@@ -183,6 +191,6 @@ To make an effect of your own: copy a file into a `qtshaders/` folder next to yo
 - Do not name a uniform or sampler like a GLSL builtin (`length`, `distance`, `texture`, ...): the OpenGL translation (Linux) renames it and then never sets it. The node shows a warning on every backend.
 - Two `.frag` files with the same name in one `qtshaders` tree give an error at both nodes. A `.vert` without a `.frag` makes no node.
 - **Export:** the `qtshaders/` folder next to the exported patch is copied next to the exe automatically, and the exported app bakes the shaders at runtime like the editor does. Only that folder is copied: shader files that live next to other documents or in other packages have to be copied by hand.
-- **Limitations:** exported apps bake shaders at runtime (no pre-baked `.qsb` shipped for `.frag` nodes), the editor keeps no pipeline cache, and uniform arrays are not supported.
+- **Limitations:** exported apps bake shaders at runtime (no pre-baked `.qsb` shipped for `.frag` nodes) and the editor keeps no pipeline cache.
 
 Help patches: `HowTo Create Shader Nodes from Files`, `HowTo Write a ShaderEffect` (runtime variant), `HowTo Blur an Image with a Control Mask`, `HowTo Set a Sampler`. See [Help patches](help-patches.md).
