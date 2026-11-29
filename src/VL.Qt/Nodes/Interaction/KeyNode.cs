@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using VL.Core;
 using VL.Core.Import;
 using VL.Lib.Collections;
@@ -24,6 +26,16 @@ namespace VL.Qt.Nodes
         internal readonly record struct Props(bool FocusOnPress, bool TakeFocus);
 
         private readonly InteractionNodeCore<Props> _node;
+        private readonly List<KeyRecord> _records = new();
+        private readonly List<Keys> _downs = new();
+        private readonly List<Keys> _ups = new();
+        // Held keys without modifier flags, in press order.
+        private readonly List<Keys> _pressed = new();
+        private IChannel<bool>? _isFocused;
+        private bool _lastIsFocused;
+        private IChannel<Spread<Keys>>? _pressedChannel;
+        private bool _pressedChanged;
+        private bool _lastFocus;
 
         public KeyNode(NodeContext nodeContext)
             => _node = new InteractionNodeCore<Props>(nodeContext, Create);
@@ -60,8 +72,71 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(false)] bool autoRepeat,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(true)] bool focusOnPress)
         {
-            // TODO: Pull the key records and the focus from the feedback into the channels.
-            return _node.Describe(input, new Props(focusOnPress, focus));
+            // Focus is a request: true for the frame of a rising edge, then false again.
+            var output = _node.Describe(input, new Props(focusOnPress, focus && !_lastFocus));
+            _lastFocus = focus;
+
+            // Pull: state of the last pump (1 frame latency). The records are taken every frame, also without a channel, so
+            // they do not pile up.
+            var feedback = _node.Feedback;
+            _records.Clear();
+            feedback.TakeKeys(_records);
+            _downs.Clear();
+            _ups.Clear();
+            foreach (var record in _records)
+                Apply(record, autoRepeat);
+
+            bool focused = feedback.IsFocused();
+            if (!focused && _pressed.Count > 0)
+            {
+                _pressed.Clear(); // no key stays held when the focus goes
+                _pressedChanged = true;
+            }
+
+            FeedbackChannels.WriteEvents(onKeyDown, CollectionsMarshal.AsSpan(_downs));
+            FeedbackChannels.WriteEvents(onKeyUp, CollectionsMarshal.AsSpan(_ups));
+            WritePressed(pressedKeys);
+            FeedbackChannels.WriteState(isFocused, ref _isFocused, ref _lastIsFocused, focused);
+
+            return output;
+        }
+
+        private void Apply(in KeyRecord record, bool autoRepeat)
+        {
+            var code = record.Key & Keys.KeyCode;
+            if (record.Release)
+            {
+                // A repeated release belongs to a key that is still held.
+                if (record.AutoRepeat)
+                    return;
+                _ups.Add(record.Key);
+                if (_pressed.Remove(code))
+                    _pressedChanged = true;
+                return;
+            }
+            if (record.AutoRepeat && !autoRepeat)
+                return;
+            _downs.Add(record.Key);
+            if (!_pressed.Contains(code))
+            {
+                _pressed.Add(code);
+                _pressedChanged = true;
+            }
+        }
+
+        /// <summary>Writes the held keys on change, and when the channel is another one than last time.</summary>
+        private void WritePressed(IChannel<Spread<Keys>>? channel)
+        {
+            if (!channel.IsValid())
+            {
+                _pressedChannel = null;
+                return;
+            }
+            if (ReferenceEquals(channel, _pressedChannel) && !_pressedChanged)
+                return;
+            _pressedChannel = channel;
+            _pressedChanged = false;
+            channel.SetValueAndAuthor(_pressed.ToSpread(), ChannelAuthors.QtChannelAuthor);
         }
 
         public void Dispose() => _node.Dispose();

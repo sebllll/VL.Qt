@@ -185,6 +185,33 @@ namespace VL.Qt.Elements
             return taken;
         }
 
+        /// <summary>Most key records kept for a node that does not take them; further ones are dropped.</summary>
+        internal const int MaxPendingKeys = 4096;
+
+        /// <summary>Key handler: the item (or an item inside it) has the keyboard focus of a focused window or scene.</summary>
+        public bool IsFocused(int index = 0) => TryGet(index, out var s) && s.IsFocused;
+
+        /// <summary>Queues a key record (EVENT_KEY); dropped beyond <see cref="MaxPendingKeys"/> (nobody takes them).</summary>
+        internal void AddKey(int index, KeyRecord record)
+        {
+            var s = this[index];
+            s.PendingKeys ??= new List<KeyRecord>();
+            if (s.PendingKeys.Count < MaxPendingKeys)
+                s.PendingKeys.Add(record);
+        }
+
+        /// <summary>
+        /// Key node: appends the key records that arrived since the last call to <paramref name="into"/>, in order, and resets them
+        /// (call once per Update). Allocates nothing once the lists have their size.
+        /// </summary>
+        internal void TakeKeys(List<KeyRecord> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingKeys is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
         /// <summary>A point is down on the item (Point node).</summary>
         public bool IsActive(int index = 0) => TryGet(index, out var s) && s.IsActive;
 
