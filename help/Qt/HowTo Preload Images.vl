@@ -90,7 +90,7 @@
               <Patch Id="hkqdlm7tOtHWnsCGRlrwZb" Name="Update" ManuallySortedPins="true" />
               <Patch Id="qcabUGJmGEp7CgQ0PBQFI1" Name="Dispose" ManuallySortedPins="true" />
               <Node Bounds="130,485,66,19" Id="rEqmSM9wCZ7Uw9xfogoEmv">
-                <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+                <p:NodeReference LastCategoryFullName="Qt.Images" LastDependency="VL.Qt.dll">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="LoadImage (Async)" />
                 </p:NodeReference>

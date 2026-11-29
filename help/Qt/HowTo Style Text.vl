@@ -92,6 +92,7 @@
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="TextStyle" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="hPe7FyorotedUeABRzeV4a" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="dJWanxGkUAbK3J88qCtZfZ" Name="Output" Kind="OutputPin" />
             <Pin Id="Up402HN4IsT5bJY3PLFYhK" Name="Font Family" Kind="InputPin" />
@@ -195,6 +196,7 @@
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="FontAxis" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="R9D1HwvAZEwDslnVbOHawc" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="GqGZxq385cy3gGmL4PlIDY" Name="Tag" Kind="InputPin" />
             <Pin Id="7aYQgbPP1wn2MpDIyluxjn" Name="Value" Kind="InputPin" />
@@ -270,6 +272,7 @@
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="FontFeature" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="yflI0GXKTQIqUL4UKNq69L" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="3oqDFQ7jMIHVxXQXhQTdXz" Name="Tag" Kind="InputPin" />
             <Pin Id="WDAzMuMD7fUemA4OtQKV7N" Name="Value" Kind="InputPin" />
@@ -509,6 +512,50 @@
               <Choice Kind="TypeFlag" Name="Integer32" />
             </p:TypeAnnotation>
           </Pad>
+          <Node Bounds="740,650,45,19" Id="GwFRjFfcDwQUeFWIEDiU8b">
+            <p:NodeReference LastCategoryFullName="Qt.Elements.FontAxis" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="RecordType" Name="FontAxis" NeedsToBeDirectParent="true" />
+              <Choice Kind="OperationCallFlag" Name="Split" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="F8c8R14GRHxFMBJPzF15un" Name="Input" Kind="StateInputPin" />
+            <Pin Id="F9FmGFRNMbjDH46dIEOoww" Name="Output" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="Frn2KqeTpNXTlJwEFcU4Jn" Name="Tag" Kind="OutputPin" />
+            <Pin Id="GMfBHWFTqNsN3uIULcdnOJ" Name="Value" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FwngJ8ZxzlkHiUcPQGbDip" Comment="Value" Bounds="782,690,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GIn4mLQIWmxTGRwtlmfbRh" Comment="Tag" Bounds="742,720,60,19" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1120,664,45,19" Id="GUh8ukeQcwITHtvYgd91Bb">
+            <p:NodeReference LastCategoryFullName="Qt.Elements.FontFeature" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="RecordType" Name="FontFeature" NeedsToBeDirectParent="true" />
+              <Choice Kind="OperationCallFlag" Name="Split" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="F6xZwh6AfJuG8IL3AAKAXI" Name="Input" Kind="StateInputPin" />
+            <Pin Id="Gzcp6PcQ9ZAESNZLoXsgYa" Name="Output" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GHJWh3KZhH2OGlfZ005mvB" Name="Tag" Kind="OutputPin" />
+            <Pin Id="FteqWuHjDiwKW6nSMophnO" Name="Value" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GRGCL9n4mvdC9H2OSrGOnX" Comment="Value" Bounds="1162,704,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Int32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GwwA6wVyKkyR1byWLEBhDG" Comment="Tag" Bounds="1122,734,60,19" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
         </Canvas>
         <Link Id="KJr24sMCY4vbCf9MSZ6aWZ" Ids="seBO4wxQWcLqvjp81V0CEg,9kEJclmlWPLyh6pQ4KFYSW" />
         <Link Id="856F4Na1Smc68aop5sNdDp" Ids="dJWanxGkUAbK3J88qCtZfZ,uOstKwlfEYPkDr0UocFEpC" />
@@ -541,6 +588,12 @@
         <Link Id="SwqHMYgHX0FPI8ZfLshKwU" Ids="QLewpWpnQ5zjMFRPm80V8D,TKuiCwTZ4ztLHo2ys5Adjr" />
         <Link Id="EiSkYAHY2kFQFAylkaZLyl" Ids="H6iib3zNnUvLKJeQLPO613,b2fybJsP4SRHbR38VB5WyJ" />
         <Link Id="HLsSIz3OBjsPsJdk6pOtBd" Ids="J46AGp8wUNwL1t5m89VT4K,WDAzMuMD7fUemA4OtQKV7N" />
+        <Link Id="GHnyziviOiyEb0D4e2DmDw" Ids="rN8BkkJe2bxLc5EgkVn1EK,F8c8R14GRHxFMBJPzF15un" />
+        <Link Id="GtDIrR9Q63gMMK58vUor7D" Ids="GMfBHWFTqNsN3uIULcdnOJ,FwngJ8ZxzlkHiUcPQGbDip" />
+        <Link Id="GQ24dV5x09UCSRsmBGLYgx" Ids="Frn2KqeTpNXTlJwEFcU4Jn,GIn4mLQIWmxTGRwtlmfbRh" />
+        <Link Id="GAtEOuAba10PMabxraX0fa" Ids="QLewpWpnQ5zjMFRPm80V8D,F6xZwh6AfJuG8IL3AAKAXI" />
+        <Link Id="GephoHeRBO6KCsvsQSTp9r" Ids="FteqWuHjDiwKW6nSMophnO,GRGCL9n4mvdC9H2OSrGOnX" />
+        <Link Id="GPPwv03JtX1JkBr5b5AjFE" Ids="GHJWh3KZhH2OGlfZ005mvB,GwwA6wVyKkyR1byWLEBhDG" />
       </Patch>
     </Node>
   </Patch>

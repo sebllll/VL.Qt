@@ -56,4 +56,4 @@ A field lives in its part file (`src/VL.Qt/Styles/FrameStyle.cs`, `IndicatorStyl
 
 ## Help patches
 
-`HowTo Style a Widget`, `HowTo Style Control Parts`, `HowTo Style Widgets with a Group`, `HowTo Patch a Stylable Widget`. See [Help patches](help-patches.md).
+`HowTo Style a Widget`, `HowTo Style Control Parts`, `HowTo Style Widgets with a Group`, `HowTo Read and Set Style Values`, `HowTo Patch a Stylable Widget`. See [Help patches](help-patches.md).

@@ -55,6 +55,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state
 - `HowTo Style Control Parts` — indicator and track of Toggle/Slider, Merge with a preset
 - `HowTo Style Widgets with a Group` — one style for everything inside a Group, overrides per widget
+- `HowTo Read and Set Style Values` — the single setters and getters of Frame, Indicator, Track and Text (Advanced), and the nodes that read a whole part
 - `HowTo Patch a Stylable Widget` — own widget (XY slider) via IStylable that follows the surrounding style
 
 See [Styles](styles.md).
@@ -86,7 +87,7 @@ See [Effects and shaders](effects-and-shaders.md).
 ## Shaders
 
 - `HowTo Set a Sampler` — `Sampler` node: filter, mip filter and wrap of a texture input
-- `HowTo Write a ShaderEffect` — fragment shader as GLSL string or `.qsb` file, uniforms, an element as source texture
+- `HowTo Write a ShaderEffect` — fragment shader as GLSL string or `.qsb` file, uniforms of every type (an element as texture uniform), an element as source texture
 - `HowTo Create Shader Nodes from Files` — `qtshaders/` folder, one node per `.frag`, pins from uniforms
 - `HowTo Blur an Image with a Control Mask` — two chained ShaderEffects (horizontal/vertical blur), a QtImage as mask uniform
 
