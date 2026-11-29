@@ -61,7 +61,12 @@ public static partial class HandlerTest
                 WindowFocusKnown = false,
             }, h.Cmd);
         }
-        // An offscreen scene, not bound: input, apply and poll do not need a texture.
+        // An offscreen scene, not bound: input, apply and poll do not need a texture, but creating one needs Direct3D 11.
+        if (!OperatingSystem.IsWindows() || s.QuickSoftware)
+        {
+            s.Skip("key-handler scene: offscreen scenes need Direct3D 11");
+            return;
+        }
         var scene = Native.vlqt_offscreen_create(400, 300);
         s.Check(scene != SceneHandle.Null, "key-handler scene: create");
         if (scene == SceneHandle.Null)
