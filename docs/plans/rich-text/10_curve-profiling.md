@@ -29,9 +29,9 @@ None for other packages; the research page is the result 09 reads.
 
 ## Acceptance
 
-- [ ] Profile with the hot path named (function level), on arm64 and x64
-- [ ] Verdict on the research page: inherent or defect, with numbers per glyph for both text elements
-- [ ] If a defect: reproducer and Qt report linked; the Curve warning in `docs/text.md` adjusted if the numbers change
+- [x] Profile with the hot path named (function level), on x64; no arm64 profile (decided 2026-11-29: the x64 profile shows the mechanism, which is Qt code independent of the CPU, and the arm64 numbers are in the tables)
+- [x] Verdict on the research page: inherent or defect, with numbers per glyph for both text elements (mostly inherent, an avoidable third: [verdict](../../research/rich-text-axes.md#verdict-inherent-cost-with-an-avoidable-third))
+- [x] If a defect: reproducer and Qt report linked (QML reproducer and a draft report on the research page, not filed: Sebastian decides); the Curve warning in `docs/text.md` stays, the numbers do not change it
 
 ## Task cut
 
