@@ -1,6 +1,7 @@
-/* elements/text_style.h - the style table of a text element: what SET_TEXT_STYLES (protocol.h) sends, decoded into one record
- * per slot. Slot 0 is the Style pin of Text; higher slots belong to later users (roles, spans). The table only holds the values:
- * laying them over the element is the apply of its type (TEXT: applyTextStylesToText in type_text.cpp). */
+/* elements/text_style.h - the style table of an element: what SET_TEXT_STYLES (protocol.h) sends, decoded into one record
+ * per slot. Text: slot 0 is the Style pin, higher slots belong to later users (roles, spans). A styled widget: slot = style
+ * state (VlStyle, style/vl_style.h). The table only holds the values: laying them over the element is the apply of its type
+ * (TEXT: applyTextStylesToText in type_text.cpp; widgets: VlStyle::setTextStyles); applyTextStyleToFont is shared by both. */
 #pragma once
 
 #include <QtCore/QString>
@@ -55,12 +56,19 @@ struct TextStyleTable {
  * first, then applies them, so a malformed command changes nothing. Returns VLQT_OK or an error code with err set. */
 int decodeTextStyles(WireReader& r, int count, quint16 flags, TextStyleTable& table, std::string& err);
 
+/* Lays the set font fields of s over font: family, size, weight, italic, letter spacing, underline, strikeout, axes and
+ * features (color and line height are not font fields). An empty family is the default family of the app; a family the
+ * system lacks is reported once. Size and weight arrive as sent and are clamped here (size >= 1, weight 1..1000). */
+void applyTextStyleToFont(const TextStyleSlot& s, QFont& font);
+
+/* Test hooks: a font as "key=value" lines (family, pixelSize, weight, italic, underline, strikeout, letterSpacing, axes,
+ * features; the last two as tag:value pairs, sorted by tag). */
+QString describeFont(const QFont& f);
+
 /* TEXT (type_text.cpp): lays the slots of n.textStyles listed in changed over the element's pins. */
 void applyTextStylesToText(ElementEntry& n);
 
-/* TEXT, test hook of vlqt_test_text_font: the font and look of the QQuickText as "key=value" lines (family, pixelSize,
- * weight, italic, underline, strikeout, letterSpacing, color, lineHeight, axes, features; the last two as tag:value pairs,
- * sorted by tag). */
+/* TEXT, test hook of vlqt_test_text_font: describeFont of the QQuickText plus color and lineHeight. */
 QString describeTextFont(ElementEntry& n);
 
 } // namespace vlqt

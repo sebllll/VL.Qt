@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Text;
-using Stride.Core.Mathematics;
 using VL.Core;
 using VL.Qt.Elements;
 
@@ -67,8 +66,8 @@ namespace VL.Qt.Styles
             Style.Describe(sb, "Text.Features", Field(values, static t => t.Features));
         }
 
-        /// <summary>One field of every state as <see cref="StateValues{T}"/>, as the old per-field wire format wants it.</summary>
-        public static StateValues<T> Field<T>(in StateValues<TextStyle> values, Func<TextStyle, Optional<T>> field) => new(
+        /// <summary>One field of every state as <see cref="StateValues{T}"/> (for <see cref="Describe"/>).</summary>
+        private static StateValues<T> Field<T>(in StateValues<TextStyle> values, Func<TextStyle, Optional<T>> field) => new(
             Pick(values.Normal, field),
             Pick(values.Hovered, field),
             Pick(values.Pressed, field),
@@ -77,13 +76,5 @@ namespace VL.Qt.Styles
 
         private static Optional<T> Pick<T>(Optional<TextStyle> state, Func<TextStyle, Optional<T>> field)
             => state.HasValue ? field(state.Value) : default;
-
-        public static StateValues<Color4> Color(in StateValues<TextStyle> values) => Field(values, static t => t.Color);
-
-        public static StateValues<string> FontFamily(in StateValues<TextStyle> values) => Field(values, static t => t.FontFamily);
-
-        public static StateValues<float> FontSize(in StateValues<TextStyle> values) => Field(values, static t => t.FontSize);
-
-        public static StateValues<int> Weight(in StateValues<TextStyle> values) => Field(values, static t => t.Weight);
     }
 }

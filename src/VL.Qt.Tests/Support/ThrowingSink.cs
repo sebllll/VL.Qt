@@ -65,8 +65,6 @@ namespace VL.Qt.Tests.Support
         public void BeginStyle(uint id, ushort flags) { Tick(); _inner.BeginStyle(id, flags); }
         public void StyleColor(ushort field, byte state, float r, float g, float b, float a) => _inner.StyleColor(field, state, r, g, b, a);
         public void StyleF32(ushort field, byte state, float value) => _inner.StyleF32(field, state, value);
-        public void StyleI32(ushort field, byte state, int value) => _inner.StyleI32(field, state, value);
-        public void StyleString(ushort field, byte state, ReadOnlySpan<char> value) => _inner.StyleString(field, state, value);
         public void EndStyle() => _inner.EndStyle();
         public void BeginTextStyles(uint id, ushort flags) { Tick(); _inner.BeginTextStyles(id, flags); }
         public void TextStyleUnset(ushort slot, ushort field) => _inner.TextStyleUnset(slot, field);

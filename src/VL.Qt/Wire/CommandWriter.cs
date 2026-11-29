@@ -276,19 +276,6 @@ namespace VL.Qt.Wire
             WriteF32(StyleEntry(field, state, Protocol.ValueType.F32, 4), value);
         }
 
-        public void StyleI32(ushort field, byte state, int value)
-        {
-            BinaryPrimitives.WriteInt32LittleEndian(StyleEntry(field, state, Protocol.ValueType.I32, 4), value);
-        }
-
-        public void StyleString(ushort field, byte state, ReadOnlySpan<char> value)
-        {
-            int byteCount = Encoding.UTF8.GetByteCount(value);
-            var p = StyleEntry(field, state, Protocol.ValueType.String, 4 + byteCount);
-            WriteU32(p, (uint)byteCount);
-            Encoding.UTF8.GetBytes(value, p.Slice(4));
-        }
-
         /// <summary>Closes the SET_STYLE: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndStyle() => EndList(Open.Style, "SET_STYLE", "EndStyle", "BeginStyle");
 

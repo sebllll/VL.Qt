@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 31;
+        public const int AbiVersion = 32;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -84,8 +84,8 @@ namespace VL.Qt.Wire
             /// are allowed.</summary>
             public const ushort SetQmlProperties = 18;
             /// <summary>
-            /// Style table of a text element: u32 id, u16 count, u16 <see cref="TextStyleSet"/> flags, entries (u16 slot,
-            /// u16 <see cref="TextStyleField"/>, u8 valueType, 3 x u8 0, value). Slot 0 = Style pin.
+            /// Style table of an element: u32 id, u16 count, u16 <see cref="TextStyleSet"/> flags, entries (u16 slot,
+            /// u16 <see cref="TextStyleField"/>, u8 valueType, 3 x u8 0, value). Text: slot 0 = Style pin; widget: slot = state.
             /// </summary>
             public const ushort SetTextStyles = 19;
         }
@@ -428,7 +428,6 @@ namespace VL.Qt.Wire
         {
             public const ushort FrameColor = 1;
             public const ushort BorderColor = 2;
-            public const ushort TextColor = 3;
             public const ushort IndicatorColor = 4;
             public const ushort TrackColor = 5;
             public const ushort TrackFillColor = 6;
@@ -438,9 +437,6 @@ namespace VL.Qt.Wire
             public const ushort FramePaddingY = 35;
             public const ushort FrameMinWidth = 36;
             public const ushort FrameMinHeight = 37;
-            public const ushort TextFontFamily = 64;
-            public const ushort TextFontSize = 65;
-            public const ushort TextFontWeight = 66;
             public const ushort IndicatorSize = 96;
             public const ushort IndicatorRadius = 97;
             public const ushort IndicatorBorderWidth = 98;

@@ -177,15 +177,65 @@ namespace VL.Qt.Tests.Styles
         {
             var sink = new RecordingSink();
             BaseStyle.Write(sink, 7);
-            var line = sink.Commands.Single();
+            Assert.That(sink.Commands, Has.Count.EqualTo(2));
+            var line = sink.Commands[0];
             Assert.That(line, Does.StartWith("STYLE 7 " + Protocol.StyleSet.Clear + " "));
             var entries = line.Split(' ').Skip(3).ToArray();
-            // 19 colors + 12 sizes + family + weight
-            Assert.That(entries, Has.Length.EqualTo(33));
-            Assert.That(entries, Does.Contain($"{Protocol.StyleField.TextFontWeight}/0=i32(400)"));
-            Assert.That(entries, Does.Contain($"{Protocol.StyleField.TextFontFamily}/0=string()"));
+            // 17 colors + 11 sizes; the text part goes as TEXT_STYLES
+            Assert.That(entries, Has.Length.EqualTo(28));
             Assert.That(entries, Does.Contain($"{Protocol.StyleField.FramePaddingX}/0=f32(8)"));
             Assert.That(entries, Does.Contain($"{Protocol.StyleField.IndicatorColor}/4=color(0.8784314,0.8784314,0.8784314,1)"));
+
+            // One complete text style per state (Normal laid under the others): color, family, size, weight.
+            var text = sink.Commands[1];
+            Assert.That(text, Does.StartWith("TEXT_STYLES 7 " + Protocol.TextStyleSet.Clear + " "));
+            var textEntries = text.Split(' ').Skip(3).ToArray();
+            Assert.That(textEntries, Has.Length.EqualTo(20));
+            Assert.That(textEntries, Does.Contain($"0/{Protocol.TextStyleField.Weight}=i32(400)"));
+            Assert.That(textEntries, Does.Contain($"0/{Protocol.TextStyleField.FontFamily}=string()"));
+            Assert.That(textEntries, Does.Contain($"3/{Protocol.TextStyleField.Weight}=i32(400)"));
+            Assert.That(textEntries, Does.Contain($"4/{Protocol.TextStyleField.FontSize}=f32(13)"));
+        }
+
+        private static Style WithText(StateValues<TextStyle> t) => new() { Text = t };
+
+        private static StateValues<TextStyle> T(StyleStates s, TextStyle t) => default(StateValues<TextStyle>).With(s, t);
+
+        [Test]
+        public void Writer_Text_OneSlotPerState_NormalLaidUnder()
+        {
+            var sink = new RecordingSink();
+            var s = WithText(T(StyleStates.Normal, new TextStyle { FontSize = 20, Weight = 500 })
+                .With(StyleStates.Hovered, new TextStyle { Weight = 700 }));
+            Assert.That(StyleWriter.Write(sink, 1, s, null), Is.True);
+            var size = Protocol.TextStyleField.FontSize;
+            var weight = Protocol.TextStyleField.Weight;
+            // DIP as given: no unit conversion for widget slots. (The first send also clears the SET_STYLE table.)
+            Assert.That(sink.OfOp("TEXT_STYLES").Single(), Is.EqualTo($"TEXT_STYLES 1 {Protocol.TextStyleSet.Clear}"
+                + $" 0/{size}=f32(20) 0/{weight}=i32(500) 1/{size}=f32(20) 1/{weight}=i32(700) 2/{size}=f32(20) 2/{weight}=i32(500)"
+                + $" 3/{size}=f32(20) 3/{weight}=i32(500) 4/{size}=f32(20) 4/{weight}=i32(500)"));
+        }
+
+        [Test]
+        public void Writer_Text_ChangedState_SendsOneSlot_ChangedNormal_SendsEveryState()
+        {
+            var sink = new RecordingSink();
+            var normal = new TextStyle { FontSize = 20 };
+            var last = WithText(T(StyleStates.Normal, normal).With(StyleStates.Hovered, new TextStyle { Weight = 700 }));
+            var now = WithText(T(StyleStates.Normal, normal).With(StyleStates.Hovered, new TextStyle { Weight = 800 }));
+            Assert.That(StyleWriter.Write(sink, 1, now, last), Is.True);
+            Assert.That(sink.Commands.Single(), Is.EqualTo($"TEXT_STYLES 1 0 1/{Protocol.TextStyleField.Weight}=i32(800)"));
+
+            sink.Clear();
+            var bigger = WithText(T(StyleStates.Normal, new TextStyle { FontSize = 24 }).With(StyleStates.Hovered, now.Text.Hovered.Value));
+            Assert.That(StyleWriter.Write(sink, 1, bigger, now), Is.True);
+            Assert.That(sink.Commands.Single().Split(' ').Skip(3), Is.EqualTo(Enumerable.Range(0, 5).Select(s => $"{s}/{Protocol.TextStyleField.FontSize}=f32(24)")));
+
+            // A state set back to unset: its fields fall back to Normal, the field Normal lacks becomes unset.
+            sink.Clear();
+            var plain = WithText(T(StyleStates.Normal, bigger.Text.Normal.Value));
+            Assert.That(StyleWriter.Write(sink, 1, plain, bigger), Is.True);
+            Assert.That(sink.Commands.Single(), Is.EqualTo($"TEXT_STYLES 1 0 1/{Protocol.TextStyleField.Weight}=unset"));
         }
 
         [Test]

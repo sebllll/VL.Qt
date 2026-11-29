@@ -139,6 +139,12 @@ VLQT_API int   vlqt_test_font_refs(unsigned long long handle);
  * from the QQuickText itself (what SET_TEXT_STYLES and the pins left there): a buffer export (vlqt.h).
  * VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT, VLQT_ERR_BAD_ARGUMENT not a Text. */
 VLQT_API int   vlqt_test_text_font(vlqt_scene* window, unsigned int id, char* out, int cap, int* written, int* required);
+/* The text font of the widget id for one style state (vlqt_style_state) as built from SET_TEXT_STYLES, in the lines of
+ * vlqt_test_text_font without lineHeight, color = the text color of the state, and bound = 1 if the font property of
+ * the control equals the font of its current state (the base style binds it): a buffer export (vlqt.h).
+ * VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT, VLQT_ERR_BAD_ARGUMENT not a widget or unknown state. */
+VLQT_API int   vlqt_test_widget_font(vlqt_scene* window, unsigned int id, int state, char* out, int cap, int* written,
+                                     int* required);
 /* Last values signalled on the two fences of a bound offscreen scene (see vlqt_offscreen_render_batch) and the number
  * of renders into its texture since bind: an unchanged scene leaves all three unchanged. Out pointers may be NULL.
  * 0, VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNBOUND. */
