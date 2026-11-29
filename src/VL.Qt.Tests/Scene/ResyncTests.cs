@@ -274,14 +274,14 @@ namespace VL.Qt.Tests.Scene
         }
 
         [Test]
-        public void CopyApplyError_CopiesTheReasonBeforeTheNativeTextIsFreed()
+        public void From_CopiesTheReasonBeforeTheNativeTextIsFreed()
         {
             var reason = System.Runtime.InteropServices.Marshal.StringToCoTaskMemUTF8("property 545: value 4 not allowed");
             var raw = new Native.vlqt_apply_error { rc = -7, command = 2, id = 3, op = Protocol.Op.Set, prop = Protocol.PropertyId.FillMode, reason = reason };
-            var copy = Native.CopyApplyError(in raw);
+            var copy = ApplyError.From(in raw);
             System.Runtime.InteropServices.Marshal.FreeCoTaskMem(reason);
             Assert.That(copy, Is.EqualTo(new ApplyError(-7, 2, 3, Protocol.Op.Set, Protocol.PropertyId.FillMode, "property 545: value 4 not allowed")));
-            Assert.That(Native.CopyApplyError(default(Native.vlqt_apply_error)).Reason, Is.SameAs(""), "no reason, no allocation");
+            Assert.That(ApplyError.From(default(Native.vlqt_apply_error)).Reason, Is.SameAs(""), "no reason, no allocation");
         }
 
         [Test]
