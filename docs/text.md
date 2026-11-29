@@ -12,6 +12,7 @@
 - The optional pin `Style` takes a `TextStyle` (see [Style](#style)).
 - The optional pin `Format` says whether `Text` is plain text or HTML (see [Format](#format)).
 - The optional pin `Rich Text` takes a text chained from `Span`, `Paragraph` and `LineBreak` nodes (see [Rich Text](#rich-text)).
+- The `Link` node at `Interaction` reports the link under the mouse and the clicks on links (see [Links](#links)).
 - The common pins (`Opacity`, `Clip`, `Debug`, `Interaction`, `Effect`, `Enabled`) are the same as on `Rectangle`.
 
 ## Format
@@ -91,3 +92,16 @@ The optional pin `Rich Text` of `Text` shows a text that you build in the patch,
   - Without wrapping (`Wrap` = `NoWrap`), 3,000 animated glyphs take about 6.6 ms and 6,000 about 13.4 ms.
   - With `Wrap` = `WordWrap`, 3,000 animated glyphs take about 11.8 ms: every change measures the width of the whole text with two layouts.
   - A very long text with wrapping gets slow even when little of it changes: 13,000 glyphs of which 650 are animated take about 5.5 ms without wrapping, but about 39.6 ms with `WordWrap`. For a long text that animates, keep `Wrap` on `NoWrap`, or keep the text short.
+
+## Links
+
+The `Link` node (category `Qt.Interaction`) tells the patch which link of a rich text is under the mouse and which was clicked. Links come from `Format` = `Html` (`<a href='…'>`) and from the `Link` pin of a `Span` in a `Rich Text` chain. Connect `Output` of `Link` to the `Interaction` pin of the `Text` (or chain it with other interaction nodes). The help patch `HowTo React to Links` shows both.
+
+- `Hovered Link` (optional channel, string) holds the address of the link under the mouse and is empty while there is none.
+- `On Link Click` (optional channel, string) receives the address of every click on a link. A click is a press and a release on the same link, and a second click on the same link sends the same address again.
+- **The patch decides.** VL.Qt opens nothing: use the address for what you want, for example to open it in a browser with a shell node, to switch a page or to start an animation.
+- **One element.** A `Link` node acts on the one `Text` it is connected to. Like `Click`, it takes the clicks on the whole text, not only on the words; a click beside a link sends nothing.
+- **Mouse and touch.** Only the mouse hovers; clicks also work with touch and pen.
+- **Plain text has no links.** At a `Text` with `Format` = `PlainText` and no `Rich Text` the node does nothing and shows one warning at the node.
+- **Look.** The mouse cursor does not change over a link. For a hover effect use `Hovered Link` and give the link another look, for example through the `Link` role of a [Text Style Sheet](#text-style-sheet).
+- Values arrive one frame after the input, as with every interaction node.

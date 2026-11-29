@@ -30,6 +30,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Show HTML Text` — `Format` = `Html`: bold, italic, heading and list in one `Text`, wrapped, and with `Autofit`
 - `HowTo Style HTML Roles` — `Text Style Sheet` pin with `TextStyleSheet`: one `TextStyle` each for Strong, H1, Code and Link of an HTML text
 - `HowTo Build Rich Text` — `Rich Text` pin: a chain of `Paragraph` (H1), `Span`, `LineBreak` and a `Span` with a link, one span with an animated `wght` axis, and a `TextStyleSheet` for the link
+- `HowTo React to Links` — `Link` interaction node: `Hovered Link` and `On Link Click` of a `Text` with `Format` = `Html` (a tags) and of a `Rich Text` chain (`Span` with `Link`), with the last address and a click counter
 
 ## Layout
 
