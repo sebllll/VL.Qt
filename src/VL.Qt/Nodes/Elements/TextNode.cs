@@ -21,7 +21,7 @@ namespace VL.Qt.Nodes
             string Content, string FontFamily, float FontSize, int Weight, bool Italic, Color4 Color,
             TextHorizontalAlignment HAlign, VerticalAlignment VAlign, TextWrap Wrap, TextElide Elide,
             float LineHeight, float LetterSpacing, TextAutofit Autofit, TextRenderType RenderType, TextStyle? Style, TextFormat Format,
-            TextStyleSheet? StyleSheet);
+            TextStyleSheet? StyleSheet, RichText? RichText);
 
         private readonly ElementNodeCore<Text, Props> _node;
 
@@ -31,7 +31,7 @@ namespace VL.Qt.Nodes
         internal TextNode(NodeErrors messages)
             => _node = new ElementNodeCore<Text, Props>(messages, s_create);
 
-        private static readonly Func<CommonInputs, Props, FeedbackSlot, Text> s_create = static (c, p, slot) => new Text(c, slot, p.Format)
+        private static readonly Func<CommonInputs, Props, FeedbackSlot, Text> s_create = static (c, p, slot) => new Text(c, slot, p.Format, p.RichText)
             {
                 Content = p.Content,
                 FontFamily = p.FontFamily,
@@ -80,10 +80,14 @@ namespace VL.Qt.Nodes
         /// <param name="format">How the text is read: PlainText shows it as it is, Html shows formatted text. Size, wrap, alignment,
         /// line height, render type, Style and Measured Size work for both; Autofit works for both; Elide applies to plain text only.
         /// Changing the format replaces the element, so use one format per node where possible.</param>
-        /// <param name="textStyleSheet">The look of the parts of an Html text per role (bold, italic, headings, code, links, quotes, list
-        /// items), made with TextStyleSheet. Works with Format Html only; plain text ignores it. A role style wins over Style and is
+        /// <param name="textStyleSheet">The look of the parts of an Html text or Rich Text per role (bold, italic, headings, code, links, quotes, list
+        /// items), made with TextStyleSheet. Works with Format Html and Rich Text only; plain text ignores it. A role style wins over Style and is
         /// overridden by a style written inside the HTML. Roles it leaves unset keep their default look. Changing a role's color or
         /// size lays the text out again; changing variable font axes does not.</param>
+        /// <param name="richText">The text as a chain of Span, Paragraph and LineBreak nodes, each span with its own style, role and link.
+        /// When connected it wins over Text and Format. A Text Style Sheet works with it like with Html. Animating the style of one
+        /// span (for example a variable font axis) sends only that value; changing a span's text sends the whole text again. Switching
+        /// between plain text and Rich Text replaces the element.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='clip']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
@@ -116,6 +120,7 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional)] TextStyle? style,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextFormat), nameof(TextFormat.PlainText))] TextFormat format,
             [Pin(Visibility = PinVisibility.Optional)] TextStyleSheet? textStyleSheet,
+            [Pin(Visibility = PinVisibility.Optional)] RichText? richText,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(1f)] float opacity,
             [Pin(Visibility = PinVisibility.Optional)] bool clip,
             [Pin(Visibility = PinVisibility.Optional)] bool debug,
@@ -128,7 +133,7 @@ namespace VL.Qt.Nodes
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, clip, debug, interaction, effect, enabled),
                 new Props(text ?? string.Empty, fontFamily ?? string.Empty, fontSize, weight, italic, color,
-                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType, style, format, textStyleSheet),
+                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType, style, format, textStyleSheet, richText),
                 out measuredSize, out sceneBounds);
         }
 

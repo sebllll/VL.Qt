@@ -76,6 +76,7 @@ namespace VL.Qt.Tests.Support
         public void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes) => _inner.TextStyleAxes(slot, field, axes);
         public void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features) => _inner.TextStyleFeatures(slot, field, features);
         public void EndTextStyles() => _inner.EndTextStyles();
+        public void SetRichText(uint id, RichText text) { Tick(); _inner.SetRichText(id, text); }
 
         public void BeginUniforms(uint id, ushort flags) { Tick(); _inner.BeginUniforms(id, flags); }
         public void UniformF32(ReadOnlySpan<char> name, float value) => _inner.UniformF32(name, value);
