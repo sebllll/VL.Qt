@@ -4,9 +4,12 @@ using System.Drawing;
 using System.Globalization;
 using System.Text;
 using NUnit.Framework;
+using Stride.Core.Mathematics;
 using VL.Qt;
 using VL.Qt.Elements;
 using VL.Qt.Interop;
+using VL.Qt.Nodes;
+using VL.Qt.Reconciliation;
 using VL.Qt.Wire;
 using F = VL.Qt.Wire.Protocol.TextStyleField;
 using R = VL.Qt.Wire.Protocol.TextRole;
@@ -32,6 +35,10 @@ public static class RichTextRolesTest
     /// <summary>Role styles of a Rich Text element.</summary>
     [Test, Category("richtext")]
     public static void RichTextRoles() => Scenario.Run(Run);
+
+    /// <summary>Role styles through the C# path: Text node with a Text Style Sheet, reconciler, QtNative.</summary>
+    [Test, Category("richtext")]
+    public static void RichTextRolesNode() => Scenario.Run(RunNode);
 
     private delegate Native.Result Reader(byte[]? buffer, int cap, out int written, out int required);
 
@@ -229,6 +236,50 @@ public static class RichTextRolesTest
         Expect("H1 unset", "NewHead", ("color", "none"), ("pixelSize", headA.ToString(CultureInfo.InvariantCulture)), ("axes", ""));
         Expect("Strong unset", "NewBold", ("color", "none"), ("weight", "700"), ("axes", ""));
         Expect("Quote still set", "NewQuote", ("axes", "slnt:-10"));
+
+        Native.vlqt_scene_destroy(w);
+    }
+
+    private static void RunNode(Scenario s)
+    {
+        var w = NativeCalls.CreateWindow(800, 600, "VL.Qt rich text roles node test");
+        s.Check(w != SceneHandle.Null, "window_create");
+        Native.vlqt_window_show(w);
+        var cmd = new CommandWriter();
+        var rec = new Reconciler(cmd, new IdAllocator(), new OccurrenceRegistry(), new InteractionRegistry());
+        var log = new NodeLog();
+        using var node = new TextNode(log.Errors);
+        using var sheetNode = new TextStyleSheetNode(null!);
+
+        void Frame(TextStyleSheet? sheet, TextFormat format, string what)
+        {
+            cmd.Clear();
+            cmd.ClearColor(0x20 / 255f, 0x20 / 255f, 0x20 / 255f, 1);
+            var element = node.UpdateText(size: new Vector2(5, 5), text: "<h1>HeadA</h1><p><b>BoldA</b></p>", fontSize: 0.16f,
+                format: format, textStyleSheet: sheet).Element;
+            rec.Update(element, SpaceMapping.Default);
+            var rc = Native.Apply(w, cmd.EndFrame());
+            s.Check(rc == 0, $"{what} ({rc}) {(rc != 0 ? Native.LastError() : "")}");
+            s.Pump(2);
+        }
+        string Get(string find, string key) => Format(w, 1, find).GetValueOrDefault(key) ?? "?";
+
+        var sheet = sheetNode.Update(new TextStyle { Weight = 900, Color = new Color4(1, 0, 0, 1) }, null,
+            new TextStyle { Color = new Color4(0, 0, 0xaa / 255f, 1), FontSize = 0.4f }, null, null, null, null, null, null, null, null, null);
+        Frame(sheet, TextFormat.Html, "html with a sheet");
+        s.Check(Get("BoldA", "color") == "#ffff0000" && Get("BoldA", "weight") == "900", $"Strong from the sheet ({Get("BoldA", "color")}, {Get("BoldA", "weight")})");
+        s.Check(Get("HeadA", "color") == "#ff0000aa" && Get("HeadA", "pixelSize") == "40", $"H1 from the sheet ({Get("HeadA", "color")}, {Get("HeadA", "pixelSize")})");
+
+        // A role unset in the next sheet goes back to Qt's look.
+        Frame(sheetNode.Update(null, null, new TextStyle { Color = new Color4(0, 0, 0xaa / 255f, 1), FontSize = 0.4f }, null, null, null, null, null, null, null, null, null),
+            TextFormat.Html, "Strong unset");
+        s.Check(Get("BoldA", "color") == "none" && Get("BoldA", "weight") == "700", $"Strong unset keeps Qt's look ({Get("BoldA", "color")}, {Get("BoldA", "weight")})");
+
+        // Plain text ignores the sheet, and after a switch back to Html the element gets the sheet again.
+        Frame(sheet, TextFormat.PlainText, "plain text");
+        Frame(sheet, TextFormat.Html, "html again");
+        s.Check(Get("BoldA", "color") == "#ffff0000", $"sheet sent again to the new element ({Get("BoldA", "color")})");
+        s.Check(log.Shown is null, $"no node error ({log.Shown})");
 
         Native.vlqt_scene_destroy(w);
     }

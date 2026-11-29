@@ -334,6 +334,12 @@ namespace VL.Qt.Reconciliation
             // Style pin = slot 0 of the style table, after the pins: QtNative lays its set fields over them.
             var styles = new TextStyleWriter(_sink, id);
             styles.Slot(0, n.TextStyle, p.TextStyle, _mapping, _rescale);
+            // Role slots (slot = TextRole) only exist on the rich text element; a replaced element has last sent = null.
+            if (n.Format == TextFormat.Html && (_rescale || !ReferenceEquals(p.TextStyleSheet, n.TextStyleSheet)))
+            {
+                for (var role = TextRole.Strong; role <= TextRole.ListItem; role++)
+                    styles.Slot((ushort)role, n.TextStyleSheet?[role], p.TextStyleSheet?[role], _mapping, _rescale);
+            }
             styles.End();
             if (p.RenderType != n.RenderType)
                 _sink.SetI32(id, P.RenderType, (int)n.RenderType);
