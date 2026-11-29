@@ -1,6 +1,7 @@
 #include "scene/handlers.h"
 #include "scene/scene.h"
 #include "scene/touch_handler.h"
+#include "elements/rich_text_item.h"
 
 #include <QtCore/QByteArray>
 #include <QtCore/QLoggingCategory>
@@ -54,6 +55,8 @@ void resetSent(Scene& scene, HandlerEntry& hn)
             const float zero[2] = {};
             scene.events.push(VLQT_EVENT_WHEEL, hn.feedbackId, zero, sizeof zero);
         }
+        if (!sent.link.isEmpty())
+            scene.events.push(VLQT_EVENT_LINK_HOVERED, hn.feedbackId, nullptr, 0);
         if (sent.touch.size() > 4) { // points were sent: the old sink sees them go
             const quint32 zero = 0;
             scene.events.push(VLQT_EVENT_TOUCH_POINTS, hn.feedbackId, &zero, sizeof zero);
@@ -73,7 +76,7 @@ constexpr quint32 handlerBit(int type)
 {
     return 1u << (type - VLQT_ELEMENT_TYPE_HOVER_HANDLER);
 }
-static_assert(VLQT_ELEMENT_TYPE_DRAG_HANDLER - VLQT_ELEMENT_TYPE_HOVER_HANDLER < 32, "handler types fit HandlerProp::types");
+static_assert(VLQT_ELEMENT_TYPE_LINK_HANDLER - VLQT_ELEMENT_TYPE_HOVER_HANDLER < 32, "handler types fit HandlerProp::types");
 
 /* The properties of the input handlers: one row per property. setHandler checks a SET against this table (handler
  * type, value type), then applies it in one switch. A new property adds its id to protocol.h and Protocol.cs, one row
@@ -143,16 +146,18 @@ bool applyAccepted(QObject* obj, quint16 prop, qint32 v)
 
 /* Point handler with ACCEPTED_BUTTONS 0: an internal HoverHandler makes the mouse (and touchpad cursor) of
    ACCEPTED_DEVICES active while it is over the item; the PointHandler itself then only takes touch and pen. Creates,
-   updates or removes it after a change of the item, the buttons or the devices. */
+   updates or removes it after a change of the item, the buttons or the devices. A Link handler always has one for the
+   mouse and the touchpad (the cursor hovers the links; its Tap handler takes the clicks of every device). */
 void syncPointHover(Scene& scene, HandlerEntry& hn, QQuickItem* item)
 {
     HandlerObjects& qt = hn.objects;
-    if (hn.type != VLQT_ELEMENT_TYPE_POINT_HANDLER || !qt.object)
+    const bool link = hn.type == VLQT_ELEMENT_TYPE_LINK_HANDLER;
+    if ((hn.type != VLQT_ELEMENT_TYPE_POINT_HANDLER && !link) || !qt.object)
         return;
     constexpr qint32 cursorDevices = qint32(QInputDevice::DeviceType::Mouse) | qint32(QInputDevice::DeviceType::TouchPad);
-    const qint32 devices = (hn.config.acceptedDevices ? *hn.config.acceptedDevices : qint32(QInputDevice::DeviceType::AllDevices))
-        & cursorDevices;
-    const bool want = hn.config.acceptedButtons && *hn.config.acceptedButtons == 0 && devices != 0;
+    const qint32 devices = link ? cursorDevices
+        : (hn.config.acceptedDevices ? *hn.config.acceptedDevices : qint32(QInputDevice::DeviceType::AllDevices)) & cursorDevices;
+    const bool want = link || (hn.config.acceptedButtons && *hn.config.acceptedButtons == 0 && devices != 0);
     if (!want)
         delete qt.hover.data(); // the QPointer reads null; the next poll sends ACTIVE 0 if only the hover made the handler active
     else if (!qt.hover)
@@ -207,6 +212,39 @@ void TapState::onPressedChanged()
     // A new press ends a cancel; the release of the cancelled press does not.
     if (tap_->property("pressed").toBool())
         cancelled = false;
+}
+
+void LinkState::cancel(bool pressed)
+{
+    clicks.clear();
+    cancelled = cancelled || pressed;
+}
+
+/* The address of the link at the point that the Tap handler reports as `pointProperty` (a QQuickHandlerPoint gadget
+   property: position, pressPosition), item-local; empty if none. */
+QString LinkState::anchorAt(const char* pointProperty) const
+{
+    const QVariant pv = tap_->property("point");
+    const QMetaObject* gmo = pv.metaType().metaObject();
+    const int i = gmo ? gmo->indexOfProperty(pointProperty) : -1;
+    if (i < 0)
+        return {};
+    return static_cast<RichTextItem*>(item_)->anchorAt(gmo->property(i).readOnGadget(pv.constData()).toPointF());
+}
+
+void LinkState::onPressedChanged()
+{
+    if (!tap_->property("pressed").toBool())
+        return;
+    cancelled = false; // a new press ends a cancel; the release of the cancelled press does not
+    pressed_ = anchorAt("pressPosition");
+}
+
+void LinkState::onTapped()
+{
+    // Released inside the item; a click only on the link the press began on.
+    if (!cancelled && !pressed_.isEmpty() && anchorAt("position") == pressed_)
+        clicks.append(pressed_);
 }
 
 void DragState::onActiveChanged()
@@ -327,6 +365,11 @@ QObject* Handlers::createHandler(quint16 type, QQuickItem* item)
     case VLQT_ELEMENT_TYPE_POINT_HANDLER:
         obj = create(component(HandlerComponent::Point), kPointUrl, item);
         break;
+    case VLQT_ELEMENT_TYPE_LINK_HANDLER: // a Tap handler (ReleaseWithinBounds) and an internal hover handler, see syncPointHover
+        obj = create(component(HandlerComponent::Tap), kTapUrl, item);
+        if (obj && !props.pressed.isValid())
+            props.pressed = metaProperty(obj, "pressed");
+        break;
     case VLQT_ELEMENT_TYPE_WHEEL_HANDLER:
         obj = create(component(HandlerComponent::Wheel), kWheelUrl, item);
         if (obj && !props.wheelDelta.isValid())
@@ -410,7 +453,7 @@ bool isHandlerType(quint16 type)
 {
     return type == VLQT_ELEMENT_TYPE_HOVER_HANDLER || type == VLQT_ELEMENT_TYPE_TAP_HANDLER || type == VLQT_ELEMENT_TYPE_POINT_HANDLER
         || type == VLQT_ELEMENT_TYPE_WHEEL_HANDLER || type == VLQT_ELEMENT_TYPE_DRAG_HANDLER || type == VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER
-        || type == VLQT_ELEMENT_TYPE_PINCH_HANDLER;
+        || type == VLQT_ELEMENT_TYPE_PINCH_HANDLER || type == VLQT_ELEMENT_TYPE_LINK_HANDLER;
 }
 
 int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quint32 parentId, std::string& err)
@@ -435,6 +478,11 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
         return ApplyUnknownId;
     }
     ElementEntry& owner = pit->second;
+    if (handler.type == VLQT_ELEMENT_TYPE_LINK_HANDLER && owner.type != VLQT_ELEMENT_TYPE_RICH_TEXT) {
+        err = "link handler " + std::to_string(handlerId) + " needs a rich text element as parent, " + std::to_string(parentId)
+            + " is not one";
+        return ApplyInvalid;
+    }
     QObject* obj = scene.handlers.createHandler(handler.type, owner.item);
     if (!obj) {
         err = "input handler of type " + std::to_string(handler.type) + " could not be created (see log)";
@@ -453,6 +501,12 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
         QObject::connect(obj, SIGNAL(longPressed()), tap, SLOT(onLongPressed()));
         QObject::connect(obj, SIGNAL(pressedChanged()), tap, SLOT(onPressedChanged()));
         qt.tap = tap;
+    }
+    if (handler.type == VLQT_ELEMENT_TYPE_LINK_HANDLER) {
+        auto* link = new LinkState(obj, owner.item);
+        QObject::connect(obj, SIGNAL(pressedChanged()), link, SLOT(onPressedChanged()));
+        QObject::connect(obj, SIGNAL(tapped(QEventPoint, Qt::MouseButton)), link, SLOT(onTapped()));
+        qt.link = link;
     }
     if (handler.type == VLQT_ELEMENT_TYPE_DRAG_HANDLER) {
         applyDragAxis(obj, config.dragAxis);
@@ -578,6 +632,8 @@ void bindHandler(Scene& scene, HandlerEntry& handler, quint32 handle)
     const HandlerObjects& qt = handler.objects;
     if (qt.tap)
         qt.tap->cancel(scene.handlers.isPressed(qt.object));
+    if (qt.link)
+        qt.link->cancel(scene.handlers.isPressed(qt.object));
     float drop[2];
     if (handler.type == VLQT_ELEMENT_TYPE_WHEEL_HANDLER && qt.object)
         scene.handlers.takeWheel(qt.object, drop);
@@ -671,6 +727,28 @@ void collectPoint(Scene& scene, HandlerEntry& hn)
         sent.hasPointer = false; // active again: the next poll sends the position right away
 }
 
+void collectLink(Scene& scene, HandlerEntry& hn)
+{
+    const HandlerObjects& qt = hn.objects;
+    // The link under the mouse, asked at every poll while the mouse is over the item: a text that changes under a still mouse
+    // changes the link too.
+    QString link;
+    float p[2];
+    if (qt.hover && scene.handlers.isHovered(qt.hover) && scene.handlers.pointerPosition(qt.hover, p))
+        link = static_cast<RichTextItem*>(scene.nodes.at(hn.owner).item)->anchorAt(QPointF(p[0], p[1]));
+    if (link != hn.sent.link) {
+        hn.sent.link = link;
+        const QByteArray utf8 = link.toUtf8();
+        scene.events.push(VLQT_EVENT_LINK_HOVERED, hn.feedbackId, utf8.constData(), utf8.size());
+    }
+    LinkState& ls = *qt.link;
+    for (const QString& clicked : ls.clicks) {
+        const QByteArray utf8 = clicked.toUtf8();
+        scene.events.push(VLQT_EVENT_LINK_CLICKED, hn.feedbackId, utf8.constData(), utf8.size());
+    }
+    ls.clicks.clear();
+}
+
 void collectWheel(Scene& scene, HandlerEntry& hn)
 {
     float d[2] = {};
@@ -761,6 +839,7 @@ void collectHandlers(Scene& scene)
         case VLQT_ELEMENT_TYPE_HOVER_HANDLER: collectHover(scene, hn); break;
         case VLQT_ELEMENT_TYPE_TAP_HANDLER: collectTap(scene, hn); break;
         case VLQT_ELEMENT_TYPE_POINT_HANDLER: collectPoint(scene, hn); break;
+        case VLQT_ELEMENT_TYPE_LINK_HANDLER: collectLink(scene, hn); break;
         case VLQT_ELEMENT_TYPE_WHEEL_HANDLER: collectWheel(scene, hn); break;
         case VLQT_ELEMENT_TYPE_DRAG_HANDLER: collectDrag(scene, hn); break;
         case VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER: collectTouchPoints(scene, hn); break;

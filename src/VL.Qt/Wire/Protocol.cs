@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 35;
+        public const int AbiVersion = 36;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -210,6 +210,8 @@ namespace VL.Qt.Wire
             public const ushort PinchHandler = 37;
             /// <summary>Qt DragHandler (target null): <see cref="EventId.Active"/>, <see cref="EventId.Drag"/>; moves the item by its drag offset.</summary>
             public const ushort DragHandler = 38;
+            /// <summary>Links of a <see cref="RichText"/> element: <see cref="EventId.LinkHovered"/>, <see cref="EventId.LinkClicked"/>.</summary>
+            public const ushort LinkHandler = 39;
         }
 
         /// <summary>
@@ -546,6 +548,10 @@ namespace VL.Qt.Wire
             public const ushort QmlProperty = 18;
             /// <summary>A root signal: u16 name length, u16 argument count, name, padding to 4, count x (u16 value type, u16 0, value, padding).</summary>
             public const ushort QmlSignal = 19;
+            /// <summary>UTF-8 address of the link under the mouse (no terminator), empty = no link; on change; Link handler.</summary>
+            public const ushort LinkHovered = 20;
+            /// <summary>UTF-8 address of the clicked link (no terminator), one record per click; Link handler.</summary>
+            public const ushort LinkClicked = 21;
         }
 
         /// <summary>Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask).</summary>

@@ -91,9 +91,10 @@ Input handlers are objects of their own in the same id space (types from 32). Th
 - `CREATE` reserves the id and remembers type and properties; the QML handler is created by the `REPARENT`.
 - `REPARENT` (handler, parent, index) attaches the handler to the element item `parent`; the root `0` and another handler are not valid parents, and `index` is ignored. A second `REPARENT` of an attached handler is `-8`; the host re-attaches by `DESTROY` and `CREATE`.
 - `SET` takes the handler properties of block 768 (set before the `REPARENT` = applied on creation). Element properties on a handler and handler properties on an element are `-6`.
-- `BIND` sends the handler's events to the `feedbackId`. A new id forgets the sent state and the current state is sent again; the old id gets `HOVER`/`PRESS`/`ACTIVE` 0 if 1 was sent and `WHEEL (0, 0)` after motion. A running press of a Tap handler is cancelled for the new id.
+- `BIND` sends the handler's events to the `feedbackId`. A new id forgets the sent state and the current state is sent again; the old id gets `HOVER`/`PRESS`/`ACTIVE` 0 if 1 was sent, `LINK_HOVERED` empty if a link was sent and `WHEEL (0, 0)` after motion. A running press of a Tap handler is cancelled for the new id.
 - `DESTROY` of a handler removes only the handler. `DESTROY` or `RESET` of an element removes its handlers too.
 - A Text item with at least one handler hit-tests against its painted text.
+- A Link handler (type 39) belongs to a `RICH_TEXT` element: the `REPARENT` to any other element is `-8`. It is a Tap handler (`ReleaseWithinBounds`) with an internal hover handler for the mouse and the touchpad, and asks `anchorAt` of the rich text item for the link at a point. It has no properties (`SET` is `-6`).
 - A Drag handler moves the item by its drag offset. `SET TRANSFORM` resets the offset to 0: the pin wins, so every `TRANSFORM`, also a resync, puts the item back where the pin says. `SIZE` and `ANCHOR` keep the offset.
 
 ## Binding and feedback
@@ -121,6 +122,8 @@ Records of the poll buffer, per record 4-byte aligned. Positions are item-local 
 | `DRAG` | translation of the running drag since the press, parent space after axis and limits, on change |
 | `TOUCH_POINTS` | `u32 count`, then per point `u32 id`, `f32 x, y, pressure, w, h`; on change; count 0 once when the last point goes; at most 64 points |
 | `PINCH` | scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space), while active; the last one comes before `ACTIVE 0` (never the 1/0/0 Qt resets to) |
+| `LINK_HOVERED` | UTF-8 address of the link under the mouse (no terminator), empty = no link; on change; asked at every poll while the mouse is over the item |
+| `LINK_CLICKED` | UTF-8 address of the clicked link (no terminator), one record per click: press and release on the same link |
 | `VALUE` | `u16 valueType`, `u16 0`, value like `SET` |
 | `QML_PROPERTY`, `QML_SIGNAL` | see [QmlElement](#qmlelement) |
 
@@ -133,6 +136,7 @@ Per handler:
 - Drag: `ACTIVE` on change and `DRAG` on change.
 - Touch Points: `TOUCH_POINTS` on change.
 - Pinch: `ACTIVE` on change and `PINCH` while active.
+- Link: `LINK_HOVERED` on change and `LINK_CLICKED` per click.
 
 ### Value inputs
 

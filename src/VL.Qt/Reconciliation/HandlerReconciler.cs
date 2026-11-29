@@ -137,9 +137,18 @@ namespace VL.Qt.Reconciliation
             return -1;
         }
 
-        /// <summary>New handler at <paramref name="item"/>, or a placeholder if the interaction is active elsewhere.</summary>
+        /// <summary>
+        /// New handler at <paramref name="item"/>, or a placeholder if the interaction is active elsewhere or the element cannot have
+        /// it (Link at a plain Text: a placeholder with its own warning, no QtNative object).
+        /// </summary>
         private HandlerMirror Create(ItemMirror item, Interaction link, in PassInfo pass)
         {
+            if (link is LinkInteraction && item.Type != ElementType.RichText)
+            {
+                link.Feedback.SetMessage(LinkInteraction.UnsupportedSource, MessageKind.Warning, LinkInteraction.UnsupportedWarning);
+                return new HandlerMirror(0, link.HandlerType, link.Feedback) { SeenPass = pass.Pass, Last = link };
+            }
+
             if (_interactions.ActiveHandlerOf(link.Feedback) is not null)
             {
                 _interactions.AddPlaceholder(link.Feedback, _owner);
@@ -171,6 +180,8 @@ namespace VL.Qt.Reconciliation
             if (h.IsPlaceholder)
             {
                 _interactions.RemovePlaceholder(h.Key, _owner);
+                if (h.Type == Protocol.ElementType.LinkHandler)
+                    h.Key.SetMessage(LinkInteraction.UnsupportedSource, MessageKind.Warning, null);
                 return;
             }
             _interactions.Deactivate(h);
