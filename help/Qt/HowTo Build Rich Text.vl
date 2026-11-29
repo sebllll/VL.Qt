@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="Qa48x2PywkFd94hGKJLaVV" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="SKHzDjbnzhoOK4q8wRYo5S" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
   <NugetDependency Id="E2yU3BADh0GMkNrZRag1BC" Location="VL.CoreLib" />
   <DocumentDependency Id="zOuGpOiu9kGMBNTdBoukgS" Location="../../VL.Qt.vl" />
   <Patch Id="gWEhQCY8xvF588JbrwI09M">
@@ -52,7 +52,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="FdM6G04F1hFEXpnHVHuqyG" Bounds="100,640,270,84" ShowValueBox="true" isIOBox="true" Value="2  A span with an animated style&#xD;&#xA;An LFO moves the wght axis through a FontAxis,&#xD;&#xA;a Cons makes the spread for the TextStyle.&#xD;&#xA;Only this one value is sent per frame.">
+          <Pad Id="FdM6G04F1hFEXpnHVHuqyG" Bounds="683,582,288,99" ShowValueBox="true" isIOBox="true" Value="2  A span with an animated style&#xD;&#xA;An LFO moves the wght axis through a FontAxis,&#xD;&#xA;a Cons makes the spread for the TextStyle.&#xD;&#xA;Only this one value is sent per frame.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -61,7 +61,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="QKDn66naljGsWgf7yPfGCF" Bounds="100,760,280,122" ShowValueBox="true" isIOBox="true" Value="3  A second paragraph&#xD;&#xA;A Paragraph without Role is a normal block of text.&#xD;&#xA;LineBreak ends the line inside it.&#xD;&#xA;The last span has a Link, so it takes the&#xD;&#xA;Link role of the Text Style Sheet below.">
+          <Pad Id="QKDn66naljGsWgf7yPfGCF" Bounds="100,776,280,122" ShowValueBox="true" isIOBox="true" Value="3  A second paragraph&#xD;&#xA;A Paragraph without Role is a normal block of text.&#xD;&#xA;LineBreak ends the line inside it.&#xD;&#xA;The last span has a Link, so it takes the&#xD;&#xA;Link role of the Text Style Sheet below.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -70,7 +70,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="REK7h6Cm3xGPpM6ogjAUiE" Bounds="100,980,190,84" ShowValueBox="true" isIOBox="true" Value="4  The look of the link&#xD;&#xA;The sheet gives the Link role&#xD;&#xA;a color; without it the link&#xD;&#xA;keeps its default look.">
+          <Pad Id="REK7h6Cm3xGPpM6ogjAUiE" Bounds="773,886,190,84" ShowValueBox="true" isIOBox="true" Value="4  The look of the link&#xD;&#xA;The sheet gives the Link role&#xD;&#xA;a color; without it the link&#xD;&#xA;keeps its default look.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -79,7 +79,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="400,450,45,19" Id="9Xji4zQSfBGm6gBj68IdLT">
+          <Node Bounds="460,450,62,19" Id="9Xji4zQSfBGm6gBj68IdLT">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -93,7 +93,7 @@
             <Pin Id="2BDSGdQA5pFrNURKEIHzJJ" Name="Role" Kind="InputPin" DefaultValue="H1" />
             <Pin Id="DtNne8DMp4FDiL95bsUjpQ" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="400,540,45,19" Id="h3tCIhG1ATGWLkNBMpqleF">
+          <Node Bounds="460,540,45,19" Id="h3tCIhG1ATGWLkNBMpqleF">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -109,12 +109,12 @@
             <Pin Id="pADx5pKsOrGKI3touOu9iA" Name="Link" Kind="InputPin" IsHidden="true" />
             <Pin Id="bbUBxxrGsrFmUqBVoz8uJP" Name="Output" Kind="OutputPin" />
           </Node>
-          <Pad Id="3W79KOjzQKGAsSwh3AyteL" Bounds="422,506,95,19" ShowValueBox="true" isIOBox="true" Value="Text in ">
+          <Pad Id="3W79KOjzQKGAsSwh3AyteL" Bounds="502,501,69,22" ShowValueBox="true" isIOBox="true" Value="Text in ">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="400,680,45,19" Id="yLayFSUup1FxqICNCryqTR">
+          <Node Bounds="460,680,45,19" Id="yLayFSUup1FxqICNCryqTR">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -130,12 +130,12 @@
             <Pin Id="MxSzY44YlkGp9t3OD1MjjN" Name="Link" Kind="InputPin" IsHidden="true" />
             <Pin Id="zS1KqCYLOEGFx6pV0zhKZE" Name="Output" Kind="OutputPin" />
           </Node>
-          <Pad Id="AK9nV2BzL7F7mXaDFM2BTS" Bounds="422,635,95,19" ShowValueBox="true" isIOBox="true" Value="motion">
+          <Pad Id="AK9nV2BzL7F7mXaDFM2BTS" Bounds="482,635,59,15" ShowValueBox="true" isIOBox="true" Value="motion">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="550,445,25,19" Id="j39BkysBhdG2az6Nd0cpiL">
+          <Node Bounds="641,440,45,19" Id="j39BkysBhdG2az6Nd0cpiL">
             <p:NodeReference LastCategoryFullName="Animation" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="LFO" />
@@ -145,12 +145,12 @@
             <Pin Id="H65AyOrmcwFoi0QyO4rslR" Name="New Clock" Kind="InputPin" IsHidden="true" />
             <Pin Id="pMHiGDiA3YGYLNwrWJgxsD" Name="Period" Kind="InputPin" DefaultValue="4" />
             <Pin Id="oq9EMHlvbnFDTaidlasRaA" Name="Phase" Kind="OutputPin" />
-            <Pin Id="5gcnTM9fftFanyDXsofdwS" Name="Pause" Kind="InputPin" IsHidden="true" />
-            <Pin Id="6K7gzaPMtuFDsX94dl78zE" Name="Reset" Kind="InputPin" IsHidden="true" />
-            <Pin Id="keokLBnARxFdgYsSTW7e3R" Name="On New Cycle" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="cCwrQ8KTqgFHFshpCUl4xE" Name="Cycles" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="5gcnTM9fftFanyDXsofdwS" Name="Pause" Kind="InputPin" />
+            <Pin Id="6K7gzaPMtuFDsX94dl78zE" Name="Reset" Kind="InputPin" />
+            <Pin Id="keokLBnARxFdgYsSTW7e3R" Name="On New Cycle" Kind="OutputPin" />
+            <Pin Id="cCwrQ8KTqgFHFshpCUl4xE" Name="Cycles" Kind="OutputPin" />
           </Node>
-          <Node Bounds="550,485,25,19" Id="kwX7txjwwjGoCmXAaFKRgG">
+          <Node Bounds="641,480,58,19" Id="kwX7txjwwjGoCmXAaFKRgG">
             <p:NodeReference LastCategoryFullName="Math" LastDependency="CoreLibBasics.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="OperationCallFlag" Name="SineWave" />
@@ -158,7 +158,7 @@
             <Pin Id="3ByD7QoIKyFc7PCuZhckxF" Name="Phase" Kind="InputPin" />
             <Pin Id="HBxO6BoOhpF8mppHLLYBCS" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="550,525,85,19" Id="cNt1t28hWTG3nVfm6IBMLK">
+          <Node Bounds="641,520,85,19" Id="cNt1t28hWTG3nVfm6IBMLK">
             <p:NodeReference LastCategoryFullName="Math.Ranges" LastDependency="CoreLibBasics.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="OperationCallFlag" Name="Map" />
@@ -170,7 +170,7 @@
             <Pin Id="2U75NVGkIPGXrv8Ichst8G" Name="Output Maximum" Kind="InputPin" DefaultValue="700" />
             <Pin Id="ofFDS7uw9oFgqZgRlg9cCR" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="530,565,45,19" Id="Ug8j8fcPUyGtCtUibvNhiA">
+          <Node Bounds="590,565,56,19" Id="Ug8j8fcPUyGtCtUibvNhiA">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -183,19 +183,7 @@
             <Pin Id="LTdSQmfYUyFWws3Mj01zIS" Name="Value" Kind="InputPin" />
             <Pin Id="Jq4chQ0fGBGRg2oI2EZddQ" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="530,605,25,19" Id="G96Onc6pjlGmQBKzj2r9TA">
-            <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.Collections.vl">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true" />
-              <Choice Kind="OperationCallFlag" Name="Cons" />
-            </p:NodeReference>
-            <Pin Id="mse3sta5GQGkgD6Tnd018M" Name="Input" Kind="StateInputPin" />
-            <Pin Id="zwVG4MaWWQGGXBz9ApphkJ" Name="Input 2" Kind="StateInputPin" IsHidden="true" />
-            <Pin Id="L5YjPeRQHtGMunMINXdSpC" Name="Input 3" Kind="StateInputPin" IsHidden="true" />
-            <Pin Id="DaVipRBPQWGUSA10TSrH1H" Name="Input 4" Kind="StateInputPin" IsHidden="true" />
-            <Pin Id="Gs0Kai7SAhFVuoAkLI8xQE" Name="Result" Kind="OutputPin" />
-          </Node>
-          <Node Bounds="530,645,25,19" Id="NgiZNODyCVGvqmHIPXNv1B">
+          <Node Bounds="590,645,58,19" Id="NgiZNODyCVGvqmHIPXNv1B">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -217,7 +205,7 @@
             <Pin Id="07KEfO3rd6Fz2sMbxeUMwK" Name="Variable Axes" Kind="InputPin" />
             <Pin Id="CEfhkZUAtgGgZpTZ4jKIvN" Name="Features" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="400,760,25,19" Id="mup8kZvfTrFAOsZ8gyI9UT">
+          <Node Bounds="460,760,62,19" Id="mup8kZvfTrFAOsZ8gyI9UT">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -231,7 +219,7 @@
             <Pin Id="8eIgwHzPThF28IcvCQEXFN" Name="Role" Kind="InputPin" IsHidden="true" />
             <Pin Id="NEuFdPgeGIG8AC3LqdVfKL" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="400,840,45,19" Id="sjZN5d3lNPG0iAFWoGFmcT">
+          <Node Bounds="460,840,45,19" Id="sjZN5d3lNPG0iAFWoGFmcT">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -247,12 +235,12 @@
             <Pin Id="J4QkAIt0xjGNap5MNzdQJB" Name="Link" Kind="InputPin" IsHidden="true" />
             <Pin Id="SmMJveD5ltGTV3Auyoos6H" Name="Output" Kind="OutputPin" />
           </Node>
-          <Pad Id="qh60RuOVF7FYZ9M3KbEMqC" Bounds="422,806,240,19" ShowValueBox="true" isIOBox="true" Value="Plain text, then a">
+          <Pad Id="qh60RuOVF7FYZ9M3KbEMqC" Bounds="502,810,240,19" ShowValueBox="true" isIOBox="true" Value="Plain text, then a">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="400,890,25,19" Id="E4DtKB2Ty0GAa4LrcWKKVF">
+          <Node Bounds="460,890,60,19" Id="E4DtKB2Ty0GAa4LrcWKKVF">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -264,7 +252,7 @@
             <Pin Id="VOq3CUehHuGcVzHfHNn5LJ" Name="Input" Kind="InputPin" />
             <Pin Id="fPzFc1XOmmG96eAfUiOf7L" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="400,990,45,19" Id="dsvTfNRTxfFXnEI65x37uB">
+          <Node Bounds="460,990,45,19" Id="dsvTfNRTxfFXnEI65x37uB">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -280,17 +268,17 @@
             <Pin Id="ehEpRJUtLRG8rk7n7vPmEK" Name="Link" Kind="InputPin" />
             <Pin Id="u7BH8vdwsSGXu2dBmzXJ5R" Name="Output" Kind="OutputPin" />
           </Node>
-          <Pad Id="mRtP0rMeGDGzKQzBzJn6tR" Bounds="422,922,110,19" ShowValueBox="true" isIOBox="true" Value="link to vvvv.org">
+          <Pad Id="mRtP0rMeGDGzKQzBzJn6tR" Bounds="482,922,110,19" ShowValueBox="true" isIOBox="true" Value="link to vvvv.org">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="VstZg55mrsGVdJ9UlVlCFD" Bounds="442,956,190,19" ShowValueBox="true" isIOBox="true" Value="https://vvvv.org">
+          <Pad Id="VstZg55mrsGVdJ9UlVlCFD" Bounds="502,956,190,19" ShowValueBox="true" isIOBox="true" Value="https://vvvv.org">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="300,970,25,19" Id="yYc9RWpPUnFfscMAHj6idE">
+          <Node Bounds="771,980,58,19" Id="yYc9RWpPUnFfscMAHj6idE">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -312,7 +300,7 @@
             <Pin Id="Rz2D2xK4jCG5uFCmNQrkFQ" Name="Variable Axes" Kind="InputPin" IsHidden="true" />
             <Pin Id="oqFvyEWP7gGRtKIRNz3g3S" Name="Features" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="300,1020,25,19" Id="tf66c1z4OnGjgdEtcqHH3F">
+          <Node Bounds="771,1030,83,19" Id="tf66c1z4OnGjgdEtcqHH3F">
             <p:NodeReference LastCategoryFullName="Qt.Text" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
@@ -335,7 +323,7 @@
             <Pin Id="9R1oaOhZ2wG7Nq6rNNEJ3R" Name="List Item" Kind="InputPin" IsHidden="true" />
             <Pin Id="Cr5QGyK4N9FHlFGUiXURjF" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="300,1090,105,19" Id="BiATeJMPp2FTRjdxsvRjeS">
+          <Node Bounds="300,1090,165,19" Id="BiATeJMPp2FTRjdxsvRjeS">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -346,14 +334,14 @@
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="1UGdA7YP1vFVrv4oQtZRQM" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="7hiU2PKlqUGjhahrZOiPZN" Name="Size" Kind="InputPin" DefaultValue="1.6, 1.1" />
-            <Pin Id="VckNOyArSoFP0hmOvNFDiL" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="VckNOyArSoFP0hmOvNFDiL" Name="Transform" Kind="InputPin" />
             <Pin Id="O3D2wz1rQYG51yVr6yhjbI" Name="Anchor" Kind="InputPin" IsHidden="true" />
-            <Pin Id="z5BZeEaimBGNGJdK5aWCRN" Name="Text" Kind="InputPin" IsHidden="true" />
+            <Pin Id="z5BZeEaimBGNGJdK5aWCRN" Name="Text" Kind="InputPin" />
             <Pin Id="7fQe8P4sYzF5XWq8a3buID" Name="Font Family" Kind="InputPin" DefaultValue="Bahnschrift" />
-            <Pin Id="rN4B8dSPmYGNsM6xIWs2dG" Name="Font Size" Kind="InputPin" DefaultValue="0.07" />
+            <Pin Id="rN4B8dSPmYGNsM6xIWs2dG" Name="Font Size" Kind="InputPin" DefaultValue="0.24" />
             <Pin Id="P20limciiWGwwXNOqfPSzK" Name="Weight" Kind="InputPin" IsHidden="true" />
             <Pin Id="2BdOo9MC0uFEAittjGfndO" Name="Italic" Kind="InputPin" IsHidden="true" />
-            <Pin Id="fGhnosXjvqGWBRpAGUSwpJ" Name="Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="fGhnosXjvqGWBRpAGUSwpJ" Name="Color" Kind="InputPin" />
             <Pin Id="OLtawJ63eVGC9h8TTqCSzI" Name="Horizontal Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="r5jIWlceNFGuIwg5XIQ3BF" Name="Vertical Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="cIlecGiiF0FMG3VhxIY0AH" Name="Wrap" Kind="InputPin" DefaultValue="WordWrap" />
@@ -383,29 +371,48 @@
             </p:NodeReference>
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="JCnS5GRDQwFPOjS6Nj9j5S" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="nHI0itQaZvGuJiHVINxGtO" Name="Bounds" Kind="InputPin" DefaultValue="615, 144, 900, 480" IsHidden="true" />
+            <Pin Id="nHI0itQaZvGuJiHVINxGtO" Name="Bounds" Kind="InputPin" DefaultValue="1142, 144, 373, 480" IsHidden="true" />
             <Pin Id="z1Yvzeau8iFH6ndi1L3wMM" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="LyR3xFwLgCGAtrc8MnIrTP" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="JTuUBUFFuZGr4qntv6ks6V" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="ypivDFYqDmGMkY8nVGGD9D" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="eQHD9ITGtyFsIPUmVBwHkK" Name="Input" Kind="InputPin" />
-            <Pin Id="ZdO5SdCivWGG5h6zb5aiwC" Name="Space" Kind="InputPin" IsHidden="true" />
-            <Pin Id="TqYh2rpRirF9jae0vMw5lN" Name="Clear Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ZdO5SdCivWGG5h6zb5aiwC" Name="Space" Kind="InputPin" />
+            <Pin Id="TqYh2rpRirF9jae0vMw5lN" Name="Clear Color" Kind="InputPin" />
             <Pin Id="ZwU3Ypz6jdGzeIzRAMrozS" Name="Clear" Kind="InputPin" IsHidden="true" />
-            <Pin Id="V5K8EEJgTxF5dyGWzptcHH" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="V5K8EEJgTxF5dyGWzptcHH" Name="Enabled" Kind="InputPin" />
             <Pin Id="DXi0B66oTrGye62PtP6LHS" Name="Title" Kind="InputPin" />
             <Pin Id="tBgCHgfLovGpusHhxiLq7E" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="kuuFKROiQnFzc3IgeTWo3A" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="AerPoZWtelFW734kFy2lpM" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="vidxNkwApwGNHIAv5sQRoM" Name="Error" Kind="OutputPin" IsHidden="true" />
             <Pin Id="0vAhYKgCf6F8qlJ43fLSPC" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="W5bX5uUvOpGRxWlbeSqchK" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="EUwIySeGS0FoZr5O3ioPYT" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="QyloKVX9ZvGwv7w87HjKhN" Name="Window" Kind="InputPin" IsHidden="true" />
             <Pin Id="4kclQU3dadGwOYqCDfFenB" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KEDbaOTVcdKNP3SoeYg8cT" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="zXAPUgBnUxGMnfKpBieteV" Comment="Title" Bounds="322,1126,230,19" ShowValueBox="true" isIOBox="true" Value="HowTo Build Rich Text">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="QDhNwDw6mR7OHXk50uBqNM" Comment="Size" Bounds="302,1001,35,28" ShowValueBox="true" isIOBox="true" Value="2.4, 1.1">
+            <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Vector2" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="590,600,65,19" Id="ETQPTFBzunBOJ9xe8UdCt2">
+            <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true" />
+              <Choice Kind="OperationCallFlag" Name="FromValue" />
+            </p:NodeReference>
+            <Pin Id="ObUGdqY3QqOOHcujawJyn8" Name="Input" Kind="InputPin" />
+            <Pin Id="ULIDMzt2Is4QUajHlmyYFY" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Nr3vQmBo8oVOb7ITFlVRUr" Comment="Font Family" Bounds="362,1050,59,15" ShowValueBox="true" isIOBox="true" Value="Roboto">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
@@ -417,8 +424,6 @@
         <Link Id="uvAEY54jKbGCHWcz6UXqRN" Ids="oq9EMHlvbnFDTaidlasRaA,3ByD7QoIKyFc7PCuZhckxF" />
         <Link Id="0agCwey9WHGnI1XnxWZR3A" Ids="HBxO6BoOhpF8mppHLLYBCS,fiBsGlqFx5FAADmdB0gSsE" />
         <Link Id="vemETq4OhDGyX7bPrDPp0T" Ids="ofFDS7uw9oFgqZgRlg9cCR,LTdSQmfYUyFWws3Mj01zIS" />
-        <Link Id="Ot4n1jvam3FrPWP8lbsEJN" Ids="Jq4chQ0fGBGRg2oI2EZddQ,mse3sta5GQGkgD6Tnd018M" />
-        <Link Id="UbkLeqXg7AG2xq9v7DJacT" Ids="Gs0Kai7SAhFVuoAkLI8xQE,07KEfO3rd6Fz2sMbxeUMwK" />
         <Link Id="Kp4VHduMbcGht9BRZjE9RE" Ids="J8HL99NMUxFmjX0w9uBjTL,DNkbGT1fBJG7ezErqcgB3V" />
         <Link Id="84GQORmsFlGJc65TkmbvxJ" Ids="zS1KqCYLOEGFx6pV0zhKZE,Ez48fSiiVxFIRaWz3Sc9NN" />
         <Link Id="jFN8BuEgkMGTBdc4CMJ0SE" Ids="NEuFdPgeGIG8AC3LqdVfKL,iB8PiLYBm3FSd8qkB1bzTH" />
@@ -438,6 +443,10 @@
           <Fragment Id="uNRLRb5uj0FlsUAXEWozkH" Patch="W8vbyyygLnF8PDoHiHEFWO" Enabled="true" />
           <Fragment Id="Xlpxl3pNTqGTKCxHjyuNYK" Patch="zSwYMU0nlPGSt1J3zObcCE" Enabled="true" />
         </ProcessDefinition>
+        <Link Id="LQeZO1wIasdLkafg7pjIGV" Ids="QDhNwDw6mR7OHXk50uBqNM,7hiU2PKlqUGjhahrZOiPZN" />
+        <Link Id="RO01cxoDzbnQLYT5GEXaFK" Ids="Jq4chQ0fGBGRg2oI2EZddQ,ObUGdqY3QqOOHcujawJyn8" />
+        <Link Id="UZsNKx8iy9iLQt4FCz9bSU" Ids="ULIDMzt2Is4QUajHlmyYFY,07KEfO3rd6Fz2sMbxeUMwK" />
+        <Link Id="BRyovLaMWyuMexoMkjp9i2" Ids="Nr3vQmBo8oVOb7ITFlVRUr,7fQe8P4sYzF5XWq8a3buID" />
       </Patch>
     </Node>
   </Patch>
