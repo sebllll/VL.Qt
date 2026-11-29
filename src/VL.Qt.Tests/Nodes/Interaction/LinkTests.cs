@@ -117,6 +117,30 @@ namespace VL.Qt.Tests.Nodes.Interaction
         }
 
         [Test]
+        public void PlainText_TwoElements_WarningStaysUntilTheLastGoes_DiscardClearsIt()
+        {
+            using var link = new LinkNode(new RecordingMessages().Errors);
+            using var text1 = new TextNode(new RecordingMessages().Errors);
+            using var text2 = new TextNode(new RecordingMessages().Errors);
+            var rec2 = new Reconciler(new RecordingSink(), new IdAllocator(), new OccurrenceRegistry(), _interactions);
+            var chain = link.Update(null, null, null);
+
+            Frame(text1.UpdateText(text: "plain", interaction: chain).Element);
+            rec2.Update(text2.UpdateText(text: "plain", interaction: chain).Element, SpaceMapping.Default);
+            link.Update(null, null, null);
+            Assert.That(link.Core.Warning, Is.EqualTo(LinkInteraction.UnsupportedWarning));
+
+            Frame(text1.UpdateText(text: "plain", interaction: null).Element);
+            link.Update(null, null, null);
+            Assert.That(link.Core.Warning, Is.EqualTo(LinkInteraction.UnsupportedWarning), "the other Text still has the Link");
+
+            rec2.Discard();
+            link.Update(null, null, null);
+            Assert.That(link.Core.Warning, Is.Null, "the resync clears it");
+            Assert.That(_interactions.Count, Is.Zero);
+        }
+
+        [Test]
         public void Router_HoveredLink_SetAndCleared_ClicksInOrder()
         {
             var feedback = new ElementFeedback();

@@ -25,6 +25,7 @@ Q_LOGGING_CATEGORY(lcEvents, "vlqt.events")
 // The handler QML files (qml/handlers/*Element.qml) hold the comments on how each handler is set up.
 constexpr const char* kHoverUrl = "qrc:/vlqt/qml/handlers/HoverHandlerElement.qml";
 constexpr const char* kTapUrl = "qrc:/vlqt/qml/handlers/TapHandlerElement.qml";
+constexpr const char* kLinkUrl = "qrc:/vlqt/qml/handlers/LinkHandlerElement.qml";
 constexpr const char* kPointUrl = "qrc:/vlqt/qml/handlers/PointHandlerElement.qml";
 constexpr const char* kWheelUrl = "qrc:/vlqt/qml/handlers/WheelHandlerElement.qml";
 constexpr const char* kDragUrl = "qrc:/vlqt/qml/handlers/DragHandlerElement.qml";
@@ -166,22 +167,28 @@ void syncPointHover(Scene& scene, HandlerEntry& hn, QQuickItem* item)
         applyAccepted(qt.hover, VLQT_PROPERTY_ACCEPTED_DEVICES, devices);
 }
 
-/* Point handlers first (manual test): Qt delivers to the handlers of an item from the last attached to the first
-   (QQuickItemPrivate::addPointerHandler prepends), and a PointHandler ignores a mouse point that another handler already
-   grabs exclusively. A Tap handler attached after a Point handler took the left press first (exclusive grab, button
-   semantics) and the Point handler stayed inactive. So the Point handlers of the item are attached again after any
-   other handler: they take their passive grab first, the Tap handler still grabs exclusively and taps. */
-void raisePointHandlers(Scene& scene, const ElementEntry& owner, quint32 except)
+bool isPassiveHandler(quint16 type)
+{
+    return type == VLQT_ELEMENT_TYPE_POINT_HANDLER || type == VLQT_ELEMENT_TYPE_LINK_HANDLER;
+}
+
+/* Passive handlers (Point, Link) first (manual test, SmokeTest link-click): Qt delivers to the handlers of an item from
+   the last attached to the first (QQuickItemPrivate::addPointerHandler prepends), and a single point handler ignores a
+   point that another handler already grabs exclusively. A Tap handler attached after a Point or Link handler took the
+   left press first (exclusive grab, button semantics) and the other handler stayed inactive. So the passive handlers of
+   the item are attached again after any other handler: they take their passive grab first, the Tap handler still grabs
+   exclusively and taps. */
+void raisePassiveHandlers(Scene& scene, const ElementEntry& owner, quint32 except)
 {
     for (quint32 id : owner.handlers) {
         auto it = scene.handlerNodes.find(id);
-        if (id == except || it == scene.handlerNodes.end() || it->second.type != VLQT_ELEMENT_TYPE_POINT_HANDLER || !it->second.objects.object)
+        if (id == except || it == scene.handlerNodes.end() || !isPassiveHandler(it->second.type) || !it->second.objects.object)
             continue;
         QObject* obj = it->second.objects.object;
         // QQuickPointerHandler::parent (setParentItem): remove from the item, add again in front of the list.
         if (!obj->setProperty("parent", QVariant::fromValue<QQuickItem*>(nullptr))
             || !obj->setProperty("parent", QVariant::fromValue(owner.item)))
-            qCWarning(lcEvents, "point handler %u could not be re-attached to its item", unsigned(id));
+            qCWarning(lcEvents, "passive handler %u could not be re-attached to its item", unsigned(id));
     }
 }
 
@@ -365,8 +372,8 @@ QObject* Handlers::createHandler(quint16 type, QQuickItem* item)
     case VLQT_ELEMENT_TYPE_POINT_HANDLER:
         obj = create(component(HandlerComponent::Point), kPointUrl, item);
         break;
-    case VLQT_ELEMENT_TYPE_LINK_HANDLER: // a Tap handler (ReleaseWithinBounds) and an internal hover handler, see syncPointHover
-        obj = create(component(HandlerComponent::Tap), kTapUrl, item);
+    case VLQT_ELEMENT_TYPE_LINK_HANDLER: // a Tap handler with a passive grab and an internal hover handler, see syncPointHover
+        obj = create(component(HandlerComponent::Link), kLinkUrl, item);
         if (obj && !props.pressed.isValid())
             props.pressed = metaProperty(obj, "pressed");
         break;
@@ -540,8 +547,8 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
     qt.object = obj;
     handler.owner = parentId;
     syncPointHover(scene, handler, owner.item);
-    if (handler.type != VLQT_ELEMENT_TYPE_POINT_HANDLER)
-        raisePointHandlers(scene, owner, handlerId);
+    if (!isPassiveHandler(handler.type))
+        raisePassiveHandlers(scene, owner, handlerId);
     owner.handlers.push_back(handlerId);
     updateTextMask(owner);
     return ApplyOk;

@@ -1,6 +1,7 @@
 ﻿using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Reactive;
 using Stride.Core.Mathematics;
 using VL.Lib.Reactive;
 using VL.Qt;
@@ -38,12 +39,19 @@ public static class LinkInteractionTest
         private readonly byte[] _buf = new byte[1 << 16];
         private readonly TextNode _text = new(new NodeLog().Errors);
         private readonly LinkNode _link;
+        private readonly ClickNode _click = new(new NodeLog().Errors);
+        public bool WithClick;
+        // With Click: true chains Click → Link, false Link → Click.
+        public bool ClickFirst;
+        public readonly IChannel<Unit> ClickChannel = Channel.Create(Unit.Default);
+        public int ClickCount;
         private readonly SceneHandle W;
         public readonly IChannel<string> Hovered = Channel.Create("start");
         public readonly IChannel<string> Clicked = Channel.Create("");
         public readonly List<string> Clicks = new();
         public Func<Interaction?, Element> Scene = _ => throw new InvalidOperationException();
         private readonly IDisposable _subscription;
+        private readonly IDisposable _clickSubscription;
 
         public Rig(string tag, Scenario s)
         {
@@ -55,6 +63,8 @@ public static class LinkInteractionTest
             s.Check(W != SceneHandle.Null, tag + ": window_create");
             Native.vlqt_window_show(W);
             _subscription = Clicked.Subscribe(Clicks.Add);
+            _clickSubscription = ClickChannel.Subscribe(_ => ClickCount++);
+            ClickCount = 0;
             Clicks.Clear();
         }
 
@@ -62,7 +72,13 @@ public static class LinkInteractionTest
 
         public void Frame()
         {
-            var chain = _link.Update(null, Hovered, Clicked);
+            Interaction? chain;
+            if (WithClick && ClickFirst)
+                chain = _link.Update(ClickUpdate(null), Hovered, Clicked);
+            else if (WithClick)
+                chain = ClickUpdate(_link.Update(null, Hovered, Clicked));
+            else
+                chain = _link.Update(null, Hovered, Clicked);
             _cmd.Clear();
             _rec.Update(Scene(chain), SpaceMapping.Default);
             if (_cmd.Length > 0)
@@ -84,14 +100,19 @@ public static class LinkInteractionTest
 
         public int Handlers() => NativeTest.vlqt_test_handler_count(W, _rec.Root?.Id ?? 0);
 
+        private Interaction ClickUpdate(Interaction? input)
+            => _click.Update(input, null, ClickChannel, null, null, PointerButtons.Left, PointerDevices.All);
+
         public void Dispose()
         {
             _subscription.Dispose();
+            _clickSubscription.Dispose();
             _cmd.Clear();
             _rec.Update(null, SpaceMapping.Default);
             if (_cmd.Length > 0)
                 _s.Check(Native.Apply(W, _cmd.EndFrame()) == 0, _tag + ": clear");
             _link.Dispose();
+            _click.Dispose();
             _text.Dispose();
             Native.vlqt_scene_destroy(W);
             _s.Pump(1);
@@ -169,6 +190,44 @@ public static class LinkInteractionTest
         // The chain: the first span is a link (the text of a Span is not read as Html).
         Exercise(s, "link-chain", (rig, chain) => rig.Text.UpdateText(size: new Vector2(6, 4), fontSize: 0.3f, wrap: TextWrap.WordWrap,
             interaction: chain, richText: RichText.Empty.AddSpan("Link", null, TextRole.None, Address).AddSpan(" and some plain text", null, TextRole.None, "")).Element);
+
+        // Link and Click in one chain at the same Text, in both orders: two tap handlers and a hover handler; each press reports
+        // to Click, the link clicks only on the link (its tap handler only watches the press and leaves it to Click).
+        foreach (var clickFirst in new[] { true, false })
+        {
+            var tag = clickFirst ? "click-link" : "link-click";
+            using var rig = new Rig(tag, s);
+            rig.WithClick = true;
+            rig.ClickFirst = clickFirst;
+            rig.Scene = chain => HtmlScene(rig, chain);
+            rig.Move(OutsideX, OutsideY);
+            s.Check(rig.Handlers() == 3, $"{tag}: link (tap, hover) and click handler ({rig.Handlers()})");
+
+            rig.Move(OnLinkX, OnLinkY);
+            rig.Mouse(TestProtocol.Mouse.Press, OnLinkX, OnLinkY);
+            rig.Mouse(TestProtocol.Mouse.Release, OnLinkX, OnLinkY);
+            rig.Frames();
+            s.Check(rig.Clicks.Count == 1 && rig.Clicks[0] == Address && rig.ClickCount == 1,
+                $"{tag}: a click on the link reaches Link and Click ({rig.Clicks.Count} link, {rig.ClickCount} click)");
+
+            rig.Move(OffLinkX, OffLinkY);
+            rig.Mouse(TestProtocol.Mouse.Press, OffLinkX, OffLinkY);
+            rig.Mouse(TestProtocol.Mouse.Release, OffLinkX, OffLinkY);
+            rig.Frames();
+            s.Check(rig.Clicks.Count == 1 && rig.ClickCount == 2,
+                $"{tag}: a click beside the link reaches only Click ({rig.Clicks.Count} link, {rig.ClickCount} click)");
+            s.Check(rig.Hovered.Value == "", $"{tag}: hover still works beside the link");
+
+            rig.Move(OnLinkX, OnLinkY);
+            s.Check(rig.Hovered.Value == Address, $"{tag}: hover over the link");
+            rig.Mouse(TestProtocol.Mouse.Press, OnLinkX, OnLinkY);
+            rig.Frames();
+            rig.Mouse(TestProtocol.Mouse.Move, OffLinkX, OffLinkY);
+            rig.Mouse(TestProtocol.Mouse.Release, OffLinkX, OffLinkY);
+            rig.Frames();
+            s.Check(rig.Clicks.Count == 1 && rig.ClickCount == 3,
+                $"{tag}: pressed on the link, released beside it reaches only Click ({rig.Clicks.Count} link, {rig.ClickCount} click)");
+        }
 
         // A plain Text has no links: no handler, one warning at the node.
         {

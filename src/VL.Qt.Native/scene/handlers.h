@@ -183,8 +183,8 @@ struct HandlerEntry {
     HandlerSent sent;
 };
 
-/* The cached QML component of each input handler type (Handlers::comps); Touch Points has none, Link uses Tap. */
-enum class HandlerComponent { Hover, Tap, Point, Wheel, Drag, Pinch, Count };
+/* The cached QML component of each input handler type (Handlers::comps); Touch Points has none. */
+enum class HandlerComponent { Hover, Tap, Point, Wheel, Drag, Pinch, Link, Count };
 
 /* Per window (engine): QML components of the handler types, created on first use, and their properties. */
 class Handlers

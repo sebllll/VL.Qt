@@ -95,7 +95,13 @@ namespace VL.Qt.Reconciliation
             }
 
             var h = list[k];
-            if (h.IsPlaceholder)
+            if (h.IsUnsupported)
+            {
+                // The element type is fixed for a mirror: the element still cannot have it.
+                h.SeenPass = pass.Pass;
+                h.Last = link;
+            }
+            else if (h.IsPlaceholder)
             {
                 if (_interactions.ActiveHandlerOf(link.Feedback) is null)
                 {
@@ -145,8 +151,8 @@ namespace VL.Qt.Reconciliation
         {
             if (link is LinkInteraction && item.Type != ElementType.RichText)
             {
-                link.Feedback.SetMessage(LinkInteraction.UnsupportedSource, MessageKind.Warning, LinkInteraction.UnsupportedWarning);
-                return new HandlerMirror(0, link.HandlerType, link.Feedback) { SeenPass = pass.Pass, Last = link };
+                _interactions.AddUnsupported(link.Feedback, _owner);
+                return new HandlerMirror(0, link.HandlerType, link.Feedback) { IsUnsupported = true, SeenPass = pass.Pass, Last = link };
             }
 
             if (_interactions.ActiveHandlerOf(link.Feedback) is not null)
@@ -177,11 +183,14 @@ namespace VL.Qt.Reconciliation
         /// <summary>Frees id, feedback id (resets the slot: not hovered), binding and activation of a handler.</summary>
         private void ForgetHandler(HandlerMirror h)
         {
+            if (h.IsUnsupported)
+            {
+                _interactions.RemoveUnsupported(h.Key, _owner);
+                return;
+            }
             if (h.IsPlaceholder)
             {
                 _interactions.RemovePlaceholder(h.Key, _owner);
-                if (h.Type == Protocol.ElementType.LinkHandler)
-                    h.Key.SetMessage(LinkInteraction.UnsupportedSource, MessageKind.Warning, null);
                 return;
             }
             _interactions.Deactivate(h);
