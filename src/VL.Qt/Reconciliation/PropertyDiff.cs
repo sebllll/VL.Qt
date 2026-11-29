@@ -327,6 +327,10 @@ namespace VL.Qt.Reconciliation
                 _sink.SetF32(id, P.LetterSpacing, _mapping.ToQt(n.LetterSpacing));
             if (p.Autofit != n.Autofit)
                 _sink.SetI32(id, P.FontSizeMode, (int)n.Autofit);
+            // Style pin = slot 0 of the style table, after the pins: QtNative lays its set fields over them.
+            var styles = new TextStyleWriter(_sink, id);
+            styles.Slot(0, n.TextStyle, p.TextStyle, _mapping, _rescale);
+            styles.End();
             if (p.RenderType != n.RenderType)
                 _sink.SetI32(id, P.RenderType, (int)n.RenderType);
         }

@@ -5,7 +5,7 @@ using VL.Qt.Wire;
 namespace VL.Qt.Styles
 {
     /// <summary>Text part of a style. Font size in DIP; font family "" = the default font.</summary>
-    internal sealed record TextStyle
+    internal sealed record TextStylePart
     {
         public StateValues<Color4> Color { get; init; }
         public StateValues<string> FontFamily { get; init; }
@@ -13,7 +13,7 @@ namespace VL.Qt.Styles
         public StateValues<int> FontWeight { get; init; }
 
         /// <summary>Merge rule (S1) for this part; returns one input unchanged if the other adds nothing.</summary>
-        public static TextStyle? Merge(TextStyle? under, TextStyle? over)
+        public static TextStylePart? Merge(TextStylePart? under, TextStylePart? over)
         {
             if (under is not { } u)
                 return over;
@@ -28,7 +28,7 @@ namespace VL.Qt.Styles
                 return u;
             if (tally.AllOver)
                 return o;
-            return new TextStyle
+            return new TextStylePart
             {
                 Color = color,
                 FontFamily = fontFamily,
@@ -39,7 +39,7 @@ namespace VL.Qt.Styles
 
         /// <summary>Wire mapping: writes the entries of <paramref name="cur"/> that differ from <paramref name="last"/> (see
         /// <see cref="StyleWriter"/>).</summary>
-        public static void Visit(ref StyleWriter.Pass pass, TextStyle? cur, TextStyle? last)
+        public static void Visit(ref StyleWriter.Pass pass, TextStylePart? cur, TextStylePart? last)
         {
             pass.Color(Protocol.StyleField.TextColor, cur?.Color ?? default, last?.Color ?? default);
             pass.Text(Protocol.StyleField.TextFontFamily, cur?.FontFamily ?? default, last?.FontFamily ?? default);

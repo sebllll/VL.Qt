@@ -20,13 +20,13 @@ namespace VL.Qt
             Color4? color = null, TextHorizontalAlignment horizontalAlignment = TextHorizontalAlignment.Left,
             VerticalAlignment verticalAlignment = VerticalAlignment.Top, TextWrap wrap = TextWrap.NoWrap,
             TextElide elide = TextElide.None, float lineHeight = 1, float letterSpacing = 0,
-            TextAutofit autofit = TextAutofit.Fixed, TextRenderType renderType = TextRenderType.DistanceField,
+            TextAutofit autofit = TextAutofit.Fixed, TextRenderType renderType = TextRenderType.DistanceField, TextStyle? style = null,
             float opacity = 1, bool clip = false, bool debug = false, Interaction? interaction = null, Effect? effect = null,
             bool enabled = true)
         {
             var element = (Element)node.Update(size ?? new Vector2(1, 1), transform, anchor, text, fontFamily, fontSize, weight,
                 italic, color ?? Color4.White, horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing,
-                autofit, renderType, opacity, clip, debug, interaction, effect, enabled, out var measuredSize, out var sceneBounds);
+                autofit, renderType, style, opacity, clip, debug, interaction, effect, enabled, out var measuredSize, out var sceneBounds);
             return new Result(element, measuredSize, sceneBounds);
         }
     }

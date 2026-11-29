@@ -134,6 +134,11 @@ VLQT_API int   vlqt_test_res_read_pixels(unsigned long long id, unsigned char* o
 /* References of a font handle of vlqt_font_add, 0 = removal pending (end of pump), VLQT_ERR_UNKNOWN_ID = removed or
  * unknown. */
 VLQT_API int   vlqt_test_font_refs(unsigned long long handle);
+/* The font and look of the Text element id as "key=value" lines: family, pixelSize, weight, italic, underline, strikeout,
+ * letterSpacing, color (#AARRGGBB), lineHeight, axes and features (tag:value pairs, comma separated, sorted by tag), read
+ * from the QQuickText itself (what SET_TEXT_STYLES and the pins left there): a buffer export (vlqt.h).
+ * VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNKNOWN_OBJECT, VLQT_ERR_BAD_ARGUMENT not a Text. */
+VLQT_API int   vlqt_test_text_font(vlqt_scene* window, unsigned int id, char* out, int cap, int* written, int* required);
 /* Last values signalled on the two fences of a bound offscreen scene (see vlqt_offscreen_render_batch) and the number
  * of renders into its texture since bind: an unchanged scene leaves all three unchanged. Out pointers may be NULL.
  * 0, VLQT_ERR_NULL_HANDLE, VLQT_ERR_UNBOUND. */

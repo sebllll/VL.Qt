@@ -20,6 +20,9 @@
         /// <summary>Blur, shadow, color, mask and shader effects attached to an element (Effect pin).</summary>
         internal const string Effects = "Qt.Effects";
 
+        /// <summary>Text styling: TextStyle, FontAxis and FontFeature.</summary>
+        internal const string Text = "Qt.Text";
+
         /// <summary>Builder nodes that create a QtPath step by step (MoveTo, LineTo, AddRect, ...), modelled on Skia.Paths.</summary>
         internal const string Paths = "Qt.Paths";
 

@@ -1,5 +1,6 @@
 ﻿using System;
 using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 
 namespace VL.Qt.Wire
 {
@@ -67,6 +68,34 @@ namespace VL.Qt.Wire
 
         /// <summary>Closes the SET_STYLE started by <see cref="BeginStyle"/> (entry count, payload length).</summary>
         void EndStyle();
+
+        /// <summary>
+        /// SET_TEXT_STYLES: starts the command for the text element <paramref name="id"/>, flags = <see cref="Protocol.TextStyleSet"/>
+        /// bit mask. Followed by TextStyle* entries (slot, field = <see cref="Protocol.TextStyleField"/>, the field's value type) and
+        /// <see cref="EndTextStyles"/>; no other command in between.
+        /// </summary>
+        void BeginTextStyles(uint id, ushort flags);
+
+        /// <summary>Text style entry without value: the field of the slot becomes unset (inherited).</summary>
+        void TextStyleUnset(ushort slot, ushort field);
+
+        void TextStyleF32(ushort slot, ushort field, float value);
+        void TextStyleI32(ushort slot, ushort field, int value);
+        void TextStyleBool(ushort slot, ushort field, bool value);
+
+        /// <summary>Text style entry: color with straight alpha.</summary>
+        void TextStyleColor(ushort slot, ushort field, float r, float g, float b, float a);
+
+        void TextStyleString(ushort slot, ushort field, ReadOnlySpan<char> value);
+
+        /// <summary>Text style entry: tag list of variable font axes (TAG_F32_LIST); axes with an invalid tag are skipped.</summary>
+        void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes);
+
+        /// <summary>Text style entry: tag list of OpenType features (TAG_U32_LIST); features with an invalid tag are skipped.</summary>
+        void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features);
+
+        /// <summary>Closes the SET_TEXT_STYLES started by <see cref="BeginTextStyles"/> (entry count, payload length).</summary>
+        void EndTextStyles();
 
         /// <summary>
         /// SET_UNIFORMS: starts the command for the Shader <paramref name="id"/>, flags = <see cref="Protocol.UniformSet"/>

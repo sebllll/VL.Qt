@@ -239,6 +239,18 @@ A mask applies to the neighbouring merged effects of one `MULTI` link. The mask 
   - `EVENT_QML_PROPERTY`: one per property per poll, with its last value. Not sent when the change came from `SET_QML_PROPERTIES` (no echo, like `EVENT_VALUE`).
   - `EVENT_QML_SIGNAL`: every emitted signal is kept, in order (cap 256 per poll, then one `EVENT_ERROR` line "signals dropped"). A list property or argument is sent as `LIST` when its elements have one wire type, a list of mixed elements as its JSON string (`VALUE_TYPE_STRING`); arguments of other unsupported types are sent as their string form.
 
+## Text styles
+
+`SET_TEXT_STYLES` (op 19) sends the style table of a text element (`Text`): `u32 id`, `u16 count`, `u16 flags`, then `count` entries. It is a field list like `SET_STYLE`: only set fields are sent, so "unset = inherited" costs nothing. The layout and the field enum (`vlqt_text_style_field`) are in `protocol.h`; C# writes it with `TextStyleWriter`.
+
+- An entry is `u16 slot`, `u16 field`, `u8 valueType`, 3 bytes 0, then the value. A slot is created by its first entry. Slot 0 is the `Style` pin of `Text`; higher slots are for later users (roles, spans).
+- `valueType` is the one type of the field. `UNSET` (no value follows) makes the field unset again, so the value below it (the pin of the element) shows. A field not named keeps its value.
+- `VARIABLE_AXES` is `TAG_F32_LIST` (`u32 count`, count × (`u32 tag`, `f32 value`)), `FEATURES` is `TAG_U32_LIST` (tag, `u32 value`). Tags are packed big-endian (`'w'<<24 | 'g'<<16 | 'h'<<8 | 't'`), a later duplicate wins, an empty list is a set value ("none"), unlike `UNSET`.
+- Flag `CLEAR` empties every slot first (full send, for example after the element is rebuilt); the slots in use must then be written in full.
+- The apply lays the set fields of slot 0 over the properties of the element (cascade: properties < `Style`). Lengths are logical pixels; C# converts them from units with the mapping of the scene.
+- Only `Text` elements (`VLQT_ELEMENT_TYPE_TEXT`) accept it; on another element type the command is rejected.
+- C# sends a field-level diff against what QtNative holds: a changed axis value sends the one field `VARIABLE_AXES`; with nothing changed no command is written.
+
 ## Resources
 
 Resources are window independent and have their own status queue (`vlqt_res_poll`). Ids are `u64`, assigned by QtNative: index (low 32 bits) and generation (high 32 bits). See [design/resources.md](../design/resources.md).

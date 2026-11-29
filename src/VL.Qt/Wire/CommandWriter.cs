@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 
 namespace VL.Qt.Wire
 {
@@ -15,7 +16,7 @@ namespace VL.Qt.Wire
     /// <see cref="Protocol.CommandAlign"/> bytes; payloadLen excludes that padding.
     /// Tracing: if the environment variable VLQT_TRACE_COMMANDS is set (non-empty, not "0"), <see cref="EndFrame"/>
     /// appends every frame buffer as <c>u32 length + bytes</c> to <c>%TEMP%/vlqt-trace-&lt;pid&gt;.bin</c>.
-    /// Compound commands (SET_STYLE, SET_UNIFORMS, SET_QML_PROPERTIES, SET_EFFECT_CHAIN with its links) are written between a
+    /// Compound commands (SET_STYLE, SET_TEXT_STYLES, SET_UNIFORMS, SET_QML_PROPERTIES, SET_EFFECT_CHAIN with its links) are written between a
     /// <c>Begin*</c> and its <c>End*</c>; the writer knows which one is open (<see cref="Open"/>) and throws an
     /// <see cref="InvalidOperationException"/> for every call that does not belong there: a plain command or a second
     /// <c>Begin*</c> inside an open one, an entry of another command, an <c>End*</c> that does not match. A call that throws
@@ -73,6 +74,7 @@ namespace VL.Qt.Wire
         {
             None,
             Style,
+            TextStyles,
             Uniforms,
             QmlProperties,
             /// <summary>SET_EFFECT_CHAIN between its links.</summary>
@@ -304,6 +306,97 @@ namespace VL.Qt.Wire
             _length += total;
             _openCount++;
             return e.Slice(Protocol.EntryHeaderSize, valueSize);
+        }
+
+        // --- SET_TEXT_STYLES: u32 id, u16 count, u16 flags, entries (u16 slot, u16 field, u8 valueType, 3 x u8 0, value, pad 4) ---
+
+        /// <summary>Starts a SET_TEXT_STYLES; TextStyle* entries follow, <see cref="EndTextStyles"/> patches count and payload length.</summary>
+        public void BeginTextStyles(uint id, ushort flags) => BeginList(Open.TextStyles, Protocol.Op.SetTextStyles, id, flags);
+
+        public void TextStyleUnset(ushort slot, ushort field) => TextStyleEntry(slot, field, Protocol.TextStyleUnset, 0);
+
+        public void TextStyleF32(ushort slot, ushort field, float value) => WriteF32(TextStyleEntry(slot, field, Protocol.ValueType.F32, 4), value);
+
+        public void TextStyleI32(ushort slot, ushort field, int value)
+            => BinaryPrimitives.WriteInt32LittleEndian(TextStyleEntry(slot, field, Protocol.ValueType.I32, 4), value);
+
+        public void TextStyleBool(ushort slot, ushort field, bool value)
+            => TextStyleEntry(slot, field, Protocol.ValueType.Bool, 1)[0] = value ? (byte)1 : (byte)0;
+
+        public void TextStyleColor(ushort slot, ushort field, float r, float g, float b, float a)
+            => WriteF32x4(TextStyleEntry(slot, field, Protocol.ValueType.Color, 16), r, g, b, a);
+
+        public void TextStyleString(ushort slot, ushort field, ReadOnlySpan<char> value)
+        {
+            int byteCount = Encoding.UTF8.GetByteCount(value);
+            var p = TextStyleEntry(slot, field, Protocol.ValueType.String, 4 + byteCount);
+            WriteU32(p, (uint)byteCount);
+            Encoding.UTF8.GetBytes(value, p.Slice(4));
+        }
+
+        public void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes)
+        {
+            int count = 0;
+            foreach (var a in axes)
+                if (a.TryGetTag(out _))
+                    count++;
+            var p = TextStyleTagList(slot, field, Protocol.ValueType.TagF32List, count);
+            int o = 4;
+            foreach (var a in axes)
+            {
+                if (!a.TryGetTag(out var tag))
+                    continue;
+                WriteU32(p.Slice(o), tag);
+                WriteF32(p.Slice(o + 4), a.Value);
+                o += 8;
+            }
+        }
+
+        public void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features)
+        {
+            int count = 0;
+            foreach (var f in features)
+                if (f.TryGetTag(out _))
+                    count++;
+            var p = TextStyleTagList(slot, field, Protocol.ValueType.TagU32List, count);
+            int o = 4;
+            foreach (var f in features)
+            {
+                if (!f.TryGetTag(out var tag))
+                    continue;
+                WriteU32(p.Slice(o), tag);
+                WriteU32(p.Slice(o + 4), f.WireValue);
+                o += 8;
+            }
+        }
+
+        /// <summary>Closes the SET_TEXT_STYLES: writes the entry count and the payload length (entries incl. their padding).</summary>
+        public void EndTextStyles() => EndList(Open.TextStyles, "SET_TEXT_STYLES", "EndTextStyles", "BeginTextStyles");
+
+        /// <summary>Appends a tag list entry (u32 count, count x 8 bytes) and returns its value span with the count written.</summary>
+        private Span<byte> TextStyleTagList(ushort slot, ushort field, ushort valueType, int count)
+        {
+            if (count > Protocol.ListValueMaxCount)
+                throw new ArgumentOutOfRangeException(nameof(count), $"More than {Protocol.ListValueMaxCount} tags in one text style field.");
+            var p = TextStyleEntry(slot, field, valueType, 4 + count * 8);
+            WriteU32(p, (uint)count);
+            return p;
+        }
+
+        /// <summary>Appends one 4-byte aligned entry (zero padded) to the open SET_TEXT_STYLES and returns the value span.</summary>
+        private Span<byte> TextStyleEntry(ushort slot, ushort field, ushort valueType, int valueSize)
+        {
+            RequireOpen(Open.TextStyles, "Text style entry", "BeginTextStyles");
+            int total = Align(Protocol.TextStyleEntryHeaderSize + valueSize);
+            EnsureCapacity(_length + total);
+            var e = new Span<byte>(_buffer, _length, total);
+            e.Clear();
+            WriteU16(e, slot);
+            WriteU16(e.Slice(2), field);
+            e[4] = (byte)valueType;
+            _length += total;
+            _openCount++;
+            return e.Slice(Protocol.TextStyleEntryHeaderSize, valueSize);
         }
 
         // --- SET_UNIFORMS: u32 id, u16 count, u16 flags, entries (u16 valueType, u16 nameLen, name, pad 4, value, pad 4) ---

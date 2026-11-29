@@ -20,7 +20,7 @@ namespace VL.Qt.Nodes
         internal readonly record struct Props(
             string Content, string FontFamily, float FontSize, int Weight, bool Italic, Color4 Color,
             TextHorizontalAlignment HAlign, VerticalAlignment VAlign, TextWrap Wrap, TextElide Elide,
-            float LineHeight, float LetterSpacing, TextAutofit Autofit, TextRenderType RenderType);
+            float LineHeight, float LetterSpacing, TextAutofit Autofit, TextRenderType RenderType, TextStyle? Style);
 
         private readonly ElementNodeCore<Text, Props> _node;
 
@@ -46,6 +46,7 @@ namespace VL.Qt.Nodes
                 LetterSpacing = p.LetterSpacing,
                 Autofit = p.Autofit,
                 RenderType = p.RenderType,
+                TextStyle = p.Style,
             };
 
         internal ElementNodeCore<Text, Props> Core => _node;
@@ -71,6 +72,8 @@ namespace VL.Qt.Nodes
         /// <param name="renderType">How the glyphs are drawn: DistanceField is smooth and cheap to animate,
         /// Curve stays sharp at very large sizes but redraws every glyph on each change, so use it
         /// for static or rarely changing text only. Native uses the system's text drawing for crisp small text.</param>
+        /// <param name="style">One look for the whole text, made with TextStyle (font, size, weight, color, spacing, variable font axes,
+        /// OpenType features). Every value set in it wins over the matching pin of this node; what it leaves unset keeps the pin value.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='clip']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
@@ -100,6 +103,7 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional)] float letterSpacing,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextAutofit), nameof(TextAutofit.Fixed))] TextAutofit autofit,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(TextRenderType), nameof(TextRenderType.DistanceField))] TextRenderType renderType,
+            [Pin(Visibility = PinVisibility.Optional)] TextStyle? style,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(1f)] float opacity,
             [Pin(Visibility = PinVisibility.Optional)] bool clip,
             [Pin(Visibility = PinVisibility.Optional)] bool debug,
@@ -112,7 +116,7 @@ namespace VL.Qt.Nodes
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, clip, debug, interaction, effect, enabled),
                 new Props(text ?? string.Empty, fontFamily ?? string.Empty, fontSize, weight, italic, color,
-                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType),
+                    horizontalAlignment, verticalAlignment, wrap, elide, lineHeight, letterSpacing, autofit, renderType, style),
                 out measuredSize, out sceneBounds);
         }
 

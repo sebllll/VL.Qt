@@ -118,6 +118,7 @@ private:
     int opSetUniforms(WireReader& payload, std::string& err); // ShaderEffect
     int opSetEffectChain(WireReader& payload, std::string& err); // effects/effect_chain_desc.h
     int opSetQmlProperties(WireReader& payload, std::string& err); // QmlElement
+    int opSetTextStyles(WireReader& payload, std::string& err); // Text, elements/text_style.h
     /* root under window's content item, size follow, window-geometry watch (constructor, moveToWindow). */
     void attachRoot();
     void destroySubtree(QQuickItem* item);

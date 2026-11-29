@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 30;
+        public const int AbiVersion = 31;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -34,10 +34,17 @@ namespace VL.Qt.Wire
         public const int BindPayload = 8;
         /// <summary>u32 id, u16 prop, u16 valueType in front of the value of a SET.</summary>
         public const int SetFieldsSize = 8;
-        /// <summary>u32 id, u16 count, u16 flags in front of the entries of SET_STYLE, SET_UNIFORMS, SET_QML_PROPERTIES and SET_EFFECT_CHAIN.</summary>
+        /// <summary>
+        /// u32 id, u16 count, u16 flags in front of the entries of SET_STYLE, SET_UNIFORMS, SET_QML_PROPERTIES, SET_EFFECT_CHAIN and
+        /// SET_TEXT_STYLES.
+        /// </summary>
         public const int ListFieldsSize = 8;
         /// <summary>Entry header of SET_STYLE (u16 field, u8 state, u8 valueType), SET_UNIFORMS and SET_QML_PROPERTIES (u16 valueType, u16 nameLen).</summary>
         public const int EntryHeaderSize = 4;
+        /// <summary>Entry header of SET_TEXT_STYLES: u16 slot, u16 field, u8 valueType, 3 x u8 0.</summary>
+        public const int TextStyleEntryHeaderSize = 8;
+        /// <summary>valueType of a SET_TEXT_STYLES entry whose field becomes unset (inherited); no value follows.</summary>
+        public const byte TextStyleUnset = 0;
         /// <summary>Header of an effect chain link: u16 kind, u16 count, u32 bodyLen.</summary>
         public const int EffectChainLinkHeaderSize = 8;
         /// <summary>Part of a SHADER link body after u16 template, u16 shaderCount and the shader ids: 4 x f32 padding, f32 strength.</summary>
@@ -76,6 +83,11 @@ namespace VL.Qt.Wire
             /// and <see cref="ValueType.String"/>, <see cref="ValueType.List"/>, <see cref="ValueType.DateTime"/> and <see cref="ValueType.Font"/>
             /// are allowed.</summary>
             public const ushort SetQmlProperties = 18;
+            /// <summary>
+            /// Style table of a text element: u32 id, u16 count, u16 <see cref="TextStyleSet"/> flags, entries (u16 slot,
+            /// u16 <see cref="TextStyleField"/>, u8 valueType, 3 x u8 0, value). Slot 0 = Style pin.
+            /// </summary>
+            public const ushort SetTextStyles = 19;
         }
 
         /// <summary>Value types of SET (u16).</summary>
@@ -101,6 +113,10 @@ namespace VL.Qt.Wire
             public const ushort Ivec2 = 19;
             /// <summary>8 bytes: sampler state of a sampler2D.</summary>
             public const ushort Sampler = 20;
+            /// <summary>u32 count, count x (u32 tag, f32 value): variable font axes. SET_TEXT_STYLES only.</summary>
+            public const ushort TagF32List = 21;
+            /// <summary>u32 count, count x (u32 tag, u32 value): OpenType features. SET_TEXT_STYLES only.</summary>
+            public const ushort TagU32List = 22;
             /// <summary>u32 count, count x f32 (Shape points and dash pattern).</summary>
             public const ushort F32Array = 10;
             /// <summary>u32 verbCount, u32 pointCount, verbs (u8, zero padded to 4 bytes), points (2 x f32 each).</summary>
@@ -430,6 +446,29 @@ namespace VL.Qt.Wire
             public const ushort IndicatorBorderWidth = 98;
             public const ushort TrackThickness = 128;
             public const ushort TrackRadius = 129;
+        }
+
+        /// <summary>SET_TEXT_STYLES flags (u16, bit mask).</summary>
+        internal static class TextStyleSet
+        {
+            /// <summary>Empty every slot of the element's style table before applying the entries (full send).</summary>
+            public const ushort Clear = 1;
+        }
+
+        /// <summary>Fields of a SET_TEXT_STYLES entry (u16). Value type per field: protocol.h; lengths in logical pixels.</summary>
+        internal static class TextStyleField
+        {
+            public const ushort FontFamily = 1;
+            public const ushort FontSize = 2;
+            public const ushort Weight = 3;
+            public const ushort Italic = 4;
+            public const ushort Color = 5;
+            public const ushort LineHeight = 6;
+            public const ushort LetterSpacing = 7;
+            public const ushort Underline = 8;
+            public const ushort Strikeout = 9;
+            public const ushort VariableAxes = 10;
+            public const ushort Features = 11;
         }
 
         /// <summary>Event ids of the poll buffer (u16). Payloads: protocol.h; meaning: docs/contributing/protocol.md.</summary>

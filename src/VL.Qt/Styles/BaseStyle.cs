@@ -33,7 +33,7 @@ namespace VL.Qt.Styles
                 MinWidth = N(24),
                 MinHeight = N(24),
             },
-            Text = new TextStyle
+            Text = new TextStylePart
             {
                 Color = default(StateValues<Color4>)
                     .With(StyleStates.Normal, C(0xE0E0E0)).With(StyleStates.Disabled, C(0x7A7A7A)),

@@ -32,7 +32,7 @@
 
         public static FrameStyle? Merge(FrameStyle? under, FrameStyle? over) => FrameStyle.Merge(under, over);
 
-        public static TextStyle? Merge(TextStyle? under, TextStyle? over) => TextStyle.Merge(under, over);
+        public static TextStylePart? Merge(TextStylePart? under, TextStylePart? over) => TextStylePart.Merge(under, over);
 
         public static IndicatorStyle? Merge(IndicatorStyle? under, IndicatorStyle? over) => IndicatorStyle.Merge(under, over);
 

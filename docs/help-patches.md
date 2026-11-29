@@ -26,6 +26,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Use custom fonts` — `LoadFont` with a font file shipped next to the patch
 - `HowTo Measure Text` — measured size of text
 - `HowTo Choose a Text Render Type` — `Render Type` DistanceField, Curve and Native side by side, scaled up with a Zoom pad
+- `HowTo Style Text` — `Style` pin with `TextStyle`: cascade over the pins of Text, animated `wght` axis (`FontAxis`) and an OpenType feature (`FontFeature`)
 
 ## Layout
 
