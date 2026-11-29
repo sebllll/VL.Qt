@@ -11,6 +11,7 @@
 #include <QtCore/QVector>
 #include <QtCore/QtTypes>
 
+class QKeyEvent;
 class QQuickItem;
 
 namespace vlqt {
@@ -35,6 +36,13 @@ public:
 
     QQuickItem* item() const { return item_; }
 
+    /* True while any Key handler exists. */
+    static bool any();
+    /* True if item has a Key handler. */
+    static bool isKeyElement(const QQuickItem* item);
+    /* True if item has a Key handler with FOCUS_ON_PRESS on. */
+    static bool takesFocusOnPress(const QQuickItem* item);
+
     /* VLQT_PROPERTY_FOCUS_ON_PRESS: read by the press rule of FocusRelease (window/focus_release.h). */
     bool focusOnPress = true;
 
@@ -51,6 +59,8 @@ protected:
     bool eventFilter(QObject* o, QEvent* e) override;
 
 private:
+    void record(const QKeyEvent& e);
+
     QPointer<QQuickItem> item_;
     QVector<Record> records_;
 };

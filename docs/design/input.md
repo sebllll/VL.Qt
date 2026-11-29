@@ -70,7 +70,7 @@ A `Key` node makes its element focusable and reports the keys the element gets w
 
 **Events.** `KeyHandler` is an event filter at the owner item; it records every `KeyPress` and `KeyRelease` the item receives and accepts it, so a key the node reports does not go on to the parent items. A record is the Qt key, the modifiers and two flags: release and auto-repeat. All records go out (`KEY`, at most 256 per poll); the C# side drops auto-repeats unless `Auto Repeat` is on, and maps `Qt::Key` plus the modifiers to vvvv's `Keys` (the inverse of `InputMapping.ToQtKey`), so a shortcut is one value such as `Control, S`. A key without a vvvv value is not reported. `Pressed Keys` is kept in C# from the presses and releases and emptied when `FOCUS` goes to 0, so no key stays held. Typed text (`QKeyEvent::text`, input methods) is not reported.
 
-**Focus state.** `FOCUS` is 1 while the item or an item inside it (the items of a user QML file) has the active focus *and* its window is the focus window, or, offscreen, its scene has the focus. A window that goes to the background therefore reports 0 although Qt keeps its active focus item; it reports 1 again when it comes back.
+**Focus state.** `FOCUS` is 1 while the item or an item inside it (the items of a user QML file) has the active focus *and* its window is the focus window, or, offscreen, its scene has the focus. A window that goes to the background therefore reports 0 although Qt keeps its active focus item; it reports 1 again when it comes back. A scene releases its focus item when the host focus goes (so a running edit commits) and `FocusRelease` gives it back to a Key element when the scene is focused again; a press outside or a press elsewhere forgets it.
 
 **Taking the focus.**
 
