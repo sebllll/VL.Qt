@@ -397,7 +397,7 @@
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="QDhNwDw6mR7OHXk50uBqNM" Comment="Size" Bounds="302,1001,35,28" ShowValueBox="true" isIOBox="true" Value="2.4, 1.1">
+          <Pad Id="QDhNwDw6mR7OHXk50uBqNM" Comment="Size" Bounds="302,1001,35,28" ShowValueBox="true" isIOBox="true" Value="2.4, 3.2">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Vector2" />
             </p:TypeAnnotation>
