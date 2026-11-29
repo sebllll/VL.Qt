@@ -1,6 +1,7 @@
 ﻿using NUnit.Framework;
 using Stride.Core.Mathematics;
 using VL.Core;
+using VL.Qt.Elements;
 using VL.Qt.Nodes;
 using VL.Qt.Styles;
 
@@ -25,9 +26,8 @@ namespace VL.Qt.Tests.Styles
             Optional<float> minHeight = default, StyleStates state = StyleStates.All)
             => new SetFrameNode().Update(input, radius, borderWidth, paddingX, paddingY, minWidth, minHeight, state);
 
-        private static Style SetText(Style? input, Optional<string> fontFamily = default, Optional<float> fontSize = default,
-            Optional<int> fontWeight = default, StyleStates state = StyleStates.All)
-            => new SetTextNode().Update(input, fontFamily, fontSize, fontWeight, state);
+        private static Style SetText(Style? input, TextStyle? style, StyleStates state = StyleStates.All)
+            => new SetTextNode().Update(input, style, state);
 
         private static Style SetIndicator(Style? input, Optional<float> size = default, Optional<float> radius = default,
             Optional<float> borderWidth = default, StyleStates state = StyleStates.All)
@@ -59,9 +59,13 @@ namespace VL.Qt.Tests.Styles
             Assert.That(frame.Update(null, O(1f), default, default, default, default, default, StyleStates.All), Is.Not.SameAs(f));
 
             var text = new SetTextNode();
-            var t = text.Update(under, O("Arial"), default, default, StyleStates.All);
-            Assert.That(text.Update(under, O("Arial"), default, default, StyleStates.All), Is.SameAs(t));
-            Assert.That(text.Update(under, O("Arial"), O(20f), default, StyleStates.All), Is.Not.SameAs(t));
+            var arial = new TextStyle { FontFamily = "Arial" };
+            var t = text.Update(under, arial, StyleStates.All);
+            Assert.That(text.Update(under, arial, StyleStates.All), Is.SameAs(t));
+            Assert.That(text.Update(under, new TextStyle { FontFamily = "Arial" }, StyleStates.All), Is.SameAs(t));
+            Assert.That(text.Update(under, new TextStyle { FontFamily = "Arial", FontSize = 20f }, StyleStates.All), Is.Not.SameAs(t));
+            Assert.That(text.Update(under, arial, StyleStates.Hovered), Is.Not.SameAs(t));
+            Assert.That(text.Update(null, arial, StyleStates.All), Is.Not.SameAs(t));
 
             var indicator = new SetIndicatorNode();
             var i = indicator.Update(under, O(10f), default, default, StyleStates.All);
@@ -103,8 +107,8 @@ namespace VL.Qt.Tests.Styles
             Assert.That(fill, Is.EqualTo(b.Track!.FillColor.Hovered.Value));
             FrameNodes.Frame(null, StyleState.Normal, out var r, out var bw, out var px, out var py, out var mw, out var mh);
             Assert.That((r, bw, px, py, mw, mh), Is.EqualTo((2f, 1f, 8f, 4f, 24f, 24f)));
-            TextNodes.Text(null, StyleState.Normal, out var fam, out var size, out var weight);
-            Assert.That((fam, size, weight), Is.EqualTo(("", 13f, 400)));
+            var text = TextNodes.Text(null, StyleState.Normal);
+            Assert.That((text.FontFamily.Value, text.FontSize.Value, text.Weight.Value), Is.EqualTo(("", 13f, 400)));
             IndicatorNodes.Indicator(null, StyleState.Normal, out var isz, out var ir, out var ibw);
             Assert.That((isz, ir, ibw), Is.EqualTo((14f, 2f, 1f)));
             TrackNodes.Track(null, StyleState.Normal, out var th, out var tr);
@@ -115,7 +119,7 @@ namespace VL.Qt.Tests.Styles
         public void NullPart_Getters_DoNotThrow()
         {
             var style = FrameNodes.SetRadius(null, O(9f));
-            Assert.That(TextNodes.FontWeight(style), Is.EqualTo(400));
+            Assert.That(TextNodes.Weight(style), Is.EqualTo(400));
             Assert.That(TrackNodes.FillColor(style), Is.EqualTo(BaseStyle.Default.Track!.FillColor.Normal.Value));
             Assert.That(FrameNodes.Radius(style), Is.EqualTo(9));
         }
@@ -125,7 +129,7 @@ namespace VL.Qt.Tests.Styles
         {
             Assert.That(SetColors(null, frame: O(red)).Frame!.Color.Normal.Value, Is.EqualTo(red));
             Assert.That(SetFrame(null, radius: O(3f)).Frame!.Radius.Normal.Value, Is.EqualTo(3));
-            Assert.That(SetText(null, fontFamily: O("Arial")).Text!.FontFamily.Normal.Value, Is.EqualTo("Arial"));
+            Assert.That(SetText(null, new TextStyle { FontFamily = "Arial" }).Text.Normal.Value.FontFamily.Value, Is.EqualTo("Arial"));
             Assert.That(SetIndicator(null, size: O(20f)).Indicator!.Size.Normal.Value, Is.EqualTo(20));
             Assert.That(SetTrack(null, thickness: O(8f)).Track!.Thickness.Normal.Value, Is.EqualTo(8));
             Assert.That(FrameNodes.SetColor(null, O(red)).Frame, Is.Not.Null);
@@ -135,10 +139,6 @@ namespace VL.Qt.Tests.Styles
             Assert.That(FrameNodes.SetMinWidth(null, O(1f)).Frame, Is.Not.Null);
             Assert.That(FrameNodes.SetMinHeight(null, O(1f)).Frame, Is.Not.Null);
             Assert.That(FrameNodes.SetBorderWidth(null, O(1f)).Frame, Is.Not.Null);
-            Assert.That(TextNodes.SetColor(null, O(red)).Text, Is.Not.Null);
-            Assert.That(TextNodes.SetFontSize(null, O(1f)).Text, Is.Not.Null);
-            Assert.That(TextNodes.SetFontWeight(null, O(700)).Text, Is.Not.Null);
-            Assert.That(TextNodes.SetFontFamily(null, O("x")).Text, Is.Not.Null);
             Assert.That(IndicatorNodes.SetColor(null, O(red)).Indicator, Is.Not.Null);
             Assert.That(IndicatorNodes.SetRadius(null, O(1f)).Indicator, Is.Not.Null);
             Assert.That(IndicatorNodes.SetBorderWidth(null, O(1f)).Indicator, Is.Not.Null);
@@ -170,12 +170,12 @@ namespace VL.Qt.Tests.Styles
             Assert.That(style.Frame!.Radius.Normal.Value, Is.EqualTo(4));
             Assert.That(style.Frame.BorderWidth.IsEmpty, Is.True);
             Assert.That(style.Frame.Color.IsEmpty, Is.True);
-            Assert.That(style.Text, Is.Null);
+            Assert.That(style.Text.IsEmpty, Is.True);
             Assert.That(style.Track, Is.Null);
 
             var colors = SetColors(null, text: O(green), state: StyleStates.Disabled);
-            Assert.That(colors.Text!.Color.Disabled.Value, Is.EqualTo(green));
-            Assert.That(colors.Text.Color.Normal.HasValue, Is.False);
+            Assert.That(colors.Text.Disabled.Value.Color.Value, Is.EqualTo(green));
+            Assert.That(colors.Text.Normal.HasValue, Is.False);
             Assert.That(colors.Frame, Is.Null);
             Assert.That(colors.Indicator, Is.Null);
             Assert.That(colors.Track, Is.Null);
@@ -187,7 +187,9 @@ namespace VL.Qt.Tests.Styles
             var a = FrameNodes.SetRadius(null, O(4f));
             Assert.That(SetColors(a), Is.SameAs(a));
             Assert.That(SetFrame(a), Is.SameAs(a));
-            Assert.That(SetText(a), Is.SameAs(a));
+            Assert.That(SetText(a, null), Is.SameAs(a));
+            Assert.That(SetText(a, TextStyle.Empty), Is.SameAs(a));
+            Assert.That(SetText(a, new TextStyle { Weight = 700 }, StyleStates.None), Is.SameAs(a));
             Assert.That(SetIndicator(a), Is.SameAs(a));
             Assert.That(SetTrack(a), Is.SameAs(a));
             Assert.That(FrameNodes.SetRadius(a), Is.SameAs(a));

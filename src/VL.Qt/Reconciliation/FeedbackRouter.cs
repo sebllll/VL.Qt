@@ -113,6 +113,7 @@ namespace VL.Qt.Reconciliation
             if (slot.Feedback!.TryGet(slot.Index, out var state))
             {
                 state.IsActive = false;
+                state.HoveredLink = string.Empty;
                 state.TapCount = 0;
                 state.PendingLongPresses = 0;
                 state.PendingWheel = default;
@@ -349,6 +350,17 @@ namespace VL.Qt.Reconciliation
                 case Protocol.EventId.QmlSignal:
                     if (!QmlEventDecoder.TryDecodeSignal(r.Payload, mapping, out var qmlSignal)) return false;
                     feedback.AddQmlSignal(index, qmlSignal);
+                    return true;
+                case Protocol.EventId.LinkHovered:
+                    // On change only; empty = no link. Strings are allocated per change, not per frame.
+                    feedback[index].HoveredLink = len == 0 ? string.Empty : Encoding.UTF8.GetString(r.Payload);
+                    return true;
+                case Protocol.EventId.LinkClicked:
+                    if (len == 0) return false;
+                    var lc = feedback[index];
+                    var pending = lc.PendingLinkClicks ??= new List<string>();
+                    if (pending.Count < ElementFeedback.MaxPendingLinkClicks)
+                        pending.Add(Encoding.UTF8.GetString(r.Payload));
                     return true;
                 case Protocol.EventId.Error:
                     // Sent only on change (allocation is fine); empty = cleared.

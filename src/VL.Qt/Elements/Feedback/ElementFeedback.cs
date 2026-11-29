@@ -104,6 +104,9 @@ namespace VL.Qt.Elements
             }
         }
 
+        /// <summary>Most link clicks kept for a node that does not take them; further ones are dropped.</summary>
+        internal const int MaxPendingLinkClicks = 4096;
+
         /// <summary>Most signals kept for a node that does not take them (QmlElement); further ones are dropped.</summary>
         internal const int MaxPendingQmlSignals = 4096;
 
@@ -164,6 +167,22 @@ namespace VL.Qt.Elements
             int count = s.PendingLongPresses;
             s.PendingLongPresses = 0;
             return count;
+        }
+
+        /// <summary>The address of the link under the mouse, empty when none (Link node).</summary>
+        public string HoveredLink(int index = 0) => TryGet(index, out var s) ? s.HoveredLink : string.Empty;
+
+        /// <summary>
+        /// The addresses of the link clicks since the last call, in order, and resets them (Link node; call once per Update). Null
+        /// when there is none: allocates only when a click arrived.
+        /// </summary>
+        public string[]? TakeLinkClicks(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingLinkClicks is not { Count: > 0 } clicks)
+                return null;
+            var taken = clicks.ToArray();
+            clicks.Clear();
+            return taken;
         }
 
         /// <summary>A point is down on the item (Point node).</summary>

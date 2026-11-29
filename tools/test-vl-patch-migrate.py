@@ -14,6 +14,9 @@ folder and runs the script on them:
     from the snapshot, a node whose names do not tell the steps apart;
   - an operation that becomes a process node gets the Kind ProcessAppFlag, and a setter and the getter that takes its name
     (Foo -> SetFoo, GetFoo -> Foo in a later step) are told apart by their pins, also on a second run;
+  - removed nodes (the single text setters of #467): a row of the kind removed rewrites nothing and exempts the rows that
+    renamed the node from the snapshot check; a patch that still has the node is reported with the replacement, a node of
+    the same name in another category is not, and the reader FontWeight becomes Weight next to it;
   - all patches of the repository copied: a move applied, applied again (no change) and moved back in a second step
     gives the original bytes.
 """
@@ -98,6 +101,10 @@ VL.Qt | VL.Qt.Nodes.CornerArcNode | method Update | pin Corner | in float | (cor
 VL.Qt | VL.Qt.Nodes.BlurNode | attr ProcessNode(Name = "Blur", Category = "Qt.Blurs")
 VL.Qt | VL.Qt.Nodes.TextNode | attr ProcessNode(Name = "Text", Category = "Qt.Text")
 VL.Qt | Qt.Types.DragAxis | type enum
+VL.Qt | VL.Qt.Styles.TextNodes | attr Category("Qt.Style.Text")
+VL.Qt | VL.Qt.Styles.TextNodes | method Weight | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Styles.TextNodes | method Weight | pin Input | in VL.Qt.Styles.Style | (input)
+VL.Qt | VL.Qt.Styles.TextNodes | method Weight | pin State | in VL.Qt.Styles.StyleState | (state)
 '''
 
 
@@ -294,6 +301,39 @@ VL.Qt | VL.Qt.Styles.FooNodes | method Foo | pin Radius | out float | (radius)
     expect(code == 0, 'process node: a second run changes nothing (a getter Foo is not taken for the old setter)')
 
 
+# The step rows of the text style change (docs/releases/0.10.3.md), as in tools/vl-patch-mapping.txt.
+TEXT_STYLE = ['A | node | Qt.Style.Text | FontSize | SetFontSize',
+              'A | node | Qt.Style.Text | FontWeight | SetFontWeight',
+              'B | node | Qt.Style.Text | GetFontWeight | FontWeight',
+              'C | node | Qt.Style.Text | FontWeight | Weight',
+              'C | removed | Qt.Style.Text | SetFontSize | use SetText with a TextStyle',
+              'C | removed | Qt.Style.Text | SetFontWeight | use SetText with a TextStyle']
+
+
+def test_removed(fx):
+    def text_node(nid, name, category='Qt.Style.Text', names=('Text', 'Style', 'Qt')):
+        return node(nid, name, category, [(f'{nid}1', 'Input', 'InputPin'), (f'{nid}2', 'State', 'InputPin')], list(names))
+
+    path = fx.patch('removed.vl', text_node('R', 'FontWeight') + text_node('S', 'SetFontSize')
+                    + text_node('T', 'SetFontWeight') + text_node('F', 'SetFontSize', 'Qt.Style.Frame', ('Frame', 'Style', 'Qt')))
+    mapping = fx.mapping(TEXT_STYLE)
+    before = open(path, 'rb').read()
+    code, out = fx.migrate(mapping, path)
+    text = open(path, 'rb').read().decode('utf-8-sig')
+    expect(code == 0 and lines_with(out, 'FontWeight [R]: node FontWeight -> Weight') and 'Name="Weight"' in text,
+           'removed: the reader FontWeight becomes Weight (rows that rename removed nodes pass the snapshot check)')
+    expect(lines_with(out, 'SetFontSize [S]: warning: removed in step C') and lines_with(out, 'use SetText with a TextStyle')
+           and lines_with(out, 'SetFontWeight [T]: warning: removed in step C'),
+           'removed: a patch that still has a removed setter is reported with the replacement')
+    expect(not lines_with(out, '[F]') and text.count('Name="SetFontSize"') == 2 and 'Name="SetFontWeight"' in text,
+           'removed: nothing is rewritten, and the same name in another category is left alone')
+    after = open(path, 'rb').read()
+    expect(after == before.replace(b'Name="FontWeight"', b'Name="Weight"'), 'removed: only the Name of the reader changes')
+    code, out = fx.migrate(mapping, path, '--check')
+    expect(code == 0 and lines_with(out, '0 would change') and lines_with(out, 'warning: removed'),
+           'removed: a second run changes nothing and still reports the setters')
+
+
 def test_repository(fx):
     copy = os.path.join(fx.tmp, 'repo')
     files = [os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, '**', '*.vl'), recursive=True)
@@ -326,6 +366,7 @@ def main():
         test_categories(fx)
         test_errors(fx)
         test_process_node_and_swapped_names(tmp)
+        test_removed(fx)
         test_repository(fx)
     print(f'{len(FAILED)} failed' if FAILED else 'all passed')
     return 1 if FAILED else 0

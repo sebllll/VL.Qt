@@ -1,10 +1,8 @@
 #include "elements/element_types.h"
 #include "elements/text_style.h"
-#include "app/fonts.h"
 
 #include <QtCore/QStringList>
 #include <QtGui/QFont>
-#include <QtGui/QGuiApplication>
 #include <QtQml/QQmlParserStatus>
 #include <QtQuick/private/qquicktext_p.h> // QQuickText: built in C++, typed setters
 
@@ -91,10 +89,7 @@ bool setColor(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, s
 
 bool setFontFamily(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    // Empty = default family (QGuiApplication font, like a fresh Text).
-    const QString family = v.utf8.isEmpty() ? QGuiApplication::font().family() : toQString(v);
-    if (!v.utf8.isEmpty())
-        warnMissingFontFamily(family);
+    const QString family = resolveFontFamily(toQString(v));
     QFont font = pinFont(n);
     if (font.family() != family) {
         font.setFamily(family);
@@ -105,13 +100,9 @@ bool setFontFamily(Elements&, ElementEntry& n, const ResolvedProp&, const Value&
 
 bool setFontPixelSize(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    // QFont pixel sizes are integers; fractional sizes are rounded (scale via TRANSFORM for smooth zooms). Clamped
-    // before the rounding: qRound of a float above INT_MAX is undefined.
-    if (!(v.f[0] > 0)) {
-        err = "font size must be > 0";
+    int px = 0;
+    if (!pixelSizeFromWire(v.f[0], px, err))
         return false;
-    }
-    const int px = qMax(1, qRound(std::min(v.f[0], 1e6f)));
     QFont font = pinFont(n);
     if (font.pixelSize() != px) {
         font.setPixelSize(px);
@@ -175,25 +166,17 @@ bool setTextEnum(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v
     return true;
 }
 
-// The wire value of VLQT_PROPERTY_RENDER_TYPE (0 distance field, 1 curve, 2 native) as Qt's render type, which orders
-// them differently. Kept in one place so the rich-text element can move it to a shared header.
-bool renderTypeFromWire(const Value& v, QQuickText::RenderType& out, std::string& err)
-{
-    switch (v.i) {
-    case 0: out = QQuickText::QtRendering; return true;
-    case 1: out = QQuickText::CurveRendering; return true;
-    case 2: out = QQuickText::NativeRendering; return true;
-    }
-    err = "invalid render type " + std::to_string(v.i);
-    return false;
-}
+// renderTypeFromWire (text_style.h) gives QSGTextNode's value; Qt keeps QQuickText's enum equal to it.
+static_assert(int(QQuickText::QtRendering) == int(QSGTextNode::QtRendering)
+              && int(QQuickText::NativeRendering) == int(QSGTextNode::NativeRendering)
+              && int(QQuickText::CurveRendering) == int(QSGTextNode::CurveRendering));
 
 bool setRenderType(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    QQuickText::RenderType type;
-    if (!renderTypeFromWire(v, type, err))
+    QSGTextNode::RenderType type;
+    if (!renderTypeFromWire(v.i, type, err))
         return false;
-    text(n)->setRenderType(type);
+    text(n)->setRenderType(QQuickText::RenderType(type));
     return true;
 }
 
@@ -235,11 +218,6 @@ std::vector<PropDef> textProps()
 
 namespace {
 
-// Pixel size and weight of a set style field: the wire carries the values as sent, the apply clamps them (the pins refuse
-// a bad value instead, they have an error line to show it).
-int stylePixelSize(float v) { return qMax(1, qRound(!(v > 0) ? 1.0f : std::min(v, 1e6f))); }
-int styleWeight(int v) { return std::clamp(v, 1, 1000); }
-
 // The item as the pins plus the set fields of slot 0 say. Idempotent: every field goes through a setter that does nothing
 // when the value is the same, so a field that did not change costs a comparison and nothing reaches the layout.
 void composeText(ElementEntry& n)
@@ -251,32 +229,9 @@ void composeText(ElementEntry& n)
     QColor color = pins.color;
     float lineHeight = pins.lineHeight;
     if (style) {
-        if (style->fontFamily) {
-            // Empty = default family, as for the pin.
-            font.setFamily(style->fontFamily->isEmpty() ? QGuiApplication::font().family() : *style->fontFamily);
-            warnMissingFontFamily(*style->fontFamily);
-        }
-        if (style->fontSize)
-            font.setPixelSize(stylePixelSize(*style->fontSize));
-        if (style->weight)
-            font.setWeight(QFont::Weight(styleWeight(*style->weight)));
-        if (style->italic)
-            font.setItalic(*style->italic);
-        if (style->letterSpacing)
-            font.setLetterSpacing(QFont::AbsoluteSpacing, *style->letterSpacing);
-        if (style->underline)
-            font.setUnderline(*style->underline);
-        if (style->strikeout)
-            font.setStrikeOut(*style->strikeout);
-        // The pin font has no axes or features: an unset list is the QFont default, a set one is applied in wire order.
-        if (style->axes)
-            for (const auto& [tag, value] : *style->axes)
-                if (const auto t = QFont::Tag::fromValue(tag))
-                    font.setVariableAxis(*t, value);
-        if (style->features)
-            for (const auto& [tag, value] : *style->features)
-                if (const auto t = QFont::Tag::fromValue(tag))
-                    font.setFeature(*t, value);
+        // The pin font has no axes or features: an unset list is the QFont default. The size and weight pins refuse a bad
+        // value (they have an error line), the style fields are clamped by the apply.
+        applyTextStyleToFont(*style, font);
         if (style->color)
             color = *style->color;
         if (style->lineHeight)
@@ -306,22 +261,8 @@ void applyTextStylesToText(ElementEntry& n)
 
 QString describeTextFont(ElementEntry& n)
 {
-    const QFont f = text(n)->font();
-    auto tags = [](QList<QFont::Tag> list, auto value) {
-        std::sort(list.begin(), list.end(), [](QFont::Tag a, QFont::Tag b) { return a.value() < b.value(); });
-        QStringList parts;
-        for (const QFont::Tag& t : list)
-            parts << QString::fromLatin1(t.toString()) + QLatin1Char(':') + QString::number(value(t));
-        return parts.join(QLatin1Char(','));
-    };
-    QString out;
-    out += QStringLiteral("family=%1\npixelSize=%2\nweight=%3\nitalic=%4\nunderline=%5\nstrikeout=%6\n")
-               .arg(f.family()).arg(f.pixelSize()).arg(int(f.weight())).arg(f.italic()).arg(f.underline()).arg(f.strikeOut());
-    out += QStringLiteral("letterSpacing=%1\ncolor=%2\nlineHeight=%3\n")
-               .arg(f.letterSpacing()).arg(text(n)->color().name(QColor::HexArgb)).arg(text(n)->lineHeight());
-    out += QStringLiteral("axes=") + tags(f.variableAxisTags(), [&](QFont::Tag t) { return f.variableAxisValue(t); }) + QLatin1Char('\n');
-    out += QStringLiteral("features=") + tags(f.featureTags(), [&](QFont::Tag t) { return f.featureValue(t); }) + QLatin1Char('\n');
-    return out;
+    return describeFont(text(n)->font())
+        + QStringLiteral("color=%1\nlineHeight=%2\n").arg(text(n)->color().name(QColor::HexArgb)).arg(text(n)->lineHeight());
 }
 
 TypeDef textType()

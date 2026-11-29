@@ -105,6 +105,7 @@ const Scene::Op* Scene::findOp(quint16 op)
         {VLQT_OP_SET_EFFECT_CHAIN, "SET_EFFECT_CHAIN", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetEffectChain},
         {VLQT_OP_SET_QML_PROPERTIES, "SET_QML_PROPERTIES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetQmlProperties},
         {VLQT_OP_SET_TEXT_STYLES, "SET_TEXT_STYLES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetTextStyles},
+        {VLQT_OP_SET_RICH_TEXT, "SET_RICH_TEXT", true, false, VLQT_RICH_TEXT_FIELDS_SIZE, true, &Scene::opSetRichText},
     };
     for (const Op& o : ops)
         if (o.op == op)
@@ -430,31 +431,15 @@ int applyStyleEntries(QQuickItem* item, WireReader payload, std::string& err)
                     + ", expected " + std::to_string(expected);
                 return ApplyBadValue;
             }
-            qint64 size = 0;
-            switch (v.type) {
-            case VLQT_VALUE_TYPE_COLOR: size = 16; break;
-            case VLQT_VALUE_TYPE_F32: size = 4; break;
-            case VLQT_VALUE_TYPE_I32: size = 4; break;
-            case VLQT_VALUE_TYPE_STRING: size = 4 + qint64(r.peek<quint32>()); break; // peek: 0 when the length is cut off
-            default: break;
-            }
+            // Color or f32 (valueTypeOf); the text of a widget goes as SET_TEXT_STYLES.
+            const qint64 size = v.type == VLQT_VALUE_TYPE_COLOR ? 16 : 4;
             if (size > r.remaining()) {
                 err = at() + ": value needs " + std::to_string(size) + " bytes, " + std::to_string(r.remaining()) + " left";
                 return ApplyBadLength;
             }
             WireReader value = r.sub(size);
             if (pass == 1) {
-                switch (v.type) {
-                case VLQT_VALUE_TYPE_COLOR: value.copy(v.f, 16); break;
-                case VLQT_VALUE_TYPE_F32: value.copy(v.f, 4); break;
-                case VLQT_VALUE_TYPE_I32: v.i = value.i32(); break;
-                case VLQT_VALUE_TYPE_STRING: {
-                    const quint32 n = value.u32();
-                    v.utf8 = QByteArray::fromRawData(reinterpret_cast<const char*>(value.bytes(n)), qsizetype(n));
-                    break;
-                }
-                default: break;
-                }
+                value.copy(v.f, size);
                 style->setCell(*slot, state, v);
             }
             r.align();
@@ -553,17 +538,19 @@ int Scene::opSetUniforms(WireReader& r, std::string& err)
 
 int Scene::opSetTextStyles(WireReader& r, std::string& err)
 {
-    // Decodes into the element's style table (wire format: protocol.h "SET_TEXT_STYLES"), then lets the type lay the
-    // changed slots over the element.
+    // Decodes into the element's style table (wire format: protocol.h "SET_TEXT_STYLES"), then lets the element lay the
+    // changed slots over itself: Text over its pins, Rich Text into its document, a widget into its VlStyle (slot = state).
     const quint32 id = r.u32();
     const int count = r.u16();
     const quint16 flags = r.u16();
     int rc = ApplyOk;
-    ElementEntry* entry = findElement(id, "text styles (Text only)", rc, err);
+    ElementEntry* entry = findElement(id, "text styles (Text and widgets only)", rc, err);
     if (!entry)
         return rc;
-    if (entry->type != VLQT_ELEMENT_TYPE_TEXT) {
-        err = "type " + std::to_string(entry->type) + " has no text styles (Text only)";
+    const bool isText = entry->type == VLQT_ELEMENT_TYPE_TEXT;
+    const bool isRichText = entry->type == VLQT_ELEMENT_TYPE_RICH_TEXT;
+    if (!isText && !isRichText && !entry->def->styled) {
+        err = "type " + std::to_string(entry->type) + " has no text styles (Text and widgets only)";
         return ApplyUnknownProperty;
     }
     if (!entry->textStyles)
@@ -571,8 +558,38 @@ int Scene::opSetTextStyles(WireReader& r, std::string& err)
     rc = decodeTextStyles(r, count, flags, *entry->textStyles, err);
     if (rc != ApplyOk)
         return rc;
-    applyTextStylesToText(*entry);
+    if (isText) {
+        applyTextStylesToText(*entry);
+        return ApplyOk;
+    }
+    if (isRichText) {
+        applyTextStylesToRichText(*entry);
+        return ApplyOk;
+    }
+    auto* style = qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(entry->item, true));
+    if (!style) {
+        err = "VlStyle attached object unavailable (type not registered)";
+        return ApplyInvalid;
+    }
+    style->setTextStyles(*entry->textStyles);
     return ApplyOk;
+}
+
+int Scene::opSetRichText(WireReader& r, std::string& err)
+{
+    // The run list of a Rich Text element (wire format: protocol.h "SET_RICH_TEXT"); the styles of the runs come as slots
+    // of SET_TEXT_STYLES.
+    const quint32 id = r.u32();
+    const quint32 count = r.u32();
+    int rc = ApplyOk;
+    ElementEntry* entry = findElement(id, "rich text runs (Rich Text only)", rc, err);
+    if (!entry)
+        return rc;
+    if (entry->type != VLQT_ELEMENT_TYPE_RICH_TEXT) {
+        err = "type " + std::to_string(entry->type) + " has no rich text runs (Rich Text only)";
+        return ApplyUnknownProperty;
+    }
+    return applyRichTextRuns(*entry, r, count, err);
 }
 
 int Scene::opSetQmlProperties(WireReader& r, std::string& err)

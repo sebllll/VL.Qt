@@ -24,13 +24,15 @@ namespace VL.Qt.Nodes
         }
 
         /// <param name="fontFamily">Font family, empty = the default family.</param>
-        /// <param name="fontSize">Font size (pixel height) in units, rounded to whole DIP (0.12 = 12 DIP).</param>
+        /// <param name="fontSize">Font size (pixel height), rounded to whole DIP. The unit depends on where the style is used: units of the scene
+        /// on Text (0.12 = 12 DIP in DIPTopLeft), DIP on a widget (SetText, 12 = 12 DIP).</param>
         /// <param name="weight">Font weight, 1..1000 (variable fonts take every value, other fonts the nearest face). Named steps: 100
         /// Thin, 200 ExtraLight, 300 Light, 400 Normal, 500 Medium, 600 DemiBold, 700 Bold, 800 ExtraBold, 900 Black.</param>
         /// <param name="italic">Italic style.</param>
         /// <param name="color">Text color.</param>
         /// <param name="lineHeight">Proportional line height (1 = font line height).</param>
-        /// <param name="letterSpacing">Extra space between letters in units.</param>
+        /// <param name="letterSpacing">Extra space between letters. The unit depends on where the style is used: units of the scene on Text,
+        /// DIP on a widget (SetText).</param>
         /// <param name="underline">Underline the text.</param>
         /// <param name="strikeout">Strike the text through.</param>
         /// <param name="variableAxes">Axes of a variable font (see FontAxis). Connecting an empty spread switches all axes off.</param>

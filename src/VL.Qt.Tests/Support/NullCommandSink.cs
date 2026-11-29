@@ -31,8 +31,6 @@ namespace VL.Qt.Tests.Support
         public virtual void BeginStyle(uint id, ushort flags) { }
         public virtual void StyleColor(ushort field, byte state, float r, float g, float b, float a) { }
         public virtual void StyleF32(ushort field, byte state, float value) { }
-        public virtual void StyleI32(ushort field, byte state, int value) { }
-        public virtual void StyleString(ushort field, byte state, ReadOnlySpan<char> value) { }
         public virtual void EndStyle() { }
         public virtual void BeginTextStyles(uint id, ushort flags) { }
         public virtual void TextStyleUnset(ushort slot, ushort field) { }
@@ -44,6 +42,7 @@ namespace VL.Qt.Tests.Support
         public virtual void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes) { }
         public virtual void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features) { }
         public virtual void EndTextStyles() { }
+        public virtual void SetRichText(uint id, RichText text) { }
         public virtual void BeginUniforms(uint id, ushort flags) { }
         public virtual void UniformF32(ReadOnlySpan<char> name, float value) { }
         public virtual void UniformI32(ReadOnlySpan<char> name, int value) { }

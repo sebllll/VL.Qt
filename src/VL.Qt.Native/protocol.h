@@ -24,7 +24,8 @@
  *   SET_CLEAR   u32 clear
  *   SET_SPACE   u32 space (vlqt_space)
  *   SET_STYLE   u32 id, u16 count, u16 flags (vlqt_style_set), then count entries, each 4-byte aligned:
- *               u16 field (vlqt_style_field), u8 state (vlqt_style_state), u8 valueType, value (like SET)
+ *               u16 field (vlqt_style_field), u8 state (vlqt_style_state), u8 valueType, value (like SET; color or f32).
+ *               The text of a widget is not part of it: it goes as SET_TEXT_STYLES, one slot per state.
  *   SET_UNIFORMS u32 id, u16 count, u16 flags (vlqt_uniform_set), then count entries, each 4-byte aligned:
  *               u16 valueType, u16 nameLen (1..VLQT_UNIFORM_NAME_MAX), name (UTF-8, no terminator), padding to 4,
  *               value (like SET), padding to 4
@@ -37,13 +38,22 @@
  *               (u16 valueType, u16 nameLen, name, padding to 4, value, padding to 4); STRING, LIST, DATE_TIME and FONT are allowed
  *   SET_TEXT_STYLES u32 id, u16 count, u16 flags (vlqt_text_style_set), then count entries, each 4-byte aligned:
  *               u16 slot, u16 field (vlqt_text_style_field), u8 valueType, 3 x u8 0 (VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE bytes),
- *               value, padding to 4. The style table of a text element: slot 0 = Style pin, higher slots for later users
- *               (roles, spans). valueType is the one type of the field (comment at vlqt_text_style_field) or
+ *               value, padding to 4. The style table of an element; the slot meaning depends on the element: TEXT and
+ *               RICH_TEXT use slot 0 for the Style pin; RICH_TEXT uses slot = vlqt_text_role (1..12) for the role styles and
+ *               keeps higher slots for spans, TEXT ignores slots above 0; a styled widget (Controls) uses
+ *               slot = vlqt_style_state, each slot the complete text style of that state (the sender lays Normal under the
+ *               other states, QtNative does no fallback between slots) with font size in logical pixels. valueType is the
+ *               one type of the field (comment at vlqt_text_style_field) or
  *               VLQT_TEXT_STYLE_UNSET: the field becomes unset (inherited) and no value follows. A field not named keeps
  *               its value; a slot is created by its first entry. Axes and features are tag lists:
  *               TAG_F32_LIST u32 count, count x (u32 tag, f32 value); TAG_U32_LIST u32 count, count x (u32 tag, u32 value);
  *               count at most VLQT_LIST_VALUE_MAX_COUNT, tag = OpenType tag packed big-endian ('w'<<24|'g'<<16|'h'<<8|'t',
  *               QFont::Tag::value()); a later duplicate tag wins. An empty list is a set value (no axes), unlike UNSET.
+ *   SET_RICH_TEXT u32 id, u32 runCount (VLQT_RICH_TEXT_FIELDS_SIZE bytes), then runCount runs, each 4-byte aligned:
+ *               u16 kind (vlqt_rich_text_run), u16 slot, u16 role (0 or vlqt_text_role), u16 0
+ *               (VLQT_RICH_TEXT_RUN_HEADER_SIZE bytes), u32 textLen, text (UTF-8), padding to 4, u32 linkLen, link (UTF-8),
+ *               padding to 4. slot = 0 (no style of its own) or a slot of SET_TEXT_STYLES from
+ *               VLQT_TEXT_STYLE_FIRST_SPAN_SLOT on. RICH_TEXT only; the whole run list of the element.
  * Values: f32, i32, bool (u8), color (4 x f32, straight alpha), rectf (4 x f32: x, y, w, h),
  *         mat4 (16 x f32, row-major like Stride), string (u32 len + UTF-8), ref (u32 id), u64,
  *         vec2/vec3/vec4 (2/3/4 x f32), ivec2 (2 x i32), sampler (8 bytes: u8 filter, u8 mip filter, u8 address U,
@@ -74,7 +84,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 31
+#define VLQT_ABI_VERSION 36
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -95,6 +105,9 @@
 #define VLQT_ENTRY_HEADER_SIZE 4
 #define VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE 8 /* entry of SET_TEXT_STYLES: u16 slot, u16 field, u8 valueType, 3 x u8 0 in front of the value */
 #define VLQT_TEXT_STYLE_UNSET 0 /* valueType of a SET_TEXT_STYLES entry whose field becomes unset; no value follows */
+#define VLQT_TEXT_STYLE_FIRST_SPAN_SLOT 13 /* first slot of SET_TEXT_STYLES for the styles of runs (SET_RICH_TEXT); 1..12 are the roles */
+#define VLQT_RICH_TEXT_FIELDS_SIZE 8 /* SET_RICH_TEXT: u32 id, u32 runCount in front of the runs */
+#define VLQT_RICH_TEXT_RUN_HEADER_SIZE 8 /* run of SET_RICH_TEXT: u16 kind, u16 slot, u16 role, u16 0 in front of text and link */
 #define VLQT_EFFECT_CHAIN_LINK_HEADER_SIZE 8 /* effect chain link: u16 kind, u16 count, u32 bodyLen in front of the body */
 #define VLQT_EFFECT_CHAIN_LINK_SHADER_FIXED_SIZE 20 /* SHADER link body after u16 template, u16 shaderCount and the shader ids: 4 x f32 padding, f32 strength */
 #define VLQT_EVENT_FIELDS_SIZE 4 /* poll record after its header: u32 feedbackId in front of the payload */
@@ -117,7 +130,8 @@ enum vlqt_op {
     VLQT_OP_SET_UNIFORMS = 16, /* ShaderEffect uniforms by name */
     VLQT_OP_SET_EFFECT_CHAIN = 17, /* effect chain of an element */
     VLQT_OP_SET_QML_PROPERTIES = 18, /* properties of a QmlElement's root by name */
-    VLQT_OP_SET_TEXT_STYLES = 19 /* style table of a text element: field entries per slot */
+    VLQT_OP_SET_TEXT_STYLES = 19, /* style table of a text element: field entries per slot */
+    VLQT_OP_SET_RICH_TEXT = 20 /* run list of a RICH_TEXT element */
 };
 
 /* Value types of SET and of the entries of the list commands (u16) */
@@ -165,6 +179,7 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_SHADER = 24, /* own item with .qsb shaders and uniforms by name */
     VLQT_ELEMENT_TYPE_QML = 25, /* loads a user .qml file, properties by name through SET_QML_PROPERTIES */
     VLQT_ELEMENT_TYPE_SHAPE = 26, /* QtQuick.Shapes Shape with one ShapePath: polyline, polygon or path, fill and stroke */
+    VLQT_ELEMENT_TYPE_RICH_TEXT = 27, /* own item owning a QTextDocument (Html), drawn by QSGTextNode; the Text properties + TEXT_FORMAT */
     /* Input handlers from 32: protocol objects attached to an element by REPARENT. */
     VLQT_ELEMENT_TYPE_HOVER_HANDLER = 32, /* Qt Quick HoverHandler: EVENT_HOVER (positions: Point handler) */
     VLQT_ELEMENT_TYPE_TAP_HANDLER = 33,   /* TapHandler (ReleaseWithinBounds): EVENT_PRESS, EVENT_CLICK, EVENT_TAP_COUNT, EVENT_LONG_PRESS */
@@ -172,7 +187,8 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_WHEEL_HANDLER = 35, /* WheelHandler (target null): EVENT_WHEEL */
     VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER = 36, /* own handler (passive grabs): EVENT_TOUCH_POINTS, all points pressed in the item */
     VLQT_ELEMENT_TYPE_PINCH_HANDLER = 37, /* PinchHandler (target null): EVENT_ACTIVE, EVENT_PINCH; moves nothing */
-    VLQT_ELEMENT_TYPE_DRAG_HANDLER = 38   /* DragHandler (target null): EVENT_ACTIVE, EVENT_DRAG; moves the item by its drag offset */
+    VLQT_ELEMENT_TYPE_DRAG_HANDLER = 38,  /* DragHandler (target null): EVENT_ACTIVE, EVENT_DRAG; moves the item by its drag offset */
+    VLQT_ELEMENT_TYPE_LINK_HANDLER = 39   /* links of a RICH_TEXT element only: EVENT_LINK_HOVERED, EVENT_LINK_CLICKED */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -204,7 +220,8 @@ enum vlqt_property {
     VLQT_PROPERTY_LINE_HEIGHT = 521,
     VLQT_PROPERTY_LETTER_SPACING = 522,
     VLQT_PROPERTY_FONT_SIZE_MODE = 523,
-    VLQT_PROPERTY_RENDER_TYPE = 524, /* i32, Text: 0 distance field (default), 1 curve, 2 native */
+    VLQT_PROPERTY_RENDER_TYPE = 524, /* i32, Text and Rich Text: 0 distance field (default), 1 curve, 2 native */
+    VLQT_PROPERTY_TEXT_FORMAT = 525, /* i32, Rich Text: 0 plain text, 1 Html (default) */
     VLQT_PROPERTY_SOURCE = 544,
     VLQT_PROPERTY_FILL_MODE = 545, /* i32 vlqt_fill_mode, Image and Video (Video: no TILE) */
     VLQT_PROPERTY_SMOOTH = 546,
@@ -335,12 +352,12 @@ enum vlqt_style_state {
     VLQT_STYLE_STATE_CHECKED = 4
 };
 
-/* Style fields (u16 of a SET_STYLE entry), grouped by part: colors 1.., Frame 32.., Text 64.., Indicator 96.., Track 128..
- * The value type per field is fixed (comment). Lengths in logical pixels. What the parts are: docs/contributing/protocol.md. */
+/* Style fields (u16 of a SET_STYLE entry), grouped by part: colors 1.., Frame 32.., Indicator 96.., Track 128..
+ * The value type per field is fixed (comment). Lengths in logical pixels. What the parts are: docs/contributing/protocol.md.
+ * 3 and 64..66 (the old text fields) are retired: the text of a widget goes as SET_TEXT_STYLES. */
 enum vlqt_style_field {
     VLQT_STYLE_FIELD_FRAME_COLOR = 1,        /* color */
     VLQT_STYLE_FIELD_BORDER_COLOR = 2,       /* color, border of Frame and Indicator */
-    VLQT_STYLE_FIELD_TEXT_COLOR = 3,         /* color */
     VLQT_STYLE_FIELD_INDICATOR_COLOR = 4,    /* color */
     VLQT_STYLE_FIELD_TRACK_COLOR = 5,        /* color */
     VLQT_STYLE_FIELD_TRACK_FILL_COLOR = 6,   /* color */
@@ -350,9 +367,6 @@ enum vlqt_style_field {
     VLQT_STYLE_FIELD_FRAME_PADDING_Y = 35,   /* f32, top and bottom */
     VLQT_STYLE_FIELD_FRAME_MIN_WIDTH = 36,   /* f32, lower bound of the implicit width (AUTO_SIZE) */
     VLQT_STYLE_FIELD_FRAME_MIN_HEIGHT = 37,  /* f32, lower bound of the implicit height (AUTO_SIZE) */
-    VLQT_STYLE_FIELD_TEXT_FONT_FAMILY = 64,  /* string, "" = Qt default */
-    VLQT_STYLE_FIELD_TEXT_FONT_SIZE = 65,    /* f32, pixel size */
-    VLQT_STYLE_FIELD_TEXT_FONT_WEIGHT = 66,  /* i32, QFont::Weight 100..900 */
     VLQT_STYLE_FIELD_INDICATOR_SIZE = 96,    /* f32, edge length (Switch knob, CheckBox box, Slider handle) */
     VLQT_STYLE_FIELD_INDICATOR_RADIUS = 97,  /* f32 */
     VLQT_STYLE_FIELD_INDICATOR_BORDER_WIDTH = 98, /* f32 */
@@ -380,6 +394,31 @@ enum vlqt_text_style_field {
     VLQT_TEXT_STYLE_FIELD_FEATURES = 11       /* TAG_U32_LIST */
 };
 
+/* Kinds of a SET_RICH_TEXT run (u16). */
+enum vlqt_rich_text_run {
+    VLQT_RICH_TEXT_RUN_SPAN = 1,      /* text with its style, role and link */
+    VLQT_RICH_TEXT_RUN_PARAGRAPH = 2, /* starts a block with its style and role; text and link are ignored */
+    VLQT_RICH_TEXT_RUN_LINE_BREAK = 3 /* a line break (U+2028) in the block; text, slot, role and link are ignored */
+};
+
+/* Roles of a RICH_TEXT element (u16) = the slot of the role's style in SET_TEXT_STYLES; slot 0 is the Style pin, slots from
+ * VLQT_TEXT_STYLE_FIRST_SPAN_SLOT on are the styles of runs. Mirror: Protocol.TextRole, public enum TextRole (VL.Qt.Elements). A role style
+ * lays its set fields over the tags of the role in Html (cascade: pins < Style < role < style="" in the text). */
+enum vlqt_text_role {
+    VLQT_TEXT_ROLE_STRONG = 1,    /* <b>, <strong> */
+    VLQT_TEXT_ROLE_EMPHASIS = 2,  /* <i>, <em> */
+    VLQT_TEXT_ROLE_H1 = 3,        /* <h1> .. <h6>: H1 + level - 1 */
+    VLQT_TEXT_ROLE_H2 = 4,
+    VLQT_TEXT_ROLE_H3 = 5,
+    VLQT_TEXT_ROLE_H4 = 6,
+    VLQT_TEXT_ROLE_H5 = 7,
+    VLQT_TEXT_ROLE_H6 = 8,
+    VLQT_TEXT_ROLE_CODE = 9,      /* <code>, <pre>, <tt> */
+    VLQT_TEXT_ROLE_LINK = 10,     /* <a href> */
+    VLQT_TEXT_ROLE_QUOTE = 11,    /* <blockquote> */
+    VLQT_TEXT_ROLE_LIST_ITEM = 12 /* <li> */
+};
+
 /* Event ids of the poll buffer (u16), with the payload after the feedbackId. Meaning: docs/contributing/protocol.md. */
 enum vlqt_event {
     VLQT_EVENT_MEASURED = 1, /* 2 x f32 (w, h) */
@@ -400,7 +439,9 @@ enum vlqt_event {
     VLQT_EVENT_PINCH = 16, /* 6 x f32 scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space) */
     VLQT_EVENT_VALUE = 17, /* u16 valueType (I32, F32, BOOL or STRING), u16 0, value like SET */
     VLQT_EVENT_QML_PROPERTY = 18, /* u16 nameLen, u16 valueType, name, padding to 4, value like SET (the types of SET_QML_PROPERTIES) */
-    VLQT_EVENT_QML_SIGNAL = 19    /* u16 nameLen, u16 argCount, name, padding to 4, argCount x (u16 valueType, u16 0, value, padding to 4) */
+    VLQT_EVENT_QML_SIGNAL = 19,   /* u16 nameLen, u16 argCount, name, padding to 4, argCount x (u16 valueType, u16 0, value, padding to 4) */
+    VLQT_EVENT_LINK_HOVERED = 20, /* UTF-8 address of the link under the mouse (no terminator), empty = no link; on change */
+    VLQT_EVENT_LINK_CLICKED = 21  /* UTF-8 address of the clicked link (no terminator), one record per click */
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */

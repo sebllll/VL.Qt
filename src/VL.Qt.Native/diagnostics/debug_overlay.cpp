@@ -277,7 +277,8 @@ void DebugOverlay::drawNode(const ElementEntry& n)
 
     if (any && !same(children, frame) && !same(children, implicit))
         p.rect(children, kChildren, Stroke::Dot);
-    if ((takesAutoSize(n) || n.type == VLQT_ELEMENT_TYPE_TEXT) && !same(implicit, frame) && !implicit.isEmpty())
+    if ((takesAutoSize(n) || n.type == VLQT_ELEMENT_TYPE_TEXT || n.type == VLQT_ELEMENT_TYPE_RICH_TEXT) && !same(implicit, frame)
+        && !implicit.isEmpty())
         p.rect(implicit, kImplicit);
     if (n.type == VLQT_ELEMENT_TYPE_TEXT) {
         const qreal base = item->baselineOffset();

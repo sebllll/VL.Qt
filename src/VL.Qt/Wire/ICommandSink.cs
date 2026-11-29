@@ -63,14 +63,12 @@ namespace VL.Qt.Wire
         void StyleColor(ushort field, byte state, float r, float g, float b, float a);
 
         void StyleF32(ushort field, byte state, float value);
-        void StyleI32(ushort field, byte state, int value);
-        void StyleString(ushort field, byte state, ReadOnlySpan<char> value);
 
         /// <summary>Closes the SET_STYLE started by <see cref="BeginStyle"/> (entry count, payload length).</summary>
         void EndStyle();
 
         /// <summary>
-        /// SET_TEXT_STYLES: starts the command for the text element <paramref name="id"/>, flags = <see cref="Protocol.TextStyleSet"/>
+        /// SET_TEXT_STYLES: starts the command for element <paramref name="id"/> (Text or a widget), flags = <see cref="Protocol.TextStyleSet"/>
         /// bit mask. Followed by TextStyle* entries (slot, field = <see cref="Protocol.TextStyleField"/>, the field's value type) and
         /// <see cref="EndTextStyles"/>; no other command in between.
         /// </summary>
@@ -96,6 +94,12 @@ namespace VL.Qt.Wire
 
         /// <summary>Closes the SET_TEXT_STYLES started by <see cref="BeginTextStyles"/> (entry count, payload length).</summary>
         void EndTextStyles();
+
+        /// <summary>
+        /// SET_RICH_TEXT: the whole run list of the Rich Text element <paramref name="id"/>, each run with its slot of
+        /// <see cref="RichText.RunSlots"/> (<see cref="RichTextWriter"/> decides when).
+        /// </summary>
+        void SetRichText(uint id, RichText text);
 
         /// <summary>
         /// SET_UNIFORMS: starts the command for the Shader <paramref name="id"/>, flags = <see cref="Protocol.UniformSet"/>

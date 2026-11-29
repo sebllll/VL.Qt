@@ -1,14 +1,15 @@
 ﻿using Stride.Core.Mathematics;
 using VL.Core;
 using VL.Core.Import;
+using VL.Qt.Elements;
 
 namespace VL.Qt.Styles
 {
     // Style nodeset (S5). Setters are a chain: Style in on top, Style out; a null input is an empty style and an
     // unconnected Optional pin means "not set". Getters return resolved values (unset → base style) for one state
     // and never throw on a null input. The six bundles (SetColors, SetFrame, SetText, SetIndicator, SetTrack, Merge)
-    // are process nodes in Nodes/Style/ that cache their output; the single setters (Set<Field>, Advanced) and all
-    // getters stay static nodes here. Colors go through SetColors or the per-part color setters.
+    // are process nodes in Nodes/Style/ that cache their output; the single setters (Set<Field>, Advanced; none for the text part, which SetText sets with a
+    // TextStyle) and all getters stay static nodes here. Colors go through SetColors or the per-part color setters.
 
     /// <summary>Nodes that read the colors of a style and the state helper of the style nodeset.</summary>
     [SkipCategory]
@@ -27,7 +28,7 @@ namespace VL.Qt.Styles
             Optional<Color4> trackFill)
         {
             var style = FrameNodes.Apply(input, states, color: frame, borderColor: border);
-            style = TextNodes.Apply(style, states, color: text);
+            style = TextNodes.Apply(style, states, new TextStyle { Color = text });
             style = IndicatorNodes.Apply(style, states, color: indicator);
             return TrackNodes.Apply(style, states, color: track, fillColor: trackFill);
         }

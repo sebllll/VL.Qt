@@ -7,14 +7,16 @@ using F = VL.Qt.Wire.Protocol.TextStyleField;
 namespace VL.Qt.Elements
 {
     /// <summary>
-    /// Writes the style table of one text element as SET_TEXT_STYLES: per slot a field-level diff of the current style against
+    /// Writes the style table of one element as SET_TEXT_STYLES (Text: slot 0 = Style pin; widget: slot = state; the writer
+    /// knows only the element id and the slot): per slot a field-level diff of the current style against
     /// the one last sent for that slot, so a changed axis value sends the one field VariableAxes. A field set before and unset
     /// now goes out as UNSET. The command is begun with the first entry and closed by <see cref="End"/>; with nothing changed
     /// no command is written. Allocation-free.
     /// <para>
     /// Usage: <c>var w = new TextStyleWriter(sink, id); w.Slot(0, cur, last, mapping, rescale); ...; w.End();</c>
     /// <c>last</c> = what QtNative holds for the slot (null = nothing: every set field is sent). Lengths (Font Size, Letter
-    /// Spacing) are compared as sent, converted with the mapping, and written again when <c>rescale</c> is set.
+    /// Spacing) are compared as sent, converted with the mapping, and written again when <c>rescale</c> is set;
+    /// <see cref="SlotInDip"/> sends them as given (widget styles, whose lengths are DIP).
     /// </para>
     /// </summary>
     internal ref struct TextStyleWriter
@@ -25,7 +27,7 @@ namespace VL.Qt.Elements
         private int _entries;
 
         /// <param name="sink">Target of the command.</param>
-        /// <param name="id">The text element.</param>
+        /// <param name="id">The element.</param>
         /// <param name="clear">Sets <see cref="Protocol.TextStyleSet.Clear"/>: QtNative empties every slot first, so every slot
         /// the element uses must then be written with <c>last</c> = null.</param>
         public TextStyleWriter(ICommandSink sink, uint id, bool clear = false)
@@ -44,6 +46,12 @@ namespace VL.Qt.Elements
         /// <paramref name="lastSent"/> (null = nothing set). Returns true if an entry was written.
         /// </summary>
         public bool Slot(ushort slot, TextStyle? current, TextStyle? lastSent, in SpaceMapping mapping, bool rescale)
+            => Write(slot, current, lastSent, mapping.UnitScale, rescale);
+
+        /// <summary>Like <see cref="Slot"/> for a style whose lengths are DIP already: no unit conversion.</summary>
+        public bool SlotInDip(ushort slot, TextStyle? current, TextStyle? lastSent) => Write(slot, current, lastSent, 1f, false);
+
+        private bool Write(ushort slot, TextStyle? current, TextStyle? lastSent, float unitScale, bool rescale)
         {
             if (ReferenceEquals(current, lastSent) && !rescale)
                 return false;
@@ -53,7 +61,7 @@ namespace VL.Qt.Elements
 
             if (Compare(cur.FontFamily, last.FontFamily, out var family, out var unset) && Value(slot, F.FontFamily, unset))
                 _sink.TextStyleString(slot, F.FontFamily, family ?? string.Empty);
-            if (Length(cur.FontSize, last.FontSize, mapping, rescale, true, out var size, out unset) && Value(slot, F.FontSize, unset))
+            if (Length(cur.FontSize, last.FontSize, unitScale, rescale, true, out var size, out unset) && Value(slot, F.FontSize, unset))
                 _sink.TextStyleF32(slot, F.FontSize, size);
             if (Compare(cur.Weight, last.Weight, out var weight, out unset) && Value(slot, F.Weight, unset))
                 _sink.TextStyleI32(slot, F.Weight, weight);
@@ -63,7 +71,7 @@ namespace VL.Qt.Elements
                 _sink.TextStyleColor(slot, F.Color, color.R, color.G, color.B, color.A);
             if (Compare(cur.LineHeight, last.LineHeight, out var lineHeight, out unset) && Value(slot, F.LineHeight, unset))
                 _sink.TextStyleF32(slot, F.LineHeight, lineHeight);
-            if (Length(cur.LetterSpacing, last.LetterSpacing, mapping, rescale, false, out var spacing, out unset) && Value(slot, F.LetterSpacing, unset))
+            if (Length(cur.LetterSpacing, last.LetterSpacing, unitScale, rescale, false, out var spacing, out unset) && Value(slot, F.LetterSpacing, unset))
                 _sink.TextStyleF32(slot, F.LetterSpacing, spacing);
             if (Compare(cur.Underline, last.Underline, out var underline, out unset) && Value(slot, F.Underline, unset))
                 _sink.TextStyleBool(slot, F.Underline, underline);
@@ -108,7 +116,7 @@ namespace VL.Qt.Elements
         }
 
         /// <summary>Like <see cref="Compare"/> for a length in units: compared and returned as sent (font pixels or logical pixels).</summary>
-        private static bool Length(in Optional<float> cur, in Optional<float> last, in SpaceMapping mapping, bool rescale, bool fontPixels,
+        private static bool Length(in Optional<float> cur, in Optional<float> last, float unitScale, bool rescale, bool fontPixels,
             out float value, out bool unset)
         {
             value = 0;
@@ -117,11 +125,15 @@ namespace VL.Qt.Elements
                 return true;
             if (!cur.HasValue)
                 return false;
-            value = fontPixels ? mapping.ToFontPixels(cur.Value) : mapping.ToQt(cur.Value);
+            value = ToSent(cur.Value, unitScale, fontPixels);
             if (rescale || !last.HasValue)
                 return true;
-            return value != (fontPixels ? mapping.ToFontPixels(last.Value) : mapping.ToQt(last.Value));
+            return value != ToSent(last.Value, unitScale, fontPixels);
         }
+
+        // Same as SpaceMapping.ToFontPixels / ToQt for unitScale = mapping.UnitScale.
+        private static float ToSent(float length, float unitScale, bool fontPixels)
+            => fontPixels ? SpaceMapping.FontPixels(length * unitScale) : length * unitScale;
 
         /// <summary>Like <see cref="Compare"/> for a spread, by content; a set null spread counts as empty.</summary>
         private static bool Tags<T>(in Optional<Spread<T>> cur, in Optional<Spread<T>> last, out Spread<T> value, out bool unset)

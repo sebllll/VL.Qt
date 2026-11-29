@@ -34,6 +34,9 @@ namespace VL.Qt.Reconciliation
             public HandlerMirror? Active;
             public Reconciler? Owner;              // reconciler of Active
             public List<Reconciler>? Placeholders; // one entry per placeholder
+            public List<Reconciler>? Unsupported;  // one entry per element that cannot have the interaction
+
+            public readonly bool IsEmpty => Active is null && Placeholders is null && Unsupported is null;
         }
 
         private readonly Dictionary<FeedbackSlot, Entry> _entries = new();
@@ -63,7 +66,8 @@ namespace VL.Qt.Reconciliation
             entry.Owner = null;
             if (entry.Placeholders is null)
             {
-                _entries.Remove(handler.Key);
+                if (entry.IsEmpty)
+                    _entries.Remove(handler.Key);
                 return;
             }
             foreach (var r in entry.Placeholders)
@@ -88,12 +92,37 @@ namespace VL.Qt.Reconciliation
                 return;
             entry.Placeholders = null;
             key.SetMessage(InteractionPlaceholderSource, MessageKind.Warning, null);
-            if (entry.Active is null)
+            if (entry.IsEmpty)
                 _entries.Remove(key);
         }
 
         /// <summary>
-        /// Removes every trace of <paramref name="reconciler"/>: its placeholders and the handlers it made active, also those
+        /// Registers an element of <paramref name="reconciler"/> that cannot have the interaction of <paramref name="key"/> (Link
+        /// at a plain Text) and sets <see cref="LinkInteraction.UnsupportedWarning"/>; the warning stays while one is left.
+        /// </summary>
+        public void AddUnsupported(FeedbackSlot key, Reconciler reconciler)
+        {
+            ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_entries, key, out _);
+            (entry.Unsupported ??= new List<Reconciler>()).Add(reconciler);
+            key.SetMessage(LinkInteraction.UnsupportedSource, MessageKind.Warning, LinkInteraction.UnsupportedWarning);
+        }
+
+        /// <summary>Removes one element of <see cref="AddUnsupported"/>; clears the warning when none is left.</summary>
+        public void RemoveUnsupported(FeedbackSlot key, Reconciler reconciler)
+        {
+            ref var entry = ref CollectionsMarshal.GetValueRefOrNullRef(_entries, key);
+            if (Unsafe.IsNullRef(ref entry) || entry.Unsupported is null || !entry.Unsupported.Remove(reconciler))
+                return;
+            if (entry.Unsupported.Count > 0)
+                return;
+            entry.Unsupported = null;
+            key.SetMessage(LinkInteraction.UnsupportedSource, MessageKind.Warning, null);
+            if (entry.IsEmpty)
+                _entries.Remove(key);
+        }
+
+        /// <summary>
+        /// Removes every trace of <paramref name="reconciler"/>: its placeholders (with their warnings) and the handlers it made active, also those
         /// a visit cut short by an exception registered but never linked into its mirror; the reconcilers of waiting
         /// placeholders of other renderers are invalidated. For the resync (<see cref="Reconciler.Discard"/>); allocates.
         /// </summary>
@@ -107,6 +136,11 @@ namespace VL.Qt.Reconciliation
                     entry.Placeholders = null;
                     key.SetMessage(InteractionPlaceholderSource, MessageKind.Warning, null);
                 }
+                if (entry.Unsupported is { } unsupported && unsupported.RemoveAll(r => ReferenceEquals(r, reconciler)) > 0 && unsupported.Count == 0)
+                {
+                    entry.Unsupported = null;
+                    key.SetMessage(LinkInteraction.UnsupportedSource, MessageKind.Warning, null);
+                }
                 if (ReferenceEquals(entry.Owner, reconciler))
                 {
                     entry.Active = null;
@@ -117,7 +151,7 @@ namespace VL.Qt.Reconciliation
                             r.Invalidate();
                     }
                 }
-                if (entry.Active is null && entry.Placeholders is null)
+                if (entry.IsEmpty)
                     _entries.Remove(key);
             }
         }

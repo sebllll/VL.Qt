@@ -100,8 +100,6 @@ namespace VL.Qt.Tests.Support
         public void BeginStyle(uint id, ushort flags) => _style.Clear().Append($"STYLE {id} {flags}");
         public void StyleColor(ushort field, byte state, float r, float g, float b, float a) => _style.Append($" {field}/{state}=color({F(r)},{F(g)},{F(b)},{F(a)})");
         public void StyleF32(ushort field, byte state, float value) => _style.Append($" {field}/{state}=f32({F(value)})");
-        public void StyleI32(ushort field, byte state, int value) => _style.Append($" {field}/{state}=i32({value})");
-        public void StyleString(ushort field, byte state, ReadOnlySpan<char> value) => _style.Append($" {field}/{state}=string({value.ToString()})");
         public void EndStyle() => Add(_style.ToString());
         // Text style entries print as slot/field=value, e.g. "TEXT_STYLES 1 0 0/3=i32(700) 0/10=axes(wght:650)".
         public void BeginTextStyles(uint id, ushort flags) => _style.Clear().Append($"TEXT_STYLES {id} {flags}");
@@ -127,6 +125,16 @@ namespace VL.Qt.Tests.Support
             _style.Append(')');
         }
         public void EndTextStyles() => Add(_style.ToString());
+        // A run list prints as kind:slot:role:text:link per run, e.g. "RICH_TEXT 1 Span:13:0:Hi: LineBreak:0:0::".
+        public void SetRichText(uint id, RichText text)
+        {
+            var sb = new System.Text.StringBuilder($"RICH_TEXT {id}");
+            var runs = text.Runs;
+            var slots = text.RunSlots;
+            for (int i = 0; i < runs.Length; i++)
+                sb.Append($" {runs[i].Kind}:{slots[i]}:{(int)runs[i].Role}:{runs[i].Text}:{runs[i].Link}");
+            Add(sb.ToString());
+        }
 
         public void SetIvec2(uint id, ushort prop, int x, int y) => AddSet(id, prop, $"ivec2({x},{y})");
 

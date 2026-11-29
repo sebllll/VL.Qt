@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using VL.Qt.Elements;
 using VL.Qt.Interop;
 using VL.Qt.Wire;
 using VL.Qt;
@@ -12,7 +13,8 @@ using VL.Qt;
 // removal at the end of the pump (and reuse within the same pump), errors (missing file, no font, wrong thread), a Text
 // that renders with the loaded family, and the one-time warning for a family Qt does not have (log category vlqt.font).
 // Test font: src/VL.Qt.Native/fonts/DejaVuSans.ttf (the Linux fallback font of the bundle, Bitstream Vera license,
-// LICENSES/DejaVu-Fonts.txt). Grabs go to <OutDir>/15_font*.png.
+// LICENSES/DejaVu-Fonts.txt); the variable Roboto Flex of the help patches (help/Qt/fonts, SIL OFL 1.1) for an axis on a loaded
+// font. Grabs go to <OutDir>/15_font*.png.
 [TestFixture, NonParallelizable]
 public static class FontTest
 {
@@ -173,6 +175,68 @@ public static class FontTest
         s.Check(Native.vlqt_font_release(h4) == Native.Result.Ok, "release again");
         s.Pump(2);
         s.Check(NativeTest.vlqt_test_font_refs(h4) == (int)Native.Result.UnknownId, "removed again");
+
+        // The variable font of the help patches (help/Qt/fonts, not installed on any test machine): registered from the file alone,
+        // with its family name, no warning for that family, and its wght axis changes the drawn glyphs (Linux: through fontconfig).
+        var flexPath = FindFile("help", "Qt", "fonts", "RobotoFlex-VF.ttf");
+        s.Check(flexPath != null, "help font help/Qt/fonts/RobotoFlex-VF.ttf found");
+        if (flexPath != null)
+        {
+            rc = Native.FontAdd(flexPath, out var hFlex, out var flexFamilies);
+            var flex = flexFamilies.Split('\n')[0];
+            s.Check(rc == Native.Result.Ok && flex == "Roboto Flex", $"Roboto Flex registers from the file ({rc}, '{flexFamilies.Replace('\n', '|')}')");
+            Bitmap Wght(float value, string file)
+            {
+                cmd.Clear();
+                cmd.SetString(Line, Protocol.PropertyId.FontFamily, flex);
+                cmd.BeginTextStyles(Line, 0);
+                cmd.TextStyleAxes(0, Protocol.TextStyleField.VariableAxes, [new FontAxis("wght", value)]);
+                cmd.EndTextStyles();
+                Apply("Roboto Flex wght " + value);
+                s.Pump(3);
+                return s.Grab(w, file);
+            }
+            using var light = Wght(200, "15_font_flex_200.png");
+            using var heavy = Wght(900, "15_font_flex_900.png");
+            var axisDiff = Diff(light, heavy, 20, 40, 760, 100);
+            s.Check(axisDiff > 500, $"the wght axis of the loaded Roboto Flex changes the text ({axisDiff} px differ)");
+            s.Check(!s.Log.Contains("vlqt.font: Font family 'Roboto Flex' not found"), "no warning for the loaded Roboto Flex");
+
+            // OpenType features reach the shaping in every render type: pnum (proportional figures, a GSUB feature of Roboto
+            // Flex) narrows the 1s of the tabular default. The font has no frac (its GSUB: liga, locl, pnum, rvrn), so frac
+            // changes nothing: a font ignores features it does not have.
+            Bitmap Features(string text, FontFeature[] features, int renderType, string file)
+            {
+                cmd.Clear();
+                cmd.SetString(Line, Protocol.PropertyId.Text, text);
+                cmd.SetI32(Line, Protocol.PropertyId.RenderType, renderType);
+                cmd.BeginTextStyles(Line, 0);
+                cmd.TextStyleUnset(0, Protocol.TextStyleField.VariableAxes);
+                cmd.TextStyleFeatures(0, Protocol.TextStyleField.Features, features);
+                cmd.EndTextStyles();
+                Apply($"Roboto Flex features {string.Join(",", features.Select(f => f.Tag + "=" + f.Value))} render type {renderType}");
+                s.Pump(3);
+                return s.Grab(w, file);
+            }
+            foreach (var (renderType, name) in new[] { (0, "distance field"), (1, "curve"), (2, "native") })
+            {
+                using var tabular = Features("1111111111", [new FontFeature("pnum", 0)], renderType, $"15_font_pnum_off_{renderType}.png");
+                using var proportional = Features("1111111111", [new FontFeature("pnum", 1)], renderType, $"15_font_pnum_on_{renderType}.png");
+                var pnumDiff = Diff(tabular, proportional, 20, 40, 760, 100);
+                s.Check(pnumDiff > 500, $"feature pnum changes the figures of Roboto Flex ({name}: {pnumDiff} px differ)");
+            }
+            using (var fracOff = Features("1/2 3/4", [new FontFeature("frac", 0)], 0, "15_font_frac_off.png"))
+            using (var fracOn = Features("1/2 3/4", [new FontFeature("frac", 1)], 0, "15_font_frac_on.png"))
+                s.Info($"frac on Roboto Flex, which has no frac feature: {Diff(fracOff, fracOn, 20, 40, 760, 100)} px differ");
+            cmd.Clear();
+            cmd.SetString(Line, Protocol.PropertyId.Text, Sample);
+            cmd.SetI32(Line, Protocol.PropertyId.RenderType, 0);
+            cmd.BeginTextStyles(Line, 0);
+            cmd.TextStyleUnset(0, Protocol.TextStyleField.Features);
+            cmd.EndTextStyles();
+            Apply("Roboto Flex features reset");
+            s.Check(Native.vlqt_font_release(hFlex) == Native.Result.Ok, "release Roboto Flex");
+        }
 
         cmd.Clear();
         cmd.Destroy(Line);

@@ -30,6 +30,13 @@ public static class ElementTableTest
             Protocol.PropertyId.Elide, Protocol.PropertyId.LineHeight, Protocol.PropertyId.LetterSpacing, Protocol.PropertyId.FontSizeMode,
             Protocol.PropertyId.RenderType,
         ],
+        [Protocol.ElementType.RichText] =
+        [
+            Protocol.PropertyId.Text, Protocol.PropertyId.TextFormat, Protocol.PropertyId.FontFamily, Protocol.PropertyId.FontSize,
+            Protocol.PropertyId.FontWeight, Protocol.PropertyId.FontItalic, Protocol.PropertyId.Color, Protocol.PropertyId.HorizontalAlignment,
+            Protocol.PropertyId.VerticalAlignment, Protocol.PropertyId.WrapMode, Protocol.PropertyId.Elide, Protocol.PropertyId.LineHeight,
+            Protocol.PropertyId.LetterSpacing, Protocol.PropertyId.FontSizeMode, Protocol.PropertyId.RenderType,
+        ],
         [Protocol.ElementType.Image] = [Protocol.PropertyId.Image, Protocol.PropertyId.FillMode, Protocol.PropertyId.Smooth],
         [Protocol.ElementType.Row] = [Protocol.PropertyId.Spacing, Protocol.PropertyId.Padding, Protocol.PropertyId.ChildAlignment, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.Column] = [Protocol.PropertyId.Spacing, Protocol.PropertyId.Padding, Protocol.PropertyId.ChildAlignment, Protocol.PropertyId.AutoSize],
@@ -95,6 +102,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.LetterSpacing] = Protocol.ValueType.F32,
         [Protocol.PropertyId.FontSizeMode] = Protocol.ValueType.I32,
         [Protocol.PropertyId.RenderType] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.TextFormat] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Source] = Protocol.ValueType.String, // Shader: Ref
         [Protocol.PropertyId.FillMode] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Smooth] = Protocol.ValueType.Bool,

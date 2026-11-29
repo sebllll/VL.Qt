@@ -1,5 +1,6 @@
 """Migrates the VL.Qt references in vvvv patches (.vl) by the rows of one mapping file: renames nodes and pins and
-moves categories, nothing else.
+moves categories, nothing else. A row of the kind `removed` rewrites nothing: it names a node that no longer exists,
+so a patch that still has it is reported with the replacement.
 
 Usage:
   python tools/vl-patch-migrate.py [<patch.vl|glob> ...]     apply the mapping (default: every patch of the repository)
@@ -43,7 +44,7 @@ DEFAULT_PATCHES = ('help/**/*.vl', '*.vl', 'VL.Qt.Stride/**/*.vl', 'VL.Qt.Audio/
                    'tools/**/*.vl')
 SKIP_DIRS = {'bin', 'obj'}
 QT_DEPENDENCY = re.compile(r'VL\.Qt(\.|$)')
-KINDS = ('node', 'pin', 'category')
+KINDS = ('node', 'pin', 'category', 'removed')
 BOM = b'\xef\xbb\xbf'
 
 
@@ -81,6 +82,7 @@ class Step:
         self.cats = [r for r in rows if r.kind == 'category']
         self.nodes = [r for r in rows if r.kind == 'node']
         self.pins = [r for r in rows if r.kind == 'pin']
+        self.removed = [r for r in rows if r.kind == 'removed']
 
     def category(self, kind, cat, name):
         best, rank = None, None
@@ -163,7 +165,7 @@ def load_mapping(path):
             if bad:
                 errors.append(f'{at}: "{bad[0]}" is not a category')
                 continue
-        if old == new:
+        if old == new and kind != 'removed':
             errors.append(f'{at}: old and new are the same')
             continue
         rows.append(Row(no, step, kind, scope, old, new))
@@ -184,7 +186,7 @@ def load_mapping(path):
                 errors.append(f'{where}:{r.line}: conflicts with line {olds[key].line}: step {sid} renames {r.kind} '
                               f'"{r.old}" ({r.scope}) twice')
             olds.setdefault(key, r)
-            if r.kind != 'category':
+            if r.kind not in ('category', 'removed'):
                 key = (r.kind, r.scope, r.new)
                 if key in news:
                     errors.append(f'{where}:{r.line}: conflicts with line {news[key].line}: two {r.kind}s of step '
@@ -283,11 +285,13 @@ def check_api(steps, path, mapping_path):
 
     for i, step in enumerate(steps):
         at = lambda r: f'{display(mapping_path)}:{r.line}'  # noqa: E731
+        # Nodes a later step removes are not in the snapshot any more; the rows that renamed them stay valid.
+        removed = {r.old for later in steps[i + 1:] for r in later.removed}
         for r in step.nodes:
             final = r.new
             for later in steps[i + 1:]:
                 final = node_after(later, final)
-            if final not in nodes:
+            if final not in nodes and final not in removed:
                 errors.append(f'{at(r)}: unknown node "{final}": not in {display(path)}')
         for r in step.pins:
             # The scope names the node before the step; later pin rows name it as it is called before theirs.
@@ -296,6 +300,8 @@ def check_api(steps, path, mapping_path):
             for later in steps[i + 1:]:
                 final = next((x.new for x in later.pins if x.old == final and x.where[1] in (None, final_node)), final)
                 final_node = node_after(later, final_node) if final_node else None
+            if final_node is not None and final_node in removed:
+                continue
             if final_node is not None:
                 if final_node not in nodes:
                     errors.append(f'{at(r)}: unknown node "{final_node}": not in {display(path)}')
@@ -554,6 +560,11 @@ def migrate(raw, steps, api=None):
             continue
         (new_kind, new_cat, new_name), new_pins = outcomes.pop()
         local = []
+        if new_kind == 'node':
+            for step in steps:
+                for r in step.removed:
+                    if r.old == new_name and r.where in (None, new_cat):
+                        changes.append(f'{label}: warning: removed in step {step.id}, not migrated ({r.new})')
         try:
             if new_cat != ident[1]:
                 local.append(attr_edit(el, 'LastCategoryFullName', new_cat))

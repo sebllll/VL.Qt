@@ -1,9 +1,7 @@
 #include "style/vl_style.h"
-#include "app/fonts.h"
 #include "elements/element_types.h"
 
 #include <array>
-#include <cmath>
 #include <cstring>
 
 namespace vlqt {
@@ -22,7 +20,7 @@ qreal VlStyleFrame::minWidth() const { return m_style->number(VlStyle::Slot::Fra
 qreal VlStyleFrame::minHeight() const { return m_style->number(VlStyle::Slot::FrameMinHeight); }
 
 VlStyleText::VlStyleText(VlStyle* style) : QObject(style), m_style(style) {}
-QColor VlStyleText::color() const { return m_style->color(VlStyle::Slot::TextColor); }
+QColor VlStyleText::color() const { return m_style->currentTextColor(); }
 QFont VlStyleText::font() const { return m_style->font(); }
 
 VlStyleIndicator::VlStyleIndicator(VlStyle* style) : QObject(style), m_style(style) {}
@@ -45,11 +43,9 @@ namespace {
 
 // Protocol field id of each slot, in the order of VlStyle::Slot.
 constexpr std::array<quint16, size_t(VlStyle::Slot::Count)> s_fieldOfSlot = {{
-    VLQT_STYLE_FIELD_FRAME_COLOR, VLQT_STYLE_FIELD_BORDER_COLOR, VLQT_STYLE_FIELD_TEXT_COLOR,
-    VLQT_STYLE_FIELD_INDICATOR_COLOR, VLQT_STYLE_FIELD_TRACK_COLOR, VLQT_STYLE_FIELD_TRACK_FILL_COLOR,
+    VLQT_STYLE_FIELD_FRAME_COLOR, VLQT_STYLE_FIELD_BORDER_COLOR, VLQT_STYLE_FIELD_INDICATOR_COLOR, VLQT_STYLE_FIELD_TRACK_COLOR, VLQT_STYLE_FIELD_TRACK_FILL_COLOR,
     VLQT_STYLE_FIELD_FRAME_RADIUS, VLQT_STYLE_FIELD_FRAME_BORDER_WIDTH, VLQT_STYLE_FIELD_FRAME_PADDING_X,
     VLQT_STYLE_FIELD_FRAME_PADDING_Y, VLQT_STYLE_FIELD_FRAME_MIN_WIDTH, VLQT_STYLE_FIELD_FRAME_MIN_HEIGHT,
-    VLQT_STYLE_FIELD_TEXT_FONT_FAMILY, VLQT_STYLE_FIELD_TEXT_FONT_SIZE, VLQT_STYLE_FIELD_TEXT_FONT_WEIGHT,
     VLQT_STYLE_FIELD_INDICATOR_SIZE, VLQT_STYLE_FIELD_INDICATOR_RADIUS, VLQT_STYLE_FIELD_INDICATOR_BORDER_WIDTH,
     VLQT_STYLE_FIELD_TRACK_THICKNESS, VLQT_STYLE_FIELD_TRACK_RADIUS,
 }};
@@ -72,6 +68,7 @@ VlStyle::VlStyle(QObject* owner)
 {
     m_colors.fill(QColor(Qt::transparent));
     m_numbers.fill(0);
+    m_textColors.fill(QColor(Qt::transparent));
 }
 
 VlStyle* VlStyle::qmlAttachedProperties(QObject* owner) { return new VlStyle(owner); }
@@ -86,13 +83,7 @@ std::optional<VlStyle::Slot> VlStyle::slotOf(quint16 field)
 
 quint16 VlStyle::valueTypeOf(Slot slot)
 {
-    if (isColorSlot(slot))
-        return VLQT_VALUE_TYPE_COLOR;
-    if (slot == Slot::FontFamily)
-        return VLQT_VALUE_TYPE_STRING;
-    if (slot == Slot::FontWeight)
-        return VLQT_VALUE_TYPE_I32;
-    return VLQT_VALUE_TYPE_F32;
+    return isColorSlot(slot) ? VLQT_VALUE_TYPE_COLOR : VLQT_VALUE_TYPE_F32;
 }
 
 void VlStyle::clear()
@@ -117,20 +108,6 @@ void VlStyle::setCell(Slot slot, int state, const Value& v)
         std::memcpy(c.f, v.f, n * sizeof(float));
         break;
     }
-    case VLQT_VALUE_TYPE_I32:
-        if (c.set && c.i == v.i)
-            return;
-        c.i = v.i;
-        break;
-    case VLQT_VALUE_TYPE_STRING: {
-        if (c.set && c.s.toUtf8() == v.utf8) // only while the command is applied, not per frame
-            return;
-        c.s = QString::fromUtf8(v.utf8);
-        // Here and not in fontAt (which runs at every state change): once per name, when the family is written.
-        if (slot == Slot::FontFamily && !c.s.isEmpty())
-            warnMissingFontFamily(c.s);
-        break;
-    }
     default:
         return;
     }
@@ -146,6 +123,44 @@ void VlStyle::commit()
     refresh();
     ++m_revision;
     emit revisionChanged();
+}
+
+void VlStyle::setTextStyles(const TextStyleTable& table)
+{
+    bool changed = false;
+    for (const quint16 slot : table.changed) {
+        if (slot >= stateCount)
+            break; // ascending
+        QFont font; // unset fields keep the QFont defaults, as before the text style existed
+        QColor color(Qt::transparent);
+        if (slot < table.styles.size()) {
+            const TextStyleSlot& s = table.styles[slot];
+            applyTextStyleToFont(s, font);
+            if (s.color)
+                color = *s.color;
+        }
+        QFont& oldFont = m_fonts[slot];
+        if (!(font == oldFont) || font.families() != oldFont.families() || color != m_textColors[slot]) {
+            oldFont = font;
+            m_textColors[slot] = color;
+            changed = true;
+        }
+    }
+    if (!changed)
+        return;
+    refresh();
+    ++m_revision;
+    emit revisionChanged();
+}
+
+const QFont& VlStyle::fontOf(int state) const
+{
+    return m_fonts[size_t(state >= 0 && state < stateCount ? state : VLQT_STYLE_STATE_NORMAL)];
+}
+
+QColor VlStyle::textColor(int state) const
+{
+    return m_textColors[size_t(state >= 0 && state < stateCount ? state : VLQT_STYLE_STATE_NORMAL)];
 }
 
 void VlStyle::setState(int state)
@@ -191,24 +206,7 @@ QColor VlStyle::colorAt(Slot slot, int state) const
 float VlStyle::numberAt(Slot slot, int state) const
 {
     const Cell* c = resolve(slot, state);
-    if (!c)
-        return 0;
-    return slot == Slot::FontWeight ? float(c->i) : c->f[0];
-}
-
-QFont VlStyle::fontAt(int state) const
-{
-    QFont font; // Qt default: family "", size 0 and weight 0 keep its values
-    const Cell* family = resolve(Slot::FontFamily, state);
-    if (family && !family->s.isEmpty())
-        font.setFamilies({family->s});
-    const float size = numberAt(Slot::FontSize, state);
-    if (size > 0)
-        font.setPixelSize(qMax(1, int(std::lround(size))));
-    const Cell* weight = resolve(Slot::FontWeight, state);
-    if (weight && weight->i > 0)
-        font.setWeight(QFont::Weight(qBound(1, int(weight->i), 1000)));
-    return font;
+    return c ? c->f[0] : 0;
 }
 
 QVariant VlStyle::value(Field field, int state) const
@@ -219,14 +217,6 @@ QVariant VlStyle::value(Field field, int state) const
     const Slot slot = *found;
     if (isColorSlot(slot))
         return colorAt(slot, state);
-    if (slot == Slot::FontFamily) {
-        const Cell* c = resolve(slot, state);
-        return c ? c->s : QString();
-    }
-    if (slot == Slot::FontWeight) {
-        const Cell* c = resolve(slot, state);
-        return c ? int(c->i) : 0;
-    }
     return qreal(numberAt(slot, state));
 }
 
@@ -242,9 +232,6 @@ void VlStyle::refresh()
         case Slot::BorderColor: // shared by Frame and Indicator
             frame = indicator = true;
             break;
-        case Slot::TextColor:
-            text = true;
-            break;
         case Slot::IndicatorColor: case Slot::IndicatorSize: case Slot::IndicatorRadius: case Slot::IndicatorBorderWidth:
             indicator = true;
             break;
@@ -257,8 +244,6 @@ void VlStyle::refresh()
     };
     for (size_t i = 0; i < size_t(Slot::Count); ++i) {
         const Slot s = Slot(i);
-        if (s == Slot::FontFamily || s == Slot::FontSize || s == Slot::FontWeight)
-            continue; // folded into m_font
         if (isColorSlot(s)) {
             const QColor c = colorAt(s, m_state);
             if (c != m_colors[i]) {
@@ -273,9 +258,13 @@ void VlStyle::refresh()
             }
         }
     }
-    const QFont font = fontAt(m_state);
+    const QFont& font = m_fonts[size_t(m_state)];
     if (!(font == m_font) || font.families() != m_font.families()) {
         m_font = font;
+        text = true;
+    }
+    if (m_textColors[size_t(m_state)] != m_textColor) {
+        m_textColor = m_textColors[size_t(m_state)];
         text = true;
     }
     if (frame)

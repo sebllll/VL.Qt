@@ -5,6 +5,7 @@ using Stride.Core.Mathematics;
 using NUnit.Framework;
 using VL.Qt;
 using VL.Qt.Interop;
+using VL.Qt.Elements;
 using VL.Qt.Styles;
 using VL.Qt.Wire;
 using static Pixels;
@@ -48,7 +49,7 @@ public static class ReadmeGalleryTest
                 Color = Colors(0xE8E8E8, 0xDADADA, 0xCCCCCC, 0xEFEFEF),
                 BorderColor = default(StateValues<Color4>).With(StyleStates.Normal, C(0xB4B4B4)).With(StyleStates.Hovered, C(0x8A8A8A)).With(StyleStates.Disabled, C(0xD0D0D0)),
             },
-            Text = b.Text! with { Color = default(StateValues<Color4>).With(StyleStates.Normal, C(0x202020)).With(StyleStates.Disabled, C(0xA0A0A0)) },
+            Text = TextStates.With(TextStates.With(b.Text, StyleStates.Normal, new TextStyle { Color = C(0x202020) }), StyleStates.Disabled, new TextStyle { Color = C(0xA0A0A0) }),
             Indicator = b.Indicator! with { Color = Colors(0x707070, 0x505050, 0x202020, 0xB0B0B0, 0x2F6FBF) },
             Track = b.Track! with
             {

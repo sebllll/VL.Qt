@@ -109,9 +109,11 @@ public static class StyleTest
             s.Check(HasBright(a, 130, 105, 270, 155, 0xC0), "override: text color unchanged");
         }
 
-        // (c) CLEAR with an empty table: back to transparent / no text.
+        // (c) CLEAR with an empty table: back to transparent / no text (the text part is its own table, SET_TEXT_STYLES).
         cmd.BeginStyle(Btn, Protocol.StyleSet.Clear);
         cmd.EndStyle();
+        cmd.BeginTextStyles(Btn, Protocol.TextStyleSet.Clear);
+        cmd.EndTextStyles();
         CheckApply("clear");
         s.Pump(5);
         using (var a = s.Grab(w, "style3.png"))

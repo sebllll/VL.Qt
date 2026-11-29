@@ -82,7 +82,7 @@ namespace VL.Qt.Reconciliation
                     WriteDevices(sink, id, touch.Devices, p?.Devices ?? defaultDevices);
                     break;
                 }
-                // HoverInteraction has no properties: QtNative defaults are all a Hover handler has.
+                // HoverInteraction and LinkInteraction have no properties: QtNative defaults are all they have.
             }
         }
 

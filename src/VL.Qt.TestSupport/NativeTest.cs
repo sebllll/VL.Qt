@@ -92,6 +92,12 @@ namespace VL.Qt
         /// <summary>Font and look of the Text element id as "key=value" lines with the NUL, a buffer export (vlqt.h).</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Native.Result vlqt_test_text_font(SceneHandle w, uint id, byte[]? out_, int cap, out int written, out int required);
+        /// <summary>Format of the Rich Text element id at the first occurrence of find as "key=value" lines with the NUL, a buffer export (vlqt.h).</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_rich_text_format(SceneHandle w, uint id, [MarshalAs(UnmanagedType.LPUTF8Str)] string find, byte[]? out_, int cap, out int written, out int required);
+        /// <summary>Text font of the widget id for one style state as "key=value" lines with the NUL, a buffer export (vlqt.h).</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_widget_font(SceneHandle w, uint id, int state, byte[]? out_, int cap, out int written, out int required);
         /// <summary>Plain text of an F5 page (0 Summary .. 4 Resources) with its NUL, a buffer export (vlqt.h).</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Native.Result vlqt_test_perf_text(SceneHandle w, int page, byte[]? out_, int cap, out int written, out int required);

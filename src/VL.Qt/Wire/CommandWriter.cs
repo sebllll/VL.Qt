@@ -276,19 +276,6 @@ namespace VL.Qt.Wire
             WriteF32(StyleEntry(field, state, Protocol.ValueType.F32, 4), value);
         }
 
-        public void StyleI32(ushort field, byte state, int value)
-        {
-            BinaryPrimitives.WriteInt32LittleEndian(StyleEntry(field, state, Protocol.ValueType.I32, 4), value);
-        }
-
-        public void StyleString(ushort field, byte state, ReadOnlySpan<char> value)
-        {
-            int byteCount = Encoding.UTF8.GetByteCount(value);
-            var p = StyleEntry(field, state, Protocol.ValueType.String, 4 + byteCount);
-            WriteU32(p, (uint)byteCount);
-            Encoding.UTF8.GetBytes(value, p.Slice(4));
-        }
-
         /// <summary>Closes the SET_STYLE: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndStyle() => EndList(Open.Style, "SET_STYLE", "EndStyle", "BeginStyle");
 
@@ -372,6 +359,41 @@ namespace VL.Qt.Wire
 
         /// <summary>Closes the SET_TEXT_STYLES: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndTextStyles() => EndList(Open.TextStyles, "SET_TEXT_STYLES", "EndTextStyles", "BeginTextStyles");
+
+        // --- SET_RICH_TEXT: u32 id, u32 runCount, runs (u16 kind, u16 slot, u16 role, u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4) ---
+
+        public void SetRichText(uint id, RichText text)
+        {
+            var runs = text.Runs;
+            var slots = text.RunSlots;
+            long size = Protocol.RichTextFieldsSize;
+            foreach (var run in runs)
+                size += Protocol.RichTextRunHeaderSize + 8 + Align(Encoding.UTF8.GetByteCount(run.Text)) + Align(Encoding.UTF8.GetByteCount(run.Link));
+            if (size > Protocol.MaxCommandPayload)
+                throw new ArgumentOutOfRangeException(nameof(text), size, $"SET_RICH_TEXT exceeds {Protocol.MaxCommandPayload} bytes.");
+            var p = Begin(Protocol.Op.SetRichText, (int)size);
+            p.Clear(); // the padding after text and link
+            WriteU32(p, id);
+            WriteU32(p.Slice(4), (uint)runs.Length);
+            int o = Protocol.RichTextFieldsSize;
+            for (int i = 0; i < runs.Length; i++)
+            {
+                WriteU16(p.Slice(o), (ushort)runs[i].Kind);
+                WriteU16(p.Slice(o + 2), slots[i]);
+                WriteU16(p.Slice(o + 4), (ushort)runs[i].Role);
+                o += Protocol.RichTextRunHeaderSize;
+                o = WriteRunString(p, o, runs[i].Text);
+                o = WriteRunString(p, o, runs[i].Link);
+            }
+        }
+
+        // u32 byte length + UTF-8, padded to 4; returns the offset after it.
+        private static int WriteRunString(Span<byte> p, int o, string s)
+        {
+            int n = Encoding.UTF8.GetBytes(s, p.Slice(o + 4));
+            WriteU32(p.Slice(o), (uint)n);
+            return o + 4 + Align(n);
+        }
 
         /// <summary>Appends a tag list entry (u32 count, count x 8 bytes) and returns its value span with the count written.</summary>
         private Span<byte> TextStyleTagList(ushort slot, ushort field, ushort valueType, int count)
