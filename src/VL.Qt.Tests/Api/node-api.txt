@@ -1707,6 +1707,19 @@ VL.Qt | VL.Qt.Nodes.LineToRelativeNode | method Update | pin Input | in VL.Qt.Pa
 VL.Qt | VL.Qt.Nodes.LineToRelativeNode | method Update | pin Output | out VL.Qt.Paths.QtPath | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.LineToRelativeNode | method Update | pin Point | in Stride.Core.Mathematics.Vector2 | (point)
 VL.Qt | VL.Qt.Nodes.LineToRelativeNode | type sealed class
+VL.Qt | VL.Qt.Nodes.LinkNode | attr ProcessNode(Name = "Link", Category = "Qt.Interaction")
+VL.Qt | VL.Qt.Nodes.LinkNode | ctor | new
+VL.Qt | VL.Qt.Nodes.LinkNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.LinkNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.LinkNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.LinkNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.LinkNode | method Update | VL.Qt.Elements.Interaction
+VL.Qt | VL.Qt.Nodes.LinkNode | method Update | order Input, Hovered Link, On Link Click, Output
+VL.Qt | VL.Qt.Nodes.LinkNode | method Update | pin Hovered Link | in VL.Lib.Reactive.IChannel<string> = null | (hoveredLink)
+VL.Qt | VL.Qt.Nodes.LinkNode | method Update | pin Input | in VL.Qt.Elements.Interaction | (input)
+VL.Qt | VL.Qt.Nodes.LinkNode | method Update | pin On Link Click | in VL.Lib.Reactive.IChannel<string> = null | (onLinkClick)
+VL.Qt | VL.Qt.Nodes.LinkNode | method Update | pin Output | out VL.Qt.Elements.Interaction | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.LinkNode | type sealed class
 VL.Qt | VL.Qt.Nodes.LoadFontNode | attr ProcessNode(Name = "LoadFont", Category = "Qt")
 VL.Qt | VL.Qt.Nodes.LoadFontNode | ctor | new
 VL.Qt | VL.Qt.Nodes.LoadFontNode | ctor | order Node Context

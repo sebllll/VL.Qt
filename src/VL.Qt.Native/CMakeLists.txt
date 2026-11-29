@@ -250,6 +250,7 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/effects/PassStage.qml
         qml/handlers/DragHandlerElement.qml
         qml/handlers/HoverHandlerElement.qml
+        qml/handlers/LinkHandlerElement.qml
         qml/handlers/PinchHandlerElement.qml
         qml/handlers/PointHandlerElement.qml
         qml/handlers/TapHandlerElement.qml
