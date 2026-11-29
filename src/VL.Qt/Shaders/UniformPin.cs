@@ -35,6 +35,7 @@ namespace VL.Qt.Shaders
             ShaderPinType.Bool => new UniformPin<bool>(pin, s_bool),
             ShaderPinType.Matrix => new UniformPin<Matrix>(pin, s_matrix),
             ShaderPinType.Image => new UniformPin<QtImage?>(pin, s_image),
+            ShaderPinType.Element => new UniformPin<IElement?>(pin, s_element),
             ShaderPinType.Sampler => new UniformPin<Sampler?>(pin, s_sampler),
             _ => throw new ArgumentOutOfRangeException(nameof(pin), pin.Type, null),
         };
@@ -81,6 +82,7 @@ namespace VL.Qt.Shaders
             ShaderPinType.Bool => typeof(bool),
             ShaderPinType.Matrix => typeof(Matrix),
             ShaderPinType.Image => typeof(QtImage),
+            ShaderPinType.Element => typeof(IElement),
             ShaderPinType.Sampler => typeof(Sampler),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
@@ -102,6 +104,7 @@ namespace VL.Qt.Shaders
         private static readonly Func<string, Spread<bool>, Uniform> s_boolArray = Uniform.Array;
         private static readonly Func<string, Spread<Matrix>, Uniform> s_matrixArray = Uniform.Array;
         private static readonly Func<string, QtImage?, Uniform> s_image = static (n, i) => Uniform.FromImage(n, i);
+        private static readonly Func<string, IElement?, Uniform> s_element = static (n, e) => Uniform.FromTexture(n, ElementConversion.ToElement(e));
         private static readonly Func<string, Sampler?, Uniform> s_sampler = Uniform.FromSampler;
     }
 }

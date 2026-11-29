@@ -70,7 +70,8 @@ namespace VL.Qt.Shaders
                     if (!seen.Add(sampler.Name))
                         continue;
                     var imageAnnotation = FindAnnotation(sampler.Name, fragA, vertA);
-                    pins.Add(new ShaderPin(PinNames.FromIdentifier(sampler.Name, splitDigits: true), sampler.Name, ShaderPinType.Image, null, null, null, imageAnnotation?.Summary, imageAnnotation?.IsOptional ?? false));
+                    var imageType = imageAnnotation is { IsElement: true } ? ShaderPinType.Element : ShaderPinType.Image;
+                    pins.Add(new ShaderPin(PinNames.FromIdentifier(sampler.Name, splitDigits: true), sampler.Name, imageType, null, null, null, imageAnnotation?.Summary, imageAnnotation?.IsOptional ?? false));
                     pins.Add(new ShaderPin(PinNames.FromIdentifier(sampler.Name, splitDigits: true) + " Sampler", sampler.Name, ShaderPinType.Sampler, null, null, null,
                         $"How the shader reads '{sampler.Name}' (filter, wrap, mipmaps), from the Sampler node. Unconnected: as the image is."));
                 }
@@ -88,6 +89,8 @@ namespace VL.Qt.Shaders
                     var annotation = FindAnnotation(uniform.Name, fragA, vertA);
                     var line = annotation?.Line ?? 0;
 
+                    if (annotation is { IsElement: true })
+                        warnings.Add(new(line, $"@element on uniform '{uniform.Name}' is ignored (needs sampler2D)"));
                     var type = MapType(uniform.Type, uniform.Name, annotation, declared);
                     if (type is null)
                     {
@@ -195,6 +198,7 @@ namespace VL.Qt.Shaders
                     return false;
                 case ShaderPinType.Matrix:
                 case ShaderPinType.Image:
+                case ShaderPinType.Element:
                 case ShaderPinType.Sampler:
                     return false;
             }

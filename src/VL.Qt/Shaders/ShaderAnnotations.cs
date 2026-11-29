@@ -11,7 +11,7 @@ namespace VL.Qt.Shaders
     /// <summary>
     /// Comment annotations of a Qt GLSL file (docs/effects-and-shaders.md): only // comments. File head (comments at
     /// the start before/after #version up to the first code line): @category, @summary, @remarks, @tags, @padding, @passes, @chainonly. At a uniform:
-    /// @default, @min, @max, @color, @optional, @summary. @summary/@remarks/@category/@tags take the rest of the line, following comment
+    /// @default, @min, @max, @color, @optional, @element, @summary. @summary/@remarks/@category/@tags take the rest of the line, following comment
     /// lines without @ are appended.
     /// </summary>
     /// <param name="Category">@category of the file head (absolute with "Qt.", else relative to the default category of each node kind),
@@ -189,7 +189,7 @@ namespace VL.Qt.Shaders
                 reader.Add(trailing, lineNo);
 
             string? def = null, min = null, max = null, summary = null;
-            bool isColor = false, isOptional = false;
+            bool isColor = false, isOptional = false, isElement = false;
             var any = false;
             foreach (var tag in reader.Tags)
             {
@@ -206,12 +206,13 @@ namespace VL.Qt.Shaders
                     case "max": max = tag.Value; break;
                     case "color": isColor = true; break;
                     case "optional": isOptional = true; break;
+                    case "element": isElement = true; break;
                     case "summary": summary = tag.Value; break;
                     default: warnings.Add(new(tag.Line, $"@{tag.Name} is only valid in the file head")); break;
                 }
             }
             if (any)
-                uniforms[name] = new UniformAnnotation(def, min, max, isColor, isOptional, summary, lineNo);
+                uniforms[name] = new UniformAnnotation(def, min, max, isColor, isOptional, summary, lineNo, isElement);
         }
 
         // Tags in comments that belong to no uniform and are not in the head.
@@ -239,7 +240,7 @@ namespace VL.Qt.Shaders
         {
             private static readonly Regex tagStart = new(@"^\s*@(?<name>\w+)\s*(?<rest>.*)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
             private static readonly Regex nextTag = new(@"(?:^|\s)@\w",RegexOptions.Compiled | RegexOptions.CultureInvariant);
-            private static readonly HashSet<string> known = new(StringComparer.Ordinal) { "category", "summary", "remarks", "tags", "padding", "passes", "chainonly", "default", "min", "max", "color", "optional" };
+            private static readonly HashSet<string> known = new(StringComparer.Ordinal) { "category", "summary", "remarks", "tags", "padding", "passes", "chainonly", "default", "min", "max", "color", "optional", "element" };
 
             private readonly ImmutableArray<ShaderMessage>.Builder _warnings;
             private readonly List<Tag> _tags = new();

@@ -136,6 +136,43 @@ layout(std140, binding = 0) uniform buf {
         }
 
         [Test]
+        public void Pins_Element_SamplerWithElementTag_BecomesElementPinWithItsSamplerPin()
+        {
+            var m = Build("sampler source 1\nsampler mask 2\nsampler lut 3\n", blockStart + "};\nlayout(binding = 2) uniform sampler2D mask; // @element @summary Drawn as the mask.\nlayout(binding = 3) uniform sampler2D lut;\n");
+            Assert.That(m.Pins.Select(p => (p.UniformName, p.Type)), Is.EqualTo(new[]
+            {
+                ("mask", ShaderPinType.Element), ("mask", ShaderPinType.Sampler), ("lut", ShaderPinType.Image), ("lut", ShaderPinType.Sampler),
+            }));
+            Assert.That(m.Pins[0].Summary, Is.EqualTo("Drawn as the mask."));
+            Assert.That(UniformPin.ClrType(m.Pins[0]), Is.EqualTo(typeof(VL.Qt.Elements.IElement)));
+            Assert.That(m.Warnings, Is.Empty);
+        }
+
+        [Test]
+        public void Pins_Element_OnANonSamplerUniform_WarnsAndIsIgnored()
+        {
+            var m = Build("uniform a float 0\n", blockStart + "    float a; // @element\n};\n");
+            Assert.That(m.Pins.Single().Type, Is.EqualTo(ShaderPinType.Float));
+            Assert.That(m.Warnings.Single().Text, Does.Contain("@element").And.Contain("sampler2D"));
+        }
+
+        [Test]
+        public void UniformPin_Element_SendsATextureUniformOfTheElement()
+        {
+            var m = Build("sampler mask 2\n", "#version 440\nlayout(binding = 2) uniform sampler2D mask; // @element\n");
+            var pin = UniformPin.Create(m.Pins[0]);
+            Assert.That(pin.Current.ValueType, Is.EqualTo(VL.Qt.Wire.Protocol.ValueType.Ref));
+            Assert.That(pin.Current.Texture, Is.Null);
+
+            var element = new VL.Qt.Elements.Rectangle();
+            pin.Value = element;
+            Assert.That(pin.Update());
+            Assert.That(pin.Current.Name, Is.EqualTo("mask"));
+            Assert.That(pin.Current.Texture, Is.SameAs(element));
+            Assert.That(pin.Update(), Is.False);
+        }
+
+        [Test]
         public void Annotations_UnknownTag_WarnsWithLine()
         {
             var a = ShaderAnnotations.Parse("#version 440\nlayout(std140, binding = 0) uniform buf {\n    float a; // @foo 1\n};\n");
