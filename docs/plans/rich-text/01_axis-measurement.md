@@ -6,7 +6,7 @@ Know whether engine level 1 (Qt's text, font instances cached per quantized axis
 
 ## Context
 
-[docs/topics/rich-text.md](../../topics/rich-text.md), sections "Open" and "Findings". Engine levels 2 and 3 (fixed layout, GPU interpolation) are only planned if this measurement fails. Overview: [00_overview.md](00_overview.md).
+the brainstorm (sections "Open" and "Findings"; now [docs/design/rich-text.md](../../design/rich-text.md)). Engine levels 2 and 3 (fixed layout, GPU interpolation) are only planned if this measurement fails. Overview: [00_overview.md](00_overview.md).
 
 ## Dependencies
 

@@ -1,6 +1,6 @@
 # Animated variable-font axes with Qt's text (research, 2026-11-28)
 
-Question of package 01 of the [rich-text plan](../plans/rich-text/00_overview.md) (issue #454): does engine level 1 of [rich-text.md](../topics/rich-text.md) (Qt's text, a font instance per quantized axis value, relayout per step) animate an axis on a large block fast enough, or are levels 2 and 3 needed? The numbers, the verdict and the quantization default are here; the verdict and the default were decided in the review of task 3 (2026-11-28) and hold for arm64 until x64 is measured.
+Question of package 01 of the [rich-text plan](../plans/rich-text/00_overview.md) (issue #454): does engine level 1 of [the rich-text design note](../design/rich-text.md) (Qt's text, a font instance per quantized axis value, relayout per step) animate an axis on a large block fast enough, or are levels 2 and 3 needed? The numbers, the verdict and the quantization default are here; the verdict and the default were decided in the review of task 3 (2026-11-28) and hold for arm64 until x64 is measured.
 
 ## Sources
 

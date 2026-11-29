@@ -6,7 +6,7 @@ The text of a widget and the text of `Text` are styled by the same type: `TextSt
 
 ## Context
 
-03 adds `TextStyle` for the `Style` pin of `Text`. The widget `Style` already has a text part, `TextStylePart` (`src/VL.Qt/Styles/`): color, font family, size and weight as `StateValues` per `StyleState`, sent in `SET_STYLE`. Two types for the same thing would double nodes, pins, docs and native code. Decision of the design spike (option b), taken by Sebastian: widgets use `TextStyle`, one per state. Overview: [00_overview.md](00_overview.md). The brainstorm kept the two apart ([docs/topics/rich-text.md](../../topics/rich-text.md), "Decided"); this package replaces that decision.
+03 adds `TextStyle` for the `Style` pin of `Text`. The widget `Style` already has a text part, `TextStylePart` (`src/VL.Qt/Styles/`): color, font family, size and weight as `StateValues` per `StyleState`, sent in `SET_STYLE`. Two types for the same thing would double nodes, pins, docs and native code. Decision of the design spike (option b), taken by Sebastian: widgets use `TextStyle`, one per state. Overview: [00_overview.md](00_overview.md). The brainstorm kept the two apart (the brainstorm, now [docs/design/rich-text.md](../../design/rich-text.md)); this package replaces that decision.
 
 ## Dependencies
 
@@ -22,7 +22,7 @@ The text of a widget and the text of `Text` are styled by the same type: `TextSt
 - change: `src/VL.Qt.Native/style/vl_style.h`, `vl_style.cpp`, `src/VL.Qt.Native/style/VLQt/*.qml` (`VlStyle` builds one font per state with `text_style.cpp`; the controls bind it)
 - change: `tools/vl-patch-mapping.txt`, `help/Qt/HowTo Style a Widget.vl` (migrated by `tools/vl-patch-migrate.py`, label `manual-check`)
 - change: `src/VL.Qt.Tests/Api/node-api.txt`, the release note of the next release under `docs/releases/`
-- change: `docs/styles.md`, `docs/design/styles.md`, `docs/topics/rich-text.md`
+- change: `docs/styles.md`, `docs/design/styles.md`, the brainstorm file
 
 ## Interfaces
 
@@ -46,7 +46,7 @@ The text of a widget and the text of `Text` are styled by the same type: `TextSt
 - [ ] `SET_STYLE` and `protocol.h` carry no text fields; the drift tests pass
 - [ ] A patch saved with 0.10.x opens migrated; mapping rows and `tools/test-vl-patch-migrate.py` cover the removed setters and `FontWeight`
 - [ ] Snapshot regenerated; the release note names the removed nodes and the pin rename
-- [ ] `docs/styles.md`, `docs/design/styles.md`, `docs/topics/rich-text.md` describe one text style type
+- [ ] `docs/styles.md`, `docs/design/styles.md`, the brainstorm file describe one text style type
 
 ## Task cut
 
@@ -54,7 +54,7 @@ The text of a widget and the text of `Text` are styled by the same type: `TextSt
 2. Wire: `SET_TEXT_STYLES` for widget slots, remove the four fields from `SET_STYLE`, C# mirror, protocol doc (Opus) – files: `StyleWriter.cs`, `TextStyleWriter.cs`, `protocol.h`, `Protocol.cs`.
 3. QtNative: `VlStyle` and the QML controls (Opus) – files: `style/vl_style.*`, `style/VLQt/*.qml`, `elements/text_style.cpp`.
 4. Nodes and migration: `SetText`, removed setters, reader, `SetColors`, mapping rows, migrated help patch, snapshot, release note (Sonnet, `vvvv-fileformat` + `vvvv-pad-layout` for the patch) – files: `Styles/TextNodes.cs`, `tools/vl-patch-mapping.txt`, `help/Qt/HowTo Style a Widget.vl`, `node-api.txt`, `docs/releases/`.
-5. Docs (Sonnet) – files: `docs/styles.md`, `docs/design/styles.md`, `docs/topics/rich-text.md`.
+5. Docs (Sonnet) – files: `docs/styles.md`, `docs/design/styles.md`, the brainstorm file.
 
 ## Verification
 
