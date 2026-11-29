@@ -16,7 +16,7 @@
       </p:NodeReference>
       <Patch Id="za1FBzTSPAypion0D4uE5Y">
         <Canvas Id="LUQS4K3qqlFSmedyCITC3P" CanvasType="Group">
-          <Pad Id="53Uby2K0OPoT9l4oiD6igO" Bounds="85,16,500,52" ShowValueBox="true" isIOBox="true" Value="How To Choose a Text Render Type">
+          <Pad Id="53Uby2K0OPoT9l4oiD6igO" Bounds="85,16,608,55" ShowValueBox="true" isIOBox="true" Value="How To Choose a Text Render Type">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -54,14 +54,14 @@
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="xwO0EYKuWN2KrXinZcz6Zd" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="fsLrQsh9ytLHgKsZS5vQRu" Name="Size" Kind="InputPin" DefaultValue="1.6, 0.8" />
-            <Pin Id="W5xDcMxeNWk9Rytl9v6q11" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="W5xDcMxeNWk9Rytl9v6q11" Name="Transform" Kind="InputPin" />
             <Pin Id="FxKHMdt8Nx8HUoRPPa9BnZ" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="1TveJBS4J3SfrBqmpzjOqV" Name="Text" Kind="InputPin" DefaultValue="Kern" />
-            <Pin Id="WBXbU8ZWdTqUecabGqNFaO" Name="Font Family" Kind="InputPin" IsHidden="true" />
+            <Pin Id="WBXbU8ZWdTqUecabGqNFaO" Name="Font Family" Kind="InputPin" />
             <Pin Id="Omi0KxgpNueRXBE4ugcePR" Name="Font Size" Kind="InputPin" DefaultValue="0.5" />
             <Pin Id="y7xyxLyHJbh0NG5JeQeN0c" Name="Weight" Kind="InputPin" DefaultValue="700" />
             <Pin Id="DXpWo5Dj4i2STEh0Ng8Lhw" Name="Italic" Kind="InputPin" IsHidden="true" />
-            <Pin Id="4QipqS2x2OoAHkFW0Ollx8" Name="Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="4QipqS2x2OoAHkFW0Ollx8" Name="Color" Kind="InputPin" />
             <Pin Id="DAgG0S2iHgYwBKvsFY1Ce6" Name="Horizontal Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="osXQ2rFbDXYRjGt9RaFuDk" Name="Vertical Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="Yp6UsQGnj94bfdfAbkBReX" Name="Wrap" Kind="InputPin" IsHidden="true" />
@@ -71,6 +71,10 @@
             <Pin Id="OToVIuTHPAQgxH430YUClQ" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
             <Pin Id="7JlB4ENvwGdnIU5YC76EW4" Name="Autofit" Kind="InputPin" IsHidden="true" />
             <Pin Id="INyFN0slY0OgKHAicf6EzY" Name="Render Type" Kind="InputPin" DefaultValue="DistanceField" />
+            <Pin Id="OkgDSq6jhGBPdeQUiXmik3" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="PBWw4XZz52xOCygbezCDIH" Name="Format" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Vm1aX6gRpG0PdiBQ9TkpmK" Name="Text Style Sheet" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Rkrqryt4nErP6CItBLBAWy" Name="Rich Text" Kind="InputPin" IsHidden="true" />
             <Pin Id="URNBlxHP50H1bQZDDRiNcy" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="8igy2AHSudpLxlaBl1DbmK" Name="Clip" Kind="InputPin" IsHidden="true" />
             <Pin Id="1HukrsKGItbrYqfqJTZqPn" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -92,11 +96,11 @@
             <Pin Id="VPDLlrSCAbr1opGW7sonvU" Name="Input" Kind="InputPin" />
             <Pin Id="iz68F5ud4RNTbOXvS6OnPv" Name="Text" Kind="InputPin" DefaultValue="DistanceField" />
             <Pin Id="QabNrOhxgDW2PqJn9i6wZA" Name="Label Position" Kind="InputPin" DefaultValue="Top" />
-            <Pin Id="z3pa0LXbg6MTzfi6lJd99y" Name="Label Width" Kind="InputPin" IsHidden="true" />
+            <Pin Id="z3pa0LXbg6MTzfi6lJd99y" Name="Label Width" Kind="InputPin" />
             <Pin Id="IUNnwx9tqTdJUcMLY4XMPh" Name="Output" Kind="OutputPin" />
             <Pin Id="91FdlVsZbyqh1skZASfifZ" Name="Label Height" Kind="InputPin" IsHidden="true" />
             <Pin Id="UhrCBLSt5SqG29s7zJxdNY" Name="Spacing" Kind="InputPin" IsHidden="true" />
-            <Pin Id="UEadJUsdLubHoKFZbCuF1R" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UEadJUsdLubHoKFZbCuF1R" Name="Transform" Kind="InputPin" />
             <Pin Id="8T4JenmYf0t9Ui61cvnCXS" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="VKEmc2m76yo4bkrW8DBekm" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="RzalPwlazuGoZHaeGFC2TB" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -118,14 +122,14 @@
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="nwAM66018loxTMrnofG2iY" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="qKnN8ZxroFVbQnvPZggf6x" Name="Size" Kind="InputPin" DefaultValue="1.6, 0.8" />
-            <Pin Id="2QAQjm0DWcTcbklT6cpKSl" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="2QAQjm0DWcTcbklT6cpKSl" Name="Transform" Kind="InputPin" />
             <Pin Id="pUxfvQvPQ5jqyeavUpAWlB" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="cycFgybUZgsPezruVBuLJt" Name="Text" Kind="InputPin" DefaultValue="Kern" />
-            <Pin Id="JZngrVrfgdINCwyd1Zpj0R" Name="Font Family" Kind="InputPin" IsHidden="true" />
+            <Pin Id="JZngrVrfgdINCwyd1Zpj0R" Name="Font Family" Kind="InputPin" />
             <Pin Id="2Us92F70KYK0Bql4a6EFh0" Name="Font Size" Kind="InputPin" DefaultValue="0.5" />
             <Pin Id="7t8KqiIWsB7PsAuTZUUsdx" Name="Weight" Kind="InputPin" DefaultValue="700" />
             <Pin Id="m7KkS2NsNNVUSyJmR4MNm4" Name="Italic" Kind="InputPin" IsHidden="true" />
-            <Pin Id="9LHlA5sdimb9IVOIAPbY29" Name="Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="9LHlA5sdimb9IVOIAPbY29" Name="Color" Kind="InputPin" />
             <Pin Id="Dg9wwoaUNUsE3WX3uErcPj" Name="Horizontal Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="77NofJaBa23iE71Byt59D7" Name="Vertical Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="tPtmxGGRXjUcCV5rpdmkuh" Name="Wrap" Kind="InputPin" IsHidden="true" />
@@ -135,6 +139,10 @@
             <Pin Id="q9p8OOdGacmI2d2JutlUNk" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
             <Pin Id="o3FfDpdn9cBYB3hi92RrFU" Name="Autofit" Kind="InputPin" IsHidden="true" />
             <Pin Id="igG07l6dY2XNcA4EJ5DQQG" Name="Render Type" Kind="InputPin" DefaultValue="Curve" />
+            <Pin Id="EF8Hub65jmSLjnW2UQn7gU" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="M4d2DlAsp5PMbfHS9e7cja" Name="Format" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BsOQTm1z1XwNVWhjroQSoH" Name="Text Style Sheet" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FVqrBPtVY1JOV8SafcDkSB" Name="Rich Text" Kind="InputPin" IsHidden="true" />
             <Pin Id="c90G0plcMKlcZOdmXq5vfN" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="wLoB3DzLAHXvNhSMumxD1V" Name="Clip" Kind="InputPin" IsHidden="true" />
             <Pin Id="KnS4eVfvhUfoArWwoJixpP" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -156,11 +164,11 @@
             <Pin Id="iQS4chJSc20HJRkUBRluY2" Name="Input" Kind="InputPin" />
             <Pin Id="VQljFDbgWirRrqyB92mbUC" Name="Text" Kind="InputPin" DefaultValue="Curve" />
             <Pin Id="kDv2MEva3NwaSO1a9jRzlB" Name="Label Position" Kind="InputPin" DefaultValue="Top" />
-            <Pin Id="iG340lrS4xZw6IFm3qJuQ1" Name="Label Width" Kind="InputPin" IsHidden="true" />
+            <Pin Id="iG340lrS4xZw6IFm3qJuQ1" Name="Label Width" Kind="InputPin" />
             <Pin Id="DzqEJBxena167nm5y4Vg7v" Name="Output" Kind="OutputPin" />
             <Pin Id="uY43dpZ1PmAnukpOlx271c" Name="Label Height" Kind="InputPin" IsHidden="true" />
             <Pin Id="GvMcgChkSZKtr0DqvNPrUH" Name="Spacing" Kind="InputPin" IsHidden="true" />
-            <Pin Id="t2Jq8ld6bfw1QJeXawcquf" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="t2Jq8ld6bfw1QJeXawcquf" Name="Transform" Kind="InputPin" />
             <Pin Id="CpHT7ee7fRzwhgBW4wQYBY" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="B1AzsXyplyudM87vwgX2J2" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="0MjMsIkzXEG3Clg5qGdeWb" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -182,14 +190,14 @@
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="6n5QOWIg2nAbHaQc6T7fIk" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="iWgZ9JrXuDPKSx1PpXgVxN" Name="Size" Kind="InputPin" DefaultValue="1.6, 0.8" />
-            <Pin Id="j2D4Thz8VSTMOMxLct3kY8" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="j2D4Thz8VSTMOMxLct3kY8" Name="Transform" Kind="InputPin" />
             <Pin Id="uQbaVQX4KV0kKeHtcV8UaR" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="CcTlcS8nATUUgbqcXWADZ9" Name="Text" Kind="InputPin" DefaultValue="Kern" />
-            <Pin Id="Aowrdkz1oEj9qkZfInBAEu" Name="Font Family" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Aowrdkz1oEj9qkZfInBAEu" Name="Font Family" Kind="InputPin" />
             <Pin Id="z7RKojosWlLtgUrM8Jd0xK" Name="Font Size" Kind="InputPin" DefaultValue="0.5" />
             <Pin Id="g1FdURqGBCTYE2RM8QZ7bz" Name="Weight" Kind="InputPin" DefaultValue="700" />
             <Pin Id="ONUuaOFT5Jhfn83ueViE0l" Name="Italic" Kind="InputPin" IsHidden="true" />
-            <Pin Id="jdul8u9N6NWO3ZaCmuAJgi" Name="Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="jdul8u9N6NWO3ZaCmuAJgi" Name="Color" Kind="InputPin" />
             <Pin Id="DYpThdf06i9otsDzmXu4QA" Name="Horizontal Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="cvGWRRjzfS5VskoB3tcw3C" Name="Vertical Alignment" Kind="InputPin" IsHidden="true" />
             <Pin Id="wLKr8AEe2xdvppoWoLjpqz" Name="Wrap" Kind="InputPin" IsHidden="true" />
@@ -199,6 +207,10 @@
             <Pin Id="akHLF2SgvmBaJCTNYBjstx" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
             <Pin Id="7qL7hi9zaAEobtp6bnYm6r" Name="Autofit" Kind="InputPin" IsHidden="true" />
             <Pin Id="OShrg8Xqh2qO3LAAb2LSDB" Name="Render Type" Kind="InputPin" DefaultValue="Native" />
+            <Pin Id="A7ry7gQbDiSPmbCCFQwr0c" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="DMa1Ox2XZN8MJ3LIpZjFvd" Name="Format" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KRKSdc1tfhsLqKXFLUxBaW" Name="Text Style Sheet" Kind="InputPin" IsHidden="true" />
+            <Pin Id="PNKxUbLZmG2MlRsDfS2P04" Name="Rich Text" Kind="InputPin" IsHidden="true" />
             <Pin Id="YMx9ir4ZnD205LvnOyQY4n" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="E7OoUAySVwu7NJjwfHauZv" Name="Clip" Kind="InputPin" IsHidden="true" />
             <Pin Id="hmVH6rxmCLBhTgRPOBHgFL" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -220,11 +232,11 @@
             <Pin Id="SdLiQqh0Am2zIRp8eH1dcx" Name="Input" Kind="InputPin" />
             <Pin Id="0Ty6Gx12cwHc58B4zBN6hj" Name="Text" Kind="InputPin" DefaultValue="Native" />
             <Pin Id="UgjHx4SMbjljc3388SOS55" Name="Label Position" Kind="InputPin" DefaultValue="Top" />
-            <Pin Id="FTIHdYFwkGrmMnJ948GACA" Name="Label Width" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FTIHdYFwkGrmMnJ948GACA" Name="Label Width" Kind="InputPin" />
             <Pin Id="lWXy6RlvT06Hvpfffk2FxL" Name="Output" Kind="OutputPin" />
             <Pin Id="sHu49WPa3XtrCbWgs2NeD5" Name="Label Height" Kind="InputPin" IsHidden="true" />
             <Pin Id="QUQEBIhaYVk3g2CrFSGh8S" Name="Spacing" Kind="InputPin" IsHidden="true" />
-            <Pin Id="GTkOV77q50R8NzB1yk4Hfp" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GTkOV77q50R8NzB1yk4Hfp" Name="Transform" Kind="InputPin" />
             <Pin Id="PIZ2I9HQYriRCGTgUhV3yr" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="SLHQBauXmgWb7vJ3n6v3MW" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="rG8wfDNopa7MMiiRWE4POA" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -275,8 +287,8 @@
             <Pin Id="jwpLjlhfDpdRbiombfzzRZ" Name="Input" Kind="InputPin" />
             <Pin Id="HCuN90gCwvxuMtE8y8UlSR" Name="Input 2" Kind="InputPin" />
             <Pin Id="LHYAq4uRZZz04zEvSkCumj" Name="Input 3" Kind="InputPin" />
-            <Pin Id="aVa2x8YsPUhhX73FWDoy8A" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="DljFRHIi50LslSc6Ht7wMd" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="aVa2x8YsPUhhX73FWDoy8A" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="VtAntfMbSUlyKnL6XUCaQD" Name="Transform" Kind="InputPin" />
             <Pin Id="fElNSsYJEMoqQ9x3PbXNEu" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="sdRRqNUTGGrjDAKawpTlN0" Name="Spacing" Kind="InputPin" DefaultValue="0.2" />
@@ -306,20 +318,20 @@
             <Pin Id="3mDP2zl838AHumiAv3ikgr" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="UmjsMZq5jqdDyowDrkEurw" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="h0TEZaLRdI3k8neeIt7Chl" Name="Input" Kind="InputPin" />
-            <Pin Id="KED5vZDZpWqAl4GkrfzEww" Name="Space" Kind="InputPin" IsHidden="true" />
-            <Pin Id="OiP7cz6VVMitzmaFOB7Ewm" Name="Clear Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KED5vZDZpWqAl4GkrfzEww" Name="Space" Kind="InputPin" />
+            <Pin Id="OiP7cz6VVMitzmaFOB7Ewm" Name="Clear Color" Kind="InputPin" />
             <Pin Id="93dLJkjMALWvw3JkgXVtvE" Name="Clear" Kind="InputPin" IsHidden="true" />
-            <Pin Id="m5wKwYLJ8i2SXG4BUAFO58" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="m5wKwYLJ8i2SXG4BUAFO58" Name="Enabled" Kind="InputPin" />
             <Pin Id="MLT78n9XqTa0QB4t77UA9P" Name="Title" Kind="InputPin" />
             <Pin Id="5BhoUgOXdeVguVvhfiuHeA" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="FOOyhbUVl0FWoBd4zM2m5a" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="JOA3rC0wG6QLEmBc5SBSFz" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="kUUdTJttU5KQamLXiZ6O7b" Name="Error" Kind="OutputPin" IsHidden="true" />
             <Pin Id="vzW6wBLzUJ7FREkgMBz9Yu" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="uo7dVE1dZ1AZB7rzQH5qWS" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="BBrVfC8iDaXadMVbKzIr87" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="DJ1UdT1XLVesujtTdLeSr8" Name="Window" Kind="InputPin" IsHidden="true" />
             <Pin Id="bZfliNN6Uzef0p3JvK9iEp" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="E0dNbXSecVtOaKqjhBQPb6" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="E1Oz7cpUtCVsmZxcEtmdnK" Comment="Title" Bounds="122,556,230,19" ShowValueBox="true" isIOBox="true" Value="HowTo Choose a Text Render Type">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">

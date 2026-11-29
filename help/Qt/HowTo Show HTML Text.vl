@@ -43,7 +43,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="rMzaN8ukbvHxtZu8Wk3d87" Bounds="100,350,360,84" ShowValueBox="true" isIOBox="true" Value="1  Html with Wrap&#xD;&#xA;The HTML in the Text pin carries the bold, italic,&#xD;&#xA;underlined and colored words and the list.&#xD;&#xA;Font Size and Color are the default look.">
+          <Pad Id="rMzaN8ukbvHxtZu8Wk3d87" Bounds="142,343,360,84" ShowValueBox="true" isIOBox="true" Value="1  Html with Wrap&#xD;&#xA;The HTML in the Text pin carries the bold, italic,&#xD;&#xA;underlined and colored words and the list.&#xD;&#xA;Font Size and Color are the default look.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -52,7 +52,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="AsxCw1W0Xu2yWKhI58ilvv" Bounds="520,350,360,84" ShowValueBox="true" isIOBox="true" Value="2  Html with Autofit&#xD;&#xA;Autofit scales the default font and the sizes in&#xD;&#xA;the HTML by one factor until the text fits Size.&#xD;&#xA;The text never grows. Fit refits when Size changes.">
+          <Pad Id="AsxCw1W0Xu2yWKhI58ilvv" Bounds="562,343,360,84" ShowValueBox="true" isIOBox="true" Value="2  Html with Autofit&#xD;&#xA;Autofit scales the default font and the sizes in&#xD;&#xA;the HTML by one factor until the text fits Size.&#xD;&#xA;The text never grows. Fit refits when Size changes.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -61,12 +61,12 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="X7nRvye6l2Epeoiwjm8Ky7" Bounds="122,445,330,120" ShowValueBox="true" isIOBox="true" Value="&lt;h2&gt;Rich text&lt;/h2&gt;&#xD;&#xA;&lt;p&gt;Some &lt;b&gt;bold&lt;/b&gt;, &lt;i&gt;italic&lt;/i&gt; and &lt;u&gt;underlined&lt;/u&gt; text with a &lt;span style='color:#ff8c33'&gt;colored&lt;/span&gt; word, wrapped at the width of the item.&lt;/p&gt;&#xD;&#xA;&lt;ul&gt;&lt;li&gt;first item&lt;/li&gt;&lt;li&gt;second &lt;b&gt;item&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt;">
+          <Pad Id="X7nRvye6l2Epeoiwjm8Ky7" Bounds="142,441,330,120" ShowValueBox="true" isIOBox="true" Value="&lt;h2&gt;Rich text&lt;/h2&gt;&#xD;&#xA;&lt;p&gt;Some &lt;b&gt;bold&lt;/b&gt;, &lt;i&gt;italic&lt;/i&gt; and &lt;u&gt;underlined&lt;/u&gt; text with a &lt;span style='color:#ff8c33'&gt;colored&lt;/span&gt; word, wrapped at the width of the item.&lt;/p&gt;&#xD;&#xA;&lt;ul&gt;&lt;li&gt;first item&lt;/li&gt;&lt;li&gt;second &lt;b&gt;item&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt;">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="PZySyWT4sRcUkGtGLPZeeE" Bounds="542,490,300,75" ShowValueBox="true" isIOBox="true" Value="&lt;h3&gt;Autofit&lt;/h3&gt;&#xD;&#xA;&lt;p&gt;The font size is larger than the box, so the whole text, &lt;b&gt;headings&lt;/b&gt; included, shrinks by one factor until it fits.&lt;/p&gt;">
+          <Pad Id="PZySyWT4sRcUkGtGLPZeeE" Bounds="562,441,300,75" ShowValueBox="true" isIOBox="true" Value="&lt;h3&gt;Autofit&lt;/h3&gt;&#xD;&#xA;&lt;p&gt;The font size is larger than the box, so the whole text, &lt;b&gt;headings&lt;/b&gt; included, shrinks by one factor until it fits.&lt;/p&gt;">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

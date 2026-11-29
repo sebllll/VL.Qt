@@ -201,6 +201,40 @@ public static class FontTest
             var axisDiff = Diff(light, heavy, 20, 40, 760, 100);
             s.Check(axisDiff > 500, $"the wght axis of the loaded Roboto Flex changes the text ({axisDiff} px differ)");
             s.Check(!s.Log.Contains("vlqt.font: Font family 'Roboto Flex' not found"), "no warning for the loaded Roboto Flex");
+
+            // OpenType features reach the shaping in every render type: pnum (proportional figures, a GSUB feature of Roboto
+            // Flex) narrows the 1s of the tabular default. The font has no frac (its GSUB: liga, locl, pnum, rvrn), so frac
+            // changes nothing: a font ignores features it does not have.
+            Bitmap Features(string text, FontFeature[] features, int renderType, string file)
+            {
+                cmd.Clear();
+                cmd.SetString(Line, Protocol.PropertyId.Text, text);
+                cmd.SetI32(Line, Protocol.PropertyId.RenderType, renderType);
+                cmd.BeginTextStyles(Line, 0);
+                cmd.TextStyleUnset(0, Protocol.TextStyleField.VariableAxes);
+                cmd.TextStyleFeatures(0, Protocol.TextStyleField.Features, features);
+                cmd.EndTextStyles();
+                Apply($"Roboto Flex features {string.Join(",", features.Select(f => f.Tag + "=" + f.Value))} render type {renderType}");
+                s.Pump(3);
+                return s.Grab(w, file);
+            }
+            foreach (var (renderType, name) in new[] { (0, "distance field"), (1, "curve"), (2, "native") })
+            {
+                using var tabular = Features("1111111111", [new FontFeature("pnum", 0)], renderType, $"15_font_pnum_off_{renderType}.png");
+                using var proportional = Features("1111111111", [new FontFeature("pnum", 1)], renderType, $"15_font_pnum_on_{renderType}.png");
+                var pnumDiff = Diff(tabular, proportional, 20, 40, 760, 100);
+                s.Check(pnumDiff > 500, $"feature pnum changes the figures of Roboto Flex ({name}: {pnumDiff} px differ)");
+            }
+            using (var fracOff = Features("1/2 3/4", [new FontFeature("frac", 0)], 0, "15_font_frac_off.png"))
+            using (var fracOn = Features("1/2 3/4", [new FontFeature("frac", 1)], 0, "15_font_frac_on.png"))
+                s.Info($"frac on Roboto Flex, which has no frac feature: {Diff(fracOff, fracOn, 20, 40, 760, 100)} px differ");
+            cmd.Clear();
+            cmd.SetString(Line, Protocol.PropertyId.Text, Sample);
+            cmd.SetI32(Line, Protocol.PropertyId.RenderType, 0);
+            cmd.BeginTextStyles(Line, 0);
+            cmd.TextStyleUnset(0, Protocol.TextStyleField.Features);
+            cmd.EndTextStyles();
+            Apply("Roboto Flex features reset");
             s.Check(Native.vlqt_font_release(hFlex) == Native.Result.Ok, "release Roboto Flex");
         }
 
