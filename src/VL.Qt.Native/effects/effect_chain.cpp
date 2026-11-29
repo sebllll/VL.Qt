@@ -100,10 +100,11 @@ void registerTypes()
     Q_UNUSED(registered);
 }
 
-// Wire layout of a value (like SET) for ShaderItem::setUniform; out holds at least 64 bytes.
-void wireValue(const EffectValue& v, unsigned char* out)
+// Wire layout of a value (like SET) for ShaderItem::setUniform: out holds at least 64 bytes, a list is its own bytes.
+const unsigned char* wireValue(const EffectValue& v, unsigned char* out)
 {
     switch (v.type) {
+    case VLQT_VALUE_TYPE_LIST: return v.list.data();
     case VLQT_VALUE_TYPE_BOOL: out[0] = v.b ? 1 : 0; break;
     case VLQT_VALUE_TYPE_I32: std::memcpy(out, &v.i, 4); break;
     case VLQT_VALUE_TYPE_IVEC2: std::memcpy(out, &v.i, 4); std::memcpy(out + 4, &v.i2, 4); break;
@@ -112,6 +113,16 @@ void wireValue(const EffectValue& v, unsigned char* out)
     case VLQT_VALUE_TYPE_REF: std::memcpy(out, &v.ref, 4); break;
     default: std::memcpy(out, v.f, sizeof v.f); break; // f32, vec2/3/4, color, mat4
     }
+    return out;
+}
+
+// Element type of a list value (u16 at the start of its wire bytes), 0 for any other value.
+quint16 listElementType(const EffectValue& v)
+{
+    quint16 t = 0;
+    if (v.type == VLQT_VALUE_TYPE_LIST && v.list.size() >= 2)
+        std::memcpy(&t, v.list.data(), 2);
+    return t;
 }
 
 // Optional names of a SINGLE / TWO_PASS pass: the shader may leave them out (setOptionalUniforms copies on change only).
@@ -123,7 +134,7 @@ bool sameUniformTable(const std::vector<EffectUniform>& a, const std::vector<Eff
     if (a.size() != b.size())
         return false;
     for (size_t i = 0; i < a.size(); ++i)
-        if (a[i].name != b[i].name || a[i].value.type != b[i].value.type)
+        if (a[i].name != b[i].name || a[i].value.type != b[i].value.type || listElementType(a[i].value) != listElementType(b[i].value))
             return false;
     return true;
 }
@@ -630,8 +641,7 @@ bool EffectChain::writeShaderLink(Link& l, const Link* old)
         p->beginUniforms(!sameTable);
         changed = changed || !sameTable;
         for (const EffectUniform& u : l.shader.uniforms) {
-            wireValue(u.value, value);
-            changed = p->setUniform(u.name.constData(), int(u.name.size()), u.value.type, value, u.refItem) || changed;
+            changed = p->setUniform(u.name.constData(), int(u.name.size()), u.value.type, wireValue(u.value, value), u.refItem) || changed;
         }
         // passIndex (protocol.h): 0 in pass 1 (and SINGLE), 1 in pass 2 of TWO_PASS; written only if the shader declares it.
         const float passIndex = p == p2 ? 1.f : 0.f;
@@ -711,8 +721,7 @@ bool EffectChain::writePyramidLink(Link& l, const Link* old)
     for (ShaderItem* p : {d1, c}) {
         p->beginUniforms(!sameTable);
         for (const EffectUniform& u : l.shader.uniforms) {
-            wireValue(u.value, value);
-            changed = p->setUniform(u.name.constData(), int(u.name.size()), u.value.type, value, u.refItem) || changed;
+            changed = p->setUniform(u.name.constData(), int(u.name.size()), u.value.type, wireValue(u.value, value), u.refItem) || changed;
         }
         if (p == c) {
             changed = setF32(c, "weight", float(std::clamp(level, 0.0, 1.0))) || changed;
