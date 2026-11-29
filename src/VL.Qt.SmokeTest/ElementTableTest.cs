@@ -152,7 +152,7 @@ public static class ElementTableTest
     // Not element table properties: input handler properties (only on handler objects) and the keys of the effect chain
     // (SET of them is UnknownProperty, protocol.h "Effect chain").
     private static bool IsExempt(ushort prop) =>
-        prop >= Protocol.PropertyId.AcceptedButtons && prop <= Protocol.PropertyId.Occlusion
+        prop >= Protocol.PropertyId.AcceptedButtons && prop <= Protocol.PropertyId.TakeFocus
         || prop >= Protocol.MultiEffectKey.BlurEnabled && prop <= Protocol.MultiEffectKey.MaskInverted;
 
     private static ushort TypeValueType(ushort type, ushort prop)

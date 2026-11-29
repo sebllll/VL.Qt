@@ -188,7 +188,8 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER = 36, /* own handler (passive grabs): EVENT_TOUCH_POINTS, all points pressed in the item */
     VLQT_ELEMENT_TYPE_PINCH_HANDLER = 37, /* PinchHandler (target null): EVENT_ACTIVE, EVENT_PINCH; moves nothing */
     VLQT_ELEMENT_TYPE_DRAG_HANDLER = 38,  /* DragHandler (target null): EVENT_ACTIVE, EVENT_DRAG; moves the item by its drag offset */
-    VLQT_ELEMENT_TYPE_LINK_HANDLER = 39   /* links of a RICH_TEXT element only: EVENT_LINK_HOVERED, EVENT_LINK_CLICKED */
+    VLQT_ELEMENT_TYPE_LINK_HANDLER = 39,  /* links of a RICH_TEXT element only: EVENT_LINK_HOVERED, EVENT_LINK_CLICKED */
+    VLQT_ELEMENT_TYPE_KEY_HANDLER = 40    /* own handler (event filter at the item, makes it focusable): EVENT_KEY, EVENT_FOCUS */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -255,6 +256,8 @@ enum vlqt_property {
     VLQT_PROPERTY_MINIMUM_POINT_COUNT = 774, /* i32 >= 2, Pinch handler (default 2) */
     VLQT_PROPERTY_MAXIMUM_POINT_COUNT = 775, /* i32 >= 2, Pinch handler (default 2); more points: the gesture pauses */
     VLQT_PROPERTY_OCCLUSION = 776,        /* bool, Touch Points handler: ignore presses an element on top grabs (default true) */
+    VLQT_PROPERTY_FOCUS_ON_PRESS = 777,   /* bool, Key handler: a press inside the item gives it the keyboard focus (default true) */
+    VLQT_PROPERTY_TAKE_FOCUS = 778,       /* bool, Key handler: the change from false to true gives the item the keyboard focus (default false) */
     /* 832 ... 855: keys of MULTI links, vlqt_multi_effect_key below; not settable by SET */
     /* 896.. ShaderEffect (it also takes SOURCE and AUTO_SIZE) */
     VLQT_PROPERTY_FRAGMENT_SHADER = 896,  /* u64 shader resource id (stage FRAGMENT), 0 = none */
@@ -441,7 +444,9 @@ enum vlqt_event {
     VLQT_EVENT_QML_PROPERTY = 18, /* u16 nameLen, u16 valueType, name, padding to 4, value like SET (the types of SET_QML_PROPERTIES) */
     VLQT_EVENT_QML_SIGNAL = 19,   /* u16 nameLen, u16 argCount, name, padding to 4, argCount x (u16 valueType, u16 0, value, padding to 4) */
     VLQT_EVENT_LINK_HOVERED = 20, /* UTF-8 address of the link under the mouse (no terminator), empty = no link; on change */
-    VLQT_EVENT_LINK_CLICKED = 21  /* UTF-8 address of the clicked link (no terminator), one record per click */
+    VLQT_EVENT_LINK_CLICKED = 21, /* UTF-8 address of the clicked link (no terminator), one record per click */
+    VLQT_EVENT_KEY = 22,   /* i32 key (Qt::Key), u32 modifiers (Qt::KeyboardModifiers), u32 flags (vlqt_key_record); one record per key event */
+    VLQT_EVENT_FOCUS = 23  /* u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change */
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */
@@ -494,6 +499,12 @@ enum vlqt_pointer_device {
 enum vlqt_key_event {
     VLQT_KEY_EVENT_PRESS = 1,
     VLQT_KEY_EVENT_RELEASE = 2
+};
+
+/* Flags of an EVENT_KEY record (u32 bit mask); a press without flags is the first press of a key. */
+enum vlqt_key_record {
+    VLQT_KEY_RECORD_RELEASE = 1,     /* key release, else a press */
+    VLQT_KEY_RECORD_AUTO_REPEAT = 2  /* a press or release the system repeats while the key is held */
 };
 
 /* Resource kinds of vlqt_res_create (int); 1 is VLQT_RESOURCE_KIND_TEST of vlqt_test.h */

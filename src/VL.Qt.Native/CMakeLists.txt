@@ -77,6 +77,8 @@ target_sources(vlqt PRIVATE
     scene/event_queue.h
     scene/handlers.cpp
     scene/handlers.h
+    scene/key_handler.cpp
+    scene/key_handler.h
     scene/measure.cpp
     scene/measure.h
     scene/previous_frame_layer.cpp
