@@ -6,32 +6,38 @@ The decisions of the brainstorm are in [docs/topics/rich-text.md](../../topics/r
 
 ## Packages
 
-| # | Package | Issue | Depends on |
-| --- | --- | --- | --- |
-| 01 | [Measure animated variable-font axes with Qt's text](01_axis-measurement.md) | #454 | – |
-| 02 | [Render Type pin on Text](02_render-type.md) | #455 | – |
-| 03 | [TextStyle node and Style pin on Text](03_text-style.md) | #456 | – |
-| 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #457 | 02, 03 |
-| 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 |
-| 06 | [RichText chain and Rich Text pin](06_rich-text-chain.md) | #459 | 04, 05; informed by 01 |
-| 07 | [Link interaction](07_link-interaction.md) | #460 | 06 |
-| 08 | [FromHtml node (optional)](08_from-html.md) | #461 | 06 |
-| 09 | [Design note and cleanup](09_design-note.md) | #462 | 07 |
+| # | Package | Issue | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| 01 | [Measure animated variable-font axes with Qt's text](01_axis-measurement.md) | #454 | – | done (#463) |
+| 02 | [Render Type pin on Text](02_render-type.md) | #455 | – | done (#464) |
+| 03 | [TextStyle node and Style pin on Text](03_text-style.md) | #456 | – | in review (#465) |
+| 03b | [One text style type for Text and widget Style](03b_one-text-style-type.md) | #467 | 03 | open |
+| 04 | [Format pin: Html through the RICH_TEXT element](04_html-rich-text-element.md) | #457 | 02, 03, 03b | open |
+| 05 | [TextStyleSheet: text styles per role](05_text-style-sheet.md) | #458 | 04 | open |
+| 06 | [RichText chain and Rich Text pin](06_rich-text-chain.md) | #459 | 04, 05; informed by 01 | open |
+| 07 | [Link interaction](07_link-interaction.md) | #460 | 06 | open |
+| 08 | [FromHtml node (optional)](08_from-html.md) | #461 | 06 | open |
+| 09 | [Design note and cleanup](09_design-note.md) | #462 | 07, 10 | open |
+| 10 | [Profile Qt's Curve text rebuild](10_curve-profiling.md) | #466 | 04 | open |
 
 ```mermaid
 flowchart LR
   P01[01 Axis measurement] -.informs.-> P06
   P02[02 Render Type] --> P04
-  P03[03 TextStyle + Style pin] --> P04[04 Html + RICH_TEXT element]
+  P03[03 TextStyle + Style pin] --> P03b[03b One text style type]
+  P03 --> P04[04 Html + RICH_TEXT element]
+  P03b --> P04
   P04 --> P05[05 TextStyleSheet]
+  P04 --> P10[10 Curve profiling]
   P04 --> P06[06 RichText chain]
   P05 --> P06
   P06 --> P07[07 Link interaction]
   P06 --> P08[08 FromHtml, optional]
   P07 --> P09[09 Design note]
+  P10 --> P09
 ```
 
-01 runs in parallel with 02 and 03. 02 and 03 can run in parallel. One PR per package, against `develop`.
+01 runs in parallel with 02 and 03. 02 and 03 can run in parallel. 03b follows 03 and comes before 04: it settles the final shape of `SET_TEXT_STYLES` (slot meaning, units) that 04 builds on. 10 follows 04 and comes before 09. One PR per package, against `develop`.
 
 ## Two native text elements behind one node
 
@@ -55,6 +61,7 @@ flowchart LR
 ```text
 Text        … existing pins …, Format (PlainText|Html), Render Type (DistanceField|Curve|Native),
             Style (TextStyle), Rich Text (RichText, optional), Text Style Sheet (TextStyleSheet, optional)
+SetText     (Qt.Style, widget style) Style (TextStyle), States – the same TextStyle type as on Text (03b)
 TextStyle   Font Family, Font Size, Weight, Italic, Color, Line Height, Letter Spacing,
             Underline, Strikeout, Variable Axes (Spread<FontAxis>), Features (Spread<FontFeature>)
             – every pin optional; an unset pin inherits
@@ -94,7 +101,8 @@ Every package ends with the gate of `AGENTS.md`: `tools/build.ps1 -Test`, node-A
 | `Elide` with Html/`RichText` | Ignored, documented | Qt does not elide rich text |
 | `Autofit` with Html/`RichText` | Bisection over one font scale factor in QtNative | Keeps #447's requirement that autofit works with styled text |
 | Role detection (05) | Rules on the parsed formats, pre-pass only where a rule fails | Smallest step that keeps inline `style=""` on top |
-| Tracking | #447 as parent with the nine packages as GitHub sub-issues, milestone 2.0 | GitHub shows progress itself |
+| One text style type | `TextStyle` for `Text` and for the widget `Style`, one per state, sent as `SET_TEXT_STYLES` (03b) | Two types for the same thing would double nodes, pins, docs and native code |
+| Tracking | #447 as parent with the packages as GitHub sub-issues, milestone 2.0 | GitHub shows progress itself |
 | 08 `FromHtml` | Gets an issue now, optional | Decided in review |
 
 ## Risks

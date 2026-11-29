@@ -6,11 +6,11 @@ The reasons for the rich-text design live in `docs/design/rich-text.md`; the bra
 
 ## Context
 
-The brainstorm is [docs/topics/rich-text.md](../../topics/rich-text.md); the build decisions are in [00_overview.md](00_overview.md) ("Decisions") and in what packages 01–08 found (research page of 01, role detection of 05).
+The brainstorm is [docs/topics/rich-text.md](../../topics/rich-text.md); the build decisions are in [00_overview.md](00_overview.md) ("Decisions") and in what the packages found (research page of 01 and 10, role detection of 05, one text style type of 03b).
 
 ## Dependencies
 
-- needs: 07 (and 08 if it was done)  · blocks: –
+- needs: 07 (and 08 if it was done), 10 (Curve profile for the limits of `Render Type`)  · blocks: –
 
 ## Files
 
