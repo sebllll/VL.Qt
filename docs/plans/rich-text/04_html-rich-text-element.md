@@ -10,7 +10,7 @@
 
 ## Dependencies
 
-- needs: 02 (`VLQT_PROPERTY_RENDER_TYPE`), 03 (`TextStyle`, `TextStyleWriter`)  · blocks: 05, 06
+- needs: 02 (`VLQT_PROPERTY_RENDER_TYPE`), 03 (`TextStyle`, `TextStyleWriter`), 03b (final `SET_TEXT_STYLES`: slot meaning, DIP)  · blocks: 05, 06
 
 ## Files
 
