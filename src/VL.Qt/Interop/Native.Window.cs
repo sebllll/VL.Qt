@@ -32,6 +32,11 @@ namespace VL.Qt.Interop
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Result vlqt_window_resize(SceneHandle w, int width, int height);
 
+        /// <summary>Moves and resizes the window, also a shown one; arguments as <see cref="vlqt_window_create"/>. Fullscreen: sets the
+        /// geometry restored on leaving it; maximized/minimized: normal state first.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Result vlqt_window_set_bounds(SceneHandle w, float x, float y, int width, int height);
+
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Result vlqt_window_set_icon(SceneHandle w, [MarshalAs(UnmanagedType.LPUTF8Str)] string? utf8Path);
 

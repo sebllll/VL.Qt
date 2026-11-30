@@ -25,7 +25,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="DwtJfBV7tnlOHZdOUSILaq" Bounds="85,85,520,78" ShowValueBox="true" isIOBox="true" Value="WindowSettings [Qt]: icon of the Renderer window (title bar, taskbar, Alt-Tab)&#xD;&#xA;- Output to the Window pin of Renderer [Qt]&#xD;&#xA;- Icon: .ico, .png, .svg or anything Qt reads, relative to this patch&#xD;&#xA;- Bounds: optional, initial position and size, wins over the Bounds pin of Renderer [Qt] (Title, Borderless and Fullscreen are pins of Renderer [Qt])">
+          <Pad Id="DwtJfBV7tnlOHZdOUSILaq" Bounds="85,85,520,96" ShowValueBox="true" isIOBox="true" Value="WindowSettings [Qt]: icon, position and size of the Renderer window&#xD;&#xA;- Output to the Window pin of Renderer [Qt]&#xD;&#xA;- Icon: .ico, .png, .svg or anything Qt reads, relative to this patch&#xD;&#xA;- Bounds: optional, initial position and size, wins over the Bounds pin of Renderer [Qt]&#xD;&#xA;- Apply Bounds: while on, moves and resizes the open window to Bounds (Title, Borderless and Fullscreen are pins of Renderer [Qt])">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="luRThQEyxFfVIYOjcxmKcE" Bounds="85,465,830,173" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Without WindowSettings the window shows the built-in default icon; no value (or an empty path) shows it again. Changes apply live, without recreating the window.&#xD;&#xA;- A file that cannot be loaded keeps the default icon and shows a warning at Renderer [Qt].&#xD;&#xA;- Bounds in Window Settings only apply when the window is created; Save Bounds and Client Bounds stay on Renderer [Qt].&#xD;&#xA;- Exported apps: the default icon is built in and needs no file next to the exe. The icon of the .exe file itself is set in the vvvv export settings.&#xD;&#xA;- Linux (Wayland): the compositor takes the icon from the app id and the .desktop file, not from the window.">
+          <Pad Id="luRThQEyxFfVIYOjcxmKcE" Bounds="85,465,830,190" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Without WindowSettings the window shows the built-in default icon; no value (or an empty path) shows it again. Changes apply live, without recreating the window.&#xD;&#xA;- A file that cannot be loaded keeps the default icon and shows a warning at Renderer [Qt].&#xD;&#xA;- Bounds in Window Settings apply when the window is created, and on the open window while Apply Bounds is on: once when it is switched on and whenever Bounds changes. Moving the window by hand in between is kept; a maximized window returns to normal, a fullscreen window takes Bounds when leaving fullscreen. Save Bounds and Client Bounds stay on Renderer [Qt].&#xD;&#xA;- Exported apps: the default icon is built in and needs no file next to the exe. The icon of the .exe file itself is set in the vvvv export settings.&#xD;&#xA;- Linux (Wayland): the compositor takes the icon from the app id and the .desktop file, not from the window.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -56,6 +56,7 @@
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="9ZXKPbOoT7w9iTjhheW0nm" Name="Icon" Kind="InputPin" />
             <Pin Id="MPzliTWPhEcsDFTL87jfo8" Name="Bounds" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Hq3VbN7tXk2RmWe9LpYc4D" Name="Apply Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="uqo7oy4fj6KxugPNYasxkS" Name="Output" Kind="OutputPin" />
           </Node>
           <Node Bounds="100,280,45,19" Id="IFl7OjCZhKzx3FpVRyeU1V">

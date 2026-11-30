@@ -28,6 +28,8 @@ void initShared(SceneHandle* w);
 // Window modes (vlqt_window_set_mode): w->mode already holds the new modes.
 void applyBorderless(SceneHandle* w, bool on);
 void applyFullscreen(SceneHandle* w, bool on);
+// Moves and resizes a window, also a shown one (vlqt_window_set_bounds; the rules are at the definition).
+void setWindowBounds(SceneHandle* w, float x, float y, int width, int height);
 // Window swap: a new QQuickWindow with format f in the same handle (vlqt_window_set_samples).
 void replaceWindow(SceneHandle* w, const QSurfaceFormat& f);
 

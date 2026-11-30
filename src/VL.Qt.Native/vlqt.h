@@ -327,6 +327,12 @@ VLQT_API int   vlqt_window_is_visible(vlqt_scene* window);
  * nothing on an offscreen scene, resize returns VLQT_ERR_UNSUPPORTED there. Size in Qt logical pixels (DIP). */
 VLQT_API int   vlqt_window_set_title(vlqt_scene* window, const char* title);
 VLQT_API int   vlqt_window_resize(vlqt_scene* window, int width, int height);
+/* Moves and resizes the window, also a shown one (Apply Bounds of WindowSettings): x, y, width, height as in
+ * vlqt_window_create (outer top-left, client size, DIP; NaN position or a rect on no screen = centered, size < 1 =
+ * 600x400). Maximized or minimized: back to the normal state first. While fullscreen the window stays fullscreen and
+ * the bounds become the geometry that leaving fullscreen restores. Wayland: size only. 0, VLQT_ERR_NULL_HANDLE,
+ * VLQT_ERR_UNSUPPORTED on an offscreen scene. */
+VLQT_API int   vlqt_window_set_bounds(vlqt_scene* window, float x, float y, int width, int height);
 /* Window icon: QWindow::setIcon. utf8Path = .ico/.png/.svg (absolute path), NULL or empty = embedded default
  * icon (also applied by vlqt_window_create before show). Live, any time. 0, VLQT_ERR_NULL_HANDLE, VLQT_ERR_IO file
  * not loadable (the default icon is shown instead; vlqt_last_error has the reason). 0 on an offscreen scene. */

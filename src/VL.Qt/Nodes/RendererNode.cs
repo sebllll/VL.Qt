@@ -52,6 +52,7 @@ namespace VL.Qt.Nodes
         private bool _borderless; // last Borderless pin value sent to the window
         private MultisampleCount _samples; // last Multisample Count pin value sent to the window
         private string? _iconPath; // last window icon sent to the window (full path, null = default)
+        private Optional<RectangleF> _liveBounds; // last bounds applied to the open window (Apply Bounds of WindowSettings), unset while off
         private IDisposable? _keepAlive; // AppHost.KeepAlive() in the WinForms window export only, released on X / Dispose
 
         /// <param name="nodeContext">Injected by vvvv.</param>
@@ -128,7 +129,8 @@ namespace VL.Qt.Nodes
         /// violet = Row/Column spacing (both inside the frame), magenta cross = origin, yellow diamond = anchor. Text:
         /// green line = baseline, dashed green = ascent, dashed red = descent.</param>
         /// <param name="window">Window settings (WindowSettings node): the icon, and the bounds on create (they win over
-        /// the Bounds pin when set). The icon has no pin here: without WindowSettings or without a value the window shows
+        /// the Bounds pin when set) and, with Apply Bounds, on the open window. The icon has no pin here: without
+        /// WindowSettings or without a value the window shows
         /// the built-in default icon, a file that cannot be loaded gives a warning at this node and keeps the default.
         /// The icon changes live without recreating the window. Title, Borderless and Fullscreen are pins of this node;
         /// Save Bounds and Client Bounds stay on this node too.</param>
@@ -173,6 +175,7 @@ namespace VL.Qt.Nodes
                 _borderless = borderless; // before show: no frame flash
                 _fullscreen = fullscreen;
                 _iconPath = iconPath;
+                _liveBounds = WindowSettings.LiveBounds(window); // the window opens at them
                 var createBounds = WindowSettings.ResolveBounds(window, _bounds);
                 // Starts from the bounds the window opens at, so opening the patch does not mark the document changed.
                 if (_session is not null)
@@ -191,6 +194,17 @@ namespace VL.Qt.Nodes
             {
                 _iconPath = iconPath;
                 ReportIcon(_view.SetIcon(_iconPath));
+            }
+            var liveBounds = WindowSettings.LiveBounds(window);
+            if (!liveBounds.Equals(_liveBounds) && _view is not null)
+            {
+                _liveBounds = liveBounds;
+                if (liveBounds.HasValue)
+                {
+                    _view.SetBounds(liveBounds.Value);
+                    // The patch drives the window: Save Bounds writes only what the user does afterwards.
+                    _boundsSaver?.OnApplied(liveBounds.Value);
+                }
             }
             if (borderless != _borderless && _view is not null)
             {
