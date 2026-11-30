@@ -93,8 +93,8 @@ std::vector<PropDef> rowProps()
 // ---------------------------------------------------------------------------------------------
 // Grid/Flow: Qt positioners like Row/Column (same rules for SIZE, VISIBLE, TRANSFORM and ANCHOR of the children).
 // Grid has its own cell alignment (horizontal/verticalItemAlignment, computed by Qt in C++) and spacing per axis
-// (SPACING is vec2 here: column gap, row gap). Flow has no alignment of its own; HORIZONTAL_ALIGNMENT and
-// VERTICAL_ALIGNMENT are checked and kept for the line alignment (docs/coordinates.md, Grid and Flow).
+// (SPACING is vec2 here: column gap, row gap). Flow has no alignment of its own: FlowAlign (a child object of
+// the flow, like PositionerAlign) aligns the lines and the children in them after Qt's pass (docs/coordinates.md, Grid and Flow).
 
 // Qt's default is 4 columns; the C# record's is 3.
 constexpr int defaultGridColumns = 3;
@@ -110,7 +110,7 @@ QQuickItem* makeGrid()
 
 QQuickItem* makeFlow()
 {
-    return makePositioner<QQuickFlow>([](QQuickFlow*) {});
+    return makePositioner<QQuickFlow>([](QQuickFlow* f) { new FlowAlign(f); });
 }
 
 QQuickGrid* gridOf(ElementEntry& n) { return static_cast<QQuickGrid*>(n.item); }
@@ -181,11 +181,17 @@ bool setFlowDirection(Elements&, ElementEntry& n, const ResolvedProp&, const Val
     return true;
 }
 
-// TODO: Align the lines of a Flow in QtNative (a helper like PositionerAlign); until then the value is only checked.
-template <int Start, int End, int Center>
-bool setFlowAlignment(Elements&, ElementEntry&, const ResolvedProp&, const Value& v, std::string& err)
+template <bool Horizontal, int Start, int End, int Center>
+bool setFlowAlignment(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    return checkEnum<Start, End, Center>(v, err);
+    if (!checkEnum<Start, End, Center>(v, err))
+        return false;
+    const qreal factor = v.i == Start ? 0 : v.i == End ? 1 : 0.5;
+    if constexpr (Horizontal)
+        FlowAlign::of(n.item)->setHorizontalFactor(factor);
+    else
+        FlowAlign::of(n.item)->setVerticalFactor(factor);
+    return true;
 }
 
 // Auto Size of a Flow: the side it wraps at comes from SIZE (left to right: the width), the other is implicit.
@@ -220,8 +226,8 @@ std::vector<PropDef> flowProps()
         {VLQT_PROPERTY_FLOW_DIRECTION, VLQT_VALUE_TYPE_I32, setFlowDirection, nullptr},
         {VLQT_PROPERTY_SPACING, VLQT_VALUE_TYPE_F32, setSpacing, nullptr},
         {VLQT_PROPERTY_PADDING, VLQT_VALUE_TYPE_F32, setPadding, nullptr},
-        {VLQT_PROPERTY_HORIZONTAL_ALIGNMENT, VLQT_VALUE_TYPE_I32, setFlowAlignment<Qt::AlignLeft, Qt::AlignRight, Qt::AlignHCenter>, nullptr},
-        {VLQT_PROPERTY_VERTICAL_ALIGNMENT, VLQT_VALUE_TYPE_I32, setFlowAlignment<Qt::AlignTop, Qt::AlignBottom, Qt::AlignVCenter>, nullptr},
+        {VLQT_PROPERTY_HORIZONTAL_ALIGNMENT, VLQT_VALUE_TYPE_I32, setFlowAlignment<true, Qt::AlignLeft, Qt::AlignRight, Qt::AlignHCenter>, nullptr},
+        {VLQT_PROPERTY_VERTICAL_ALIGNMENT, VLQT_VALUE_TYPE_I32, setFlowAlignment<false, Qt::AlignTop, Qt::AlignBottom, Qt::AlignVCenter>, nullptr},
     };
 }
 

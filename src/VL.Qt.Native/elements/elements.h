@@ -34,7 +34,8 @@
  *   QtQuick/private/qquickrectangle_p.h, qquicktext_p.h   QQuickRectangle and QQuickText built in C++ with typed
  *       setters (elements/type_rectangle.cpp, elements/type_text.cpp). Public way: the QML types, set through QMetaProperty.
  *   QtQuick/private/qquickpositioners_p.h   QQuickRow, QQuickColumn, QQuickGrid and QQuickFlow built in C++ with typed setters
- *       (elements/type_layout.cpp); QQuickBasePositioner paddings and positioningComplete (elements/positioner_align.cpp).
+ *       (elements/type_layout.cpp); QQuickBasePositioner paddings and positioningComplete, QQuickFlow::flow
+ *       (the alignment of Row, Column and Flow: elements/positioner_align.cpp).
  *       Public way: the QML types, set through QMetaProperty.
  *   QtQuick/private/qquicktranslate_p.h     QQuickMatrix4x4::setMatrix without QVariant (elements/geometry.cpp).
  *   QtQuick/private/qquickpath_p.h          QQuickCurve, QQuickPathData: base of ShapePathElement
