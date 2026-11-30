@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 36;
+        public const int AbiVersion = 37;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -187,6 +187,11 @@ namespace VL.Qt.Wire
             public const ushort Slider = 14;
             /// <summary>QtQuick.Controls TextField, single line: EVENT_VALUE string on Enter/focus loss if the text changed.</summary>
             public const ushort TextField = 15;
+            /// <summary>Qt Grid positioner: <see cref="PropertyId.Columns"/>, <see cref="PropertyId.Rows"/>,
+            /// <see cref="PropertyId.FlowDirection"/>, cell alignment.</summary>
+            public const ushort Grid = 17;
+            /// <summary>Qt Flow positioner: wraps at its width (or height), line alignment.</summary>
+            public const ushort Flow = 18;
             /// <summary>Own item with .qsb shaders, uniforms by name through <see cref="Op.SetUniforms"/>.</summary>
             public const ushort Shader = 24;
             /// <summary>Loads a user .qml file; properties by name through <see cref="Op.SetQmlProperties"/>, events
@@ -265,6 +270,12 @@ namespace VL.Qt.Wire
             public const ushort Spacing = 576;
             public const ushort Padding = 577;
             public const ushort ChildAlignment = 578;
+            /// <summary>i32, Grid: column count, &lt;= 0 = from <see cref="Rows"/> and the child count (default 3).</summary>
+            public const ushort Columns = 579;
+            /// <summary>i32, Grid: row count, &lt;= 0 = from <see cref="Columns"/> and the child count (default 0).</summary>
+            public const ushort Rows = 580;
+            /// <summary>i32, Grid and Flow: 0 left to right (default), 1 top to bottom.</summary>
+            public const ushort FlowDirection = 581;
             public const ushort AutoSize = 640;
             public const ushort Playing = 672;
             public const ushort Loop = 673;

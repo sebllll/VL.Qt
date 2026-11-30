@@ -26,6 +26,9 @@ VL.Qt | VL.Qt.Elements.FillMode | member Fit = 1
 VL.Qt | VL.Qt.Elements.FillMode | member Stretch = 0
 VL.Qt | VL.Qt.Elements.FillMode | member Tile = 3
 VL.Qt | VL.Qt.Elements.FillMode | type enum
+VL.Qt | VL.Qt.Elements.FlowDirection | member LeftToRight = 0
+VL.Qt | VL.Qt.Elements.FlowDirection | member TopToBottom = 1
+VL.Qt | VL.Qt.Elements.FlowDirection | type enum
 VL.Qt | VL.Qt.Elements.Font | ctor | new
 VL.Qt | VL.Qt.Elements.Font | implements System.IEquatable<VL.Qt.Elements.Font>
 VL.Qt | VL.Qt.Elements.Font | method Equals(VL.Qt.Elements.Font) | bool
@@ -1415,6 +1418,64 @@ VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | pin Success | out bool | (s
 VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | pin Write | in bool | (write)
 VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | void
 VL.Qt | VL.Qt.Nodes.FileWriterNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FlowNode | attr ProcessNode(Name = "Flow", Category = "Qt.Elements")
+VL.Qt | VL.Qt.Nodes.FlowNode | ctor | new
+VL.Qt | VL.Qt.Nodes.FlowNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FlowNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FlowNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.FlowNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Direction, Spacing, Padding, Horizontal Alignment, Vertical Alignment, Opacity, Clip, Debug, Interaction, Effect, Style, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Direction | in VL.Qt.Elements.FlowDirection | Pin(Visibility = PinVisibility.Optional) | (direction)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Horizontal Alignment | in VL.Qt.Elements.HorizontalAlignment = Left | Pin(Visibility = PinVisibility.Optional) | (horizontalAlignment)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Input | in VL.Lib.Collections.Spread<VL.Qt.Elements.IElement> | Pin(Name = "Input", PinGroupKind = PinGroupKind.Collection, PinGroupDefaultCount = 2) | (children)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Padding | in float | Pin(Visibility = PinVisibility.Optional) | (padding)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 1 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Spacing | in float | Pin(Visibility = PinVisibility.Optional) | (spacing)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | Pin(Visibility = PinVisibility.Optional) | (transform)
+VL.Qt | VL.Qt.Nodes.FlowNode | method Update | pin Vertical Alignment | in VL.Qt.Elements.VerticalAlignment = Top | Pin(Visibility = PinVisibility.Optional) | (verticalAlignment)
+VL.Qt | VL.Qt.Nodes.FlowNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | attr ProcessNode(Name = "Flow (Spectral)", Category = "Qt.Elements")
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | ctor | new
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Direction, Spacing, Padding, Horizontal Alignment, Vertical Alignment, Opacity, Clip, Debug, Interaction, Effect, Style, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Direction | in VL.Qt.Elements.FlowDirection | Pin(Visibility = PinVisibility.Optional) | (direction)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Horizontal Alignment | in VL.Qt.Elements.HorizontalAlignment = Left | Pin(Visibility = PinVisibility.Optional) | (horizontalAlignment)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Input | in System.Collections.Generic.IEnumerable<VL.Qt.Elements.IElement> | (input)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Padding | in float | Pin(Visibility = PinVisibility.Optional) | (padding)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 1 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Spacing | in float | Pin(Visibility = PinVisibility.Optional) | (spacing)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | Pin(Visibility = PinVisibility.Optional) | (transform)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Vertical Alignment | in VL.Qt.Elements.VerticalAlignment = Top | Pin(Visibility = PinVisibility.Optional) | (verticalAlignment)
+VL.Qt | VL.Qt.Nodes.FlowSpectralNode | type sealed class
 VL.Qt | VL.Qt.Nodes.FontAxisNode | attr ProcessNode(Name = "FontAxis", Category = "Qt.Text")
 VL.Qt | VL.Qt.Nodes.FontAxisNode | ctor | new
 VL.Qt | VL.Qt.Nodes.FontAxisNode | ctor | order Node Context
@@ -1466,6 +1527,68 @@ VL.Qt | VL.Qt.Nodes.GlowNode | method Update | pin Output | out VL.Qt.Elements.E
 VL.Qt | VL.Qt.Nodes.GlowNode | method Update | pin Radius | in float = 20 | (radius)
 VL.Qt | VL.Qt.Nodes.GlowNode | method Update | pin Spread | in float | Pin(Visibility = PinVisibility.Optional) | (spread)
 VL.Qt | VL.Qt.Nodes.GlowNode | type sealed class
+VL.Qt | VL.Qt.Nodes.GridNode | attr ProcessNode(Name = "Grid", Category = "Qt.Elements")
+VL.Qt | VL.Qt.Nodes.GridNode | ctor | new
+VL.Qt | VL.Qt.Nodes.GridNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.GridNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.GridNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.GridNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Columns, Rows, Direction, Spacing, Padding, Horizontal Alignment, Vertical Alignment, Opacity, Clip, Debug, Interaction, Effect, Style, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Columns | in int = 3 | Pin(Visibility = PinVisibility.Optional) | (columns)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Direction | in VL.Qt.Elements.FlowDirection | Pin(Visibility = PinVisibility.Optional) | (direction)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Horizontal Alignment | in VL.Qt.Elements.HorizontalAlignment = Left | Pin(Visibility = PinVisibility.Optional) | (horizontalAlignment)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Input | in VL.Lib.Collections.Spread<VL.Qt.Elements.IElement> | Pin(Name = "Input", PinGroupKind = PinGroupKind.Collection, PinGroupDefaultCount = 2) | (children)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Padding | in float | Pin(Visibility = PinVisibility.Optional) | (padding)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Rows | in int | Pin(Visibility = PinVisibility.Optional) | (rows)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 1 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Spacing | in Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (spacing)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | Pin(Visibility = PinVisibility.Optional) | (transform)
+VL.Qt | VL.Qt.Nodes.GridNode | method Update | pin Vertical Alignment | in VL.Qt.Elements.VerticalAlignment = Top | Pin(Visibility = PinVisibility.Optional) | (verticalAlignment)
+VL.Qt | VL.Qt.Nodes.GridNode | type sealed class
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | attr ProcessNode(Name = "Grid (Spectral)", Category = "Qt.Elements")
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | ctor | new
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Columns, Rows, Direction, Spacing, Padding, Horizontal Alignment, Vertical Alignment, Opacity, Clip, Debug, Interaction, Effect, Style, Enabled, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Columns | in int = 3 | Pin(Visibility = PinVisibility.Optional) | (columns)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Direction | in VL.Qt.Elements.FlowDirection | Pin(Visibility = PinVisibility.Optional) | (direction)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Horizontal Alignment | in VL.Qt.Elements.HorizontalAlignment = Left | Pin(Visibility = PinVisibility.Optional) | (horizontalAlignment)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Input | in System.Collections.Generic.IEnumerable<VL.Qt.Elements.IElement> | (input)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Padding | in float | Pin(Visibility = PinVisibility.Optional) | (padding)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Rows | in int | Pin(Visibility = PinVisibility.Optional) | (rows)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 1 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Spacing | in Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (spacing)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | Pin(Visibility = PinVisibility.Optional) | (transform)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | method Update | pin Vertical Alignment | in VL.Qt.Elements.VerticalAlignment = Top | Pin(Visibility = PinVisibility.Optional) | (verticalAlignment)
+VL.Qt | VL.Qt.Nodes.GridSpectralNode | type sealed class
 VL.Qt | VL.Qt.Nodes.GroupNode | attr ProcessNode(Name = "Group", Category = "Qt.Elements")
 VL.Qt | VL.Qt.Nodes.GroupNode | ctor | new
 VL.Qt | VL.Qt.Nodes.GroupNode | ctor | order Node Context
@@ -2629,7 +2752,8 @@ VL.Qt | VL.Qt.Nodes.WheelNode | type sealed class
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | attr ProcessNode(Name = "WindowSettings", Category = "Qt")
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | ctor | new
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | VL.Qt.WindowSettings
-VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | order Icon, Bounds, Output
+VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | order Icon, Bounds, Apply Bounds, Output
+VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Apply Bounds | in bool | Pin(Visibility = PinVisibility.Optional) | (applyBounds)
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Bounds | in VL.Core.Optional<Stride.Core.Mathematics.RectangleF> | Pin(Visibility = PinVisibility.Optional) | (bounds)
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Icon | in VL.Core.Optional<VL.Lib.IO.Path> | Pin(Visibility = PinVisibility.Optional) | (icon)
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Output | out VL.Qt.WindowSettings | Pin(Name = "Output") | (return)

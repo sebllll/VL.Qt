@@ -40,6 +40,39 @@ constexpr float kDotOff = 2.5f;
 enum class Stroke { Solid, Dash, Dot };
 constexpr float kHatch = 6.f;  // hatch distance of spacing gaps, item space
 
+// The gaps of a Grid or Flow: between the lines (rows, or columns when !rowsAsLines) over the inner width, and between
+// the children of a line over the line's height. The children (item space, laid-out only) come in layout order; a child
+// that starts below the end of the current line starts the next one.
+std::vector<QRectF> lineGaps(std::vector<QRectF> children, QRectF inner, bool rowsAsLines)
+{
+    // Work as if the lines were rows; transpose in and out otherwise.
+    auto swap = [&](const QRectF& r) { return rowsAsLines ? r : QRectF(r.y(), r.x(), r.height(), r.width()); };
+    inner = swap(inner);
+    struct Line { qreal top, bottom; std::vector<QRectF> items; };
+    std::vector<Line> lines;
+    for (QRectF r : children) {
+        r = swap(r);
+        if (lines.empty() || r.top() >= lines.back().bottom - 0.01)
+            lines.push_back({r.top(), r.bottom(), {}});
+        Line& l = lines.back();
+        l.top = std::min(l.top, r.top());
+        l.bottom = std::max(l.bottom, r.bottom());
+        l.items.push_back(r);
+    }
+    std::vector<QRectF> gaps;
+    for (size_t i = 0; i < lines.size(); ++i) {
+        const Line& l = lines[i];
+        if (i > 0 && l.top > lines[i - 1].bottom)
+            gaps.push_back(swap(QRectF(inner.left(), lines[i - 1].bottom, inner.width(), l.top - lines[i - 1].bottom)));
+        for (size_t k = 1; k < l.items.size(); ++k) {
+            const qreal from = l.items[k - 1].right(), to = l.items[k].left();
+            if (to > from)
+                gaps.push_back(swap(QRectF(from, l.top, to - from, l.bottom - l.top)));
+        }
+    }
+    return gaps;
+}
+
 // Two layers: areas (padding, spacing hatch) of all nodes go first, lines and marks of all nodes on top, so a fill of a
 // later node never covers a line of an earlier one.
 struct Painter {
@@ -241,6 +274,9 @@ void DebugOverlay::drawNode(const ElementEntry& n)
         const bool column = n.type == VLQT_ELEMENT_TYPE_COLUMN;
         const QRectF inner = frame.adjusted(pad, pad, -pad, -pad);
         const QQuickItem* prev = nullptr;
+        // Grid and Flow have gaps in two directions: the children rects are collected and the gaps found after the loop.
+        const bool twoDimensional = n.type == VLQT_ELEMENT_TYPE_GRID || n.type == VLQT_ELEMENT_TYPE_FLOW;
+        std::vector<QRectF> placed;
         for (const QQuickItem* c : item->childItems()) {
             if (!m_scene.ids.count(c) || !c->isVisible() || c->width() <= 0 || c->height() <= 0)
                 continue;
@@ -249,12 +285,20 @@ void DebugOverlay::drawNode(const ElementEntry& n)
             const QRectF r = c->mapRectToItem(item, local);
             children = any ? children.united(r) : r;
             any = true;
-            if (n.def->layout && prev) {
+            if (twoDimensional) {
+                placed.push_back(QRectF(c->x(), c->y(), c->width(), c->height()));
+            } else if (n.def->layout && prev) {
                 const QRectF gap = column ? QRectF(inner.left(), prev->y() + prev->height(), inner.width(), c->y() - prev->y() - prev->height())
                                           : QRectF(prev->x() + prev->width(), inner.top(), c->x() - prev->x() - prev->width(), inner.height());
                 p.hatch(gap.intersected(frame), kSpacing); // children overflowing the frame: no spacing outside
             }
             prev = c;
+        }
+        if (twoDimensional) {
+            // The "flow" property of both Qt types: 0 = LeftToRight (lines are rows), 1 = TopToBottom.
+            const bool rows = item->property("flow").toInt() == 0;
+            for (const QRectF& gap : lineGaps(std::move(placed), inner, rows))
+                p.hatch(gap.intersected(frame), kSpacing);
         }
     }
     // Implicit size = what Auto Size gives. Group: extent of the children and its origin (the frame it would get,

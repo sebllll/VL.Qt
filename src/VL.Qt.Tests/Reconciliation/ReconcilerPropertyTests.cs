@@ -86,8 +86,75 @@ namespace VL.Qt.Tests.Reconciliation
         [Test]
         public void DefaultElements_SendNoSets_ExceptTextFontSize()
         {
-            Frame(G(new Rectangle(), new Image(), new Row(), new Column(), new Shader(), new Text()));
+            Frame(G(new Rectangle(), new Image(), new Row(), new Column(), new Shader(), new Text(), new Grid(), new Flow()));
             Assert.That(_sink.OfOp("SET"), Is.EqualTo(new[] { $"SET 7 FontSize f32(12)" }));
+        }
+
+        [Test]
+        public void Grid_FirstFrame_SendsOnlyNonDefaultValues_Converted()
+        {
+            Frame(new Grid
+            {
+                Columns = 4, Rows = 2, Direction = FlowDirection.TopToBottom, Spacing = new Vector2(0.1f, 0.2f), Padding = 0.05f,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, AutoSize = false,
+            });
+            Assert.That(_sink.OfOp("SET"), Is.EqualTo(new[]
+            {
+                $"SET 1 AutoSize bool(0)",
+                $"SET 1 Columns i32(4)",
+                $"SET 1 Rows i32(2)",
+                $"SET 1 FlowDirection i32(1)",
+                $"SET 1 Spacing vec2(10,20)",           // column gap, row gap: units -> DIP
+                $"SET 1 Padding f32(5)",
+                $"SET 1 HorizontalAlignment i32({(int)HorizontalAlignment.Center})",
+                $"SET 1 VerticalAlignment i32({(int)VerticalAlignment.Bottom})",
+            }));
+        }
+
+        [Test]
+        public void Grid_EachProperty_OneSetOnChange_NoneWhenUnchanged()
+        {
+            Frame(new Grid());
+            Frame(new Grid());
+            Assert.That(_sink.Count, Is.EqualTo(0), "unchanged: nothing sent");
+            Frame(new Grid { Columns = 0 });
+            Assert.That(_sink.Commands, Is.EqualTo(new[] { $"SET 1 Columns i32(0)" }), "0 = from Rows and the count, sent as it is");
+            Frame(new Grid { Columns = 0, Rows = 3 });
+            Assert.That(_sink.Commands, Is.EqualTo(new[] { $"SET 1 Rows i32(3)" }));
+            Frame(new Grid { Columns = 0, Rows = 3, Spacing = new Vector2(0, 0.5f) });
+            Assert.That(_sink.Commands, Is.EqualTo(new[] { $"SET 1 Spacing vec2(0,50)" }));
+            Frame(new Grid { Columns = 0, Rows = 3, Spacing = new Vector2(0, 0.5f), VerticalAlignment = VerticalAlignment.Center });
+            Assert.That(_sink.Commands, Is.EqualTo(new[] { $"SET 1 VerticalAlignment i32({(int)VerticalAlignment.Center})" }));
+        }
+
+        [Test]
+        public void Flow_FirstFrame_SendsOnlyNonDefaultValues_Converted()
+        {
+            Frame(new Flow
+            {
+                Direction = FlowDirection.TopToBottom, Spacing = 0.1f, Padding = 0.05f,
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+            });
+            Assert.That(_sink.OfOp("SET"), Is.EqualTo(new[]
+            {
+                $"SET 1 FlowDirection i32(1)",
+                $"SET 1 Spacing f32(10)",
+                $"SET 1 Padding f32(5)",
+                $"SET 1 HorizontalAlignment i32({(int)HorizontalAlignment.Right})",
+                $"SET 1 VerticalAlignment i32({(int)VerticalAlignment.Center})",
+            }));
+        }
+
+        [Test]
+        public void Flow_OneChange_OneSet()
+        {
+            Frame(new Flow { Spacing = 0.1f });
+            Frame(new Flow { Spacing = 0.1f });
+            Assert.That(_sink.Count, Is.EqualTo(0), "unchanged: nothing sent");
+            Frame(new Flow { Spacing = 0.1f, HorizontalAlignment = HorizontalAlignment.Center });
+            Assert.That(_sink.Commands, Is.EqualTo(new[] { $"SET 1 HorizontalAlignment i32({(int)HorizontalAlignment.Center})" }));
+            Frame(new Flow { Spacing = 0.2f, HorizontalAlignment = HorizontalAlignment.Center });
+            Assert.That(_sink.Commands, Is.EqualTo(new[] { $"SET 1 Spacing f32(20)" }));
         }
 
         [Test]

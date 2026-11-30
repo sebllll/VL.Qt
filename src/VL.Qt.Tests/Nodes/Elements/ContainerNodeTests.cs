@@ -14,7 +14,7 @@ using Rectangle = VL.Qt.Elements.Rectangle;
 
 namespace VL.Qt.Tests.Nodes.Elements
 {
-    /// <summary>Group, Row and Column nodes: children pin group, change detection, layout pins.</summary>
+    /// <summary>Group, Row, Column, Grid and Flow nodes: children pin group, change detection, layout pins.</summary>
     public class ContainerNodeTests
     {
         private static readonly Rectangle A = new() { Size = new Vector2(1, 0.5f) };
@@ -144,6 +144,50 @@ namespace VL.Qt.Tests.Nodes.Elements
             Assert.That(r, Is.Not.SameAs(prev));
             Assert.That((r.Spacing, r.Padding, r.ChildAlignment), Is.EqualTo((0.1f, 0.05f, VerticalAlignment.Bottom)));
             Assert.That(Row(n, S(A, B), spacing: 0.1f, padding: 0.05f, align: VerticalAlignment.Bottom), Is.SameAs(r));
+        }
+
+        [Test]
+        public void Grid_LayoutPins_Defaults_EachChange()
+        {
+            using var n = new GridNode(UnexpectedMessages.Store());
+            Element Run(int columns = 3, int rows = 0, FlowDirection direction = FlowDirection.LeftToRight, Vector2 spacing = default,
+                HorizontalAlignment h = HorizontalAlignment.Left, VerticalAlignment v = VerticalAlignment.Top, VL.Qt.Styles.Style? style = null)
+                => (Element)n.Update(S(A, null, B), true, default, default, RectangleAnchor.TopLeft, columns, rows, direction, spacing, 0, h, v,
+                    1, false, false, null, null, style, true, out _, out _);
+            var g = (Grid)Run();
+            Assert.That(g.Children, Is.EqualTo(new Element[] { A, B }));
+            Assert.That((g.Columns, g.Rows, g.Direction, g.Spacing), Is.EqualTo((3, 0, FlowDirection.LeftToRight, Vector2.Zero)));
+            Assert.That((g.HorizontalAlignment, g.VerticalAlignment, g.AutoSize), Is.EqualTo((HorizontalAlignment.Left, VerticalAlignment.Top, true)));
+            Assert.That(Run(), Is.SameAs(g), "same inputs: same instance");
+
+            var g2 = (Grid)Run(columns: 2, rows: 4, direction: FlowDirection.TopToBottom, spacing: new Vector2(0.1f, 0.2f),
+                h: HorizontalAlignment.Right, v: VerticalAlignment.Center);
+            Assert.That(g2, Is.Not.SameAs(g));
+            Assert.That((g2.Columns, g2.Rows, g2.Direction, g2.Spacing), Is.EqualTo((2, 4, FlowDirection.TopToBottom, new Vector2(0.1f, 0.2f))));
+            Assert.That((g2.HorizontalAlignment, g2.VerticalAlignment), Is.EqualTo((HorizontalAlignment.Right, VerticalAlignment.Center)));
+
+            var style = new VL.Qt.Styles.Style();
+            Assert.That(((Grid)Run(style: style)).Style, Is.SameAs(style));
+        }
+
+        [Test]
+        public void Flow_LayoutPins_Defaults_EachChange()
+        {
+            using var n = new FlowNode(UnexpectedMessages.Store());
+            Element Run(FlowDirection direction = FlowDirection.LeftToRight, float spacing = 0, float padding = 0,
+                HorizontalAlignment h = HorizontalAlignment.Left, VerticalAlignment v = VerticalAlignment.Top, bool autoSize = true)
+                => (Element)n.Update(S(A, B, null, C), autoSize, new Vector2(3, 1), default, RectangleAnchor.TopLeft, direction, spacing, padding, h, v,
+                    1, false, false, null, null, null, true, out _, out _);
+            var f = (Flow)Run();
+            Assert.That(f.Children, Is.EqualTo(new Element[] { A, B, C }));
+            Assert.That((f.Direction, f.Spacing, f.Padding, f.AutoSize), Is.EqualTo((FlowDirection.LeftToRight, 0f, 0f, true)));
+            Assert.That((f.HorizontalAlignment, f.VerticalAlignment), Is.EqualTo((HorizontalAlignment.Left, VerticalAlignment.Top)));
+            Assert.That(f.Size, Is.EqualTo(new Vector2(3, 1)), "Size is kept: the flow wraps at Size.X with Auto Size on");
+            Assert.That(Run(), Is.SameAs(f));
+
+            var f2 = (Flow)Run(FlowDirection.TopToBottom, 0.1f, 0.05f, HorizontalAlignment.Center, VerticalAlignment.Bottom, autoSize: false);
+            Assert.That((f2.Direction, f2.Spacing, f2.Padding, f2.AutoSize), Is.EqualTo((FlowDirection.TopToBottom, 0.1f, 0.05f, false)));
+            Assert.That((f2.HorizontalAlignment, f2.VerticalAlignment), Is.EqualTo((HorizontalAlignment.Center, VerticalAlignment.Bottom)));
         }
 
         [Test]

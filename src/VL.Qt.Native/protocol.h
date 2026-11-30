@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 36
+#define VLQT_ABI_VERSION 37
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -177,6 +177,8 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_SWITCH = 13,    /* QtQuick.Controls Switch: Toggle look Switch, EVENT_VALUE bool */
     VLQT_ELEMENT_TYPE_SLIDER = 14,    /* QtQuick.Controls Slider: EVENT_VALUE f32 */
     VLQT_ELEMENT_TYPE_TEXT_FIELD = 15, /* QtQuick.Controls TextField (single line): EVENT_VALUE string */
+    VLQT_ELEMENT_TYPE_GRID = 17, /* QtQuick Grid positioner built in C++: columns, rows, flow direction, cell alignment */
+    VLQT_ELEMENT_TYPE_FLOW = 18, /* QtQuick Flow positioner built in C++: wraps at its width (or height), line alignment */
     VLQT_ELEMENT_TYPE_SHADER = 24, /* own item with .qsb shaders and uniforms by name */
     VLQT_ELEMENT_TYPE_QML = 25, /* loads a user .qml file, properties by name through SET_QML_PROPERTIES */
     VLQT_ELEMENT_TYPE_SHAPE = 26, /* QtQuick.Shapes Shape with one ShapePath: polyline, polygon or path, fill and stroke */
@@ -194,7 +196,7 @@ enum vlqt_element_type {
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
- * may serve several types. Blocks: 256.. Rectangle, 512.. Text, 544.. Image, 576.. Row/Column, 608.. reserved, 640.. size mode
+ * may serve several types. Blocks: 256.. Rectangle, 512.. Text, 544.. Image, 576.. Row/Column/Grid/Flow, 608.. reserved, 640.. size mode
  * of containers, 672.. Video, 704.. Controls (706.. value inputs), 768.. input handlers, 800.. reserved, 832.. MULTI keys (not
  * via SET), 896.. ShaderEffect, 928.. QmlElement, 960.. Shape. Geometry (size, anchor, transform) and the property blocks:
  * docs/contributing/protocol.md. */
@@ -231,6 +233,9 @@ enum vlqt_property {
     VLQT_PROPERTY_SPACING = 576,
     VLQT_PROPERTY_PADDING = 577,
     VLQT_PROPERTY_CHILD_ALIGNMENT = 578,
+    VLQT_PROPERTY_COLUMNS = 579,        /* i32, Grid: column count, <= 0 = from ROWS and the child count (default 3) */
+    VLQT_PROPERTY_ROWS = 580,           /* i32, Grid: row count, <= 0 = from COLUMNS and the child count (default 0) */
+    VLQT_PROPERTY_FLOW_DIRECTION = 581, /* i32, Grid and Flow: 0 left to right (default), 1 top to bottom */
     VLQT_PROPERTY_AUTO_SIZE = 640,
     VLQT_PROPERTY_PLAYING = 672,
     VLQT_PROPERTY_LOOP = 673,

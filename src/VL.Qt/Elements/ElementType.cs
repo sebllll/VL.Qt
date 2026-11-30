@@ -14,6 +14,8 @@ namespace VL.Qt.Elements
         Image = Protocol.ElementType.Image,
         Row = Protocol.ElementType.Row,
         Column = Protocol.ElementType.Column,
+        Grid = Protocol.ElementType.Grid,
+        Flow = Protocol.ElementType.Flow,
         Video = Protocol.ElementType.Video,
         Button = Protocol.ElementType.Button,
         SpinBox = Protocol.ElementType.SpinBox,

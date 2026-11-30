@@ -17,10 +17,10 @@
  *   cyan frame      = actual size (itemBounds: SIZE, or the Auto Size result); solid = fixed SIZE, dashed = Auto Size on
  *   orange frame    = implicit size, i.e. what Auto Size gives (Group: extent of children + origin, may start negative);
  *                     only where it differs from the actual size (Auto Size on: never), types with AUTO_SIZE and Text
- *   blue dotted     = children extent (Group/Row/Column: visible, non-empty children incl. TRANSFORM), only where it
+ *   blue dotted     = children extent (Group/Row/Column/Grid/Flow: visible, non-empty children incl. TRANSFORM), only where it
  *                     differs from the frame and the implicit size
  *   translucent red = overflow: the part of the children extent outside the frame
- *   translucent green = padding (Row/Column/Text), hatched violet = spacing gaps (Row/Column); both inside the frame
+ *   translucent green = padding (Row/Column/Grid/Flow/Text), hatched violet = spacing gaps (Row/Column/Grid/Flow); both inside the frame
  *   magenta cross   = origin (item (0, 0)), yellow diamond = anchor point
  *   Text: baseline green, ascent green dashed, descent red dashed.
  * The frame is the reference: padding and spacing are drawn against it, so a content larger than SIZE (Auto Size off)

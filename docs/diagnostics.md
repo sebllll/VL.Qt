@@ -54,7 +54,7 @@ Every element node and the `Renderer [Qt]` have a `Debug` pin. On an element it 
 
 - frame cyan (solid: `Size`, dashed: `Auto Size` on), implicit size orange (what Auto Size would give, only where it differs)
 - children extent blue dotted, children outside the frame (overflow) translucent red
-- padding translucent green, Row/Column spacing hatched violet
+- padding translucent green, Row/Column/Grid/Flow spacing hatched violet
 - origin magenta cross, anchor yellow diamond
 - Text: baseline green, ascent/descent dashed
 
@@ -72,6 +72,7 @@ All messages of VL.Qt go to the vvvv **Log window**, nothing goes to the console
 - **VL.Qt itself:** process-wide messages (pump, `[vlqt.stats]`, slow-frame warnings) use the category `VL.Qt`; the Renderer logs with its own node logger, so the Log window links to the node.
 - **Resources:** the resource manager, the image, snapshot, shader and audio-tap kinds log under `VL.Qt.Resources` (ids as `#index.generation`; state changes on debug level, `QT_LOGGING_RULES=VL.Qt.Resources.debug=true`). The Image element logs under `VL.Qt.Image.Item`.
 - **Errors at the node:** if Qt rejects a property of an element (e.g. a QML error), the element node shows an orange warning ("Qt rejected <Property>: ..."), logged as Warning; it clears with the next successful apply. Other QtNative errors (window creation, apply without an element, poll) mark the Renderer node (red) and go once to the log. Exceptions in the per-frame pump are logged and shown at the Renderer node (red) until that phase succeeds again. A scene that cannot be written (e.g. a value above the size limit of one command) marks the Renderer or QtTexture node with `Reconcile: ...` and is built again from scratch; if that fails again, the scene stays empty until the input changes. A node shows all its messages at once, errors first, one line each: a second problem does not hide the first one. Exceptions in a node's Update are reported by vvvv itself (node turns red, entry in the Log window).
+- **Dragging a window (Windows):** with `QT_LOGGING_RULES=vlqt.sizemove.info=true` set before vvvv starts, every drag of a window border or title bar logs one Info line in the category `vlqt.sizemove`: the number of mouse steps, the time between two steps (median, p90, max, how many over 33 ms) and how that time splits into Qt renders outside the pump, pumps and the rest (vvvv: patch, editor, GC), with the three longest steps. A stuttering window frame shows there as long steps; their split tells who held the thread.
 - **Into a file:** add a logging provider as shown in the VL.CoreLib help `System/Logging/HowTo Configure logging providers` (e.g. AddFile/Serilog). VL.Qt writes no log files of its own.
 - **stderr:** Qt/QtNative messages from Critical (= Error) upwards always also go to stderr, so exports without a log provider still show them. Set `VLQT_LOG_STDERR=1` before the process starts to mirror all levels.
 

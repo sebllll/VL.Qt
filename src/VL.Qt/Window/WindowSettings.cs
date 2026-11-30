@@ -5,16 +5,18 @@ using VL.Core;
 namespace VL.Qt
 {
     /// <summary>
-    /// Immutable window settings for the <c>Window</c> pin of Renderer: the icon and the initial bounds. Title, Borderless
+    /// Immutable window settings for the <c>Window</c> pin of Renderer: the icon and the bounds (on create, and on the open
+    /// window while <see cref="ApplyBounds"/> is on). Title, Borderless
     /// and Fullscreen are pins of Renderer only. Every value is optional; an unset Bounds leaves the Renderer's Bounds pin.
     /// <see cref="Nodes.WindowSettingsNode"/> hands out the same instance as long as its inputs do not change.
     /// </summary>
     public sealed class WindowSettings
     {
-        internal WindowSettings(Optional<string> icon, Optional<RectangleF> bounds)
+        internal WindowSettings(Optional<string> icon, Optional<RectangleF> bounds, bool applyBounds = false)
         {
             Icon = icon;
             Bounds = bounds;
+            ApplyBounds = applyBounds;
             // Resolved once: the settings are immutable, so nothing calls Path.GetFullPath per frame.
             IconPath = icon.HasValue ? IconFullPath(icon.Value) : null;
         }
@@ -28,8 +30,15 @@ namespace VL.Qt
         /// </summary>
         internal string? IconPath { get; }
 
-        /// <summary>Only used when the window is created.</summary>
+        /// <summary>Used when the window is created, and on the open window while <see cref="ApplyBounds"/> is on.</summary>
         internal Optional<RectangleF> Bounds { get; }
+
+        /// <summary>The Renderer moves and resizes its open window to <see cref="Bounds"/> (when set) while this is on.</summary>
+        internal bool ApplyBounds { get; }
+
+        /// <summary>Bounds to apply to the open window: set only while Apply Bounds is on and Bounds is set.</summary>
+        internal static Optional<RectangleF> LiveBounds(WindowSettings? settings)
+            => settings is { ApplyBounds: true, Bounds.HasValue: true } ? settings.Bounds : default;
 
         /// <summary>Bounds for creating the window: the settings value if set, else the Renderer's Bounds pin.</summary>
         internal static RectangleF ResolveBounds(WindowSettings? settings, RectangleF boundsPin)

@@ -266,6 +266,18 @@ namespace VL.Qt
             return UsedSamples;
         }
 
+        /// <summary>
+        /// Moves and resizes the open window to <paramref name="bounds"/> (DIP, outer top-left + client size like on create;
+        /// vlqt_window_set_bounds). While fullscreen it becomes the geometry that leaving fullscreen restores.
+        /// </summary>
+        public void SetBounds(RectangleF bounds)
+        {
+            if (!_scene.IsOpen)
+                return;
+            var a = WindowPlacement.FromBounds(bounds);
+            Native.vlqt_window_set_bounds(Window, a.X, a.Y, a.Width, a.Height);
+        }
+
         /// <summary>Debug overlay for all elements live (vlqt_scene_set_debug).</summary>
         public void SetDebug(bool on)
         {

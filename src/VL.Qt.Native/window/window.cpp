@@ -54,7 +54,15 @@ const QIcon& defaultIcon()
 // screen's working area; size < 1 = 600x400. The position is the outer top-left: setFramePosition marks it frame
 // inclusive, the platform plugin adds the frame when it creates the native window (Windows: from the window style,
 // xcb: NorthWest gravity), so the frame size need not be known yet. Wayland ignores client positions.
-void placeWindow(QQuickWindow* win, float x, float y, int width, int height)
+namespace {
+struct Placement {
+    QScreen* screen = nullptr; // null: no screen at all, the position is left to Qt
+    QPoint framePos;
+    QSize size;
+};
+}
+
+static Placement resolvePlacement(float x, float y, int width, int height)
 {
     if (width < 1 || height < 1) {
         width = 600;
@@ -84,11 +92,17 @@ void placeWindow(QQuickWindow* win, float x, float y, int width, int height)
             pos = QPoint((2 * a.left() + a.width()) / 2 - width / 2, (2 * a.top() + a.height()) / 2 - height / 2);
         }
     }
-    if (target)
-        win->setScreen(target);
-    win->resize(size);
-    if (target) // no screen at all: leave the position to Qt
-        win->setFramePosition(pos);
+    return Placement{target, pos, size};
+}
+
+void placeWindow(QQuickWindow* win, float x, float y, int width, int height)
+{
+    const Placement p = resolvePlacement(x, y, width, height);
+    if (p.screen)
+        win->setScreen(p.screen);
+    win->resize(p.size);
+    if (p.screen) // no screen at all: leave the position to Qt
+        win->setFramePosition(p.framePos);
 }
 
 // The parts of a scene handle that windows and offscreen scenes share: the QML engine with QtNative's imports.
@@ -249,6 +263,23 @@ void applyFullscreen(SceneHandle* w, bool on)
             win->resize(restore->size);
         }
     }
+}
+
+// vlqt_window_set_bounds: the placement of vlqt_window_create on a window that may already be shown. While fullscreen
+// (requested or current) the window stays fullscreen and the bounds become the geometry that leaving fullscreen
+// restores, in the normal state. A maximized or minimized window returns to the normal state first, so the bounds
+// apply as given.
+void setWindowBounds(SceneHandle* w, float x, float y, int width, int height)
+{
+    QQuickWindow* win = w->window.get();
+    if ((w->mode & VLQT_WINDOW_MODE_FULLSCREEN) || win->windowStates().testFlag(Qt::WindowFullScreen)) {
+        const Placement p = resolvePlacement(x, y, width, height);
+        w->fullscreenRestore = FullscreenRestore{p.screen ? p.framePos : win->framePosition(), p.size, Qt::WindowNoState};
+        return;
+    }
+    if (win->windowStates() & (Qt::WindowMinimized | Qt::WindowMaximized))
+        win->setWindowStates(Qt::WindowNoState);
+    placeWindow(win, x, y, width, height);
 }
 
 // Window swap (vlqt_window_set_samples; docs/design/clear-and-msaa.md, "MSAA"). The basic render loop fixes a

@@ -12,7 +12,8 @@ using VL.Qt;
 
 // Fullscreen pin without vvvv: WindowScene.SetMode(Fullscreen) live and on create (before show).
 // On → EVENT_WINDOW_GEOMETRY reports VLQT_WINDOW_FULLSCREEN and (Windows) the rect of the window's monitor in DIP;
-// off → the geometry from before. Save Bounds (BoundsSaver) writes nothing during or after the round trip.
+// off → the geometry from before. Save Bounds (BoundsSaver) writes nothing during or after the round trip. Apply Bounds
+// (WindowScene.SetBounds) on a normal, maximized and fullscreen window.
 // A second monitor (Windows) is tested if present, otherwise skipped with INFO.
 [TestFixture, NonParallelizable]
 public static class FullscreenTest
@@ -25,6 +26,7 @@ public static class FullscreenTest
     [StructLayout(LayoutKind.Sequential)] private struct MonitorInfo { public int Size; public Rc Monitor, Work; public uint Flags; }
     private delegate bool MonitorEnum(IntPtr monitor, IntPtr dc, ref Rc rect, IntPtr data);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string title);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfoW(IntPtr m, ref MonitorInfo mi);
     [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorEnum cb, IntPtr data);
@@ -116,6 +118,53 @@ public static class FullscreenTest
             : null;
         RoundTrip("live", new RectangleF(150, 120, 500, 300), false, ofWindow);
         RoundTrip("on create", new RectangleF(180, 140, 480, 280), true, ofWindow);
+        ApplyBounds();
+
+        // Apply Bounds of WindowSettings (vlqt_window_set_bounds): moves and resizes the shown window; Save Bounds keeps
+        // quiet about it; maximized returns to normal; while fullscreen the bounds are taken on leaving it.
+        void ApplyBounds()
+        {
+            const string title = "VL.Qt apply bounds";
+            var start = new RectangleF(140, 110, 420, 260);
+            var saver = new BoundsSaver(start);
+            var r = new WindowScene(new OccurrenceRegistry(), new InteractionRegistry(), title, start, false);
+            r.GeometryChanged += g => saver.OnGeometry(g, clock.Elapsed);
+            Settle(r, title);
+
+            var b1 = new RectangleF(220, 160, 520, 320);
+            r.SetBounds(b1);
+            saver.OnApplied(b1);
+            var g = Settle(r, title);
+            s.Check(g is { } a && SameSize(a.Bounds, b1), $"apply bounds: size ({g?.Bounds} vs {b1})");
+            s.CheckPosition(g is { } a2 && Close(a2.Bounds, b1), $"apply bounds: position + size ({g?.Bounds} vs {b1})");
+            System.Threading.Thread.Sleep((int)BoundsSaver.Delay.TotalMilliseconds + 100);
+            Settle(r, title);
+            s.CheckPosition(!saver.TryTake(clock.Elapsed, out var w), $"apply bounds: Save Bounds writes nothing ({w})");
+
+            if (OperatingSystem.IsWindows()) // xcb: maximizing depends on the window manager
+            {
+                ShowWindow(FindWindow(null, title), 3 /* SW_MAXIMIZE */);
+                g = Settle(r, title);
+                s.Check(g is { IsMaximized: true }, $"apply bounds: maximized before ({g?.States})");
+                var b2 = new RectangleF(200, 150, 460, 300);
+                r.SetBounds(b2);
+                g = Settle(r, title);
+                s.Check(g is { } m && !m.IsMaximized && Close(m.Bounds, b2), $"apply bounds: maximized → normal at the bounds ({g?.Bounds}, {g?.States})");
+            }
+
+            r.SetMode(Protocol.WindowMode.Fullscreen, true);
+            Settle(r, title);
+            var b3 = new RectangleF(160, 130, 380, 240);
+            r.SetBounds(b3);
+            g = Settle(r, title);
+            s.Check(g is { IsFullscreen: true }, $"apply bounds: stays fullscreen ({g?.States})");
+            r.SetMode(Protocol.WindowMode.Fullscreen, false);
+            g = Settle(r, title);
+            s.Check(g is { } o && !o.IsFullscreen && SameSize(o.Bounds, b3), $"apply bounds: leaving fullscreen takes the bounds ({g?.Bounds} vs {b3})");
+            s.CheckPosition(g is { } o2 && Close(o2.Bounds, b3), $"apply bounds: leaving fullscreen takes position + size ({g?.Bounds} vs {b3})");
+            r.Dispose();
+            s.Pump(2);
+        }
 
         if (!OperatingSystem.IsWindows())
         {

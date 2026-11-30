@@ -143,6 +143,7 @@ public static class RendererTest
         s.Check(Native.vlqt_window_set_title(r.Window, title) == 0, "set_title ok");
         s.Check(Native.vlqt_window_set_title(SceneHandle.Null, "x") == Native.Result.NullHandle, "set_title null window -> NullHandle");
         s.Check(Native.vlqt_window_resize(SceneHandle.Null, 1, 1) == Native.Result.NullHandle, "resize null window -> NullHandle");
+        s.Check(Native.vlqt_window_set_bounds(SceneHandle.Null, 0, 0, 1, 1) == Native.Result.NullHandle, "set_bounds null window -> NullHandle");
 
         // Null input = empty scene: everything destroyed, registry empty.
         Frame(null);

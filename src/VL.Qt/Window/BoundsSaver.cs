@@ -34,6 +34,16 @@ namespace VL.Qt
             }
         }
 
+        /// <summary>
+        /// Bounds the patch applied to the open window (Apply Bounds): the geometry they produce is not written to the
+        /// pin, only later moves by the user are.
+        /// </summary>
+        public void OnApplied(RectangleF bounds)
+        {
+            _saved = Round(bounds);
+            _pending = null;
+        }
+
         /// <summary>True (once) if a pending value has been still for <see cref="Delay"/>; it becomes the pin value.</summary>
         public bool TryTake(TimeSpan now, out RectangleF bounds)
         {

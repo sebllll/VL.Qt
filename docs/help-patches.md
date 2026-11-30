@@ -36,6 +36,8 @@ How to write and register a help patch: [Writing help patches](contributing/help
 
 - `HowTo Layout with Row and Column` — auto-layout with spacing and padding
 - `HowTo Layout a Spread with Row and Column (Spectral)` — Row/Column fed with a spread of elements
+- `HowTo Layout with Grid and Flow` — cells with columns and rows, wrapping lines with alignment
+- `HowTo Layout a Spread with Grid and Flow (Spectral)` — keypad/gallery and tag cloud from a spread of elements
 - `HowTo Label an Element` — label left or above any element, shared Label Width for aligned panels
 
 ## Interaction
@@ -102,7 +104,7 @@ See [QML files as elements](user-qml.md).
 
 ## Window and Diagnostics
 
-- `HowTo Set a Window Icon` — `WindowSettings` node on the `Window` pin of the Renderer: icon and initial bounds
+- `HowTo Set a Window Icon` — `WindowSettings` node on the `Window` pin of the Renderer: icon, initial bounds, and `Apply Bounds` to move and resize the open window
 - `HowTo Read the Window Bounds` — window and client bounds as outputs
 - `HowTo Debug Overlay` — layout overlay via the `Debug` pin
 - `HowTo Read Performance` — perf numbers as node outputs
