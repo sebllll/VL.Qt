@@ -9,7 +9,7 @@ using Rectangle = VL.Qt.Elements.Rectangle;
 
 namespace VL.Qt.Tests.Nodes.Elements
 {
-    /// <summary>Group/Row/Column (Spectral): one Spread input, same behavior as the pin-group variants.</summary>
+    /// <summary>Group/Row/Column/Grid/Flow (Spectral): one Spread input, same behavior as the pin-group variants.</summary>
     public class SpectralNodeTests
     {
         private static readonly Rectangle A = new() { Size = new Vector2(1, 0.5f) };
@@ -44,6 +44,23 @@ namespace VL.Qt.Tests.Nodes.Elements
                 null, null, null, true, out _, out _);
             Assert.That(col.Children, Is.EqualTo(new Element[] { B, A }));
             Assert.That(col.Padding, Is.EqualTo(0.2f));
+        }
+
+        [Test]
+        public void Grid_And_Flow_SpreadChildren()
+        {
+            using var g = new GridSpectralNode(UnexpectedMessages.Store());
+            var grid = (Grid)g.Update(S(A, null, B), true, default, default, RectangleAnchor.TopLeft, 2, 0, FlowDirection.LeftToRight,
+                new Vector2(0.1f, 0.2f), 0, HorizontalAlignment.Left, VerticalAlignment.Top, 1, false, false, null, null, null, true, out _, out _);
+            Assert.That(grid.Children, Is.EqualTo(new Element[] { A, B }));
+            Assert.That((grid.Columns, grid.Spacing), Is.EqualTo((2, new Vector2(0.1f, 0.2f))));
+
+            using var f = new FlowSpectralNode(UnexpectedMessages.Store());
+            var flow = (Flow)f.Update(Spread.Create<Element>(B, A), true, new Vector2(2, 1), default, RectangleAnchor.TopLeft,
+                FlowDirection.TopToBottom, 0.1f, 0, HorizontalAlignment.Left, VerticalAlignment.Top, 1, false, false, null, null, null, true,
+                out _, out _);
+            Assert.That(flow.Children, Is.EqualTo(new Element[] { B, A }));
+            Assert.That((flow.Direction, flow.Spacing), Is.EqualTo((FlowDirection.TopToBottom, 0.1f)));
         }
 
         [Test]
