@@ -2629,7 +2629,8 @@ VL.Qt | VL.Qt.Nodes.WheelNode | type sealed class
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | attr ProcessNode(Name = "WindowSettings", Category = "Qt")
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | ctor | new
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | VL.Qt.WindowSettings
-VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | order Icon, Bounds, Output
+VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | order Icon, Bounds, Apply Bounds, Output
+VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Apply Bounds | in bool | Pin(Visibility = PinVisibility.Optional) | (applyBounds)
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Bounds | in VL.Core.Optional<Stride.Core.Mathematics.RectangleF> | Pin(Visibility = PinVisibility.Optional) | (bounds)
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Icon | in VL.Core.Optional<VL.Lib.IO.Path> | Pin(Visibility = PinVisibility.Optional) | (icon)
 VL.Qt | VL.Qt.Nodes.WindowSettingsNode | method Update | pin Output | out VL.Qt.WindowSettings | Pin(Name = "Output") | (return)

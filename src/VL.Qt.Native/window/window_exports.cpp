@@ -41,6 +41,7 @@ using vlqt::newEngine;
 using vlqt::placeWindow;
 using vlqt::replaceWindow;
 using vlqt::SceneHandle;
+using vlqt::setWindowBounds;
 using vlqt::withScene;
 using vlqt::withWindow;
 
@@ -137,6 +138,14 @@ VLQT_API int vlqt_window_resize(vlqt_scene* p, int width, int height)
     // An offscreen scene takes its size from vlqt_offscreen_bind.
     return withWindow(p, "vlqt_window_resize", VLQT_ERR_UNSUPPORTED, [&](SceneHandle& w) -> int {
         w.window->resize(width, height);
+        return 0;
+    });
+}
+
+VLQT_API int vlqt_window_set_bounds(vlqt_scene* p, float x, float y, int width, int height)
+{
+    return withWindow(p, "vlqt_window_set_bounds", VLQT_ERR_UNSUPPORTED, [&](SceneHandle& w) -> int {
+        setWindowBounds(&w, x, y, width, height);
         return 0;
     });
 }

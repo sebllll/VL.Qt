@@ -121,6 +121,19 @@ namespace VL.Qt.Tests.Window
             Assert.That(s.TryTake(S(5), out _), Is.False);
         }
 
+        [Test]
+        public void SaveBounds_AppliedBounds_WritesNothingButLaterMoves()
+        {
+            var s = new BoundsSaver(Pin);
+            s.OnGeometry(Normal(10, 20, 640, 480), S(0)); // the old window state, pending
+            s.OnApplied(new RectangleF(200.4f, 100, 500, 300));
+            s.OnGeometry(Normal(200, 100, 500, 300), S(0.1));
+            Assert.That(s.TryTake(S(5), out _), Is.False, "the applied geometry and the pending value are not written");
+            s.OnGeometry(Normal(250, 100, 500, 300), S(6));
+            Assert.That(s.TryTake(S(7), out var r), Is.True);
+            Assert.That(r, Is.EqualTo(new RectangleF(250, 100, 500, 300)));
+        }
+
         [TestCase(Protocol.WindowState.Minimized | Protocol.WindowState.Visible)]
         [TestCase(Protocol.WindowState.Maximized | Protocol.WindowState.Visible)]
         [TestCase(Protocol.WindowState.Fullscreen | Protocol.WindowState.Visible)]

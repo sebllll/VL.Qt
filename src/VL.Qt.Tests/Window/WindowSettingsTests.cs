@@ -9,11 +9,11 @@ using Path = VL.Lib.IO.Path;
 
 namespace VL.Qt.Tests.Window
 {
-    /// <summary>Window settings: icon path resolved once, bounds on create, node identity.</summary>
+    /// <summary>Window settings: icon path resolved once, bounds on create and with Apply Bounds, node identity.</summary>
     public class WindowSettingsTests
     {
-        private static WindowSettings Settings(Optional<string> icon = default, Optional<RectangleF> bounds = default)
-            => new(icon, bounds);
+        private static WindowSettings Settings(Optional<string> icon = default, Optional<RectangleF> bounds = default, bool applyBounds = false)
+            => new(icon, bounds, applyBounds);
 
         [Test]
         public void Bounds_SettingsWinOnCreate()
@@ -23,6 +23,16 @@ namespace VL.Qt.Tests.Window
             Assert.That(WindowSettings.ResolveBounds(null, pin), Is.EqualTo(pin));
             Assert.That(WindowSettings.ResolveBounds(Settings(), pin), Is.EqualTo(pin));
             Assert.That(WindowSettings.ResolveBounds(Settings(bounds: set), pin), Is.EqualTo(set));
+        }
+
+        [Test]
+        public void LiveBounds_OnlyWithApplyBoundsAndBounds()
+        {
+            var set = new RectangleF(10, 20, 300, 400);
+            Assert.That(WindowSettings.LiveBounds(null).HasValue, Is.False);
+            Assert.That(WindowSettings.LiveBounds(Settings(bounds: set)).HasValue, Is.False);
+            Assert.That(WindowSettings.LiveBounds(Settings(applyBounds: true)).HasValue, Is.False);
+            Assert.That(WindowSettings.LiveBounds(Settings(bounds: set, applyBounds: true)).Value, Is.EqualTo(set));
         }
 
         [Test]
@@ -62,19 +72,23 @@ namespace VL.Qt.Tests.Window
         public void Node_SameInputs_SameInstance()
         {
             var node = new WindowSettingsNode();
-            var a = node.Update(new Path("a.png"), default);
-            Assert.That(node.Update(new Path("a.png"), default), Is.SameAs(a));
-            Assert.That(node.Update(new Path("b.png"), default), Is.Not.SameAs(a));
+            var a = node.Update(new Path("a.png"), default, false);
+            Assert.That(node.Update(new Path("a.png"), default, false), Is.SameAs(a));
+            Assert.That(node.Update(new Path("b.png"), default, false), Is.Not.SameAs(a));
+            var b = node.Update(new Path("b.png"), default, false);
+            Assert.That(node.Update(new Path("b.png"), default, true).ApplyBounds, Is.True);
+            Assert.That(node.Update(new Path("b.png"), default, true), Is.Not.SameAs(b));
         }
 
         [Test]
         public void Node_UnsetPins_StayUnset()
         {
             var node = new WindowSettingsNode();
-            var s = node.Update(default, default);
+            var s = node.Update(default, default, false);
             Assert.That(s.Icon.HasValue, Is.False);
             Assert.That(s.Bounds.HasValue, Is.False);
-            Assert.That(node.Update(default, default), Is.SameAs(s));
+            Assert.That(s.ApplyBounds, Is.False);
+            Assert.That(node.Update(default, default, false), Is.SameAs(s));
         }
     }
 }
