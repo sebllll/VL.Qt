@@ -17,10 +17,11 @@ Qt Quick for [vvvv gamma](https://visualprogramming.net), the visual live-progra
 |---|---|
 | [**Elements**](docs/help-patches.md#basics) | Rectangle, Circle, Text, Image, Video, Group, Row, Column, ShaderEffect, QmlElement, Labeled; the same element can be placed several times in the tree |
 | [**Paths**](docs/shapes.md) | Line, Polyline, Polygon and Path elements with fill and stroke, Bezier and spline generators, a `Qt.Paths` builder chain |
+| [**Text**](docs/text.md) | one `TextStyle` for `Text` and widgets with variable font axes and OpenType features; HTML with a style sheet per role (bold, headings, code, links); rich text chained from `Span` and `Paragraph`; clickable links; three render types |
 | [**Layout**](docs/coordinates.md#layout) | automatic sizing and spacing with Row/Column, also fed with a spread of elements |
 | [**Widgets**](docs/help-patches.md#widgets-and-styles) | Button, Toggle, Slider (Float), Input (String), Input (Int), with value channels |
 | [**Styles**](docs/styles.md) | own base style VLQt, `Style` pin on widgets and Group, Dark/Light presets, `IStylable` for self-patched widgets |
-| [**Interaction**](docs/help-patches.md#interaction) | hover, press, click and pointer position as channels on every element; drag, mouse wheel, multitouch |
+| [**Interaction**](docs/help-patches.md#interaction) | hover, press, click and pointer position as channels on every element; drag, mouse wheel, multitouch, keys, links in text |
 | [**Images**](docs/images.md) | LoadImage (Async), ToQtImage from other libraries, VideoSourceToQtImage, Snapshot of any element as `IImage`, FileWriter (Element) saves any element as PNG/JPG |
 | [**Video**](docs/help-patches.md#images-and-video) | play/pause, loop, rate, volume; the sound as VL.Audio signals with [`VL.Qt.Audio`](docs/video-audio.md) |
 | [**Effects**](docs/effects-and-shaders.md#effects) | `Effect` pin on every element: Blur, DropShadow, ColorAdjust, Colorize, Mask, Glow and more, plus your own filter shaders as chain nodes |
@@ -44,6 +45,21 @@ VL.Qt needs vvvv gamma 8.x (preview) on .NET 10 and is on [nuget.org](https://ww
 - The packages are also attached to the [GitHub releases](https://github.com/sebllll/VL.Qt/releases). To build them yourself, see [Development](docs/contributing/development.md).
 
 ## A short tour
+
+<details>
+<summary><b>Text and typography</b></summary>
+
+`Text` shows plain text, HTML or a rich text that you chain together in the patch:
+
+- **One style.** `TextStyle` sets font, size, weight, color, spacing, underline, variable font axes (`FontAxis`, for example `wght` 650) and OpenType features (`FontFeature`, for example `ss01`). The same `TextStyle` styles the text of widgets. Animating one axis is cheap.
+- **HTML.** With `Format` = `Html`, `<b>`, headings, lists and links work inside one text; `TextStyleSheet` gives each role (`Strong`, `H1`, `Code`, `Link` …) a look of its own.
+- **Rich text without HTML.** `Paragraph`, `Span` and `LineBreak` build a text where every span has its own style, role or link.
+- **Links.** The `Link` node at `Interaction` reports the link under the mouse and every click; the patch decides what happens.
+- **Render type.** `DistanceField` for animated text, `Curve` for sharp outlines of very large text, `Native` for small, still labels.
+
+Start with `HowTo Style Text`, `HowTo Show HTML Text` and `HowTo Build Rich Text`. More: [Text](docs/text.md).
+
+</details>
 
 <details>
 <summary><b>Shapes and paths</b></summary>
