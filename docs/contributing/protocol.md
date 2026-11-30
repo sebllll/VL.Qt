@@ -48,9 +48,9 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 256 | Rectangle |
 | 512 | Text, Rich Text (`TEXT_FORMAT` 525 only on Rich Text) |
 | 544 | Image (`SOURCE` and `FILL_MODE` are shared with Video; Image itself has no `SOURCE`, it takes an image resource, so `SOURCE` on it is `-6`) |
-| 576 | Row, Column |
+| 576 | Row, Column, Grid, Flow (`COLUMNS`, `ROWS` only on Grid, `FLOW_DIRECTION` on Grid and Flow) |
 | 608, 800 | reserved (removed elements), keep unused |
-| 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column) and ShaderEffect; others `-6` |
+| 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
 | 704 | Controls: Button (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only |
@@ -60,6 +60,14 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 960 | Shape: lengths in logical pixels, dash and offset in stroke-width units |
 
 Element type ids `2`, `8` and `16` are removed; keep them unused.
+
+`GRID` (17) and `FLOW` (18) are Qt positioners like `ROW` and `COLUMN` (`SPACING`, `PADDING`, `AUTO_SIZE`); the meaning of the pins is in [Coordinates, Grid and Flow](../coordinates.md#grid-and-flow).
+
+- `COLUMNS`, `ROWS` (`i32`, Grid): `<= 0` = not set, the count follows from the other one and the number of children; both not set = one row. Defaults 3 and 0.
+- `FLOW_DIRECTION` (`i32`): `0` left to right (default), `1` top to bottom; another value is `-7`.
+- `SPACING` is `vec2` on Grid (column gap, row gap) and `f32` on Flow.
+- `HORIZONTAL_ALIGNMENT` and `VERTICAL_ALIGNMENT` (517, 518; `i32` Qt::AlignmentFlag, only the three flags of the axis, else `-7`): Grid the alignment of a child in its cell, Flow the alignment of the lines.
+- `AUTO_SIZE` on a Flow: the side it wraps at follows `SIZE` (left to right the width, top to bottom the height), the other one the content.
 
 `RICH_TEXT` (27) owns a `QTextDocument` and draws it with Qt's text node; it takes the properties of Text with the same values and checks:
 

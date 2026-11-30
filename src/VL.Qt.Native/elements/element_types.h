@@ -91,10 +91,11 @@ struct TypeDef {
     std::vector<PropDef> props; // type-specific (ids >= 256); common ones (1..255) apply to every type
     QQuickItem* (*make)() = nullptr; // C++ item instead of QML (Rectangle, Text, Image, Shape); qmlUrl is ignored then
     AutoSize autoSize = AutoSize::None;
-    bool layout = false;     // Row/Column: a Qt positioner that owns x/y of its children (TransformState::inLayout)
-    bool container = false;  // Group, Row, Column: its children are elements that the debug overlay measures
+    bool layout = false;     // Row/Column/Grid/Flow: a Qt positioner that owns x/y of its children (TransformState::inLayout)
+    bool container = false;  // Group, Row, Column, Grid, Flow: its children are elements that the debug overlay measures
     bool styled = false;     // Controls: takes SET_STYLE
     void (*applyAutoSize)(QQuickItem* item, bool on) = nullptr; // the type's own part of applySize: kind of bounds (Group, QML)
+    void (*applyImplicitSize)(ElementEntry& n) = nullptr;       // Flow: sets width and height itself while auto-sized (applySize)
     void (*beforeDestroy)(QQuickItem* item) = nullptr;          // Video: stop the player, release the audio tap; called by the Scene
 };
 
@@ -139,6 +140,8 @@ TypeDef richTextType();   // type_rich_text.cpp
 TypeDef imageType();      // type_image.cpp
 TypeDef rowType();        // type_layout.cpp
 TypeDef columnType();     // type_layout.cpp
+TypeDef gridType();       // type_layout.cpp
+TypeDef flowType();       // type_layout.cpp
 TypeDef videoType();      // type_video.cpp
 TypeDef buttonType();     // type_controls.cpp
 TypeDef spinBoxType();    // type_controls.cpp

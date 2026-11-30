@@ -3,7 +3,10 @@ using VL.Qt.Nodes;
 
 namespace VL.Qt.Elements
 {
-    /// <summary>An element that holds child elements: <see cref="Group"/>, <see cref="Row"/> and <see cref="Column"/>.</summary>
+    /// <summary>
+    /// An element that holds child elements: <see cref="Group"/>, <see cref="Row"/>, <see cref="Column"/>, <see cref="Grid"/> and
+    /// <see cref="Flow"/>.
+    /// </summary>
     internal abstract class Container : Element
     {
         private ImmutableArray<Element> _children = ImmutableArray<Element>.Empty;

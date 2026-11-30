@@ -54,7 +54,7 @@ Every element node and the `Renderer [Qt]` have a `Debug` pin. On an element it 
 
 - frame cyan (solid: `Size`, dashed: `Auto Size` on), implicit size orange (what Auto Size would give, only where it differs)
 - children extent blue dotted, children outside the frame (overflow) translucent red
-- padding translucent green, Row/Column spacing hatched violet
+- padding translucent green, Row/Column/Grid/Flow spacing hatched violet
 - origin magenta cross, anchor yellow diamond
 - Text: baseline green, ascent/descent dashed
 

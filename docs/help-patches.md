@@ -36,6 +36,8 @@ How to write and register a help patch: [Writing help patches](contributing/help
 
 - `HowTo Layout with Row and Column` — auto-layout with spacing and padding
 - `HowTo Layout a Spread with Row and Column (Spectral)` — Row/Column fed with a spread of elements
+- `HowTo Layout with Grid and Flow` — cells with columns and rows, wrapping lines with alignment
+- `HowTo Layout a Spread with Grid and Flow (Spectral)` — keypad/gallery and tag cloud from a spread of elements
 - `HowTo Label an Element` — label left or above any element, shared Label Width for aligned panels
 
 ## Interaction

@@ -18,7 +18,9 @@ void applySize(ElementEntry& n)
 {
     if (n.def->applyAutoSize)
         n.def->applyAutoSize(n.item, n.autoSize);
-    if (isAutoSized(n)) {
+    if (isAutoSized(n) && n.def->applyImplicitSize) {
+        n.def->applyImplicitSize(n);
+    } else if (isAutoSized(n)) {
         n.item->resetWidth();
         n.item->resetHeight();
     } else {

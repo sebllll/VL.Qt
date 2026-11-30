@@ -50,6 +50,8 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_IMAGE, imageType()},
         {VLQT_ELEMENT_TYPE_ROW, rowType()},
         {VLQT_ELEMENT_TYPE_COLUMN, columnType()},
+        {VLQT_ELEMENT_TYPE_GRID, gridType()},
+        {VLQT_ELEMENT_TYPE_FLOW, flowType()},
         {VLQT_ELEMENT_TYPE_VIDEO, videoType()},
         {VLQT_ELEMENT_TYPE_BUTTON, buttonType()},
         {VLQT_ELEMENT_TYPE_SPIN_BOX, spinBoxType()},

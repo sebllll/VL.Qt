@@ -15,10 +15,10 @@ Qt Quick for [vvvv gamma](https://visualprogramming.net), the visual live-progra
 
 | | |
 |---|---|
-| [**Elements**](docs/help-patches.md#basics) | Rectangle, Circle, Text, Image, Video, Group, Row, Column, ShaderEffect, QmlElement, Labeled; the same element can be placed several times in the tree |
+| [**Elements**](docs/help-patches.md#basics) | Rectangle, Circle, Text, Image, Video, Group, Row, Column, Grid, Flow, ShaderEffect, QmlElement, Labeled; the same element can be placed several times in the tree |
 | [**Paths**](docs/shapes.md) | Line, Polyline, Polygon and Path elements with fill and stroke, Bezier and spline generators, a `Qt.Paths` builder chain |
 | [**Text**](docs/text.md) | one `TextStyle` for `Text` and widgets with variable font axes and OpenType features; HTML with a style sheet per role (bold, headings, code, links); rich text chained from `Span` and `Paragraph`; clickable links; three render types |
-| [**Layout**](docs/coordinates.md#layout) | automatic sizing and spacing with Row/Column, also fed with a spread of elements |
+| [**Layout**](docs/coordinates.md#layout) | automatic sizing and spacing with Row/Column, Grid and Flow (wrapping), also fed with a spread of elements |
 | [**Widgets**](docs/help-patches.md#widgets-and-styles) | Button, Toggle, Slider (Float), Input (String), Input (Int), with value channels |
 | [**Styles**](docs/styles.md) | own base style VLQt, `Style` pin on widgets and Group, Dark/Light presets, `IStylable` for self-patched widgets |
 | [**Interaction**](docs/help-patches.md#interaction) | hover, press, click and pointer position as channels on every element; drag, mouse wheel, multitouch, keys, links in text |
@@ -58,6 +58,17 @@ VL.Qt needs vvvv gamma 8.x (preview) on .NET 10 and is on [nuget.org](https://ww
 - **Render type.** `DistanceField` for animated text, `Curve` for sharp outlines of very large text, `Native` for small, still labels.
 
 Start with `HowTo Style Text`, `HowTo Show HTML Text` and `HowTo Build Rich Text`. More: [Text](docs/text.md).
+
+</details>
+
+<details>
+<summary><b>Layout</b></summary>
+
+`Row` and `Column` stack elements, `Grid` puts them into cells and `Flow` wraps them into lines; each has a Spectral variant that takes a spread of elements. Sizes come from the content, alignment and spacing are pins.
+
+<img src="docs/images/grid-flow.png" width="820" alt="Grid (Spectral) with twelve tiles in four columns, Flow (Spectral) with tags of different widths wrapped into centered lines; Debug on shows the spacing">
+
+Start with `HowTo Layout with Row and Column` and `HowTo Layout a Spread with Grid and Flow (Spectral)`. More: [Coordinates and layout](docs/coordinates.md#layout).
 
 </details>
 

@@ -40,6 +40,16 @@ public static class ElementTableTest
         [Protocol.ElementType.Image] = [Protocol.PropertyId.Image, Protocol.PropertyId.FillMode, Protocol.PropertyId.Smooth],
         [Protocol.ElementType.Row] = [Protocol.PropertyId.Spacing, Protocol.PropertyId.Padding, Protocol.PropertyId.ChildAlignment, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.Column] = [Protocol.PropertyId.Spacing, Protocol.PropertyId.Padding, Protocol.PropertyId.ChildAlignment, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Grid] =
+        [
+            Protocol.PropertyId.Columns, Protocol.PropertyId.Rows, Protocol.PropertyId.FlowDirection, Protocol.PropertyId.Spacing, Protocol.PropertyId.Padding,
+            Protocol.PropertyId.HorizontalAlignment, Protocol.PropertyId.VerticalAlignment, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.Flow] =
+        [
+            Protocol.PropertyId.FlowDirection, Protocol.PropertyId.Spacing, Protocol.PropertyId.Padding,
+            Protocol.PropertyId.HorizontalAlignment, Protocol.PropertyId.VerticalAlignment, Protocol.PropertyId.AutoSize,
+        ],
         [Protocol.ElementType.Video] =
         [
             Protocol.PropertyId.Source, Protocol.PropertyId.FillMode, Protocol.PropertyId.Playing, Protocol.PropertyId.Loop, Protocol.PropertyId.KeepLastFrame,
@@ -110,6 +120,9 @@ public static class ElementTableTest
         [Protocol.PropertyId.Spacing] = Protocol.ValueType.F32,
         [Protocol.PropertyId.Padding] = Protocol.ValueType.F32,
         [Protocol.PropertyId.ChildAlignment] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Columns] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Rows] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.FlowDirection] = Protocol.ValueType.I32,
         [Protocol.PropertyId.AutoSize] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Playing] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Loop] = Protocol.ValueType.Bool,
@@ -159,6 +172,8 @@ public static class ElementTableTest
     {
         if (type == Protocol.ElementType.Shader && prop == Protocol.PropertyId.Source)
             return Protocol.ValueType.Ref;
+        if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
+            return Protocol.ValueType.Vec2; // column gap, row gap
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if (type == Protocol.ElementType.TextField && prop == Protocol.PropertyId.Value)

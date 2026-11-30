@@ -28,6 +28,8 @@ namespace VL.Qt.Reconciliation
         private static readonly Image s_image = new();
         private static readonly Row s_row = new();
         private static readonly Column s_column = new();
+        private static readonly Grid s_grid = new();
+        private static readonly Flow s_flow = new();
         private static readonly Video s_video = new();
         private static readonly Button s_button = new();
         private static readonly SpinBox s_spinBox = new();
@@ -46,6 +48,8 @@ namespace VL.Qt.Reconciliation
             ElementType.Image => s_image,
             ElementType.Row => s_row,
             ElementType.Column => s_column,
+            ElementType.Grid => s_grid,
+            ElementType.Flow => s_flow,
             ElementType.Video => s_video,
             ElementType.Button => s_button,
             ElementType.SpinBox => s_spinBox,
@@ -124,6 +128,14 @@ namespace VL.Qt.Reconciliation
                     var pc = (Column)prev; var nc = (Column)next;
                     DiffAutoSize(id, pc.AutoSize, nc.AutoSize);
                     DiffLayout(id, pc.Spacing, nc.Spacing, pc.Padding, nc.Padding, (int)pc.ChildAlignment, (int)nc.ChildAlignment);
+                    break;
+                case ElementType.Grid:
+                    DiffAutoSize(id, ((Grid)prev).AutoSize, ((Grid)next).AutoSize);
+                    DiffGrid(id, (Grid)prev, (Grid)next);
+                    break;
+                case ElementType.Flow:
+                    DiffAutoSize(id, ((Flow)prev).AutoSize, ((Flow)next).AutoSize);
+                    DiffFlow(id, (Flow)prev, (Flow)next);
                     break;
                 case ElementType.Shader:
                     DiffAutoSize(id, ((Shader)prev).AutoSize, ((Shader)next).AutoSize);
@@ -499,6 +511,42 @@ namespace VL.Qt.Reconciliation
                 _sink.SetF32(id, P.Padding, _mapping.ToQt(nPadding));
             if (pAlign != nAlign)
                 _sink.SetI32(id, P.ChildAlignment, nAlign);
+        }
+
+        /// <summary>Grid: counts and direction as they are, Spacing as vec2 (column gap, row gap), the cell alignment as Qt::AlignmentFlag.</summary>
+        private void DiffGrid(uint id, Grid p, Grid n)
+        {
+            if (p.Columns != n.Columns)
+                _sink.SetI32(id, P.Columns, n.Columns);
+            if (p.Rows != n.Rows)
+                _sink.SetI32(id, P.Rows, n.Rows);
+            if (p.Direction != n.Direction)
+                _sink.SetI32(id, P.FlowDirection, (int)n.Direction);
+            if (_rescale || p.Spacing != n.Spacing)
+                _sink.SetVec2(id, P.Spacing, _mapping.ToQt(n.Spacing.X), _mapping.ToQt(n.Spacing.Y));
+            if (_rescale || p.Padding != n.Padding)
+                _sink.SetF32(id, P.Padding, _mapping.ToQt(n.Padding));
+            DiffItemAlignment(id, (int)p.HorizontalAlignment, (int)n.HorizontalAlignment, (int)p.VerticalAlignment, (int)n.VerticalAlignment);
+        }
+
+        /// <summary>Flow: direction, Spacing (f32, both axes), Padding, the line alignment as Qt::AlignmentFlag.</summary>
+        private void DiffFlow(uint id, Flow p, Flow n)
+        {
+            if (p.Direction != n.Direction)
+                _sink.SetI32(id, P.FlowDirection, (int)n.Direction);
+            if (_rescale || p.Spacing != n.Spacing)
+                _sink.SetF32(id, P.Spacing, _mapping.ToQt(n.Spacing));
+            if (_rescale || p.Padding != n.Padding)
+                _sink.SetF32(id, P.Padding, _mapping.ToQt(n.Padding));
+            DiffItemAlignment(id, (int)p.HorizontalAlignment, (int)n.HorizontalAlignment, (int)p.VerticalAlignment, (int)n.VerticalAlignment);
+        }
+
+        private void DiffItemAlignment(uint id, int pH, int nH, int pV, int nV)
+        {
+            if (pH != nH)
+                _sink.SetI32(id, P.HorizontalAlignment, nH);
+            if (pV != nV)
+                _sink.SetI32(id, P.VerticalAlignment, nV);
         }
 
         /// <summary>

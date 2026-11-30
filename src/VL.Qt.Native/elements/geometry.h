@@ -52,7 +52,7 @@ bool takesAutoSize(const ElementEntry& n);
 /* Its size currently follows the implicit size (takesAutoSize and AUTO_SIZE on); otherwise SIZE counts. */
 inline bool isAutoSized(const ElementEntry& n) { return n.autoSize && takesAutoSize(n); }
 /* Applies SIZE or, while auto-sized (isAutoSized), the implicit size; the type's applyAutoSize hook (Group, QmlElement)
- * also gets the kind of bounds. */
+ * also gets the kind of bounds; a type with applyImplicitSize (Flow) sets the auto size itself. */
 void applySize(ElementEntry& n);
 /* The AUTO_SIZE property: not in the tables of the types, Elements::set offers it to every type whose autoSize is not None. */
 const PropDef& autoSizeProp();
