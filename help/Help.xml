@@ -19,6 +19,12 @@
 		<VLDocument link="Qt\HowTo Draw Text.vl" tags="font typography" />
 		<VLDocument link="Qt\HowTo Use custom fonts.vl" tags="font ttf otf loadfont typography" />
 		<VLDocument link="Qt\HowTo Measure Text.vl" tags="" />
+		<VLDocument link="Qt\HowTo Choose a Text Render Type.vl" tags="font typography render type distancefield curve native sharp scale" />
+		<VLDocument link="Qt\HowTo Style Text.vl" tags="font typography style textstyle variable axis wght feature opentype cascade" />
+		<VLDocument link="Qt\HowTo Show HTML Text.vl" tags="html rich text format bold italic heading list autofit" />
+		<VLDocument link="Qt\HowTo Style HTML Roles.vl" tags="html rich text textstyle stylesheet role strong emphasis heading code link quote list cascade" />
+		<VLDocument link="Qt\HowTo Build Rich Text.vl" tags="rich text span paragraph linebreak chain link role textstyle variable axis wght animate" />
+		<VLDocument link="Qt\HowTo React to Links.vl" tags="link hyperlink anchor href url html rich text span hover click interaction" />
 	</Topic>
 	<Topic title="Layout">
 		<VLDocument link="Qt\HowTo Layout with Row and Column.vl" tags="auto layout stack" />
@@ -32,6 +38,7 @@
 		<VLDocument link="Qt\HowTo Use the Mouse Wheel.vl" tags="zoom scroll" />
 		<VLDocument link="Qt\HowTo Pinch to Zoom and Rotate.vl" tags="touch gesture" />
 		<VLDocument link="Qt\HowTo Use Touch Points.vl" tags="touch pen finger" />
+		<VLDocument link="Qt\HowTo React to Keys.vl" tags="keyboard key arrow shortcut focus hotkey" />
 		<VLDocument link="Qt\HowTo Stack Interactive Elements.vl" tags="overlap hit" />
 	</Topic>
 	<Topic title="Widgets and Styles">
@@ -43,6 +50,7 @@
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />
+		<VLDocument link="Qt\HowTo Read and Set Style Values.vl" tags="getter setter frame indicator track radius padding advanced" />
 		<VLDocument link="Qt\HowTo Patch a Stylable Widget.vl" tags="istylable" />
 	</Topic>
 	<Topic title="Images and Video">

@@ -28,6 +28,14 @@ public static class ElementTableTest
             Protocol.PropertyId.Text, Protocol.PropertyId.FontFamily, Protocol.PropertyId.FontSize, Protocol.PropertyId.FontWeight, Protocol.PropertyId.FontItalic,
             Protocol.PropertyId.Color, Protocol.PropertyId.HorizontalAlignment, Protocol.PropertyId.VerticalAlignment, Protocol.PropertyId.WrapMode,
             Protocol.PropertyId.Elide, Protocol.PropertyId.LineHeight, Protocol.PropertyId.LetterSpacing, Protocol.PropertyId.FontSizeMode,
+            Protocol.PropertyId.RenderType,
+        ],
+        [Protocol.ElementType.RichText] =
+        [
+            Protocol.PropertyId.Text, Protocol.PropertyId.TextFormat, Protocol.PropertyId.FontFamily, Protocol.PropertyId.FontSize,
+            Protocol.PropertyId.FontWeight, Protocol.PropertyId.FontItalic, Protocol.PropertyId.Color, Protocol.PropertyId.HorizontalAlignment,
+            Protocol.PropertyId.VerticalAlignment, Protocol.PropertyId.WrapMode, Protocol.PropertyId.Elide, Protocol.PropertyId.LineHeight,
+            Protocol.PropertyId.LetterSpacing, Protocol.PropertyId.FontSizeMode, Protocol.PropertyId.RenderType,
         ],
         [Protocol.ElementType.Image] = [Protocol.PropertyId.Image, Protocol.PropertyId.FillMode, Protocol.PropertyId.Smooth],
         [Protocol.ElementType.Row] = [Protocol.PropertyId.Spacing, Protocol.PropertyId.Padding, Protocol.PropertyId.ChildAlignment, Protocol.PropertyId.AutoSize],
@@ -93,6 +101,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.LineHeight] = Protocol.ValueType.F32,
         [Protocol.PropertyId.LetterSpacing] = Protocol.ValueType.F32,
         [Protocol.PropertyId.FontSizeMode] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.RenderType] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.TextFormat] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Source] = Protocol.ValueType.String, // Shader: Ref
         [Protocol.PropertyId.FillMode] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Smooth] = Protocol.ValueType.Bool,
@@ -142,7 +152,7 @@ public static class ElementTableTest
     // Not element table properties: input handler properties (only on handler objects) and the keys of the effect chain
     // (SET of them is UnknownProperty, protocol.h "Effect chain").
     private static bool IsExempt(ushort prop) =>
-        prop >= Protocol.PropertyId.AcceptedButtons && prop <= Protocol.PropertyId.Occlusion
+        prop >= Protocol.PropertyId.AcceptedButtons && prop <= Protocol.PropertyId.TakeFocus
         || prop >= Protocol.MultiEffectKey.BlurEnabled && prop <= Protocol.MultiEffectKey.MaskInverted;
 
     private static ushort TypeValueType(ushort type, ushort prop)

@@ -1,0 +1,1262 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document xmlns:p="property" xmlns:r="reflection" Id="FfUHkRJSB6SUx93qhDZQYv" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+  <NugetDependency Id="Giw7smenH6eLJ2onFvucfD" Location="VL.CoreLib" />
+  <DocumentDependency Id="FuTZIXAev50GMgbvDSAvYH" Location="../../VL.Qt.vl" />
+  <Patch Id="Gxr9MUhHm6XNtGN7z1ae8z">
+    <Canvas Id="GqiKVPo8N0BByE4xWaeWpn" DefaultCategory="Main" BordersChecked="false" CanvasType="FullCategory" />
+    <!--
+
+    ************************ Application ************************
+
+-->
+    <Node Name="Application" Bounds="100,100" Id="FtENnI5FSLdK8GvNg9h8hM">
+      <p:NodeReference>
+        <Choice Kind="ContainerDefinition" Name="Process" />
+        <CategoryReference Kind="Category" Name="Primitive" />
+      </p:NodeReference>
+      <Patch Id="FscZVZuswGrAzWJsphTN32">
+        <Canvas Id="Fp5itqjWXdiLLzYdpROVjc" CanvasType="Group">
+          <Pad Id="GP5cLyI8JG3LdjdkPsBMMd" Bounds="85,16,520,52" ShowValueBox="true" isIOBox="true" Value="How To Read and Set Style Values">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">25</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="GtOPpQZo5q3UpSKQ9cjucc" Bounds="85,85,830,98" ShowValueBox="true" isIOBox="true" Value="Single values of a Style (Advanced nodes in Qt.Style.Frame, Qt.Style.Indicator, Qt.Style.Track, Qt.Style.Text):&#xD;&#xA;- SetColor, SetRadius ...: change one value, for all states or only those in States (pin hidden)&#xD;&#xA;- Color, Radius ...: read one value for one State (Normal by default)&#xD;&#xA;- Frame, Indicator, Track, Text (Qt.Style): read all values of a part at once">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="GuAtkuXM5SVODZP4JtaW1w" Bounds="100,250,340,34" ShowValueBox="true" isIOBox="true" Value="1  Frame: the Button. The getters read the values back.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="100,300,38,19" Id="GTdw7gtmexNC7SKheQ0LCl">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Dark" />
+            </p:NodeReference>
+            <Pin Id="GSoGv6HVHU9L2r1XXX859H" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="100,360,85,19" Id="F5SB6Go9EFmJQhDZjtmgAw">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetColor" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FhBe5jPzKZKTLwSyaZBVbS" Name="Input" Kind="InputPin" />
+            <Pin Id="GLllccSv4UVB7RdoQ0YGzV" Name="Color" Kind="InputPin" />
+            <Pin Id="Fjsc5MafRyUI0sxiFIAR3u" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GmtZg60ipK8CO0hyDTp4yL" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FwOj6Ml4V75FhAwxoUlfgn" Comment="Color" Bounds="122,330,136,15" ShowValueBox="true" isIOBox="true" Value="0.15, 0.35, 0.6, 1">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,420,85,19" Id="GDomKLsavhFJwZ50Bj0rxw">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetBorderColor" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="Gg13x59qgv2M4M25KdNFhu" Name="Input" Kind="InputPin" />
+            <Pin Id="Ffj51hDyOUROEd1BeQ38F2" Name="Border Color" Kind="InputPin" />
+            <Pin Id="GLukucgdgEzDSV4ORiiuGf" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GT6O4sFlHBcSxSc6Cmcam7" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F5MSR60Zd4bPgIwTody5gY" Comment="Border Color" Bounds="122,390,136,15" ShowValueBox="true" isIOBox="true" Value="1, 0.75, 0.2, 1">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,480,85,19" Id="GzwJwawmufLNdOpeakncWI">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetBorderWidth" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FitfhPUqahDFLoOaYub4Zi" Name="Input" Kind="InputPin" />
+            <Pin Id="GwGhYpaRxhGVdJddhRqi0I" Name="Border Width" Kind="InputPin" />
+            <Pin Id="F4CvffncoVaCiygdJrtnr4" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="G1JHWbpiRYnJ3xi21WTlaH" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GWWONfLNiXSHhYmnH5WALq" Comment="Border Width" Bounds="122,450,35,15" ShowValueBox="true" isIOBox="true" Value="3">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,540,85,19" Id="FvHYNcouh6cBBAOMfhSqOR">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetRadius" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FqT6yEAsUWDEhpXaskwtHJ" Name="Input" Kind="InputPin" />
+            <Pin Id="G0cXC0YbEVEBw7vLoyTeVw" Name="Radius" Kind="InputPin" />
+            <Pin Id="FixeMvZIdJjOYnyx05X7p4" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GsG1tG9cQXXJpRe9eVGu3E" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GoArV7BMrYGIRCqgaGT3NX" Comment="Radius" Bounds="122,510,35,15" ShowValueBox="true" isIOBox="true" Value="14">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,600,85,19" Id="GSFHHfWgLkkVzY3ooN5AhQ">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetPaddingX" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FzfV4iHQvXGR5iXlpK2zV9" Name="Input" Kind="InputPin" />
+            <Pin Id="GlLJfMKxUs3PbQie6SoG7h" Name="Padding X" Kind="InputPin" />
+            <Pin Id="F9zXXquejMIGInTfPSF8Zs" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="G1MZZXUSuu5FSrrrKbqCMz" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FpNW1s5f4wzLbkHNb0ZBLj" Comment="Padding X" Bounds="122,570,35,15" ShowValueBox="true" isIOBox="true" Value="24">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,660,85,19" Id="Fz6trIkNP6OQYm1JE89ZJT">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetPaddingY" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="F8QbThPxZwgNPtYQzgPhP5" Name="Input" Kind="InputPin" />
+            <Pin Id="FiRPhOyYIF9JFAcTO9Jfz3" Name="Padding Y" Kind="InputPin" />
+            <Pin Id="F4rC1VXD2dxIEwd0qAgSE7" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FlrcippoO5OUC0JZGlOFgE" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GaxXEDzQus7CEX4jTuPnWG" Comment="Padding Y" Bounds="122,630,35,15" ShowValueBox="true" isIOBox="true" Value="12">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,720,85,19" Id="GnkC5W2Aan0QwdIJHx70Z3">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetMinWidth" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="Gb3dSMph395FcWHzvoUGZ7" Name="Input" Kind="InputPin" />
+            <Pin Id="FyVKZ1Ip0xeIxwxaQa9Yjp" Name="Min Width" Kind="InputPin" />
+            <Pin Id="Gc5ISawCBDDUMSGo9BgYQO" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GvLG1rrCvAyLgxMoGpDsJA" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FloBi9einovPDAZNaWpBhA" Comment="Min Width" Bounds="122,690,35,15" ShowValueBox="true" isIOBox="true" Value="160">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,780,85,19" Id="GIOUWYT1H9ZMwlGsGauW0o">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetMinHeight" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GNUXt2NVSroNJttYFJXM81" Name="Input" Kind="InputPin" />
+            <Pin Id="GEk6uMO2ayySstiXXkpw5q" Name="Min Height" Kind="InputPin" />
+            <Pin Id="GgZgxgp2ON7GcqX4cPY3PO" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GHgED0IGMnvNe3lAz03F9d" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GPXOh2FgGEWGCjukfe1hcO" Comment="Min Height" Bounds="122,750,35,15" ShowValueBox="true" isIOBox="true" Value="56">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="120,830,80,19" Id="GaVHHTAOroIKrg3utqe9GO">
+            <p:NodeReference LastCategoryFullName="2D.Transform" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Transform" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="2D" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="TransformSRT" />
+            </p:NodeReference>
+            <Pin Id="Gb5fh985TduOLf35Kx2HbA" Name="Input" Kind="InputPin" />
+            <Pin Id="GLgXBW4SgfHOJPdi6NAfCa" Name="Scaling" Kind="InputPin" />
+            <Pin Id="Fq3F3XUSZqMJx2Dps8h7Lh" Name="Rotation" Kind="InputPin" />
+            <Pin Id="F8q1yd2O01ZFy8Y2j11ETQ" Name="Translation" Kind="InputPin" DefaultValue="0.3, 0.3" />
+            <Pin Id="F2wMgM27wMUV7Eua6W3dV8" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="100,870,65,19" Id="GxIa7BBn9qWERzCfc3OMBE">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Button" />
+            </p:NodeReference>
+            <Pin Id="F8OALmHLdSQPtfxDXzbWsF" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Glebl20ilqPIf0fkrXLDvN" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Fk0lJcxsw17FHdi4bCRdIZ" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Ft10OORRN5yVDanmtHKrSV" Name="Transform" Kind="InputPin" />
+            <Pin Id="GA5wi3jtoINKywxHC0hiHa" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F8sLtMfy1adJtxh77N5Z2i" Name="Text" Kind="InputPin" DefaultValue="Frame" />
+            <Pin Id="FgPDciyXDhFENNDNv88tEc" Name="Auto Repeat" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FpFr4cZJS3xUqnjonSnBMP" Name="On Click" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GYVCgx818QZCdArCmEOwb2" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Fj4lt4mOsePEuvo2EwK3lG" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FxIj0sCdrHYBJyEVcYhmxA" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GMyDadq7qDlTopkxowJjlr" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GoI42iZsKdRJL3m57N4OOe" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GplLyriLRhFL7jhAxqW1Kt" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GxLX64TkHziEBRG1MDNr7V" Name="Style" Kind="InputPin" />
+            <Pin Id="F9pdBkzP8VnNyEYfmoTvcr" Name="Output" Kind="OutputPin" />
+            <Pin Id="GRnRzM2zH0WE9Iy4EdAKdT" Name="Bang" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GaEfRcpKVMtMuYkuRFrprf" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GCAdZ2ABhlVUXyPjouonQl" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="100,930,105,19" Id="F0FiW0JE3RVKR66a1xnBHX">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Frame" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GyJG89RSjpcLRgpJWWhrf5" Name="Input" Kind="InputPin" />
+            <Pin Id="F8kyK64KJwvDsEqbNpmGES" Name="State" Kind="InputPin" />
+            <Pin Id="GiqF3U9hoXMP3SxofURffw" Name="Radius" Kind="OutputPin" />
+            <Pin Id="GbL1K9I5oKHQIGDPTfaJnP" Name="Border Width" Kind="OutputPin" />
+            <Pin Id="Gf1Hfn6ZAYtDUo0Qs9fNEr" Name="Padding X" Kind="OutputPin" />
+            <Pin Id="G1JywQX6J1rTZcEThdD87D" Name="Padding Y" Kind="OutputPin" />
+            <Pin Id="Fh3oQCnPgmWHEKo4Dh9FoR" Name="Min Width" Kind="OutputPin" />
+            <Pin Id="FxIilgs0wHzRVFesjZGc2T" Name="Min Height" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FuUQoAvOmI1L6c8yXc64ud" Comment="Min Height" Bounds="202,970,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="FfnqGu9AxeMIaL6nLz95dl" Comment="Min Width" Bounds="182,1000,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GslFA7ITo9aD1Ag2IbXDMn" Comment="Padding Y" Bounds="162,1030,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GMowRoPGm46OEC2yhisroa" Comment="Padding X" Bounds="142,1060,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="Fg0HAl546o6Iq4tNRz3gNB" Comment="Border Width" Bounds="122,1090,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GPuiMqfKlNiNGyyw6vFOII" Comment="Radius" Bounds="102,1120,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,1170,45,19" Id="GL7guTa94XrJEqKb7bYyWb">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Color" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FjceMsGjZHjHV2nXUJ5T1I" Name="Input" Kind="InputPin" />
+            <Pin Id="GgZYRsxyJg8ABNW18oIJnJ" Name="State" Kind="InputPin" />
+            <Pin Id="GhqGEPuSEt3HU2MWVOjWWt" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FfQ9ssnhlkuALUzGD06CGE" Comment="Color" Bounds="102,1209,136,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="290,1170,45,19" Id="GKV7sWXVxWNN7X8qtIQlmP">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="BorderColor" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GMXpW6CSxWtTipG1u4TDJB" Name="Input" Kind="InputPin" />
+            <Pin Id="FjQ11jAojJxSn725DSgPR3" Name="State" Kind="InputPin" />
+            <Pin Id="Fm6jfvZHaX5HupkXj4KiGx" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F1nupTMVjJmFFqIFJtvcf9" Comment="BorderColor" Bounds="292,1209,136,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,1245,45,19" Id="GSVziSP29aOUIMOgZ38Vs4">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="BorderWidth" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GkwS6xdDucgQAbx0TppiTi" Name="Input" Kind="InputPin" />
+            <Pin Id="GaDdwlBnWozOxt0SR4E9g4" Name="State" Kind="InputPin" />
+            <Pin Id="FhBjrwIO2AmEfpWMB7c7Aj" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F9g8dTdklwmN1IubbG5WNd" Comment="BorderWidth" Bounds="102,1284,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="290,1245,45,19" Id="GuyWcS0DI6RHGIfkdcOyKu">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Radius" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GfNWwfQz3tVI9Jj50iD1jI" Name="Input" Kind="InputPin" />
+            <Pin Id="GQApYnGz6ElVQ8IxqQBeqE" Name="State" Kind="InputPin" />
+            <Pin Id="GsnPvyHuUxaKUCaML1LaXn" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Fn4GTrKtU32LPbcR6jvBgM" Comment="Radius" Bounds="292,1284,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,1320,45,19" Id="GmDgPDKs8E1M3uaLdU0wmE">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="PaddingX" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GzCXbe6Eu8cJlLPVod1MfO" Name="Input" Kind="InputPin" />
+            <Pin Id="GrYpfvnujEwHY3q0yHOBDM" Name="State" Kind="InputPin" />
+            <Pin Id="FtvraKkY3U5T65hLE2cYVE" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GiFmm16zw5hGtlZ62ioTue" Comment="PaddingX" Bounds="102,1359,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="290,1320,45,19" Id="GYb2IkACI2HCTD5cK7JNbp">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="PaddingY" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GO5CsT1zjHvNtZ5UizqJu0" Name="Input" Kind="InputPin" />
+            <Pin Id="GV7CJH4gaQFVrfblqcL20r" Name="State" Kind="InputPin" />
+            <Pin Id="FtceDgXvokEBmKwCWbyvQ9" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Gv2i91IwVpvJZ6ZpOzbtKm" Comment="PaddingY" Bounds="292,1359,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,1395,45,19" Id="GwPKnlFXGXAQQpJBFQZgo3">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="MinWidth" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GW6JrC05Oh4NlzXH2e4Cgh" Name="Input" Kind="InputPin" />
+            <Pin Id="F6lgNQcjI1rNcHWHN1QTrR" Name="State" Kind="InputPin" />
+            <Pin Id="GXngdGF8DlIB3WlKd4S9aN" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Fr1mjnilt81BOF7WEaZr4R" Comment="MinWidth" Bounds="102,1434,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="290,1395,45,19" Id="GMnZcy1dD7JTabKKzcVNI0">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Frame" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Frame" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="MinHeight" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GQ2NUqtfg0sAaNByRwsMc7" Name="Input" Kind="InputPin" />
+            <Pin Id="FjqxRhNmxvrAW6ntwbR1Yx" Name="State" Kind="InputPin" />
+            <Pin Id="GTXh1mCwXOhUDvDzmTJYHe" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GdxaNUmeCNDTIECWIha9w3" Comment="MinHeight" Bounds="292,1434,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GdDKWnuHYvyJpSOsUfuGjd" Bounds="520,250,340,34" ShowValueBox="true" isIOBox="true" Value="2  Indicator: the knob of the Toggle.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="520,300,38,19" Id="GTcvYzDLCbbBXi9jYqImOO">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Dark" />
+            </p:NodeReference>
+            <Pin Id="G0SwpYVwrbNLswlQ5ENZcr" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="520,360,85,19" Id="GU75rEhxgmSFp3jaqyccd0">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetColor" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="Fof6gKCuMQLGMdHrGOQGKs" Name="Input" Kind="InputPin" />
+            <Pin Id="F1JIArozZEaPGrDlVEIuwL" Name="Color" Kind="InputPin" />
+            <Pin Id="GSymRAUBSiuQLh10SKCBwr" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F7lg4wRpMJvQprltcvyvWE" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F8Ri7S0EItTKNbk35xBsFi" Comment="Color" Bounds="542,330,136,15" ShowValueBox="true" isIOBox="true" Value="1, 0.75, 0.2, 1">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="520,420,85,19" Id="GFdRE0VfZ6iBRbo75hIOLx">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetSize" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="F7QmL3QYbE9Pxf4aFCL1yS" Name="Input" Kind="InputPin" />
+            <Pin Id="FuF1NLkHhtSP6DvaMEZYNj" Name="Size" Kind="InputPin" />
+            <Pin Id="Fkvk8TV6uvhIQHyZnHHYOo" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GkrgnIJPvu0Tl9Sh7vaKaV" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GygJTUhdIOkRBCtIuIzqy2" Comment="Size" Bounds="542,390,35,15" ShowValueBox="true" isIOBox="true" Value="30">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="520,480,85,19" Id="F7nqGz3uVOLPubzLKy4q0M">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetRadius" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GHfgOQIYmjkABdG32G6IZB" Name="Input" Kind="InputPin" />
+            <Pin Id="GlJaylFeA9vV23WnfcTmMO" Name="Radius" Kind="InputPin" />
+            <Pin Id="FxGxXZrIRJPFKM4Jph0715" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FqI8vWO8w1ySCfJ565tgWK" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FuybaQVGnkBGSOsBCrVzMB" Comment="Radius" Bounds="542,450,35,15" ShowValueBox="true" isIOBox="true" Value="6">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="520,540,85,19" Id="FjTXz1pFd9jP4HZTPtmT7a">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetBorderWidth" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FoYOflUZqqnCLrpEus4OGV" Name="Input" Kind="InputPin" />
+            <Pin Id="FiZfmqikIM9BVj7ZOfK2EU" Name="Border Width" Kind="InputPin" />
+            <Pin Id="GabBqViI2SJBqAap0fsif9" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F2isZ4aBgDwGM8E9kr0M77" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GiAPvGWgPUeM4RnsiMTxnD" Comment="Border Width" Bounds="542,510,35,15" ShowValueBox="true" isIOBox="true" Value="2">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="540,590,80,19" Id="GFcE9BvDnW3QffrwgoRrvX">
+            <p:NodeReference LastCategoryFullName="2D.Transform" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Transform" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="2D" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="TransformSRT" />
+            </p:NodeReference>
+            <Pin Id="FkBol3zEeskSJ2bqiAjYjg" Name="Input" Kind="InputPin" />
+            <Pin Id="GmRsvNtUYXuBRarDtpCepm" Name="Scaling" Kind="InputPin" />
+            <Pin Id="GtJGY8TTw04LzBVc6lVCwX" Name="Rotation" Kind="InputPin" />
+            <Pin Id="GENp8ncl3BvVg6KU4h0wWp" Name="Translation" Kind="InputPin" DefaultValue="2.6, 0.3" />
+            <Pin Id="GYbb999zRWzHM3HiZwanYW" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Fn9dOEx103sKMBeM6Dz1OQ" Bounds="562,575,35,35" ShowValueBox="true" isIOBox="true" Value="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="520,630,65,19" Id="FjIq6zj3PMnUanYI532lCD">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+            </p:NodeReference>
+            <Pin Id="FrMtmhVRGaFI3RFT6Ephp1" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Gp6ILdF3XVQABdCE1ePwAw" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F6J73XP6I1uIyEGSRBH6i6" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FzWCb5D67TlKdtp6gTe2a5" Name="Transform" Kind="InputPin" />
+            <Pin Id="GeZyv9htG6mH3BXuMPl8us" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Gp2nUXUtAEZDwUCUEDiQHd" Name="Channel" Kind="InputPin" />
+            <Pin Id="GY7Miq89CuWHZ0Bi4VTQjc" Name="Look" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Fl07SwBU6i1EaqsfAuZ4lD" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GwftibwRaiEMksFfoUlDVL" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GrkQsbOtafNRuoK74nvZfD" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GrXlOa95nTUHmTjHSk3mOu" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FoDYlDh46WoIiJGREuBGo1" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GOQVOhvoYqwOp0L5jY9Cr4" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GYm9QIYhPqWJcVjLkrkePg" Name="Style" Kind="InputPin" />
+            <Pin Id="GAoq8wpBATeSUTmlNYXMD7" Name="Output" Kind="OutputPin" />
+            <Pin Id="G1kkbBPzV9PMYCWVvOClYj" Name="Value" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="FpHCCGSkQTsFID0jFwtVSj" Name="Has Changed" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="F8YhyPRIH6rVLe8v9qxgpK" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="Gi9eKIgogG0AEFvTOF8auK" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="520,690,105,19" Id="GX78pxUyE0KTQti7KQ75Q6">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Indicator" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GDDf7pcL8wiOD40Xrc3I6V" Name="Input" Kind="InputPin" />
+            <Pin Id="GOMh2G9onlvSSR4z2S5uON" Name="State" Kind="InputPin" />
+            <Pin Id="Gym3N1hKUBwIxOR1qEJwnR" Name="Size" Kind="OutputPin" />
+            <Pin Id="FlwRM7ec3teOKCqBn71pzo" Name="Radius" Kind="OutputPin" />
+            <Pin Id="FfyzecE7h1hOFY8EMWQ0SB" Name="Border Width" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GLv5EBLwh8fKT8sLsOPbS8" Comment="Border Width" Bounds="622,730,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GbbYdzJ9OUYF3YdfRKAvIz" Comment="Radius" Bounds="572,760,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="Gs0qm84MJ7DEZ5c5VKRGsU" Comment="Size" Bounds="522,790,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="520,840,45,19" Id="FobrMCSP3OTOMVnlSAfYXd">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Color" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FxqwfQfgvSxHWl6gSPvP2y" Name="Input" Kind="InputPin" />
+            <Pin Id="GWK5TIkA2yLO7A4voJsTyt" Name="State" Kind="InputPin" />
+            <Pin Id="GK0juhaWdaqF6MnOnf4gP6" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F9nIr32Yio0Mh9xh1Q2Rcc" Comment="Color" Bounds="522,879,136,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="710,840,45,19" Id="F2w0k2WJPVkLBephTWVnQB">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Size" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GrXdxFlEPliR1qPpmE9Bib" Name="Input" Kind="InputPin" />
+            <Pin Id="GQYYiChFkv6TCsWAvDvbSG" Name="State" Kind="InputPin" />
+            <Pin Id="Gih7WzmFuHiG1eJGbsaVjx" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GI3qNgOZOkoH2fTnOs3hGt" Comment="Size" Bounds="712,879,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="520,915,45,19" Id="GPwmBZvkR9rRRhkLlBmNOI">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Radius" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FhMefAMatkORQqcZrYrOzV" Name="Input" Kind="InputPin" />
+            <Pin Id="GDJHRwfAVKxD3AVI0tGSC8" Name="State" Kind="InputPin" />
+            <Pin Id="Gn9XtYeKC3YMO4JQV1vfRz" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="G1hjspQpnuTMWt4CpNIdqr" Comment="Radius" Bounds="522,954,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="710,915,45,19" Id="GQUVNuler5tEAIkJSt8vlG">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Indicator" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Indicator" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="BorderWidth" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="F7A5ww5dO99Cr0nxVhRn7s" Name="Input" Kind="InputPin" />
+            <Pin Id="FpVsIxiaHIpBOTNtiw0cut" Name="State" Kind="InputPin" />
+            <Pin Id="Gh92Jc8mNhcPUvazuwRxql" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F0eKWZHs9wzDvmYLlye93Y" Comment="BorderWidth" Bounds="712,954,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="G09g1olQV8nOnnsDAr5ZnE" Bounds="940,250,340,34" ShowValueBox="true" isIOBox="true" Value="3  Track: the groove of the Slider and its filled part.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="940,300,38,19" Id="F9MDT7qij3RMKG3bFi7WVq">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Dark" />
+            </p:NodeReference>
+            <Pin Id="F1Vzh8a3O4cL3ErGXHGAuU" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="940,360,85,19" Id="F8KMbMOLSGSC53FKBmLwQX">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetColor" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="F6NWvDtuGZ0Cw7G1VY6wbk" Name="Input" Kind="InputPin" />
+            <Pin Id="F06t73nvSbNHwVABAUcFkn" Name="Color" Kind="InputPin" />
+            <Pin Id="Ffcab2ZXwIvBj8HQifVxBE" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GBDTFdTEOKgOFoZ0tObGSo" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Giar06NdSWlDx71Leu49xQ" Comment="Color" Bounds="962,330,136,15" ShowValueBox="true" isIOBox="true" Value="0.25, 0.25, 0.3, 1">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="940,420,85,19" Id="Fe0HZ7CCPjrLhXrqOZsZ9L">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetFillColor" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GaNoQf4Nz72L5mkfuIaXfd" Name="Input" Kind="InputPin" />
+            <Pin Id="FodjflhEHPeLrtUjBDxCBk" Name="Fill Color" Kind="InputPin" />
+            <Pin Id="F0tTygjkyJ9R9kbU3tXYCT" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GDCRIEYPAtWTobEqBgxkZW" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F2KgtVDKmjDAtGYSOWcwoG" Comment="Fill Color" Bounds="962,390,136,15" ShowValueBox="true" isIOBox="true" Value="1, 0.75, 0.2, 1">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="940,480,85,19" Id="Go9x8VfrmDWQcIa4B0n5QM">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetThickness" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GzVih7qQEVcBryCtfYUCKA" Name="Input" Kind="InputPin" />
+            <Pin Id="Gij5yVId8wFCDwYZUH3Ik7" Name="Thickness" Kind="InputPin" />
+            <Pin Id="GoFdVmeu6ntRxRq7p0XFRp" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Gw57K6cmHIvVp800tSSlhf" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="Gs1CjMln2TWRWIlXEPQ1Wr" Comment="Thickness" Bounds="962,450,35,15" ShowValueBox="true" isIOBox="true" Value="12">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="940,540,85,19" Id="FlpcEi31gAdNQimgM6lLGO">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="SetRadius" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GtNKSAwhqi7EJb2JuFUns2" Name="Input" Kind="InputPin" />
+            <Pin Id="GFphm1mxE2WLHS8Qi1aA7p" Name="Radius" Kind="InputPin" />
+            <Pin Id="FlnbsgnfIzYH3GSZ2Ar6nT" Name="States" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Gp7Fz7eQgN6BMGkTTpKCtt" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GJuPUwYf3CnHW8Byl0VPrP" Comment="Radius" Bounds="962,510,35,15" ShowValueBox="true" isIOBox="true" Value="3">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="960,590,80,19" Id="GfXFrrSE0eLPZ7BaYZY5UE">
+            <p:NodeReference LastCategoryFullName="2D.Transform" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Transform" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="2D" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="TransformSRT" />
+            </p:NodeReference>
+            <Pin Id="F57F5zwAg4uFPo32pt8AcT" Name="Input" Kind="InputPin" />
+            <Pin Id="GlZ46HJHwv7MPKDTSGqtHl" Name="Scaling" Kind="InputPin" />
+            <Pin Id="GZ6Xga52ujAQSRTIlsOyK4" Name="Rotation" Kind="InputPin" />
+            <Pin Id="GfPwmCgAvy6GKUrOB9m16y" Name="Translation" Kind="InputPin" DefaultValue="4.2, 0.3" />
+            <Pin Id="Gbi47n49OXyUnY54GFTBJF" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GQEbdiOEFLVGYWHMUvero7" Bounds="982,590,35,15" ShowValueBox="true" isIOBox="true" Value="0.6">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="940,630,65,19" Id="Ful9E7KrVkKSa3rxZxW3gS">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Slider (Float)" />
+            </p:NodeReference>
+            <Pin Id="GyWlGvt6YqAI66CzORuAx1" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F10z2y4imfHETZP4UVJcJW" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FsYAWIXrm0dSeWelaQr4cz" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FwBLeow31u3EKHStBNNJUE" Name="Transform" Kind="InputPin" />
+            <Pin Id="GvRVWMnZRbJDnXRaGXn02p" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GTOuxSjXBKxSrOrZlvGZ2v" Name="Channel" Kind="InputPin" />
+            <Pin Id="GOBRtcfWK4JMVq5vYFfFUp" Name="Min" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GNLWIdUfs5gFpMHjALGUCn" Name="Max" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GZOeBP8RDQHDoEptqSy7HH" Name="Step" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GT8irpIRHx7Ia1nGZKF5nH" Name="Orientation" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FsJpwU2uZBQDObwH8rYm9J" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GwimceUBb5pHTIdY1DgqDs" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="G0eCvdSSNflAJIJUstITsv" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GB8buui6UR1Q8dM6BhRCXA" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GzXX7rv6ozpCzneDsGNyS3" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GB5eZ5ZP3pLB5DEeoz1Oqy" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GHy5d755j9pHOHXvPWRLFI" Name="Style" Kind="InputPin" />
+            <Pin Id="F6ZTNrQ3GnzD6oJek71tvI" Name="Output" Kind="OutputPin" />
+            <Pin Id="GROhPX7hn2OM3FPpCFJtrG" Name="Value" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GyX8119Hi5cPfX7P2Yox2b" Name="Has Changed" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GHjcBlQPbcBTqxHIx4FkrB" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="Fl987TLsxccOdNkXRINGL5" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="940,690,65,19" Id="GrLO7MlvwvaFpwpbtbpbuA">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Track" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GylprcgqRBYGjboF20Avts" Name="Input" Kind="InputPin" />
+            <Pin Id="GGNEliMQnzwES4OuW5A3a8" Name="State" Kind="InputPin" />
+            <Pin Id="GC1nR6SQHuYOvjEUa8WsEJ" Name="Thickness" Kind="OutputPin" />
+            <Pin Id="GHglkARgBscEqDRgdWaNgn" Name="Radius" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FqZFOUrDUK5J1CLxLwhtXX" Comment="Radius" Bounds="1002,730,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="G1E4T1K0UeaBWeWLbR9K1n" Comment="Thickness" Bounds="942,760,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="940,810,45,19" Id="F2U81jTf4khSoTSHbJB0cL">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Color" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GqzgSwF37ejV7d6akzfyj2" Name="Input" Kind="InputPin" />
+            <Pin Id="GpGBibrXOjpL1oEb3lWPH9" Name="State" Kind="InputPin" />
+            <Pin Id="GgbDDgOZyesFIPrkGYKHnf" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GjiJCrVXVyEF5fwAvkLwob" Comment="Color" Bounds="942,849,136,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1130,810,45,19" Id="GKMO7YIRy2rNrX5x9z4l4C">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="FillColor" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="FrVmiKZlJuGORXtxyiPbMF" Name="Input" Kind="InputPin" />
+            <Pin Id="FpXn9xXKQPmM2JGthmeX0z" Name="State" Kind="InputPin" />
+            <Pin Id="Gtrlzgm1IqBC3sHclTMUCx" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GEeyXAZ3H4NSduQ2pWRwHB" Comment="FillColor" Bounds="1132,849,136,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="940,885,45,19" Id="GDuGSbccHvyAGGWzIcWSGN">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Thickness" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GcQPMDLiUJdFSrYUwBjvlP" Name="Input" Kind="InputPin" />
+            <Pin Id="F27vAzYTqK2MofigsSZ1H4" Name="State" Kind="InputPin" />
+            <Pin Id="Ff76H2uM3OoH66puajpL0v" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F4UXqiPCmrrKQG58D5cCG3" Comment="Thickness" Bounds="942,924,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1130,885,45,19" Id="F9eeJwrJpZxGJGASGuHMEC">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Track" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Track" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Radius" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GhnUetL9MjkC9cM3IprCXZ" Name="Input" Kind="InputPin" />
+            <Pin Id="Gl7NiTS3a1hEIKYDPTLGox" Name="State" Kind="InputPin" />
+            <Pin Id="FtplA6EEWONVI96tJXX7cn" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F1aUkvO6YICKv8DsRt2kv4" Comment="Radius" Bounds="1132,924,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GxmbcrDiFHkFAoSwFTRfyK" Bounds="1360,250,340,34" ShowValueBox="true" isIOBox="true" Value="4  Text: the text values of the Dark preset.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="1360,300,38,19" Id="GGB40VxkySTJrjGcKTpEg2">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Dark" />
+            </p:NodeReference>
+            <Pin Id="GduCcJWyxjbLgMAIoVKsAM" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="1360,360,65,19" Id="GAF5AliPEu6KVydnQdXaYG">
+            <p:NodeReference LastCategoryFullName="Qt.Style" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="Text" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GFTEM0vZlB8JvfsoAV1g7d" Name="Input" Kind="InputPin" />
+            <Pin Id="GPeIcaodpHlUQApNfgD35d" Name="State" Kind="InputPin" />
+            <Pin Id="Gt8uKDjQXZnQ9gjWoO1Jly" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="F9OVmeAadY7Gk4PF5VLQn3" Comment="Result" Bounds="1362,400,180,19" ShowValueBox="true" isIOBox="true" />
+          <Node Bounds="1360,454,45,19" Id="GYp3k6VgyL5F5Fu4mTeRcQ">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Text" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Color" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GgYTqGc30MPJV22ru1BHVS" Name="Input" Kind="InputPin" />
+            <Pin Id="F1ZAoVjY1W4EApI0RSNuFF" Name="State" Kind="InputPin" />
+            <Pin Id="GNhO4FySY2iO0Ep6XcekAg" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GRuyKvvMW2zNi0a0T48WH7" Comment="Color" Bounds="1362,493,136,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1550,454,45,19" Id="GSBBBh0fYwZQ9ubASIDzyE">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Text" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="FontFamily" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="GapjLv1g3MSRbXXyRcIs7u" Name="Input" Kind="InputPin" />
+            <Pin Id="Fg803VNfkDMFMyZBG3YPsp" Name="State" Kind="InputPin" />
+            <Pin Id="GjuosPcHSYIF0UtEx8Q7hG" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="FmdisUGLIMeTtoLLmqkYN0" Comment="FontFamily" Bounds="1552,493,120,19" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1360,529,45,19" Id="GgrFsZNS2cTFbuwI3a5zMH">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Text" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="FontSize" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="F6ktxLTR1nNSxKdIGBgkWI" Name="Input" Kind="InputPin" />
+            <Pin Id="F6eUiFcfBbzDBcMzgcOmtv" Name="State" Kind="InputPin" />
+            <Pin Id="F9BGgtEeHKZTftQ1Pks2bb" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GLBrs1l23sOVRf5jybkJDS" Comment="FontSize" Bounds="1362,568,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1550,529,45,19" Id="FyOxnsz6ByGLUkf824QC43">
+            <p:NodeReference LastCategoryFullName="Qt.Style.Text" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Text" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Style" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="OperationCallFlag" Name="Weight" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="Ghdjie6vae1GO91MX2W3Gc" Name="Input" Kind="InputPin" />
+            <Pin Id="G00tfZbqAhZDrOVAIhAqBV" Name="State" Kind="InputPin" />
+            <Pin Id="GK7oQ9vLnskQFH9Bdq3dJI" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="GJqs6Dx8mBnUtClYDSG9j2" Comment="Weight" Bounds="1552,568,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Int32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,1490,845,19" Id="FvS4ahzYALVJTGKODgwgrD">
+            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Group" />
+            </p:NodeReference>
+            <Pin Id="GXXnuq15cTnGLZp1GBcOy5" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FhX9JiQOJFPLgISQpPo2yP" Name="Input" Kind="InputPin" />
+            <Pin Id="GjrGLOFlARmGbuQf0CxcRf" Name="Input 2" Kind="InputPin" />
+            <Pin Id="GADueb5NYLGM5HtrG9sP3S" Name="Input 3" Kind="InputPin" />
+            <Pin Id="FvcLdykfVDaHvvclVqk632" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GAZOghmTqqxOVx8DhrPcOT" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GHuLQBtGTsWMEIuNakpmp9" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GKVVrS9MZGTF1kP0ONJSdE" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F9PshQVvE3POQPcrReVx9i" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GEHQiyiVpxNTp6AjRQTAGu" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GDKfpJOPLoXGI1X1dN3oon" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FfHBlW5JEg4PEydGWuXrGV" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GvH0Ai6WuYHSNdubEaf7kc" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GEly64WpH1sHlaBh6gRz9X" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="G1Da7PYlWX9MAP0KvBeQCu" Name="Output" Kind="OutputPin" />
+            <Pin Id="G1aVpr45zv5JGKIsup2s9K" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GEezQW5cleeNwow5xgPeOD" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="100,1600,85,19" Id="F9xwDcAjN1mHqkS14fi6a3">
+            <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Renderer" />
+            </p:NodeReference>
+            <Pin Id="G0UpJN2CuqpKfypdwL1nNd" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F1jRTRmJ0EDKXfKOlSUZ1N" Name="Bounds" Kind="InputPin" DefaultValue="953, 273, 640, 140" IsHidden="true" />
+            <Pin Id="GwOQEFHfrRBIe1zaP403n9" Name="VSync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="G1trqKxnrpNP8mZvwLk8gU" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FsRi5RWFtueH688pJ8nCgb" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FkhNGP7ldEGLWm9WAs1pYK" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Fva2vbHB70oDQYIsV41Cen" Name="Input" Kind="InputPin" />
+            <Pin Id="FlxHdWEjYTJL9g84Ju6yYn" Name="Space" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GUTacuG0z6eSvCpo206qgM" Name="Clear Color" Kind="InputPin" />
+            <Pin Id="GgyaoavqPdAUnpb8cd4VRM" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GLpk6yZohaTPF0mtVDzGV4" Name="Title" Kind="InputPin" />
+            <Pin Id="Gs9kb0LfYSnDRonHsyhiNx" Name="Borderless" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GAnBUxbK36kAFmfe3Lrlfq" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GJ44EyTnIhhUZ56HQklkBT" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="F5HC6lopAI2Blzi59ooO4V" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GxxuA6n0lzgMXLqplb1iu2" Name="Perf" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="FxwzuUyCT4zUWahSls0YHr" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="FzRkKBITqifUe43BKvPxDr" Name="Error" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GpiLhe16G5nU815Y2dQtw8" Name="Window" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Pad Id="F3xEMjmv8DrNGnpu4M9Oi1" Comment="Clear Color" Bounds="142,1540,136,15" ShowValueBox="true" isIOBox="true" Value="0.8157, 0.8157, 0.8157, 1">
+            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="RGBA" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GRhm0u80kqlBxI5am6JHg6" Comment="Title" Bounds="182,1570,240,19" ShowValueBox="true" isIOBox="true" Value="HowTo Read and Set Style Values">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="GNjB2Lfq5gQIt1WO2D2AFT" Bounds="85,1660,830,79" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- SetFrame, SetIndicator, SetTrack and SetText set several values in one node (HowTo Style a Widget, HowTo Style Control Parts).&#xD;&#xA;- A value not set by any node comes from the style around (Group, Row, Column) or from the defaults.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+        </Canvas>
+        <Patch Id="GgW4j2hqMgcNl3rJxHDygA" Name="Create" />
+        <Patch Id="GI41CwGferXJ2fafNvXNRD" Name="Update" />
+        <ProcessDefinition Id="GbXyOxoQoOhE5sZKG9Xh0m">
+          <Fragment Id="F4q1fcWQFj0Ly09R0iuA4W" Patch="GgW4j2hqMgcNl3rJxHDygA" Enabled="true" />
+          <Fragment Id="GIK5Q4V2p5yJraZU73G5in" Patch="GI41CwGferXJ2fafNvXNRD" Enabled="true" />
+        </ProcessDefinition>
+        <Link Id="FjlrHmAfTVrEv7ZK8gZDYg" Ids="GSoGv6HVHU9L2r1XXX859H,FhBe5jPzKZKTLwSyaZBVbS" />
+        <Link Id="F6nIki7MBxYSmXstJcpjne" Ids="FwOj6Ml4V75FhAwxoUlfgn,GLllccSv4UVB7RdoQ0YGzV" />
+        <Link Id="Gu4eWHS9J02D2i5B9yUPwj" Ids="GmtZg60ipK8CO0hyDTp4yL,Gg13x59qgv2M4M25KdNFhu" />
+        <Link Id="Ffdt8pXp39QJyb0RGL4WLo" Ids="F5MSR60Zd4bPgIwTody5gY,Ffj51hDyOUROEd1BeQ38F2" />
+        <Link Id="GaEPL3iml2pJMkbJqpTZ4g" Ids="GT6O4sFlHBcSxSc6Cmcam7,FitfhPUqahDFLoOaYub4Zi" />
+        <Link Id="FexI425ZaRjSkyhm0B9dri" Ids="GWWONfLNiXSHhYmnH5WALq,GwGhYpaRxhGVdJddhRqi0I" />
+        <Link Id="GtP9fugPh9uCym1bcW1Y83" Ids="G1JHWbpiRYnJ3xi21WTlaH,FqT6yEAsUWDEhpXaskwtHJ" />
+        <Link Id="GpCWxAa9npjPN9skT4Nrp5" Ids="GoArV7BMrYGIRCqgaGT3NX,G0cXC0YbEVEBw7vLoyTeVw" />
+        <Link Id="FlqWVSTILiwR5ziw7sfnrs" Ids="GsG1tG9cQXXJpRe9eVGu3E,FzfV4iHQvXGR5iXlpK2zV9" />
+        <Link Id="FkluDBpIRbbMYjIYQrKcLU" Ids="FpNW1s5f4wzLbkHNb0ZBLj,GlLJfMKxUs3PbQie6SoG7h" />
+        <Link Id="F8byIa0NGgZIWDyqiLrRLI" Ids="G1MZZXUSuu5FSrrrKbqCMz,F8QbThPxZwgNPtYQzgPhP5" />
+        <Link Id="F19MOEPXMJQGSy48s8q6cT" Ids="GaxXEDzQus7CEX4jTuPnWG,FiRPhOyYIF9JFAcTO9Jfz3" />
+        <Link Id="GzOyV9ahvvTPE3vxxy7XR5" Ids="FlrcippoO5OUC0JZGlOFgE,Gb3dSMph395FcWHzvoUGZ7" />
+        <Link Id="GGq2okwfHf0BjQXjEwJivy" Ids="FloBi9einovPDAZNaWpBhA,FyVKZ1Ip0xeIxwxaQa9Yjp" />
+        <Link Id="GgbaXegRL8xEYnzbHvuAjo" Ids="GvLG1rrCvAyLgxMoGpDsJA,GNUXt2NVSroNJttYFJXM81" />
+        <Link Id="F97AaiwlQofCktm0AQpRbC" Ids="GPXOh2FgGEWGCjukfe1hcO,GEk6uMO2ayySstiXXkpw5q" />
+        <Link Id="GsnEkiV0WivGvzqhWE2yn7" Ids="F2wMgM27wMUV7Eua6W3dV8,Ft10OORRN5yVDanmtHKrSV" />
+        <Link Id="Fqwt0gvyuaiSDtN1NBQbKs" Ids="GHgED0IGMnvNe3lAz03F9d,GxLX64TkHziEBRG1MDNr7V" />
+        <Link Id="F8racyV1nw1Qq1KpfXyBRi" Ids="GHgED0IGMnvNe3lAz03F9d,GyJG89RSjpcLRgpJWWhrf5" />
+        <Link Id="GZq1331XuCNV4MvGxn0mi6" Ids="FxIilgs0wHzRVFesjZGc2T,FuUQoAvOmI1L6c8yXc64ud" />
+        <Link Id="F0KZZewGe7xPOXFICFL1TN" Ids="Fh3oQCnPgmWHEKo4Dh9FoR,FfnqGu9AxeMIaL6nLz95dl" />
+        <Link Id="F0l7xxm4npKSaZxAMlvIbf" Ids="G1JywQX6J1rTZcEThdD87D,GslFA7ITo9aD1Ag2IbXDMn" />
+        <Link Id="GCxrMr0blGyNAKV4Qlbhl9" Ids="Gf1Hfn6ZAYtDUo0Qs9fNEr,GMowRoPGm46OEC2yhisroa" />
+        <Link Id="F0TOOENoPPRCL2z0S4C6hQ" Ids="GbL1K9I5oKHQIGDPTfaJnP,Fg0HAl546o6Iq4tNRz3gNB" />
+        <Link Id="FtHYtFMgB7fINTC7CTxw9P" Ids="GiqF3U9hoXMP3SxofURffw,GPuiMqfKlNiNGyyw6vFOII" />
+        <Link Id="GXisF8OeAHjILO5B3wIL1F" Ids="GHgED0IGMnvNe3lAz03F9d,FjceMsGjZHjHV2nXUJ5T1I" />
+        <Link Id="GOYHlz5k58TNdMQogrdP4j" Ids="GhqGEPuSEt3HU2MWVOjWWt,FfQ9ssnhlkuALUzGD06CGE" />
+        <Link Id="FlDnhJcRMdMUyagi7OKvAV" Ids="GHgED0IGMnvNe3lAz03F9d,GMXpW6CSxWtTipG1u4TDJB" />
+        <Link Id="GuOKSdXssFHPodFMwXMwFW" Ids="Fm6jfvZHaX5HupkXj4KiGx,F1nupTMVjJmFFqIFJtvcf9" />
+        <Link Id="GS3Ke4C76IhCPkIyQpVXoo" Ids="GHgED0IGMnvNe3lAz03F9d,GkwS6xdDucgQAbx0TppiTi" />
+        <Link Id="FgfB4rPzNNJT7KqV6bOs0h" Ids="FhBjrwIO2AmEfpWMB7c7Aj,F9g8dTdklwmN1IubbG5WNd" />
+        <Link Id="Gy0JnL7xUFeNSNGoeJXNRg" Ids="GHgED0IGMnvNe3lAz03F9d,GfNWwfQz3tVI9Jj50iD1jI" />
+        <Link Id="GoK8rly2fPuUHGptNHxjt7" Ids="GsnPvyHuUxaKUCaML1LaXn,Fn4GTrKtU32LPbcR6jvBgM" />
+        <Link Id="GiGmLdq2EykLFuFSdkkSb9" Ids="GHgED0IGMnvNe3lAz03F9d,GzCXbe6Eu8cJlLPVod1MfO" />
+        <Link Id="F2KTVJQI3CPDUAHaKR9XR1" Ids="FtvraKkY3U5T65hLE2cYVE,GiFmm16zw5hGtlZ62ioTue" />
+        <Link Id="GBZbgrMcnN9EwJaGvEaeQn" Ids="GHgED0IGMnvNe3lAz03F9d,GO5CsT1zjHvNtZ5UizqJu0" />
+        <Link Id="Fh5sqDAII7XNQ6FBJfRK7U" Ids="FtceDgXvokEBmKwCWbyvQ9,Gv2i91IwVpvJZ6ZpOzbtKm" />
+        <Link Id="GukymuNLmnIV7AYOb5Hn0M" Ids="GHgED0IGMnvNe3lAz03F9d,GW6JrC05Oh4NlzXH2e4Cgh" />
+        <Link Id="Fh4D7ZyOBxCBcZ7VOqftZ8" Ids="GXngdGF8DlIB3WlKd4S9aN,Fr1mjnilt81BOF7WEaZr4R" />
+        <Link Id="GS2EKcy2WLaKCXCQmMHYqz" Ids="GHgED0IGMnvNe3lAz03F9d,GQ2NUqtfg0sAaNByRwsMc7" />
+        <Link Id="FxmBL9PYXn4DyTSIYV20yh" Ids="GTXh1mCwXOhUDvDzmTJYHe,GdxaNUmeCNDTIECWIha9w3" />
+        <Link Id="FsvsP5oHPl5QEbhLk9wAnH" Ids="G0SwpYVwrbNLswlQ5ENZcr,Fof6gKCuMQLGMdHrGOQGKs" />
+        <Link Id="F55aQysgUPEJ5T5d5gcxpZ" Ids="F8Ri7S0EItTKNbk35xBsFi,F1JIArozZEaPGrDlVEIuwL" />
+        <Link Id="GM82TdmFvstEeAGccatNj0" Ids="F7lg4wRpMJvQprltcvyvWE,F7QmL3QYbE9Pxf4aFCL1yS" />
+        <Link Id="GButvm8PiWYN20c3sYRVxu" Ids="GygJTUhdIOkRBCtIuIzqy2,FuF1NLkHhtSP6DvaMEZYNj" />
+        <Link Id="GzzpcnMKpKPM36rfCmzIYD" Ids="GkrgnIJPvu0Tl9Sh7vaKaV,GHfgOQIYmjkABdG32G6IZB" />
+        <Link Id="GJJmFhdmjo4L8d3jWprNGl" Ids="FuybaQVGnkBGSOsBCrVzMB,GlJaylFeA9vV23WnfcTmMO" />
+        <Link Id="GRL4kjLqD41AoiZ5wv6j2X" Ids="FqI8vWO8w1ySCfJ565tgWK,FoYOflUZqqnCLrpEus4OGV" />
+        <Link Id="F9l9NJASZ2cCQSSoD6pb3H" Ids="GiAPvGWgPUeM4RnsiMTxnD,FiZfmqikIM9BVj7ZOfK2EU" />
+        <Link Id="Fq812WC7anEElhHoRsYq8d" Ids="GYbb999zRWzHM3HiZwanYW,FzWCb5D67TlKdtp6gTe2a5" />
+        <Link Id="Fr6RxxHUtKnDRNUmmXIlt0" Ids="Fn9dOEx103sKMBeM6Dz1OQ,Gp2nUXUtAEZDwUCUEDiQHd" />
+        <Link Id="FyeOrpmB6NrO2WqCneyLJ7" Ids="F2isZ4aBgDwGM8E9kr0M77,GYm9QIYhPqWJcVjLkrkePg" />
+        <Link Id="GtUo8BvuPlQO4whdfEGoZW" Ids="F2isZ4aBgDwGM8E9kr0M77,GDDf7pcL8wiOD40Xrc3I6V" />
+        <Link Id="Fx2eONqULueOMg6iSY4m9o" Ids="FfyzecE7h1hOFY8EMWQ0SB,GLv5EBLwh8fKT8sLsOPbS8" />
+        <Link Id="Gn9d06VNqwNFpQ8v5r4Msp" Ids="FlwRM7ec3teOKCqBn71pzo,GbbYdzJ9OUYF3YdfRKAvIz" />
+        <Link Id="FiFp53HxqBoCHqWqpR4gvL" Ids="Gym3N1hKUBwIxOR1qEJwnR,Gs0qm84MJ7DEZ5c5VKRGsU" />
+        <Link Id="F2WtB6YpiH1GGXZJ0EQkdp" Ids="F2isZ4aBgDwGM8E9kr0M77,FxqwfQfgvSxHWl6gSPvP2y" />
+        <Link Id="GH27quttuPKRfTaEZHlsgh" Ids="GK0juhaWdaqF6MnOnf4gP6,F9nIr32Yio0Mh9xh1Q2Rcc" />
+        <Link Id="GqGhcghxuuvMrb7HpMZfIK" Ids="F2isZ4aBgDwGM8E9kr0M77,GrXdxFlEPliR1qPpmE9Bib" />
+        <Link Id="GOnelvPLhqgEHAQWA60ebm" Ids="Gih7WzmFuHiG1eJGbsaVjx,GI3qNgOZOkoH2fTnOs3hGt" />
+        <Link Id="FfoSw9WJDMXUsmwpq5AHUO" Ids="F2isZ4aBgDwGM8E9kr0M77,FhMefAMatkORQqcZrYrOzV" />
+        <Link Id="Gw94vdAGBGQMFn0aveMS2v" Ids="Gn9XtYeKC3YMO4JQV1vfRz,G1hjspQpnuTMWt4CpNIdqr" />
+        <Link Id="GghItOV4m3bMaSOMMPk4zL" Ids="F2isZ4aBgDwGM8E9kr0M77,F7A5ww5dO99Cr0nxVhRn7s" />
+        <Link Id="GJkDBMUn5FqHTiHrGtH6LK" Ids="Gh92Jc8mNhcPUvazuwRxql,F0eKWZHs9wzDvmYLlye93Y" />
+        <Link Id="FztmtsEjTdkMZ6GMwwk3xR" Ids="F1Vzh8a3O4cL3ErGXHGAuU,F6NWvDtuGZ0Cw7G1VY6wbk" />
+        <Link Id="FfyANtCxFKBOHkPh5UxFuT" Ids="Giar06NdSWlDx71Leu49xQ,F06t73nvSbNHwVABAUcFkn" />
+        <Link Id="GFjI4dXQBjbIkDEDm7WO7Q" Ids="GBDTFdTEOKgOFoZ0tObGSo,GaNoQf4Nz72L5mkfuIaXfd" />
+        <Link Id="GMeudhA0y3wCfhf3cWvDtI" Ids="F2KgtVDKmjDAtGYSOWcwoG,FodjflhEHPeLrtUjBDxCBk" />
+        <Link Id="GkexlPTAEyEOk4zJNts27A" Ids="GDCRIEYPAtWTobEqBgxkZW,GzVih7qQEVcBryCtfYUCKA" />
+        <Link Id="GvoNa2ziwKcMeASRZqTEy5" Ids="Gs1CjMln2TWRWIlXEPQ1Wr,Gij5yVId8wFCDwYZUH3Ik7" />
+        <Link Id="GrL0cbJymWKQ2kO9R3qYUN" Ids="Gw57K6cmHIvVp800tSSlhf,GtNKSAwhqi7EJb2JuFUns2" />
+        <Link Id="Fna9uGEHrH6IqHWVJ5nClK" Ids="GJuPUwYf3CnHW8Byl0VPrP,GFphm1mxE2WLHS8Qi1aA7p" />
+        <Link Id="FvkBVCh52b7FB5KjJV6Beq" Ids="Gbi47n49OXyUnY54GFTBJF,FwBLeow31u3EKHStBNNJUE" />
+        <Link Id="GIIqQh6VfxSRiOIphYpQ1o" Ids="GQEbdiOEFLVGYWHMUvero7,GTOuxSjXBKxSrOrZlvGZ2v" />
+        <Link Id="GldxjFWmIkGRMSOE1P4dKl" Ids="Gp7Fz7eQgN6BMGkTTpKCtt,GHy5d755j9pHOHXvPWRLFI" />
+        <Link Id="GIptAe7GhXCVCOOIGAlx9H" Ids="Gp7Fz7eQgN6BMGkTTpKCtt,GylprcgqRBYGjboF20Avts" />
+        <Link Id="GWFzyZgpQzlLBL4LnYOB0D" Ids="GHglkARgBscEqDRgdWaNgn,FqZFOUrDUK5J1CLxLwhtXX" />
+        <Link Id="FgLgbuYXwAsMNyERFGQKpd" Ids="GC1nR6SQHuYOvjEUa8WsEJ,G1E4T1K0UeaBWeWLbR9K1n" />
+        <Link Id="GAwdPbzBhFgMb41pbCbDUW" Ids="Gp7Fz7eQgN6BMGkTTpKCtt,GqzgSwF37ejV7d6akzfyj2" />
+        <Link Id="GcI8MeFtq7RT66OdP07xAG" Ids="GgbDDgOZyesFIPrkGYKHnf,GjiJCrVXVyEF5fwAvkLwob" />
+        <Link Id="F1JUkIgHRKISJysf7WM6FJ" Ids="Gp7Fz7eQgN6BMGkTTpKCtt,FrVmiKZlJuGORXtxyiPbMF" />
+        <Link Id="FoxM8e487VxV1YHMvcpj1P" Ids="Gtrlzgm1IqBC3sHclTMUCx,GEeyXAZ3H4NSduQ2pWRwHB" />
+        <Link Id="Gjt8xrz1EsPMuIwWSwFCO1" Ids="Gp7Fz7eQgN6BMGkTTpKCtt,GcQPMDLiUJdFSrYUwBjvlP" />
+        <Link Id="F43yT9CuwsfGwkQaH0hE46" Ids="Ff76H2uM3OoH66puajpL0v,F4UXqiPCmrrKQG58D5cCG3" />
+        <Link Id="GhhcCspYmQwPCjaAr5Ta0D" Ids="Gp7Fz7eQgN6BMGkTTpKCtt,GhnUetL9MjkC9cM3IprCXZ" />
+        <Link Id="Gqhcmye8bxHTZ6JX7aEjbb" Ids="FtplA6EEWONVI96tJXX7cn,F1aUkvO6YICKv8DsRt2kv4" />
+        <Link Id="GCR4JB8WYRABzePJCkiqaK" Ids="GduCcJWyxjbLgMAIoVKsAM,GFTEM0vZlB8JvfsoAV1g7d" />
+        <Link Id="F0REIyxc1XQP433JYkDFfI" Ids="Gt8uKDjQXZnQ9gjWoO1Jly,F9OVmeAadY7Gk4PF5VLQn3" />
+        <Link Id="F6xiIhcEf7hNeD5PBZWyDh" Ids="GduCcJWyxjbLgMAIoVKsAM,GgYTqGc30MPJV22ru1BHVS" />
+        <Link Id="GJt3Ub3d2QeOurJae31pYZ" Ids="GNhO4FySY2iO0Ep6XcekAg,GRuyKvvMW2zNi0a0T48WH7" />
+        <Link Id="GZ7qnl3toYkBLlZ3WeNNii" Ids="GduCcJWyxjbLgMAIoVKsAM,GapjLv1g3MSRbXXyRcIs7u" />
+        <Link Id="Fkqaov1degHJhe4DLNcMMp" Ids="GjuosPcHSYIF0UtEx8Q7hG,FmdisUGLIMeTtoLLmqkYN0" />
+        <Link Id="FoHAZzTN2wLJfI1tXgtHdQ" Ids="GduCcJWyxjbLgMAIoVKsAM,F6ktxLTR1nNSxKdIGBgkWI" />
+        <Link Id="GPSHxOU80dHQP34H1y4b8d" Ids="F9BGgtEeHKZTftQ1Pks2bb,GLBrs1l23sOVRf5jybkJDS" />
+        <Link Id="GCrQylhZa3AL6AOgRbxwLl" Ids="GduCcJWyxjbLgMAIoVKsAM,Ghdjie6vae1GO91MX2W3Gc" />
+        <Link Id="FhncoJyZbDRDULKJ1fv0sf" Ids="GK7oQ9vLnskQFH9Bdq3dJI,GJqs6Dx8mBnUtClYDSG9j2" />
+        <Link Id="G1cgyxZvWETVQonRwCQ5vC" Ids="F9pdBkzP8VnNyEYfmoTvcr,FhX9JiQOJFPLgISQpPo2yP" />
+        <Link Id="Gf1fof3zSMCL9zO17zxEdL" Ids="GAoq8wpBATeSUTmlNYXMD7,GjrGLOFlARmGbuQf0CxcRf" />
+        <Link Id="G0zwjdW09j6OUcxf9O5Fkd" Ids="F6ZTNrQ3GnzD6oJek71tvI,GADueb5NYLGM5HtrG9sP3S" />
+        <Link Id="GtPthNg1ssyVtNxqxQGTCj" Ids="G1Da7PYlWX9MAP0KvBeQCu,Fva2vbHB70oDQYIsV41Cen" />
+        <Link Id="GLqIsYGemWeShEOqFjGDsK" Ids="F3xEMjmv8DrNGnpu4M9Oi1,GUTacuG0z6eSvCpo206qgM" />
+        <Link Id="GONwe6uE09bBvcyiIBQK3r" Ids="GRhm0u80kqlBxI5am6JHg6,GLpk6yZohaTPF0mtVDzGV4" />
+      </Patch>
+    </Node>
+  </Patch>
+</Document>

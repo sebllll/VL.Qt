@@ -1,8 +1,8 @@
 #include "elements/element_types.h"
-#include "app/fonts.h"
+#include "elements/text_style.h"
 
+#include <QtCore/QStringList>
 #include <QtGui/QFont>
-#include <QtGui/QGuiApplication>
 #include <QtQml/QQmlParserStatus>
 #include <QtQuick/private/qquicktext_p.h> // QQuickText: built in C++, typed setters
 
@@ -14,7 +14,8 @@ namespace {
 
 // ---------------------------------------------------------------------------------------------
 // Text: a QQuickText built in C++, written through its typed setters (no QVariant per SET). A font field is a copy of
-// the item's QFont (implicitly shared) with the one field changed, written back only when the field differs.
+// the item's QFont (implicitly shared) with the one field changed, written back only when the field differs. With a style
+// table (SET_TEXT_STYLES, below) the pins write TextStyleTable::pins instead and composeText lays slot 0 over them.
 
 QQuickItem* makeText()
 {
@@ -37,8 +38,35 @@ QQuickText* text(ElementEntry& n) { return static_cast<QQuickText*>(n.item); }
 // The one place that writes the font: drops the metrics the debug overlay cached for it (diagnostics/debug_overlay.cpp).
 void setFont(ElementEntry& n, const QFont& font)
 {
+    if (text(n)->font() == font)
+        return;
     text(n)->setFont(font);
     n.fontMetricsValid = false;
+}
+
+// The pin values once the element has a style table (null before: the pins write the item directly).
+TextPins* pinValues(ElementEntry& n)
+{
+    return n.textStyles && n.textStyles->pins.known ? &n.textStyles->pins : nullptr;
+}
+
+void composeText(ElementEntry& n);
+
+// The font the pins stand for, and its write: into the pin values, then laid under the style, or straight onto the item.
+QFont pinFont(ElementEntry& n)
+{
+    const TextPins* pins = pinValues(n);
+    return pins ? pins->font : text(n)->font();
+}
+
+void setPinFont(ElementEntry& n, const QFont& font)
+{
+    if (TextPins* pins = pinValues(n)) {
+        pins->font = font;
+        composeText(n);
+    } else {
+        setFont(n, font);
+    }
 }
 
 bool setText(Elements&,ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
@@ -49,37 +77,36 @@ bool setText(Elements&,ElementEntry& n, const ResolvedProp&, const Value& v, std
 
 bool setColor(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    text(n)->setColor(toColor(v.f));
+    const QColor color = toColor(v.f);
+    if (TextPins* pins = pinValues(n)) {
+        pins->color = color;
+        composeText(n);
+    } else {
+        text(n)->setColor(color);
+    }
     return true;
 }
 
 bool setFontFamily(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    // Empty = default family (QGuiApplication font, like a fresh Text).
-    const QString family = v.utf8.isEmpty() ? QGuiApplication::font().family() : toQString(v);
-    if (!v.utf8.isEmpty())
-        warnMissingFontFamily(family);
-    QFont font = text(n)->font();
+    const QString family = resolveFontFamily(toQString(v));
+    QFont font = pinFont(n);
     if (font.family() != family) {
         font.setFamily(family);
-        setFont(n, font);
+        setPinFont(n, font);
     }
     return true;
 }
 
 bool setFontPixelSize(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    // QFont pixel sizes are integers; fractional sizes are rounded (scale via TRANSFORM for smooth zooms). Clamped
-    // before the rounding: qRound of a float above INT_MAX is undefined.
-    if (!(v.f[0] > 0)) {
-        err = "font size must be > 0";
+    int px = 0;
+    if (!pixelSizeFromWire(v.f[0], px, err))
         return false;
-    }
-    const int px = qMax(1, qRound(std::min(v.f[0], 1e6f)));
-    QFont font = text(n)->font();
+    QFont font = pinFont(n);
     if (font.pixelSize() != px) {
         font.setPixelSize(px);
-        setFont(n, font);
+        setPinFont(n, font);
     }
     return true;
 }
@@ -90,37 +117,42 @@ bool setFontWeight(Elements&, ElementEntry& n, const ResolvedProp&, const Value&
         err = "font weight must be 1..1000";
         return false;
     }
-    QFont font = text(n)->font();
+    QFont font = pinFont(n);
     if (font.weight() != QFont::Weight(v.i)) {
         font.setWeight(QFont::Weight(v.i));
-        setFont(n, font);
+        setPinFont(n, font);
     }
     return true;
 }
 
 bool setFontItalic(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    QFont font = text(n)->font();
+    QFont font = pinFont(n);
     if (font.italic() != v.b) {
         font.setItalic(v.b);
-        setFont(n, font);
+        setPinFont(n, font);
     }
     return true;
 }
 
 bool setLetterSpacing(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    QFont font = text(n)->font();
+    QFont font = pinFont(n);
     if (font.letterSpacingType() != QFont::AbsoluteSpacing || font.letterSpacing() != v.f[0]) {
         font.setLetterSpacing(QFont::AbsoluteSpacing, v.f[0]);
-        setFont(n, font);
+        setPinFont(n, font);
     }
     return true;
 }
 
 bool setLineHeight(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    text(n)->setLineHeight(v.f[0]);
+    if (TextPins* pins = pinValues(n)) {
+        pins->lineHeight = v.f[0];
+        composeText(n);
+    } else {
+        text(n)->setLineHeight(v.f[0]);
+    }
     return true;
 }
 
@@ -131,6 +163,20 @@ bool setTextEnum(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v
     if (!checkEnum<Allowed...>(v, err))
         return false;
     (text(n)->*Set)(static_cast<E>(v.i));
+    return true;
+}
+
+// renderTypeFromWire (text_style.h) gives QSGTextNode's value; Qt keeps QQuickText's enum equal to it.
+static_assert(int(QQuickText::QtRendering) == int(QSGTextNode::QtRendering)
+              && int(QQuickText::NativeRendering) == int(QSGTextNode::NativeRendering)
+              && int(QQuickText::CurveRendering) == int(QSGTextNode::CurveRendering));
+
+bool setRenderType(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    QSGTextNode::RenderType type;
+    if (!renderTypeFromWire(v.i, type, err))
+        return false;
+    text(n)->setRenderType(QQuickText::RenderType(type));
     return true;
 }
 
@@ -159,10 +205,65 @@ std::vector<PropDef> textProps()
         // Text.FixedSize/HorizontalFit/VerticalFit/Fit
         {VLQT_PROPERTY_FONT_SIZE_MODE, VLQT_VALUE_TYPE_I32,
          setTextEnum<QQuickText::FontSizeMode, &QQuickText::setFontSizeMode, QQuickText::FixedSize, QQuickText::HorizontalFit, QQuickText::VerticalFit, QQuickText::Fit>, nullptr},
+        {VLQT_PROPERTY_RENDER_TYPE, VLQT_VALUE_TYPE_I32, setRenderType, nullptr},
     };
 }
 
 } // namespace
+
+// ---------------------------------------------------------------------------------------------
+// Style table (SET_TEXT_STYLES): slot 0 is the Style pin, laid over the pins above (cascade: pins < Style). A set field wins
+// over its pin, an unset one shows the pin again; so the pin values have to stay known when a field overrides them, and a
+// later SET of a pin must not undo a set field. Underline, strikeout, axes and features have no pin (QFont defaults).
+
+namespace {
+
+// The item as the pins plus the set fields of slot 0 say. Idempotent: every field goes through a setter that does nothing
+// when the value is the same, so a field that did not change costs a comparison and nothing reaches the layout.
+void composeText(ElementEntry& n)
+{
+    const TextStyleTable& table = *n.textStyles;
+    const TextPins& pins = table.pins;
+    const TextStyleSlot* style = table.styles.empty() ? nullptr : &table.styles[0];
+    QFont font = pins.font;
+    QColor color = pins.color;
+    float lineHeight = pins.lineHeight;
+    if (style) {
+        // The pin font has no axes or features: an unset list is the QFont default. The size and weight pins refuse a bad
+        // value (they have an error line), the style fields are clamped by the apply.
+        applyTextStyleToFont(*style, font);
+        if (style->color)
+            color = *style->color;
+        if (style->lineHeight)
+            lineHeight = *style->lineHeight;
+    }
+    setFont(n, font);
+    text(n)->setColor(color);
+    text(n)->setLineHeight(lineHeight);
+}
+
+} // namespace
+
+void applyTextStylesToText(ElementEntry& n)
+{
+    TextStyleTable& table = *n.textStyles;
+    if (std::find(table.changed.begin(), table.changed.end(), quint16(0)) == table.changed.end())
+        return; // only other slots (roles, spans) changed
+    if (!table.pins.known) {
+        // The pins set so far went to the item: it holds their value from now on.
+        table.pins.font = text(n)->font();
+        table.pins.color = text(n)->color();
+        table.pins.lineHeight = float(text(n)->lineHeight());
+        table.pins.known = true;
+    }
+    composeText(n);
+}
+
+QString describeTextFont(ElementEntry& n)
+{
+    return describeFont(text(n)->font())
+        + QStringLiteral("color=%1\nlineHeight=%2\n").arg(text(n)->color().name(QColor::HexArgb)).arg(text(n)->lineHeight());
+}
 
 TypeDef textType()
 {

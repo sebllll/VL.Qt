@@ -1,6 +1,6 @@
 # Renamed VL.Qt nodes and pins and moved categories, for the patches of this repository.
-# python tools/vl-patch-migrate.py applies the rows to every patch (help/, VL.Qt.vl, VL.Qt.Stride, VL.Qt.Audio, tests/,
-# src/); --check lists what would change. A patch is derived from this file: never rename by hand in a .vl file.
+# python tools/vl-patch-migrate.py applies the rows to every patch (help/, VL.Qt.vl, VL.Qt.Stride, VL.Qt.Audio, src/,
+# tools/); --check lists what would change. A patch is derived from this file: never rename by hand in a .vl file.
 #
 # One row per line, five fields separated by "|":   step | kind | scope | old | new
 #   step   the task that adds the rows (W4-17). The rows of one step are applied together, so swaps work; the steps
@@ -9,6 +9,8 @@
 #          pin       rename a pin.    scope: Category/Node, Node, or * for every VL.Qt node
 #          category  move a category. scope: * moves the category with its subcategories, nodes and types;
 #                                     a node or type name moves only that one, which must be in exactly that category
+#          removed   a node that no longer exists. scope: its category, or *; old: the node; new: what to use instead
+#                    (free text, no "|"). Nothing is rewritten: a patch that still has the node is reported.
 #   old    the name before the step; new: the name after it. Scope names the node as it is called before the step.
 #          Pins in vvvv spelling (Fill Color) or as the C# parameter (fillColor -> Fill Color, the rule of
 #          tools/vl_node_api.py). The new names must be in src/VL.Qt.Tests/Api/node-api.txt after all steps.
@@ -193,3 +195,15 @@ W4-109 | pin | AddRoundRect      | Dir      | Direction
 W4-109 | pin | CubicTo           | EndPoint | End Point
 W4-109 | pin | CubicTo (Relative)| EndPoint | End Point
 W4-109 | pin | AddPoly           | Close    | Closed
+# VSYNC: the Renderer pin vSync shows as "V Sync"; [Pin(Name = "VSync")] spells the acronym as the docs do (AGENTS.md).
+VSYNC | pin | Qt/Renderer | V Sync | VSync
+# TEXT-STYLE (#467): one text style type for widgets and Text. The weight reader takes the name of TextStyle's field. The
+# single setters of Qt.Style.Text are removed (kind removed: nothing is rewritten, a patch that still has one is reported
+# with the replacement and fixed by hand, see docs/releases/0.11.0.md). Two more changes have no 1:1 counterpart and need
+# no row: SetText loses the pins Font Family, Font Size and Font Weight for the pin Style, and the reader Text returns one
+# TextStyle instead of the three values (FontFamily, FontSize and Weight read a single field).
+TEXT-STYLE | node    | Qt.Style.Text | FontWeight     | Weight
+TEXT-STYLE | removed | Qt.Style.Text | SetColor       | use SetText with a TextStyle, or SetColors
+TEXT-STYLE | removed | Qt.Style.Text | SetFontFamily  | use SetText with a TextStyle
+TEXT-STYLE | removed | Qt.Style.Text | SetFontSize    | use SetText with a TextStyle
+TEXT-STYLE | removed | Qt.Style.Text | SetFontWeight  | use SetText with a TextStyle

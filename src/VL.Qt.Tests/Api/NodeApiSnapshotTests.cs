@@ -580,10 +580,13 @@ Item {
                     Add(owner, $"{key} | attr {attribute}");
 
                 var parameters = method.GetParameters().Select(_reader.GetParameter).ToDictionary(p => p.SequenceNumber);
-                // vvvv's name of a return pin without [return: Pin(Name = …)]: Output for a static method with a parameter "input" (the
-                // fluent form, SetRadius of the style nodes), Result for every other method (Sampler, the uniform nodes, ResolveState).
-                var hasInput = parameters.Values.Any(p => p.SequenceNumber > 0 && !p.Name.IsNil && _reader.GetString(p.Name) == "input");
-                var returnPinName = isStatic.Length > 0 && hasInput ? "Output" : "Result";
+                // vvvv's name of a return pin without [return: Pin(Name = …)]: Output for a static method that takes a parameter "input" of
+                // the type it returns (the fluent form, SetRadius of the style nodes), Result for every other method (Sampler, the uniform
+                // nodes, ResolveState, the readers of the style nodes that return a value of another type).
+                var inputIndex = parameters.Values.Where(p => p.SequenceNumber > 0 && !p.Name.IsNil && _reader.GetString(p.Name) == "input")
+                    .Select(p => p.SequenceNumber - 1).DefaultIfEmpty(-1).First();
+                var isFluent = isStatic.Length > 0 && inputIndex >= 0 && Equals(signature.ParameterTypes[inputIndex], signature.ReturnType);
+                var returnPinName = isFluent ? "Output" : "Result";
                 var order = new List<string>();
                 for (var i = 0; i < signature.ParameterTypes.Length; i++)
                 {

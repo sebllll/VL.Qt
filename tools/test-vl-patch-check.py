@@ -3,7 +3,7 @@
 Usage: python tools/test-vl-patch-check.py   (exit code 0 = ok)
 
 Writes small fixture patches (UTF-8 with BOM, CRLF, like vvvv) to a temporary folder and runs the checker on them:
-  - an IOBox on a create pin (V Sync of Renderer) and a hidden Bounds written by Save Bounds: no finding;
+  - an IOBox on a create pin (VSync of Renderer) and a hidden Bounds written by Save Bounds: no finding;
   - a pass-through pad (Measured Size -> Size): no finding, untouched;
   - a slot pad (SlotId) in a class linked to a pin: no finding, untouched;
   - an IOBox on Interaction: error;
@@ -78,9 +78,9 @@ def lines_with(out, *words):
 def test_catalog():
     catalog = pc.load_catalog()
     renderer = catalog['Renderer']
-    vsync = pc.find_pin(renderer, 'V Sync')
+    vsync = pc.find_pin(renderer, 'VSync')
     expect(vsync is not None and vsync['create'] and vsync['optional'] and vsync['default'] == 'True',
-           'catalog: V Sync is an optional create pin of Renderer, default True')
+           'catalog: VSync is an optional create pin of Renderer, default True')
     expect(('Renderer', 'Bounds') in checker.WRITTEN_BY_NODE and pc.find_pin(renderer, 'Bounds') is not None,
            'catalog: Renderer Bounds is a pin the node writes itself')
     expect(pc.find_pin(renderer, 'Node Context') is None, 'catalog: the hidden NodeContext is skipped')
@@ -218,8 +218,8 @@ def test_default_run():
 
 def test_clean(tmp):
     canvas = (node('R', 'Renderer', 'Qt', [('RBounds', 'Bounds', 'InputPin', ' DefaultValue="10, 20, 300, 200" IsHidden="true"'),
-                                           ('RVSync', 'V Sync', 'InputPin', ''), ('RIn', 'Input', 'InputPin', '')])
-              + pad('PVSync', 'False', 'V Sync')
+                                           ('RVSync', 'VSync', 'InputPin', ''), ('RIn', 'Input', 'InputPin', '')])
+              + pad('PVSync', 'False', 'VSync')
               + node('T', 'Text', 'Qt.Elements', [('TMeasured', 'Measured Size', 'OutputPin', ''), ('TOut', 'Output', 'OutputPin', '')])
               + node('Q', 'Rectangle', 'Qt.Elements', [('QSize', 'Size', 'InputPin', ''), ('QDebug', 'Debug', 'InputPin', ''),
                                                        ('QOut', 'Output', 'OutputPin', '')])

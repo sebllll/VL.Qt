@@ -25,6 +25,12 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Draw Text` — typography, font families, alignment, wrapping
 - `HowTo Use custom fonts` — `LoadFont` with a font file shipped next to the patch
 - `HowTo Measure Text` — measured size of text
+- `HowTo Choose a Text Render Type` — `Render Type` DistanceField, Curve and Native side by side, scaled up with a Zoom pad
+- `HowTo Style Text` — `Style` pin with `TextStyle`: cascade over the pins of Text, animated `wght` axis (`FontAxis`) and an OpenType feature (`FontFeature`), in the variable font Roboto Flex (`help/Qt/fonts`, loaded with `LoadFont`)
+- `HowTo Show HTML Text` — `Format` = `Html`: bold, italic, heading and list in one `Text`, wrapped, and with `Autofit`
+- `HowTo Style HTML Roles` — `Text Style Sheet` pin with `TextStyleSheet`: one `TextStyle` each for Strong, H1, Code and Link of an HTML text in Roboto Flex (loaded with `LoadFont`)
+- `HowTo Build Rich Text` — `Rich Text` pin: a chain of `Paragraph` (H1), `Span`, `LineBreak` and a `Span` with a link, one span with an animated `wght` axis, and a `TextStyleSheet` for the link, in Roboto Flex (loaded with `LoadFont`)
+- `HowTo React to Links` — `Link` interaction node: `Hovered Link` and `On Link Click` of a `Text` with `Format` = `Html` (a tags) and of a `Rich Text` chain (`Span` with `Link`), with the last address and a click counter
 
 ## Layout
 
@@ -40,6 +46,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Use the Mouse Wheel` — Wheel node, zoom via the Value channel, reset
 - `HowTo Pinch to Zoom and Rotate` — two-finger pinch and rotate
 - `HowTo Use Touch Points` — all touch points, pen and finger apart
+- `HowTo React to Keys` — Key node: arrow keys that move an element (`Pressed Keys`), a key per cue (`On Key Down`), a shortcut (Control + S), `Focus` and `Is Focused`
 - `HowTo Stack Interactive Elements` — the topmost element wins hover and click, elements without an Interaction node let input through
 
 ## Widgets and Styles
@@ -49,6 +56,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state
 - `HowTo Style Control Parts` — indicator and track of Toggle/Slider, Merge with a preset
 - `HowTo Style Widgets with a Group` — one style for everything inside a Group, overrides per widget
+- `HowTo Read and Set Style Values` — the single setters and getters of Frame, Indicator, Track and Text (Advanced), and the nodes that read a whole part
 - `HowTo Patch a Stylable Widget` — own widget (XY slider) via IStylable that follows the surrounding style
 
 See [Styles](styles.md).
@@ -80,7 +88,7 @@ See [Effects and shaders](effects-and-shaders.md).
 ## Shaders
 
 - `HowTo Set a Sampler` — `Sampler` node: filter, mip filter and wrap of a texture input
-- `HowTo Write a ShaderEffect` — fragment shader as GLSL string or `.qsb` file, uniforms, an element as source texture
+- `HowTo Write a ShaderEffect` — fragment shader as GLSL string or `.qsb` file, uniforms of every type (an element as texture uniform), an element as source texture
 - `HowTo Create Shader Nodes from Files` — `qtshaders/` folder, one node per `.frag`, pins from uniforms
 - `HowTo Blur an Image with a Control Mask` — two chained ShaderEffects (horizontal/vertical blur), a QtImage as mask uniform
 

@@ -42,7 +42,7 @@ namespace VL.Qt.Reconciliation
         private static Element DefaultOf(ElementType type) => type switch
         {
             ElementType.Rectangle => s_rectangle,
-            ElementType.Text => s_text,
+            ElementType.Text or ElementType.RichText => s_text,
             ElementType.Image => s_image,
             ElementType.Row => s_row,
             ElementType.Column => s_column,
@@ -88,7 +88,7 @@ namespace VL.Qt.Reconciliation
             switch (next.Type)
             {
                 case ElementType.Rectangle: DiffRectangle(id, (Rectangle)prev, (Rectangle)next); break;
-                case ElementType.Text: DiffText(id, created, (Text)prev, (Text)next); break;
+                case ElementType.Text or ElementType.RichText: DiffText(id, created, (Text)prev, (Text)next); break;
                 case ElementType.Image: DiffImage(id, (Image)prev, (Image)next); break;
                 case ElementType.Video: DiffVideo(id, (Video)prev, (Video)next); break;
                 case ElementType.Button:
@@ -301,7 +301,15 @@ namespace VL.Qt.Reconciliation
         /// <summary>Font size is always sent on creation: Qt's default font size is platform dependent.</summary>
         private void DiffText(uint id, bool created, Text p, Text n)
         {
-            if (!string.Equals(p.Content, n.Content))
+            // The format is the element type (a change replaces the element, so it is only ever "created"): the native rich text
+            // element starts as Html, which is sent anyway so that the element does not depend on its default.
+            if (created && n.Format == TextFormat.Html)
+                _sink.SetI32(id, P.TextFormat, (int)TextFormat.Html);
+            // Runs replace the text until the next TEXT: the runs go out first, TEXT only without a chain, and (never in one frame
+            // with SET_RICH_TEXT) also when the chain just went away, because the element then still shows the runs.
+            if (n.RichText is not null)
+                RichTextWriter.Runs(_sink, id, p.RichText, n.RichText);
+            else if (p.RichText is not null || !string.Equals(p.Content, n.Content))
                 _sink.SetString(id, P.Text, n.Content.AsSpan());
             if (!string.Equals(p.FontFamily, n.FontFamily))
                 _sink.SetString(id, P.FontFamily, n.FontFamily.AsSpan());
@@ -327,6 +335,20 @@ namespace VL.Qt.Reconciliation
                 _sink.SetF32(id, P.LetterSpacing, _mapping.ToQt(n.LetterSpacing));
             if (p.Autofit != n.Autofit)
                 _sink.SetI32(id, P.FontSizeMode, (int)n.Autofit);
+            // Style pin = slot 0 of the style table, after the pins: QtNative lays its set fields over them.
+            var styles = new TextStyleWriter(_sink, id);
+            styles.Slot(0, n.TextStyle, p.TextStyle, _mapping, _rescale);
+            // Role slots (slot = TextRole) only exist on the rich text element; a replaced element has last sent = null.
+            if (n.Format == TextFormat.Html && (_rescale || !ReferenceEquals(p.TextStyleSheet, n.TextStyleSheet)))
+            {
+                for (var role = TextRole.Strong; role <= TextRole.ListItem; role++)
+                    styles.Slot((ushort)role, n.TextStyleSheet?[role], p.TextStyleSheet?[role], _mapping, _rescale);
+            }
+            // Span slots (from 13) of the chain; leaving the chain unsets them, so a later chain starts from nothing.
+            RichTextWriter.Slots(ref styles, p.RichText, n.RichText, _mapping, _rescale);
+            styles.End();
+            if (p.RenderType != n.RenderType)
+                _sink.SetI32(id, P.RenderType, (int)n.RenderType);
         }
 
         private void DiffButton(uint id, Button p, Button n)

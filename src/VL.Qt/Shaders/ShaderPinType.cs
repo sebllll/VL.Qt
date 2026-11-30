@@ -21,6 +21,8 @@
         Matrix,
         /// <summary>sampler2D other than source → QtImage.</summary>
         Image,
+        /// <summary>sampler2D with @element → an element rendered as texture (sent as a texture uniform, a hidden child of the shader).</summary>
+        Element,
         /// <summary>Sampler of the sampler2D named by UniformName (a hidden pin after its Image pin) → Sampler.</summary>
         Sampler,
     }

@@ -16,6 +16,7 @@ class QQuickMatrix4x4; // QtQuick/private/qquicktranslate_p.h
 namespace vlqt {
 
 class EffectChain;     // effects/effect_chain.h
+struct TextStyleTable; // elements/text_style.h
 struct TransformState; // elements/geometry.h
 struct TypeDef;        // elements/element_types.h
 
@@ -36,6 +37,7 @@ struct ElementEntry {
     std::vector<QPointer<QQuickItem>> textureGroups; // SHADER: Groups of texture uniforms, one proxy reference each
     std::vector<quint32> handlers;      // ids of the input handlers attached to this item, scene/handlers.h
     QObject* mask = nullptr;            // TextMask (Text items with input handlers), scene/handlers.h updateTextMask
+    std::shared_ptr<TextStyleTable> textStyles; // TEXT, RICH_TEXT and widgets: style table of SET_TEXT_STYLES, null until the first one
     EffectChain* effectChain = nullptr; // SET_EFFECT_CHAIN: QObject child of item, null = no chain (layer off)
     QQuickItem* maskHost = nullptr;     // this node is attached as mask of a link of that element's chain (nullptr = not)
     bool maskHidden = false;            // attached, or detached and parked hidden under the root until REPARENT/DESTROY

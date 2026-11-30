@@ -92,7 +92,10 @@ namespace VL.Qt
         }
 
         /// <summary>Font size in units → whole logical pixels (QFont pixel sizes are integers), at least 1.</summary>
-        public float ToFontPixels(float size) => MathF.Max(1f, MathF.Round(size * UnitScale));
+        public float ToFontPixels(float size) => FontPixels(size * UnitScale);
+
+        /// <summary>Font size in logical pixels → whole logical pixels, at least 1 (for sizes that are DIP already).</summary>
+        public static float FontPixels(float dip) => MathF.Max(1f, MathF.Round(dip));
 
         /// <summary>Logical pixels → length in units (values coming back from Qt).</summary>
         public float FromQt(float length) => length / UnitScale;

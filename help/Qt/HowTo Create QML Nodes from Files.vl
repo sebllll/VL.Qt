@@ -78,7 +78,6 @@
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessNode" Name="Gauge" />
             </p:NodeReference>
-            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">Low</p:HelpFocus>
             <Pin Id="6O4I09BDumWVMHf8pBKabf" Name="Auto Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="cX9uybdU1ZSInGg9HC18Pa" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="rdsJnFQtHEOs0BRu9065OL" Name="Transform" Kind="InputPin" />
@@ -127,7 +126,7 @@
             </p:NodeReference>
             <Pin Id="WQJCYNEk1381OAIGXgLsRq" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="p3rYadCbCbKU35GsaO7N8G" Name="Bounds" Kind="InputPin" DefaultValue="2186, 205, 786, 432" IsHidden="true" />
-            <Pin Id="UiBoHftQYHUHgwnBt0yBOS" Name="V Sync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UiBoHftQYHUHgwnBt0yBOS" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="527TltrTTlBTf930qyipU5" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="6uUo5KO5AoLaO0xB7PNAZV" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="CY9zPHRmlCiKIZQ82VsuZN" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
@@ -175,7 +174,6 @@
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessNode" Name="TrendCard" />
             </p:NodeReference>
-            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">Low</p:HelpFocus>
             <Pin Id="lYuYOf21IDGyFuZf1coY9G" Name="Auto Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="H31P7ComH4FBOrxpNZStfJ" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="OpSWOohYirG59hLKDpomOF" Name="Transform" Kind="InputPin" />
@@ -417,6 +415,7 @@
               <CategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
               <Choice Kind="OperationCallFlag" Name="Font" />
             </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="uu61IS599pFyyQYXoFIpzC" Name="Family" Kind="InputPin" />
             <Pin Id="PpS2xJ51aU9pdy2dAUoA0Q" Name="Size" Kind="InputPin" DefaultValue="0.22" />
             <Pin Id="lRdegaTlJAMA3sfaRWIptp" Name="Weight" Kind="InputPin" DefaultValue="800" />
@@ -429,7 +428,6 @@
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessNode" Name="ProfileCard" />
             </p:NodeReference>
-            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">Low</p:HelpFocus>
             <Pin Id="cqPFjjMaOpwMNvCQYj7dSf" Name="Auto Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="3FfVkJsLRJlmUecjFTqxQk" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="v3MMullWZwV3ZwUFHfqx2Q" Name="Transform" Kind="InputPin" />

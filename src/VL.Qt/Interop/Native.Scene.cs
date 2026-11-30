@@ -37,15 +37,8 @@ namespace VL.Qt.Interop
         internal static Result GetApplyError(SceneHandle scene, out ApplyError error)
         {
             var result = vlqt_scene_get_apply_error(scene, out var raw);
-            error = result == Result.Ok ? CopyApplyError(in raw) : new ApplyError(0, 0, 0, 0, 0, "");
+            error = result == Result.Ok ? ApplyError.From(in raw) : new ApplyError(0, 0, 0, 0, 0, "");
             return result;
-        }
-
-        internal static ApplyError CopyApplyError(in vlqt_apply_error raw)
-        {
-            // An empty or missing text (success) needs no string.
-            var reason = raw.reason == IntPtr.Zero || Marshal.ReadByte(raw.reason) == 0 ? "" : Marshal.PtrToStringUTF8(raw.reason) ?? "";
-            return new ApplyError(raw.rc, raw.command, raw.id, raw.op, raw.prop, reason);
         }
 
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]

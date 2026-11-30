@@ -1,6 +1,6 @@
 # Events and interaction
 
-How input and values that only Qt knows (hover, press, clicks, drags, the text a user typed, the size of a text) come back from Qt to the patch, and what the Interaction nodes are. The code is `src/VL.Qt/Elements/Feedback/` (`ElementFeedback`, `FeedbackSlot`, `FeedbackState`), `src/VL.Qt/Reconciliation/` (`FeedbackRouter`), `src/VL.Qt/Nodes/Interaction/` (the Interaction nodes, `FeedbackChannels`), `src/VL.Qt/Nodes/ValueChannel.cs` (two-way values) and `src/VL.Qt/Scene/NotificationQueue.cs` (input of a `QtTexture`). The help patches `HowTo React to Hover and Click`, `HowTo Track the Pointer`, `HowTo Drag an Element`, `HowTo Use the Mouse Wheel`, `HowTo Pinch to Zoom and Rotate`, `HowTo Use Touch Points`, `HowTo Stack Interactive Elements`, `HowTo Use a Button` and the `HowTo Use Input …` patches show the nodes.
+How input and values that only Qt knows (hover, press, clicks, drags, the text a user typed, the size of a text) come back from Qt to the patch, and what the Interaction nodes are. The code is `src/VL.Qt/Elements/Feedback/` (`ElementFeedback`, `FeedbackSlot`, `FeedbackState`), `src/VL.Qt/Reconciliation/` (`FeedbackRouter`), `src/VL.Qt/Nodes/Interaction/` (the Interaction nodes, `FeedbackChannels`), `src/VL.Qt/Nodes/ValueChannel.cs` (two-way values) and `src/VL.Qt/Scene/NotificationQueue.cs` (input of a `QtTexture`). The help patches `HowTo React to Hover and Click`, `HowTo Track the Pointer`, `HowTo Drag an Element`, `HowTo Use the Mouse Wheel`, `HowTo Pinch to Zoom and Rotate`, `HowTo Use Touch Points`, `HowTo Stack Interactive Elements`, `HowTo Use a Button`, `HowTo React to Links` and the `HowTo Use Input …` patches show the nodes.
 
 ## Context
 
@@ -47,8 +47,10 @@ The state and event pins are optional channels that Qt writes into (author "Qt")
 | `Wheel` | `Delta`, `Value` | `Devices` |
 | `Pinch` | `Is Pinching`, `Scale`, `Rotation`, `Translation`, `Pivot` | `Min Point Count`, `Max Point Count`, `Devices` |
 | `TouchPoints` | `Points` (a spread of touch points) | `Devices`, `Occlusion` |
+| `Link` | `Hovered Link` (string, empty when none), `On Link Click` (string) | |
+| `Key` | `On Key Down`, `Is Focused`, `On Key Up`, `Pressed Keys` (vvvv `Keys`) | `Focus`, `Auto Repeat`, `Focus On Press` |
 
-- **An event is a pulse.** `On Click` and `On Long Press` receive one value per event, so nothing is lost when several occur in one frame: the feedback counts them and the node takes the count once per `Update`. Values whose repetition is an event (a drag with the same delta, a pinch with the same scale) are written whenever the feedback was updated.
+- **An event is a pulse.** `On Click`, `On Long Press` and `On Link Click` receive one value per event, so nothing is lost when several occur in one frame: the feedback counts them and the node takes the count once per `Update`. Values whose repetition is an event (a drag with the same delta, a pinch with the same scale) are written whenever the feedback was updated.
 - **A state is a value.**
 - **Units.** Positions and sizes are in units of the renderer's `Space`; the router converts Qt's logical pixels. Wheel is in notches, pinch rotation in cycles.
 - **Messages.** A property that Qt rejects shows at the node as a warning, inputs the node cannot use (`Min` greater than `Max`) as an error.
@@ -84,7 +86,7 @@ An element may hang in the tree several times and in several renderers. Each occ
 ## Consequences
 
 - A patch reads interaction at the node where it patched it and distributes it with channels. There is no listener node and no event output on the renderer.
-- A new kind of event is a handler type in QtNative, an Interaction node, a field in `FeedbackState` and a record in the protocol (the drift tests check the C# side).
+- A new kind of event is a handler type in QtNative, an Interaction node, a field in `FeedbackState` and a record in the protocol (the drift tests check the C# side). `Link` is the example of a handler that belongs to one element type: it works at a `Text` with `Format` = `Html` or a `Rich Text` chain, and a `Link` at a plain `Text` gets no handler and shows one warning at the node.
 - Hover and press can jump when elements are inserted or reordered in a spread.
 - Tests: `FeedbackRouterTests`, `FeedbackRouterSpaceTests`, `InteractionTests`, `NotificationQueueTests` and the SmokeTest scenario `QtTextureInput`.
 
@@ -101,7 +103,7 @@ An element may hang in the tree several times and in several renderers. Each occ
 ## Open questions
 
 - **Animation events** (`On Animation Finished`, `Is Animating`) belong to an animation node set built on Qt's animation system and depend on the timing decisions ([timing.md](timing.md)).
-- **Further interaction events:** keyboard and focus ([#448](https://github.com/sebllll/VL.Qt/issues/448)), drop.
+- **Further interaction events:** drop. Keyboard and focus are decided: the `Key` node, [input.md](input.md#keyboard-and-focus) ([#448](https://github.com/sebllll/VL.Qt/issues/448)).
 - **Global renderer output:** raw mouse and keyboard data, or "the element under the cursor".
 - **A key pin** would remove the state jump on reorder ([reconciler-identity.md](reconciler-identity.md#open-questions)).
 

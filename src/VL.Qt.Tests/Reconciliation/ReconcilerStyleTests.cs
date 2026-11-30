@@ -27,11 +27,12 @@ namespace VL.Qt.Tests.Reconciliation
 
         private static ImmutableArray<Element> Kids(params Element[] e) => ImmutableArray.Create(e);
 
+        // The SET_STYLE of a full send (the text part follows as TEXT_STYLES).
         private static string Full(uint id, Style resolved)
         {
             var s = new RecordingSink();
             StyleWriter.Write(s, id, resolved, null);
-            return s.Commands.Single();
+            return s.OfOp("STYLE").Single();
         }
 
         private static string RadiusEntry(float r) => $" {Protocol.StyleField.FrameRadius}/0=f32({r})";

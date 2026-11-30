@@ -1,4 +1,4 @@
-/* scene/handlers.h - input handlers of a scene (Hover, Tap, Point, Wheel, Drag, Touch Points, Pinch): the protocol
+/* scene/handlers.h - input handlers of a scene (Hover, Tap, Point, Wheel, Drag, Touch Points, Pinch, Link, Key): the protocol
  * objects (HandlerEntry: CREATE reserves the id, REPARENT creates the QML handler at the element item, BIND routes its
  * events to a feedback id, DESTROY removes it) and the collectors that turn their state into events at each poll.
  * Without an input handler an item is transparent for input. GUI thread. Measured values of bound items and the window
@@ -13,6 +13,8 @@
 #include <QtCore/QObject>
 #include <QtCore/QPointF>
 #include <QtCore/QPointer>
+#include <QtCore/QString>
+#include <QtCore/QStringList>
 #include <QtCore/QtTypes>
 
 #include <limits>
@@ -67,6 +69,32 @@ private:
     QObject* tap_;
 };
 
+/* Link handler: the clicks on links of a Tap handler. A click is a press and a release on the same link (RichTextItem::anchorAt at
+ * the press position and at the release position). QObject child of the QML TapHandler (deleted with it). The item is the
+ * RICH_TEXT element the handler sits at. */
+class LinkState : public QObject
+{
+    Q_OBJECT
+public:
+    LinkState(QObject* tap, QQuickItem* item) : QObject(tap), tap_(tap), item_(item) {}
+    QStringList clicks;      // addresses of the clicks since the last poll
+    bool cancelled = false;  // sink change during a press: the running press does not click
+
+    /* Sink change: drops the clicks not polled, cancels a running press. */
+    void cancel(bool pressed);
+
+public Q_SLOTS:
+    void onPressedChanged();
+    void onTapped();
+
+private:
+    QString anchorAt(const char* pointProperty) const;
+
+    QObject* tap_;
+    QQuickItem* item_;      // the owner: it deletes the handler with itself
+    QString pressed_;        // link under the last press, empty = none
+};
+
 /* Drag handler: follows active/activeTranslation of the QML DragHandler (target null) and writes the drag offset
  * of the owner item. QObject child of the QML DragHandler (deleted with it). */
 class DragState : public QObject
@@ -102,6 +130,8 @@ struct HandlerConfig {
     bool occlusion = true;       // VLQT_PROPERTY_OCCLUSION (Touch Points)
     std::optional<qint32> minimumPointCount; // VLQT_PROPERTY_MINIMUM_POINT_COUNT (Pinch), Qt default (2) while unset
     std::optional<qint32> maximumPointCount; // VLQT_PROPERTY_MAXIMUM_POINT_COUNT (Pinch), Qt default (2) while unset
+    bool focusOnPress = true;    // VLQT_PROPERTY_FOCUS_ON_PRESS (Key)
+    bool takeFocus = false;      // VLQT_PROPERTY_TAKE_FOCUS (Key): the last value; false -> true takes the focus
 };
 
 /* The Qt side of an input handler, from the REPARENT on; all null before. HandlerObjects owns object, hover and
@@ -109,10 +139,11 @@ struct HandlerConfig {
  * release() and the destructor delete them in the one safe order. tap, drag and pinch are QObject children of object
  * and go with it. Not copyable: the handler table keeps each entry in place. */
 struct HandlerObjects {
-    QPointer<QObject> object;    // QML handler; Touch Points: the TouchPointsHandler (touch_handler.h)
-    QPointer<QObject> hover;     // Point handler with ACCEPTED_BUTTONS 0: internal HoverHandler for the mouse
+    QPointer<QObject> object;    // QML handler; Touch Points: the TouchPointsHandler (touch_handler.h); Key: the KeyHandler (key_handler.h)
+    QPointer<QObject> hover;     // Point handler with ACCEPTED_BUTTONS 0, Link handler: internal HoverHandler for the mouse
     QPointer<TouchPointsHandler> pinchTracker; // Pinch handler: internal point counter that PinchState reads
     QPointer<TapState> tap;      // Tap handler: signal counters (child of object)
+    QPointer<LinkState> link;    // Link handler: click bookkeeping (child of object)
     QPointer<DragState> drag;    // Drag handler: offset bookkeeping (child of object)
     QPointer<PinchState> pinch;  // Pinch handler: gesture bookkeeping (child of object, reads pinchTracker)
 
@@ -136,11 +167,13 @@ struct HandlerSent {
     bool hasPointer = false;     // pointer holds the last EVENT_POINTER
     float pointer[2] = {};       // last EVENT_POINTER
     quint32 tapCount = 0;        // last EVENT_TAP_COUNT (0 = none)
+    QString link;                // last EVENT_LINK_HOVERED (empty = none)
     float drag[2] = {};          // last EVENT_DRAG (0, 0 = nothing sent)
     quint32 drags = 0;           // DragState::drags at the last EVENT_DRAG
     QByteArray touch;            // last EVENT_TOUCH_POINTS payload (empty or count 0 = no point sent)
     float pinch[6] = {};         // last EVENT_PINCH
     quint32 gestures = 0;        // PinchState::gestures at the last EVENT_PINCH
+    bool focus = false;          // EVENT_FOCUS 1
 };
 
 /* Input handler object: CREATE reserves the id, REPARENT attaches the QML handler to an element item. */
@@ -154,7 +187,7 @@ struct HandlerEntry {
 };
 
 /* The cached QML component of each input handler type (Handlers::comps); Touch Points has none. */
-enum class HandlerComponent { Hover, Tap, Point, Wheel, Drag, Pinch, Count };
+enum class HandlerComponent { Hover, Tap, Point, Wheel, Drag, Pinch, Link, Count };
 
 /* Per window (engine): QML components of the handler types, created on first use, and their properties. */
 class Handlers

@@ -5,6 +5,7 @@ using System.IO;
 using NUnit.Framework;
 using VL.Qt;
 using VL.Qt.Interop;
+using TextStyle = VL.Qt.Elements.TextStyle;
 using VL.Qt.Styles;
 
 /// <summary>
@@ -110,7 +111,7 @@ internal static class ImageCompare
     /// <summary>The style with the text font family set for the normal state (ignored if <paramref name="family"/> is empty).</summary>
     public static Style WithFont(Style style, string family) => family.Length == 0
         ? style
-        : style with { Text = style.Text! with { FontFamily = default(StateValues<string>).With(StyleStates.Normal, family) } };
+        : style with { Text = TextStates.With(style.Text, StyleStates.Normal, new TextStyle { FontFamily = family }) };
 
     /// <summary>Share of the sampled pixels that differ from the ground: &gt; 0 = something is drawn.</summary>
     public static double Ink(Bitmap a, int ground = 0x16)

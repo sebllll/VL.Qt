@@ -1,12 +1,14 @@
 ﻿using System.Collections.Generic;
 using Stride.Core.Mathematics;
 using VL.Core;
+using VL.Qt.Elements;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Styles
 {
     /// <summary>
-    /// Sends a resolved style as SET_STYLE. Decision: diff against the style last sent to the element; only
+    /// Sends a resolved style: the frame, indicator and track parts as SET_STYLE, the text part as SET_TEXT_STYLES
+    /// (<see cref="WriteText"/>). SET_STYLE decision: diff against the style last sent to the element; only
     /// changed (field, state) entries go out. A full send with <see cref="Protocol.StyleSet.Clear"/> happens when nothing
     /// was sent yet (create, resync) or when an entry that was set is unset now (the protocol has no "remove entry").
     /// Unset states are not sent (QtNative falls back to Normal). Allocation-free.
@@ -27,7 +29,42 @@ namespace VL.Qt.Styles
         {
             if (ReferenceEquals(resolved, lastSent))
                 return false;
+            var style = WriteStyle(sink, id, resolved, lastSent);
+            return WriteText(sink, id, resolved.Text, lastSent?.Text) || style;
+        }
 
+        /// <summary>
+        /// Writes the text part as SET_TEXT_STYLES, slot = <see cref="StyleState"/>. Decision: the Normal fallback per field
+        /// happens here (<see cref="TextStates.Resolve"/>), so every slot carries the complete text style of its state and
+        /// QtNative does no fallback between slots. Font size and letter spacing are DIP and go out unconverted
+        /// (<see cref="TextStyleWriter.SlotInDip"/>), unlike the Text element. <paramref name="lastSent"/> null = QtNative holds
+        /// nothing for the element: the command clears the table first. Allocates only for a state whose fields change.
+        /// </summary>
+        internal static bool WriteText(ICommandSink sink, uint id, in StateValues<TextStyle> cur, StateValues<TextStyle>? lastSent)
+        {
+            var writer = new TextStyleWriter(sink, id, clear: lastSent is null);
+            var written = false;
+            for (var s = StyleState.Normal; s <= StyleState.Checked; s++)
+            {
+                TextStyle? last = null;
+                if (lastSent is { } l)
+                {
+                    // Same Normal and same own value: the resolved state is unchanged (a TextStyle is immutable).
+                    if (SameRef(cur.Normal, l.Normal) && SameRef(cur[s], l[s]))
+                        continue;
+                    last = TextStates.Resolve(l, s);
+                }
+                written |= writer.SlotInDip((ushort)s, TextStates.Resolve(cur, s), last);
+            }
+            writer.End();
+            return written;
+        }
+
+        private static bool SameRef(in Optional<TextStyle> a, in Optional<TextStyle> b)
+            => a.HasValue == b.HasValue && (!a.HasValue || ReferenceEquals(a.Value, b.Value));
+
+        private static bool WriteStyle(ICommandSink sink, uint id, Style resolved, Style? lastSent)
+        {
             var changed = false;
             var removed = false;
             if (lastSent is null)
@@ -51,7 +88,6 @@ namespace VL.Qt.Styles
         {
             var pass = new Pass(sink, full);
             FrameStyle.Visit(ref pass, cur.Frame, last?.Frame);
-            TextStyle.Visit(ref pass, cur.Text, last?.Text);
             IndicatorStyle.Visit(ref pass, cur.Indicator, last?.Indicator);
             TrackStyle.Visit(ref pass, cur.Track, last?.Track);
             changed = pass.Changed;
@@ -90,20 +126,6 @@ namespace VL.Qt.Styles
                 for (byte s = 0; s <= Protocol.StyleState.Checked; s++)
                     if (Entry(cur, last, (StyleState)s, out var v))
                         _sink?.StyleF32(field, s, v);
-            }
-
-            public void Int(ushort field, in StateValues<int> cur, in StateValues<int> last)
-            {
-                for (byte s = 0; s <= Protocol.StyleState.Checked; s++)
-                    if (Entry(cur, last, (StyleState)s, out var v))
-                        _sink?.StyleI32(field, s, v);
-            }
-
-            public void Text(ushort field, in StateValues<string> cur, in StateValues<string> last)
-            {
-                for (byte s = 0; s <= Protocol.StyleState.Checked; s++)
-                    if (Entry(cur, last, (StyleState)s, out var v))
-                        _sink?.StyleString(field, s, v ?? string.Empty);
             }
 
             /// <summary>Compares one state of the reduced forms; true if the new entry has to be written (value = the entry).</summary>

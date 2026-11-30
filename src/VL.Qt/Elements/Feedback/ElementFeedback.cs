@@ -104,6 +104,9 @@ namespace VL.Qt.Elements
             }
         }
 
+        /// <summary>Most link clicks kept for a node that does not take them; further ones are dropped.</summary>
+        internal const int MaxPendingLinkClicks = 4096;
+
         /// <summary>Most signals kept for a node that does not take them (QmlElement); further ones are dropped.</summary>
         internal const int MaxPendingQmlSignals = 4096;
 
@@ -164,6 +167,49 @@ namespace VL.Qt.Elements
             int count = s.PendingLongPresses;
             s.PendingLongPresses = 0;
             return count;
+        }
+
+        /// <summary>The address of the link under the mouse, empty when none (Link node).</summary>
+        public string HoveredLink(int index = 0) => TryGet(index, out var s) ? s.HoveredLink : string.Empty;
+
+        /// <summary>
+        /// The addresses of the link clicks since the last call, in order, and resets them (Link node; call once per Update). Null
+        /// when there is none: allocates only when a click arrived.
+        /// </summary>
+        public string[]? TakeLinkClicks(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingLinkClicks is not { Count: > 0 } clicks)
+                return null;
+            var taken = clicks.ToArray();
+            clicks.Clear();
+            return taken;
+        }
+
+        /// <summary>Most key records kept for a node that does not take them; further ones are dropped.</summary>
+        internal const int MaxPendingKeys = 4096;
+
+        /// <summary>Key handler: the item (or an item inside it) has the keyboard focus of a focused window or scene.</summary>
+        public bool IsFocused(int index = 0) => TryGet(index, out var s) && s.IsFocused;
+
+        /// <summary>Queues a key record (EVENT_KEY); dropped beyond <see cref="MaxPendingKeys"/> (nobody takes them).</summary>
+        internal void AddKey(int index, KeyRecord record)
+        {
+            var s = this[index];
+            s.PendingKeys ??= new List<KeyRecord>();
+            if (s.PendingKeys.Count < MaxPendingKeys)
+                s.PendingKeys.Add(record);
+        }
+
+        /// <summary>
+        /// Key node: appends the key records that arrived since the last call to <paramref name="into"/>, in order, and resets them
+        /// (call once per Update). Allocates nothing once the lists have their size.
+        /// </summary>
+        internal void TakeKeys(List<KeyRecord> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingKeys is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
         }
 
         /// <summary>A point is down on the item (Point node).</summary>

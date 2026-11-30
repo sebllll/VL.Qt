@@ -1,5 +1,6 @@
 ﻿using System;
 using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Tests.Support
@@ -30,9 +31,18 @@ namespace VL.Qt.Tests.Support
         public virtual void BeginStyle(uint id, ushort flags) { }
         public virtual void StyleColor(ushort field, byte state, float r, float g, float b, float a) { }
         public virtual void StyleF32(ushort field, byte state, float value) { }
-        public virtual void StyleI32(ushort field, byte state, int value) { }
-        public virtual void StyleString(ushort field, byte state, ReadOnlySpan<char> value) { }
         public virtual void EndStyle() { }
+        public virtual void BeginTextStyles(uint id, ushort flags) { }
+        public virtual void TextStyleUnset(ushort slot, ushort field) { }
+        public virtual void TextStyleF32(ushort slot, ushort field, float value) { }
+        public virtual void TextStyleI32(ushort slot, ushort field, int value) { }
+        public virtual void TextStyleBool(ushort slot, ushort field, bool value) { }
+        public virtual void TextStyleColor(ushort slot, ushort field, float r, float g, float b, float a) { }
+        public virtual void TextStyleString(ushort slot, ushort field, ReadOnlySpan<char> value) { }
+        public virtual void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes) { }
+        public virtual void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features) { }
+        public virtual void EndTextStyles() { }
+        public virtual void SetRichText(uint id, RichText text) { }
         public virtual void BeginUniforms(uint id, ushort flags) { }
         public virtual void UniformF32(ReadOnlySpan<char> name, float value) { }
         public virtual void UniformI32(ReadOnlySpan<char> name, int value) { }
@@ -46,6 +56,9 @@ namespace VL.Qt.Tests.Support
         public virtual void UniformRef(ReadOnlySpan<char> name, uint refId) { }
         public virtual void UniformU64(ReadOnlySpan<char> name, ulong value) { }
         public virtual void UniformSampler(ReadOnlySpan<char> name, ulong packed) { }
+        public virtual void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values) { }
+        public virtual void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values) { }
+        public virtual void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values) { }
         public virtual void EndUniforms() { }
         public virtual void BeginQmlProperties(uint id, ushort flags) { }
         public virtual void QmlPropertyF32(ReadOnlySpan<char> name, float value) { }

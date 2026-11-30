@@ -83,7 +83,7 @@ namespace VL.Qt.Shaders
                 var name = wanted;
                 for (var i = 2; !used.Add(name); i++)
                     name = $"{wanted} {i}";
-                if (pin.Type == ShaderPinType.Image)
+                if (pin.Type is ShaderPinType.Image or ShaderPinType.Element)
                     imageName = name;
                 if (name != pin.Name)
                 {

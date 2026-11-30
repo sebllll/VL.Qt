@@ -1,4 +1,5 @@
 ﻿using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Styles
@@ -33,14 +34,10 @@ namespace VL.Qt.Styles
                 MinWidth = N(24),
                 MinHeight = N(24),
             },
-            Text = new TextStyle
-            {
-                Color = default(StateValues<Color4>)
-                    .With(StyleStates.Normal, C(0xE0E0E0)).With(StyleStates.Disabled, C(0x7A7A7A)),
-                FontFamily = default(StateValues<string>).With(StyleStates.Normal, ""),
-                FontSize = N(13),
-                FontWeight = default(StateValues<int>).With(StyleStates.Normal, 400),
-            },
+            // Widget text: font size in DIP, no unit conversion.
+            Text = default(StateValues<TextStyle>)
+                .With(StyleStates.Normal, new TextStyle { Color = C(0xE0E0E0), FontFamily = "", FontSize = 13, Weight = 400 })
+                .With(StyleStates.Disabled, new TextStyle { Color = C(0x7A7A7A) }),
             Indicator = new IndicatorStyle
             {
                 Color = default(StateValues<Color4>)

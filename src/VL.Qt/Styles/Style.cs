@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using VL.Core;
 using VL.Core.Import;
+using VL.Qt.Elements;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Styles
@@ -10,7 +11,8 @@ namespace VL.Qt.Styles
     /// <summary>
     /// Look of the widgets: immutable, every field <see cref="Optional{T}"/> per state, unset = inherit from the
     /// parent (Group). Resolved top-down: base style → Group → … → widget (<see cref="StyleMerge"/>). A null part
-    /// means "nothing set" in that part. Deep value equality. Built and read with the Qt.Style nodes;
+    /// means "nothing set" in that part; the text part is one text style per state (<see cref="TextStates"/>), never null.
+    /// Deep value equality. Built and read with the Qt.Style nodes;
     /// the parts are internal so that only the nodeset shows in the node browser.
     /// </summary>
     [Category("Qt.Style")]
@@ -25,7 +27,7 @@ namespace VL.Qt.Styles
         }
 
         internal FrameStyle? Frame { get; init; }
-        internal TextStyle? Text { get; init; }
+        internal StateValues<TextStyle> Text { get; init; }
         internal IndicatorStyle? Indicator { get; init; }
         internal TrackStyle? Track { get; init; }
 
@@ -34,7 +36,7 @@ namespace VL.Qt.Styles
         {
             var sb = new StringBuilder();
             Frame?.Describe(sb);
-            Text?.Describe(sb);
+            TextStates.Describe(sb, Text);
             Indicator?.Describe(sb);
             Track?.Describe(sb);
             return sb.Length == 0 ? "Style (empty)" : sb.ToString();

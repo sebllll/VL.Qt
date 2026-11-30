@@ -119,7 +119,7 @@
             <Pin Id="TSiU17Mc0XqPDSuGhbZAxu" Name="Style" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="200,460,65,19" Id="ThC8ZJPMHnCLj8ZxV3rS59">
-            <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Images" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="FileWriter (Element)" />
             </p:NodeReference>
@@ -238,7 +238,7 @@
             </p:NodeReference>
             <Pin Id="RNOef9zOnwlPUKYvrkrsaj" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="IuGRmvZAtL9LhV6MLm9Z8k" Name="Bounds" Kind="InputPin" DefaultValue="866, 463, 600, 400" IsHidden="true" />
-            <Pin Id="CWxJNvHGZoYN3W9XFdcpi3" Name="V Sync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="CWxJNvHGZoYN3W9XFdcpi3" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="QK4oPvUXzEdOPzuNZLemER" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="Az8U6Bzv2WGMWGgUpqu230" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="KRqwJheK2DDM0YvVq4Sd9i" Name="Save Bounds" Kind="InputPin" IsHidden="true" />

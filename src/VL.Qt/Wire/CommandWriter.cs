@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 
 namespace VL.Qt.Wire
 {
@@ -15,7 +16,7 @@ namespace VL.Qt.Wire
     /// <see cref="Protocol.CommandAlign"/> bytes; payloadLen excludes that padding.
     /// Tracing: if the environment variable VLQT_TRACE_COMMANDS is set (non-empty, not "0"), <see cref="EndFrame"/>
     /// appends every frame buffer as <c>u32 length + bytes</c> to <c>%TEMP%/vlqt-trace-&lt;pid&gt;.bin</c>.
-    /// Compound commands (SET_STYLE, SET_UNIFORMS, SET_QML_PROPERTIES, SET_EFFECT_CHAIN with its links) are written between a
+    /// Compound commands (SET_STYLE, SET_TEXT_STYLES, SET_UNIFORMS, SET_QML_PROPERTIES, SET_EFFECT_CHAIN with its links) are written between a
     /// <c>Begin*</c> and its <c>End*</c>; the writer knows which one is open (<see cref="Open"/>) and throws an
     /// <see cref="InvalidOperationException"/> for every call that does not belong there: a plain command or a second
     /// <c>Begin*</c> inside an open one, an entry of another command, an <c>End*</c> that does not match. A call that throws
@@ -73,6 +74,7 @@ namespace VL.Qt.Wire
         {
             None,
             Style,
+            TextStyles,
             Uniforms,
             QmlProperties,
             /// <summary>SET_EFFECT_CHAIN between its links.</summary>
@@ -274,19 +276,6 @@ namespace VL.Qt.Wire
             WriteF32(StyleEntry(field, state, Protocol.ValueType.F32, 4), value);
         }
 
-        public void StyleI32(ushort field, byte state, int value)
-        {
-            BinaryPrimitives.WriteInt32LittleEndian(StyleEntry(field, state, Protocol.ValueType.I32, 4), value);
-        }
-
-        public void StyleString(ushort field, byte state, ReadOnlySpan<char> value)
-        {
-            int byteCount = Encoding.UTF8.GetByteCount(value);
-            var p = StyleEntry(field, state, Protocol.ValueType.String, 4 + byteCount);
-            WriteU32(p, (uint)byteCount);
-            Encoding.UTF8.GetBytes(value, p.Slice(4));
-        }
-
         /// <summary>Closes the SET_STYLE: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndStyle() => EndList(Open.Style, "SET_STYLE", "EndStyle", "BeginStyle");
 
@@ -304,6 +293,132 @@ namespace VL.Qt.Wire
             _length += total;
             _openCount++;
             return e.Slice(Protocol.EntryHeaderSize, valueSize);
+        }
+
+        // --- SET_TEXT_STYLES: u32 id, u16 count, u16 flags, entries (u16 slot, u16 field, u8 valueType, 3 x u8 0, value, pad 4) ---
+
+        /// <summary>Starts a SET_TEXT_STYLES; TextStyle* entries follow, <see cref="EndTextStyles"/> patches count and payload length.</summary>
+        public void BeginTextStyles(uint id, ushort flags) => BeginList(Open.TextStyles, Protocol.Op.SetTextStyles, id, flags);
+
+        public void TextStyleUnset(ushort slot, ushort field) => TextStyleEntry(slot, field, Protocol.TextStyleUnset, 0);
+
+        public void TextStyleF32(ushort slot, ushort field, float value) => WriteF32(TextStyleEntry(slot, field, Protocol.ValueType.F32, 4), value);
+
+        public void TextStyleI32(ushort slot, ushort field, int value)
+            => BinaryPrimitives.WriteInt32LittleEndian(TextStyleEntry(slot, field, Protocol.ValueType.I32, 4), value);
+
+        public void TextStyleBool(ushort slot, ushort field, bool value)
+            => TextStyleEntry(slot, field, Protocol.ValueType.Bool, 1)[0] = value ? (byte)1 : (byte)0;
+
+        public void TextStyleColor(ushort slot, ushort field, float r, float g, float b, float a)
+            => WriteF32x4(TextStyleEntry(slot, field, Protocol.ValueType.Color, 16), r, g, b, a);
+
+        public void TextStyleString(ushort slot, ushort field, ReadOnlySpan<char> value)
+        {
+            int byteCount = Encoding.UTF8.GetByteCount(value);
+            var p = TextStyleEntry(slot, field, Protocol.ValueType.String, 4 + byteCount);
+            WriteU32(p, (uint)byteCount);
+            Encoding.UTF8.GetBytes(value, p.Slice(4));
+        }
+
+        public void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes)
+        {
+            int count = 0;
+            foreach (var a in axes)
+                if (a.TryGetTag(out _))
+                    count++;
+            var p = TextStyleTagList(slot, field, Protocol.ValueType.TagF32List, count);
+            int o = 4;
+            foreach (var a in axes)
+            {
+                if (!a.TryGetTag(out var tag))
+                    continue;
+                WriteU32(p.Slice(o), tag);
+                WriteF32(p.Slice(o + 4), a.Value);
+                o += 8;
+            }
+        }
+
+        public void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features)
+        {
+            int count = 0;
+            foreach (var f in features)
+                if (f.TryGetTag(out _))
+                    count++;
+            var p = TextStyleTagList(slot, field, Protocol.ValueType.TagU32List, count);
+            int o = 4;
+            foreach (var f in features)
+            {
+                if (!f.TryGetTag(out var tag))
+                    continue;
+                WriteU32(p.Slice(o), tag);
+                WriteU32(p.Slice(o + 4), f.WireValue);
+                o += 8;
+            }
+        }
+
+        /// <summary>Closes the SET_TEXT_STYLES: writes the entry count and the payload length (entries incl. their padding).</summary>
+        public void EndTextStyles() => EndList(Open.TextStyles, "SET_TEXT_STYLES", "EndTextStyles", "BeginTextStyles");
+
+        // --- SET_RICH_TEXT: u32 id, u32 runCount, runs (u16 kind, u16 slot, u16 role, u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4) ---
+
+        public void SetRichText(uint id, RichText text)
+        {
+            var runs = text.Runs;
+            var slots = text.RunSlots;
+            long size = Protocol.RichTextFieldsSize;
+            foreach (var run in runs)
+                size += Protocol.RichTextRunHeaderSize + 8 + Align(Encoding.UTF8.GetByteCount(run.Text)) + Align(Encoding.UTF8.GetByteCount(run.Link));
+            if (size > Protocol.MaxCommandPayload)
+                throw new ArgumentOutOfRangeException(nameof(text), size, $"SET_RICH_TEXT exceeds {Protocol.MaxCommandPayload} bytes.");
+            var p = Begin(Protocol.Op.SetRichText, (int)size);
+            p.Clear(); // the padding after text and link
+            WriteU32(p, id);
+            WriteU32(p.Slice(4), (uint)runs.Length);
+            int o = Protocol.RichTextFieldsSize;
+            for (int i = 0; i < runs.Length; i++)
+            {
+                WriteU16(p.Slice(o), (ushort)runs[i].Kind);
+                WriteU16(p.Slice(o + 2), slots[i]);
+                WriteU16(p.Slice(o + 4), (ushort)runs[i].Role);
+                o += Protocol.RichTextRunHeaderSize;
+                o = WriteRunString(p, o, runs[i].Text);
+                o = WriteRunString(p, o, runs[i].Link);
+            }
+        }
+
+        // u32 byte length + UTF-8, padded to 4; returns the offset after it.
+        private static int WriteRunString(Span<byte> p, int o, string s)
+        {
+            int n = Encoding.UTF8.GetBytes(s, p.Slice(o + 4));
+            WriteU32(p.Slice(o), (uint)n);
+            return o + 4 + Align(n);
+        }
+
+        /// <summary>Appends a tag list entry (u32 count, count x 8 bytes) and returns its value span with the count written.</summary>
+        private Span<byte> TextStyleTagList(ushort slot, ushort field, ushort valueType, int count)
+        {
+            if (count > Protocol.ListValueMaxCount)
+                throw new ArgumentOutOfRangeException(nameof(count), $"More than {Protocol.ListValueMaxCount} tags in one text style field.");
+            var p = TextStyleEntry(slot, field, valueType, 4 + count * 8);
+            WriteU32(p, (uint)count);
+            return p;
+        }
+
+        /// <summary>Appends one 4-byte aligned entry (zero padded) to the open SET_TEXT_STYLES and returns the value span.</summary>
+        private Span<byte> TextStyleEntry(ushort slot, ushort field, ushort valueType, int valueSize)
+        {
+            RequireOpen(Open.TextStyles, "Text style entry", "BeginTextStyles");
+            int total = Align(Protocol.TextStyleEntryHeaderSize + valueSize);
+            EnsureCapacity(_length + total);
+            var e = new Span<byte>(_buffer, _length, total);
+            e.Clear();
+            WriteU16(e, slot);
+            WriteU16(e.Slice(2), field);
+            e[4] = (byte)valueType;
+            _length += total;
+            _openCount++;
+            return e.Slice(Protocol.TextStyleEntryHeaderSize, valueSize);
         }
 
         // --- SET_UNIFORMS: u32 id, u16 count, u16 flags, entries (u16 valueType, u16 nameLen, name, pad 4, value, pad 4) ---
@@ -339,6 +454,27 @@ namespace VL.Qt.Wire
 
         public void UniformSampler(ReadOnlySpan<char> name, ulong packed)
             => BinaryPrimitives.WriteUInt64LittleEndian(UniformEntry(name, Protocol.ValueType.Sampler, 8), packed);
+
+        /// <summary>Uniform array: a LIST value of floats (protocol.h "list"); Mat4 elements are allowed here, unlike in QML lists.</summary>
+        public void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values)
+        {
+            int count = FloatListCount(elementType, values.Length, allowMat4: true);
+            WriteF32s(ListValue(UniformEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + values.Length * 4), elementType, count), values);
+        }
+
+        /// <summary>Uniform array of i32 (<see cref="UniformListF32"/>).</summary>
+        public void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values)
+        {
+            CheckListCount(values.Length);
+            WriteI32s(ListValue(UniformEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + values.Length * 4), Protocol.ValueType.I32, values.Length), values);
+        }
+
+        /// <summary>Uniform array of bool, one byte each (<see cref="UniformListF32"/>).</summary>
+        public void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values)
+        {
+            CheckListCount(values.Length);
+            WriteBools(ListValue(UniformEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + values.Length), Protocol.ValueType.Bool, values.Length), values);
+        }
 
         /// <summary>Closes the SET_UNIFORMS: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndUniforms() => EndList(Open.Uniforms, "SET_UNIFORMS", "EndUniforms", "BeginUniforms");
@@ -412,38 +548,15 @@ namespace VL.Qt.Wire
 
         /// <summary>list: u16 element type, u16 0, u32 count, floats back to back (protocol.h "list").</summary>
         public void QmlPropertyListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values)
-        {
-            int perElement = elementType switch
-            {
-                Protocol.ValueType.F32 => 1,
-                Protocol.ValueType.Vec2 => 2,
-                Protocol.ValueType.Vec3 => 3,
-                Protocol.ValueType.Color or Protocol.ValueType.Rectf or Protocol.ValueType.Vec4 => 4,
-                _ => throw new ArgumentOutOfRangeException(nameof(elementType), elementType, "Not an element type made of floats."),
-            };
-            if (values.Length % perElement != 0)
-                throw new ArgumentException($"{values.Length} floats are not a whole number of elements ({perElement} floats each).", nameof(values));
-            int count = values.Length / perElement;
-            var p = QmlPropertyList(name, elementType, count, values.Length * 4);
-            for (int i = 0; i < values.Length; i++)
-                WriteF32(p.Slice(i * 4), values[i]);
-        }
+            => WriteF32s(QmlPropertyList(name, elementType, FloatListCount(elementType, values.Length, allowMat4: false), values.Length * 4), values);
 
         /// <summary>list of i32 (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values)
-        {
-            var p = QmlPropertyList(name, Protocol.ValueType.I32, values.Length, values.Length * 4);
-            for (int i = 0; i < values.Length; i++)
-                BinaryPrimitives.WriteInt32LittleEndian(p.Slice(i * 4), values[i]);
-        }
+            => WriteI32s(QmlPropertyList(name, Protocol.ValueType.I32, values.Length, values.Length * 4), values);
 
         /// <summary>list of bool, one byte each (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values)
-        {
-            var p = QmlPropertyList(name, Protocol.ValueType.Bool, values.Length, values.Length);
-            for (int i = 0; i < values.Length; i++)
-                p[i] = values[i] ? (byte)1 : (byte)0;
-        }
+            => WriteBools(QmlPropertyList(name, Protocol.ValueType.Bool, values.Length, values.Length), values);
 
         /// <summary>list of string: each u32 byte length + UTF-8, zero padded to 4 (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListString(ReadOnlySpan<char> name, ReadOnlySpan<string> values)
@@ -474,12 +587,62 @@ namespace VL.Qt.Wire
         /// <summary>Appends a LIST entry with its header written and returns the span for the elements (<paramref name="elementBytes"/> long).</summary>
         private Span<byte> QmlPropertyList(ReadOnlySpan<char> name, ushort elementType, int count, int elementBytes)
         {
+            CheckListCount(count);
+            return ListValue(QmlPropertyEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + elementBytes), elementType, count);
+        }
+
+        // --- LIST values, shared by QML properties and uniform arrays ---
+
+        /// <summary>Writes the LIST header (u16 element type, u16 0, u32 count) into <paramref name="value"/> and returns the span of the elements.</summary>
+        private static Span<byte> ListValue(Span<byte> value, ushort elementType, int count)
+        {
+            WriteU16(value, elementType);
+            WriteU32(value.Slice(4), (uint)count);
+            return value.Slice(Protocol.ListValueHeaderSize);
+        }
+
+        private static void CheckListCount(int count)
+        {
             if (count > Protocol.ListValueMaxCount)
                 throw new ArgumentException($"A list can have at most {Protocol.ListValueMaxCount} elements, got {count}.", nameof(count));
-            var p = QmlPropertyEntry(name, Protocol.ValueType.List, Protocol.ListValueHeaderSize + elementBytes);
-            WriteU16(p, elementType);
-            WriteU32(p.Slice(4), (uint)count);
-            return p.Slice(Protocol.ListValueHeaderSize);
+        }
+
+        /// <summary>Returns the element count of a float list and checks it; Mat4 (16 floats) only where <paramref name="allowMat4"/> (uniforms).</summary>
+        private static int FloatListCount(ushort elementType, int floatCount, bool allowMat4)
+        {
+            int perElement = elementType switch
+            {
+                Protocol.ValueType.F32 => 1,
+                Protocol.ValueType.Vec2 => 2,
+                Protocol.ValueType.Vec3 => 3,
+                Protocol.ValueType.Color or Protocol.ValueType.Vec4 => 4,
+                Protocol.ValueType.Rectf when !allowMat4 => 4,
+                Protocol.ValueType.Mat4 when allowMat4 => 16,
+                _ => throw new ArgumentOutOfRangeException(nameof(elementType), elementType, "Not an element type made of floats for this list."),
+            };
+            if (floatCount % perElement != 0)
+                throw new ArgumentException($"{floatCount} floats are not a whole number of elements ({perElement} floats each).", nameof(floatCount));
+            int count = floatCount / perElement;
+            CheckListCount(count);
+            return count;
+        }
+
+        private static void WriteF32s(Span<byte> p, ReadOnlySpan<float> values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                WriteF32(p.Slice(i * 4), values[i]);
+        }
+
+        private static void WriteI32s(Span<byte> p, ReadOnlySpan<int> values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                BinaryPrimitives.WriteInt32LittleEndian(p.Slice(i * 4), values[i]);
+        }
+
+        private static void WriteBools(Span<byte> p, ReadOnlySpan<bool> values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                p[i] = values[i] ? (byte)1 : (byte)0;
         }
 
         /// <summary>Closes the SET_QML_PROPERTIES started by <see cref="BeginQmlProperties"/> (entry count, payload length).</summary>

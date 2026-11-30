@@ -8,7 +8,7 @@ namespace VL.Qt.Nodes
 {
     /// <summary>
     /// The writers that carry feedback of a handler into the channels of an interaction node, the only ones:
-    /// <see cref="WriteState{T}"/> for states, <see cref="WriteEvents"/> for events, <see cref="TakeUpdate{T}"/> for values
+    /// <see cref="WriteState{T}"/> for states, <c>WriteEvents</c> for events, <see cref="TakeUpdate{T}"/> for values
     /// whose repetition is an event. All write with author <see cref="ChannelAuthors.QtChannelAuthor"/>, pull in the node's
     /// Update, no subscription. An unconnected channel is forgotten, so a later connection counts as new.
     /// </summary>
@@ -28,6 +28,39 @@ namespace VL.Qt.Nodes
             last = channel;
             lastValue = value;
             channel.EnsureValue(value, author: ChannelAuthors.QtChannelAuthor);
+        }
+
+        /// <summary>Like <see cref="WriteState{T}"/> for a string (<paramref name="value"/> if it differs or the channel is another one).</summary>
+        public static void WriteString(IChannel<string>? channel, ref IChannel<string>? last, ref string lastValue, string value)
+        {
+            if (!channel.IsValid())
+            {
+                last = null;
+                return;
+            }
+            if (ReferenceEquals(channel, last) && lastValue == value)
+                return;
+            last = channel;
+            lastValue = value;
+            channel.EnsureValue(value, author: ChannelAuthors.QtChannelAuthor);
+        }
+
+        /// <summary>Writes each string of <paramref name="values"/> as an event, also when equal to the one before; nothing without a channel.</summary>
+        public static void WriteEvents(IChannel<string>? channel, string[]? values)
+        {
+            if (values is null || !channel.IsValid())
+                return;
+            foreach (var value in values)
+                channel.SetValueAndAuthor(value, ChannelAuthors.QtChannelAuthor);
+        }
+
+        /// <summary>Writes each of <paramref name="values"/> as an event, also when equal to the one before; nothing without a channel.</summary>
+        public static void WriteEvents<T>(IChannel<T>? channel, ReadOnlySpan<T> values)
+        {
+            if (values.IsEmpty || !channel.IsValid())
+                return;
+            foreach (var value in values)
+                channel.SetValueAndAuthor(value, ChannelAuthors.QtChannelAuthor);
         }
 
         /// <summary>Writes one <see cref="Unit"/> per event; nothing without a channel (the caller drains the events anyway).</summary>

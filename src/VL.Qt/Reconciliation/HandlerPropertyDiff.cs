@@ -14,6 +14,8 @@ namespace VL.Qt.Reconciliation
         private const bool defaultMovesElement = true;
         private const DragAxis defaultDragAxis = DragAxis.Both;
         private const bool defaultOcclusion = true;
+        private const bool defaultFocusOnPress = true;
+        private const bool defaultTakeFocus = false;
         private const int defaultPointCount = 2;
         private const PointerButtons defaultButtons = PointerButtons.Left;
         private const PointerDevices defaultDevices = PointerDevices.All;
@@ -82,7 +84,16 @@ namespace VL.Qt.Reconciliation
                     WriteDevices(sink, id, touch.Devices, p?.Devices ?? defaultDevices);
                     break;
                 }
-                // HoverInteraction has no properties: QtNative defaults are all a Hover handler has.
+                case KeyInteraction key:
+                {
+                    var p = prev as KeyInteraction;
+                    if (key.FocusOnPress != (p?.FocusOnPress ?? defaultFocusOnPress))
+                        sink.SetBool(id, Protocol.PropertyId.FocusOnPress, key.FocusOnPress);
+                    if (key.TakeFocus != (p?.TakeFocus ?? defaultTakeFocus))
+                        sink.SetBool(id, Protocol.PropertyId.TakeFocus, key.TakeFocus);
+                    break;
+                }
+                // HoverInteraction and LinkInteraction have no properties: QtNative defaults are all they have.
             }
         }
 

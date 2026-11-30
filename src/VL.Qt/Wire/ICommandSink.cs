@@ -1,5 +1,6 @@
 ﻿using System;
 using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 
 namespace VL.Qt.Wire
 {
@@ -62,11 +63,43 @@ namespace VL.Qt.Wire
         void StyleColor(ushort field, byte state, float r, float g, float b, float a);
 
         void StyleF32(ushort field, byte state, float value);
-        void StyleI32(ushort field, byte state, int value);
-        void StyleString(ushort field, byte state, ReadOnlySpan<char> value);
 
         /// <summary>Closes the SET_STYLE started by <see cref="BeginStyle"/> (entry count, payload length).</summary>
         void EndStyle();
+
+        /// <summary>
+        /// SET_TEXT_STYLES: starts the command for element <paramref name="id"/> (Text or a widget), flags = <see cref="Protocol.TextStyleSet"/>
+        /// bit mask. Followed by TextStyle* entries (slot, field = <see cref="Protocol.TextStyleField"/>, the field's value type) and
+        /// <see cref="EndTextStyles"/>; no other command in between.
+        /// </summary>
+        void BeginTextStyles(uint id, ushort flags);
+
+        /// <summary>Text style entry without value: the field of the slot becomes unset (inherited).</summary>
+        void TextStyleUnset(ushort slot, ushort field);
+
+        void TextStyleF32(ushort slot, ushort field, float value);
+        void TextStyleI32(ushort slot, ushort field, int value);
+        void TextStyleBool(ushort slot, ushort field, bool value);
+
+        /// <summary>Text style entry: color with straight alpha.</summary>
+        void TextStyleColor(ushort slot, ushort field, float r, float g, float b, float a);
+
+        void TextStyleString(ushort slot, ushort field, ReadOnlySpan<char> value);
+
+        /// <summary>Text style entry: tag list of variable font axes (TAG_F32_LIST); axes with an invalid tag are skipped.</summary>
+        void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes);
+
+        /// <summary>Text style entry: tag list of OpenType features (TAG_U32_LIST); features with an invalid tag are skipped.</summary>
+        void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features);
+
+        /// <summary>Closes the SET_TEXT_STYLES started by <see cref="BeginTextStyles"/> (entry count, payload length).</summary>
+        void EndTextStyles();
+
+        /// <summary>
+        /// SET_RICH_TEXT: the whole run list of the Rich Text element <paramref name="id"/>, each run with its slot of
+        /// <see cref="RichText.RunSlots"/> (<see cref="RichTextWriter"/> decides when).
+        /// </summary>
+        void SetRichText(uint id, RichText text);
 
         /// <summary>
         /// SET_UNIFORMS: starts the command for the Shader <paramref name="id"/>, flags = <see cref="Protocol.UniformSet"/>
@@ -97,6 +130,19 @@ namespace VL.Qt.Wire
 
         /// <summary>Sampler state of the sampler2D <paramref name="name"/> (<see cref="Reconciliation.UniformWriter.PackSampler"/>).</summary>
         void UniformSampler(ReadOnlySpan<char> name, ulong packed);
+
+        /// <summary>
+        /// Uniform array of floats: <paramref name="elementType"/> is F32, Vec2, Vec3, Vec4, Color or Mat4 and <paramref name="values"/>
+        /// holds 1, 2, 3, 4, 4 or 16 floats per element (Color with straight alpha, Mat4 as M11, M12, ..., M44); at most
+        /// <see cref="Protocol.ListValueMaxCount"/> elements. Like the other Uniform* entries, valid in SET_UNIFORMS and in a SHADER link.
+        /// </summary>
+        void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values);
+
+        /// <summary>Uniform array of int (at most <see cref="Protocol.ListValueMaxCount"/> elements).</summary>
+        void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values);
+
+        /// <summary>Uniform array of bool, one byte each (at most <see cref="Protocol.ListValueMaxCount"/> elements).</summary>
+        void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values);
 
         /// <summary>Closes the SET_UNIFORMS started by <see cref="BeginUniforms"/> (entry count, payload length).</summary>
         void EndUniforms();

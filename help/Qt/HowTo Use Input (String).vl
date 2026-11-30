@@ -198,7 +198,7 @@
             </p:NodeReference>
             <Pin Id="sKJluDkbcGw0A84wnpNedR" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="VvRIpdrkqDyXEElHX3Syqq" Name="Bounds" Kind="InputPin" DefaultValue="927, 121, 520, 640" IsHidden="true" />
-            <Pin Id="BO2kLmvy9lBL65Q4qH5tax" Name="V Sync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BO2kLmvy9lBL65Q4qH5tax" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="ANg0wwit7CmLDmHdEu7TGy" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="HuL9T1rOaYoQcF0uzqzU7V" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="U7KcY9SZn5sOFKvINuZVia" Name="Save Bounds" Kind="InputPin" IsHidden="true" />

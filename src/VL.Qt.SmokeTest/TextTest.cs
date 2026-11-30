@@ -6,7 +6,7 @@ using VL.Qt.Interop;
 using VL.Qt.Wire;
 using VL.Qt;
 
-// Text in QtNative: text, font.*, color, alignment, wrap, elide, lineHeight, letterSpacing, fontSizeMode.
+// Text in QtNative: text, font.*, color, alignment, wrap, elide, lineHeight, letterSpacing, fontSizeMode, renderType.
 // Grabs go to <OutDir>/05_text*.png. Values are DIP (the C# side converts units). Checks count non-background
 // pixels in regions (text rendering differs per platform/font, so no exact pixel values).
 [TestFixture, NonParallelizable]
@@ -181,6 +181,45 @@ public static class TextTest
             s.Check(narrow.Count > 20 && (wide.MaxX - wide.MinX) > 2 * (narrow.MaxX - narrow.MinX),
                 $"text renders real glyphs, no tofu (\"iiiiiiii\" {narrow.MaxX - narrow.MinX} px wide, \"WWWWWWWW\" {wide.MaxX - wide.MinX} px)");
         }
+
+        // Render type: each wire value is accepted at create and on a later SET, a value outside the three is not.
+        cmd.Clear();
+        cmd.Destroy(7);
+        cmd.Destroy(8);
+        const uint Sdf = 20, Curve = 21, NativeRt = 22;
+        string[] renderTypes = ["distance field", "curve", "native"];
+        uint[] renderIds = [Sdf, Curve, NativeRt];
+        for (var i = 0; i < 3; i++)
+        {
+            Text(renderIds[i], "Hello", 20, 20 + i * 150, 700, 140, 120);
+            cmd.SetI32(renderIds[i], Protocol.PropertyId.RenderType, i);
+        }
+        CheckApply("render type scene");
+        s.Pump(3);
+        using (var a = s.Grab(w, "05_text_render_type.png"))
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                var ink = Scan(a, 20, 20 + i * 150, 700, 140);
+                s.Check(ink.Count > 500, $"render type {renderTypes[i]} draws text ({ink.Count} px)");
+            }
+        }
+        // Switching on a live element, back to the default and onwards.
+        for (var i = 0; i < 3; i++)
+        {
+            cmd.Clear();
+            cmd.SetI32(Sdf, Protocol.PropertyId.RenderType, i);
+            CheckApply($"render type {renderTypes[i]} on a live element");
+            s.Pump(2);
+        }
+        cmd.Clear();
+        cmd.SetI32(Sdf, Protocol.PropertyId.RenderType, 3);
+        rc = Apply();
+        s.Check(rc == Native.Result.BadArgument, $"render type 3 -> BadArgument ({rc}: {Native.LastError()})");
+        cmd.Clear();
+        cmd.SetF32(Sdf, Protocol.PropertyId.RenderType, 1);
+        rc = Apply();
+        s.Check(rc == Native.Result.BadArgument, $"render type as f32 -> BadArgument ({rc}: {Native.LastError()})");
 
         Native.vlqt_scene_destroy(w);
     }

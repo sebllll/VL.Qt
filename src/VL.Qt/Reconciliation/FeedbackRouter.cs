@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using VL.Lib.Collections;
+using VL.Lib.IO;
 using Stride.Core.Mathematics;
 using VL.Qt.Elements;
 using VL.Qt.Wire;
@@ -26,6 +27,7 @@ namespace VL.Qt.Reconciliation
                 Primary = primary;
                 Hovered = false;
                 Pressed = false;
+                Focused = false;
             }
 
             public FeedbackSlot Slot { get; }
@@ -36,6 +38,9 @@ namespace VL.Qt.Reconciliation
 
             /// <summary>This id's press bit, counted in <see cref="FeedbackState.PressCount"/>.</summary>
             public bool Pressed { get; set; }
+
+            /// <summary>This id's focus bit, counted in <see cref="FeedbackState.FocusCount"/>.</summary>
+            public bool Focused { get; set; }
         }
 
         private readonly Dictionary<uint, Binding> _slots = new();
@@ -101,8 +106,11 @@ namespace VL.Qt.Reconciliation
                 state.HoverCount--;
             if (b.Pressed)
                 state.PressCount--;
+            if (b.Focused)
+                state.FocusCount--;
             state.IsHovered = state.HoverCount > 0;
             state.IsPressed = state.PressCount > 0;
+            state.IsFocused = state.FocusCount > 0;
             if (b.Primary)
                 ResetPrimaryState(b.Slot);
         }
@@ -113,9 +121,11 @@ namespace VL.Qt.Reconciliation
             if (slot.Feedback!.TryGet(slot.Index, out var state))
             {
                 state.IsActive = false;
+                state.HoveredLink = string.Empty;
                 state.TapCount = 0;
                 state.PendingLongPresses = 0;
                 state.PendingWheel = default;
+                state.PendingKeys?.Clear(); // the records belong to the old handler
                 if (state.TouchPoints.Count > 0)
                 {
                     state.TouchPoints = Spread<TouchPoint>.Empty; // the points belong to the old handler
@@ -349,6 +359,36 @@ namespace VL.Qt.Reconciliation
                 case Protocol.EventId.QmlSignal:
                     if (!QmlEventDecoder.TryDecodeSignal(r.Payload, mapping, out var qmlSignal)) return false;
                     feedback.AddQmlSignal(index, qmlSignal);
+                    return true;
+                case Protocol.EventId.LinkHovered:
+                    // On change only; empty = no link. Strings are allocated per change, not per frame.
+                    feedback[index].HoveredLink = len == 0 ? string.Empty : Encoding.UTF8.GetString(r.Payload);
+                    return true;
+                case Protocol.EventId.LinkClicked:
+                    if (len == 0) return false;
+                    var lc = feedback[index];
+                    var pending = lc.PendingLinkClicks ??= new List<string>();
+                    if (pending.Count < ElementFeedback.MaxPendingLinkClicks)
+                        pending.Add(Encoding.UTF8.GetString(r.Payload));
+                    return true;
+                case Protocol.EventId.Key:
+                    // A key without a vvvv value is not reported; the record is still valid.
+                    if (len < 12) return false;
+                    var key = InputMapping.FromQtKey(r.ReadI32(0), r.ReadI32(4));
+                    if (key == Keys.None) return true;
+                    uint keyFlags = r.ReadU32(8);
+                    feedback.AddKey(index, new KeyRecord(key, (keyFlags & Protocol.KeyRecordFlags.Release) != 0, (keyFlags & Protocol.KeyRecordFlags.AutoRepeat) != 0));
+                    return true;
+                case Protocol.EventId.Focus:
+                    if (len < 1) return false;
+                    var fs = feedback[index];
+                    bool focused = r.Payload[0] != 0;
+                    if (b.Focused != focused)
+                    {
+                        b.Focused = focused;
+                        fs.FocusCount += focused ? 1 : -1;
+                    }
+                    fs.IsFocused = fs.FocusCount > 0;
                     return true;
                 case Protocol.EventId.Error:
                     // Sent only on change (allocation is fine); empty = cleared.

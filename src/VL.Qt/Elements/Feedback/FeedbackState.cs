@@ -45,6 +45,12 @@ namespace VL.Qt.Elements
         /// <summary>Clicks not yet taken by <see cref="ElementFeedback.TakeClicks"/>.</summary>
         public int PendingClicks { get; internal set; }
 
+        /// <summary>Link handler: the address of the link under the mouse, empty when none.</summary>
+        public string HoveredLink { get; internal set; } = string.Empty;
+
+        /// <summary>Link handler: addresses of the clicks not yet taken by <see cref="ElementFeedback.TakeLinkClicks"/>, in order; null if none.</summary>
+        internal List<string>? PendingLinkClicks { get; set; }
+
         /// <summary>Tap handler: tap count of the last tap (2 = double click), 0 before the first tap.</summary>
         public int TapCount { get; internal set; }
 
@@ -83,6 +89,15 @@ namespace VL.Qt.Elements
 
         /// <summary>Pinch handler: number of EVENT_PINCH received, so an equal value (new gesture) is still seen as new.</summary>
         public int PinchUpdates { get; internal set; }
+
+        /// <summary>Key handler: the item (or an item inside it) has the keyboard focus; true while <see cref="FocusCount"/> is above 0.</summary>
+        public bool IsFocused { get; internal set; }
+
+        /// <summary>Number of feedback ids bound to this slot whose Key handler has the focus; <see cref="IsFocused"/> is true while it is above 0.</summary>
+        internal int FocusCount { get; set; }
+
+        /// <summary>Key handler: key records not yet taken by <see cref="ElementFeedback.TakeKeys"/>, in order of arrival; null if none ever came.</summary>
+        internal List<KeyRecord>? PendingKeys { get; set; }
 
         // --- Value input (router writes, the node takes it) ---
 

@@ -20,7 +20,7 @@ User QML inside VL.Qt takes its own small path in QtNative, not the Bridge ([use
 
 | Aspect | Qt Bridge for C# | VL.Qt |
 | --- | --- | --- |
-| Status | Beta / Technology Preview, NuGet `QtGroup.Qt.Bridge.CSharp.<rid>` 0.5.*, APIs may change | 0.9.x, heading to 1.0 |
+| Status | Beta / Technology Preview, NuGet `QtGroup.Qt.Bridge.CSharp.<rid>` 0.5.*, APIs may change | 0.x, heading to 1.0 |
 | License | LGPL-3.0-only or Qt Commercial | LGPL use of Qt, open source |
 | Platforms | Windows x64/arm64 most mature; Linux, macOS newer; no mobile/web | win-x64, win-arm64, Linux |
 | Who writes the UI | QML files (declarative, written by hand or in Qt Design Studio) | the vvvv patch, as an element tree each frame |

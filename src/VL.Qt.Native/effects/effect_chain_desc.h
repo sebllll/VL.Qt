@@ -25,6 +25,7 @@ struct EffectValue {
     bool b = false;       // bool
     quint64 u = 0;        // u64 (image resource id)
     quint32 ref = 0;      // ref: element id (0 = none)
+    std::vector<unsigned char> list; // list (uniform arrays only): the wire value, header and elements (protocol.h "Values")
 };
 
 /* MULTI entry: an EFFECT_* property (833..855) of the run's MultiEffect, value type already checked. */

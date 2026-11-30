@@ -62,7 +62,7 @@ T.SpinBox {
     up.indicator: Rectangle {
         id: upButton
         readonly property int vlState: control.VlStyle.stateOf(control.enabled, control.up.pressed, control.up.hovered, false)
-        readonly property color mark: (control.VlStyle.revision, control.VlStyle.value(VlStyle.TextColor, vlState))
+        readonly property color mark: (control.VlStyle.revision, control.VlStyle.textColor(vlState))
         x: control.width - control.VlStyle.frame.borderWidth - width
         y: control.VlStyle.frame.borderWidth
         width: control.buttonSize
@@ -93,7 +93,7 @@ T.SpinBox {
     down.indicator: Rectangle {
         id: downButton
         readonly property int vlState: control.VlStyle.stateOf(control.enabled, control.down.pressed, control.down.hovered, false)
-        readonly property color mark: (control.VlStyle.revision, control.VlStyle.value(VlStyle.TextColor, vlState))
+        readonly property color mark: (control.VlStyle.revision, control.VlStyle.textColor(vlState))
         x: control.width - control.VlStyle.frame.borderWidth - 2 * width
         y: control.VlStyle.frame.borderWidth
         width: control.buttonSize

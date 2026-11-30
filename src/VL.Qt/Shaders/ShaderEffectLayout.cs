@@ -79,7 +79,7 @@ namespace VL.Qt.Shaders
                     errors.Add($"@padding names the uniform '{uniformPadding.Uniform}', which the shader does not have as an input");
                     padding = ShaderPadding.None;
                 }
-                else if (pin.Type != ShaderPinType.Float)
+                else if (pin.Type != ShaderPinType.Float || pin.ArrayLength > 0)
                 {
                     errors.Add($"@padding names the uniform '{uniformPadding.Uniform}', which is not a float");
                     padding = ShaderPadding.None;

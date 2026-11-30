@@ -53,7 +53,6 @@
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessNode" Name="Stepper" />
             </p:NodeReference>
-            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">Low</p:HelpFocus>
             <Pin Id="ZrtUWHEIjodqmSgkaWD33A" Name="Auto Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="nmtTdqawKM9oy232u8pyM4" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="s7YMIqoTsjqmmeGFvldzfM" Name="Transform" Kind="InputPin" />
@@ -106,7 +105,7 @@
             </p:NodeReference>
             <Pin Id="kJ6lkpND7efdHInCJMy8az" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="WsbOewwuPaoHChd2tKKleK" Name="Bounds" Kind="InputPin" DefaultValue="2186, 205, 786, 432" IsHidden="true" />
-            <Pin Id="oWRvBdgtO0eZ3uiIfCHRcK" Name="V Sync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="oWRvBdgtO0eZ3uiIfCHRcK" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="8W4cITUsSweBSYgzSy1LMa" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="GcpqGdltHra5KWgvuEjEea" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="lMf8FPcOWBOHYVgLbjuV8l" Name="Save Bounds" Kind="InputPin" IsHidden="true" />

@@ -77,6 +77,8 @@ target_sources(vlqt PRIVATE
     scene/event_queue.h
     scene/handlers.cpp
     scene/handlers.h
+    scene/key_handler.cpp
+    scene/key_handler.h
     scene/measure.cpp
     scene/measure.h
     scene/previous_frame_layer.cpp
@@ -99,12 +101,17 @@ target_sources(vlqt PRIVATE
     elements/group_item.h
     elements/positioner_align.cpp
     elements/positioner_align.h
+    elements/rich_text_item.cpp
+    elements/rich_text_item.h
     elements/shape_path_element.cpp
     elements/shape_path_element.h
+    elements/text_style.cpp
+    elements/text_style.h
     elements/type_controls.cpp
     elements/type_image.cpp
     elements/type_layout.cpp
     elements/type_qml.cpp
+    elements/type_rich_text.cpp
     elements/type_rectangle.cpp
     elements/type_shader.cpp
     elements/type_shape.cpp
@@ -245,6 +252,7 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/effects/PassStage.qml
         qml/handlers/DragHandlerElement.qml
         qml/handlers/HoverHandlerElement.qml
+        qml/handlers/LinkHandlerElement.qml
         qml/handlers/PinchHandlerElement.qml
         qml/handlers/PointHandlerElement.qml
         qml/handlers/TapHandlerElement.qml
@@ -357,6 +365,12 @@ if(WIN32 AND VLQT_BUILD_TESTKIT)
         AUTOMOC OFF AUTOUIC OFF AUTORCC OFF
         RUNTIME_OUTPUT_DIRECTORY "${VLQT_OUT_DIR}"   # vlqt_testkit.dll
         PDB_OUTPUT_DIRECTORY "${VLQT_OUT_DIR}")
+endif()
+
+# vlqt-axis-bench (bench/): standalone bench of animated variable-font axes for the rich-text plan; off by default, not part of vlqt.dll.
+option(VLQT_BUILD_BENCH "Build vlqt-axis-bench, the bench of animated variable-font axes (bench/README.md)" OFF)
+if(VLQT_BUILD_BENCH)
+    add_subdirectory(bench)
 endif()
 
 # ShaderEffect: bundled shaders src/VL.Qt.Native/shaders/<name>.frag|.vert are baked at build time by qsb (Qt host

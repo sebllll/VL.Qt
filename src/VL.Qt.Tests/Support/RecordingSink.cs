@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using Stride.Core.Mathematics;
+using VL.Qt.Elements;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Tests.Support
@@ -99,9 +100,41 @@ namespace VL.Qt.Tests.Support
         public void BeginStyle(uint id, ushort flags) => _style.Clear().Append($"STYLE {id} {flags}");
         public void StyleColor(ushort field, byte state, float r, float g, float b, float a) => _style.Append($" {field}/{state}=color({F(r)},{F(g)},{F(b)},{F(a)})");
         public void StyleF32(ushort field, byte state, float value) => _style.Append($" {field}/{state}=f32({F(value)})");
-        public void StyleI32(ushort field, byte state, int value) => _style.Append($" {field}/{state}=i32({value})");
-        public void StyleString(ushort field, byte state, ReadOnlySpan<char> value) => _style.Append($" {field}/{state}=string({value.ToString()})");
         public void EndStyle() => Add(_style.ToString());
+        // Text style entries print as slot/field=value, e.g. "TEXT_STYLES 1 0 0/3=i32(700) 0/10=axes(wght:650)".
+        public void BeginTextStyles(uint id, ushort flags) => _style.Clear().Append($"TEXT_STYLES {id} {flags}");
+        public void TextStyleUnset(ushort slot, ushort field) => _style.Append($" {slot}/{field}=unset");
+        public void TextStyleF32(ushort slot, ushort field, float value) => _style.Append($" {slot}/{field}=f32({F(value)})");
+        public void TextStyleI32(ushort slot, ushort field, int value) => _style.Append($" {slot}/{field}=i32({value})");
+        public void TextStyleBool(ushort slot, ushort field, bool value) => _style.Append($" {slot}/{field}=bool({(value ? 1 : 0)})");
+        public void TextStyleColor(ushort slot, ushort field, float r, float g, float b, float a)
+            => _style.Append($" {slot}/{field}=color({F(r)},{F(g)},{F(b)},{F(a)})");
+        public void TextStyleString(ushort slot, ushort field, ReadOnlySpan<char> value) => _style.Append($" {slot}/{field}=string({value.ToString()})");
+        public void TextStyleAxes(ushort slot, ushort field, ReadOnlySpan<FontAxis> axes)
+        {
+            _style.Append($" {slot}/{field}=axes(");
+            for (int i = 0; i < axes.Length; i++)
+                _style.Append(i > 0 ? "," : "").Append($"{axes[i].Tag}:{F(axes[i].Value)}");
+            _style.Append(')');
+        }
+        public void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features)
+        {
+            _style.Append($" {slot}/{field}=features(");
+            for (int i = 0; i < features.Length; i++)
+                _style.Append(i > 0 ? "," : "").Append($"{features[i].Tag}:{features[i].Value}");
+            _style.Append(')');
+        }
+        public void EndTextStyles() => Add(_style.ToString());
+        // A run list prints as kind:slot:role:text:link per run, e.g. "RICH_TEXT 1 Span:13:0:Hi: LineBreak:0:0::".
+        public void SetRichText(uint id, RichText text)
+        {
+            var sb = new System.Text.StringBuilder($"RICH_TEXT {id}");
+            var runs = text.Runs;
+            var slots = text.RunSlots;
+            for (int i = 0; i < runs.Length; i++)
+                sb.Append($" {runs[i].Kind}:{slots[i]}:{(int)runs[i].Role}:{runs[i].Text}:{runs[i].Link}");
+            Add(sb.ToString());
+        }
 
         public void SetIvec2(uint id, ushort prop, int x, int y) => AddSet(id, prop, $"ivec2({x},{y})");
 
@@ -121,6 +154,10 @@ namespace VL.Qt.Tests.Support
         public void UniformRef(ReadOnlySpan<char> name, uint refId) => _uniforms.Append($" {name.ToString()}=ref({refId})");
         public void UniformU64(ReadOnlySpan<char> name, ulong value) => _uniforms.Append($" {name.ToString()}=u64({value})");
         public void UniformSampler(ReadOnlySpan<char> name, ulong packed) => _uniforms.Append($" {name.ToString()}=sampler({packed:x})");
+        // A uniform array is recorded like a QML list: name=list<elementType>(a,b,c).
+        public void UniformListF32(ReadOnlySpan<char> name, ushort elementType, ReadOnlySpan<float> values) => QmlPropertyListF32(name, elementType, values);
+        public void UniformListI32(ReadOnlySpan<char> name, ReadOnlySpan<int> values) => QmlPropertyListI32(name, values);
+        public void UniformListBool(ReadOnlySpan<char> name, ReadOnlySpan<bool> values) => QmlPropertyListBool(name, values);
         public void EndUniforms() => Add(_uniforms.ToString());
 
         // SET_QML_PROPERTIES is recorded as one line: "QML id flags name=value ..." (the entries use the builder of the uniforms).

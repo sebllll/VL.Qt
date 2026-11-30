@@ -108,9 +108,7 @@ public static class EffectChainTest
         }
 
         Element Text(TextNode n, string s, RectangleF bounds, float size, Effect? effect)
-            => (Element)n.Update(bounds.Sz(), bounds.Tr(), RectangleAnchor.TopLeft, s, "", size, 400, false, new Color4(1, 1, 1, 1),
-                TextHorizontalAlignment.Left, VerticalAlignment.Top, TextWrap.NoWrap, TextElide.None, 1, 0, TextAutofit.Fixed,
-                1, false, false, null, effect, true, out _, out _);
+            => n.UpdateText(size: bounds.Sz(), transform: bounds.Tr(), text: s, fontSize: size, effect: effect).Element;
 
         Element Rect(RectangleNode n, Color4 fill, RectangleF bounds, Effect? effect, out RectangleF sceneBounds)
             => (Element)n.Update(bounds.Sz(), bounds.Tr(), RectangleAnchor.TopLeft, fill, 0, new Color4(0, 0, 0, 1), 0, 1, false, false,

@@ -90,7 +90,7 @@
               <Patch Id="hkqdlm7tOtHWnsCGRlrwZb" Name="Update" ManuallySortedPins="true" />
               <Patch Id="qcabUGJmGEp7CgQ0PBQFI1" Name="Dispose" ManuallySortedPins="true" />
               <Node Bounds="130,485,66,19" Id="rEqmSM9wCZ7Uw9xfogoEmv">
-                <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+                <p:NodeReference LastCategoryFullName="Qt.Images" LastDependency="VL.Qt.dll">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="LoadImage (Async)" />
                 </p:NodeReference>
@@ -179,7 +179,7 @@
             </p:NodeReference>
             <Pin Id="MUP6n0a0uARxlNtencYFJE" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="eAgYzQJjOIfPkzSrAsQtA9" Name="Bounds" Kind="InputPin" DefaultValue="671, 151, 786, 432" IsHidden="true" />
-            <Pin Id="dtVK4wAAb3XZxPmzUzn8aB" Name="V Sync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="dtVK4wAAb3XZxPmzUzn8aB" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="5kBh0fzK4xDXkiadJjPZ6z" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="fKN7xVGkjwskHk7egyFWZY" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="9Zmti18c6EudM7Oyf5TNS0" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
