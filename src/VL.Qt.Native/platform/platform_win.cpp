@@ -1,5 +1,7 @@
 #include "platform/platform.h"
 #include "app/log.h"
+#include "app/render_gate.h"
+#include "diagnostics/sizemove_trace.h"
 
 #include <QtCore/QAbstractNativeEventFilter>
 #include <QtCore/QByteArray>
@@ -36,6 +38,20 @@ public:
     }
 };
 
+// Windows' modal size/move loop (a drag on the frame or title bar) renders an Expose of a Qt window in the next pump
+// instead of inside the window procedure (app/render_gate.h, setSizeMove).
+class SizeMoveFilter : public QAbstractNativeEventFilter
+{
+public:
+    bool nativeEventFilter(const QByteArray&, void* message, qintptr*) override
+    {
+        const UINT m = static_cast<const MSG*>(message)->message;
+        if (m == WM_ENTERSIZEMOVE || m == WM_EXITSIZEMOVE)
+            vlqt::RenderGate::setSizeMove(m == WM_ENTERSIZEMOVE);
+        return false;
+    }
+};
+
 } // namespace
 
 namespace vlqt::platform {
@@ -50,6 +66,9 @@ void initAfterApp(QGuiApplication& app)
     // A static: its destructor removes it from the app at DLL detach.
     static DialogCodeFilter dialogCodeFilter;
     app.installNativeEventFilter(&dialogCodeFilter);
+    static SizeMoveFilter sizeMoveFilter;
+    app.installNativeEventFilter(&sizeMoveFilter);
+    vlqt::sizemove::install(app);
 }
 
 // The Win32 process environment, not the CRT copy (qgetenv): the .NET host sets the variable at run time.

@@ -192,7 +192,7 @@ target_sources(vlqt PRIVATE
     offscreen/offscreen_input.cpp
     offscreen/offscreen_exports.cpp
 
-    # diagnostics/: perf monitor (statistics, hooks, pages, graph and timeline items) and debug overlay
+    # diagnostics/: perf monitor (statistics, hooks, pages, graph and timeline items), debug overlay, size/move trace
     diagnostics/debug_overlay.cpp
     diagnostics/debug_overlay.h
     diagnostics/overlay_geometry.h
@@ -207,6 +207,8 @@ target_sources(vlqt PRIVATE
     diagnostics/perf_pages.h
     diagnostics/perf_stats.cpp
     diagnostics/perf_stats.h
+    diagnostics/sizemove_trace.cpp
+    diagnostics/sizemove_trace.h
 
     # test/: the test exports of vlqt_test.h are in every build; only the SmokeTest and the unit tests call them
     test/test_hooks.h

@@ -12,6 +12,7 @@
 #include "device/context_lock.h"
 #include "device/device.h"
 #include "diagnostics/perf.h"
+#include "diagnostics/sizemove_trace.h"
 #include "protocol.h"
 #include "resources/qt_image_item.h"
 #include "resources/resources.h"
@@ -187,10 +188,12 @@ VLQT_API int vlqt_app_process_events_for(vlqt_scene* const* windows, int count)
         vlqt::res::beginFrame(); // worker results + uploads within the budget, before the windows render
         vlqt::QtImageItem::afterResourceFrame(); // Image elements take new Ready content, drawn in this pump
         vlqt::ShaderItem::afterResourceFrame(); // ShaderEffects take new Ready / Failed shaders
+        vlqt::sizemove::pumpBegin();
         RenderGate::beginPump(!windows, s_active.data(), int(s_active.size()));
         QCoreApplication::sendPostedEvents();
         QCoreApplication::processEvents(QEventLoop::AllEvents);
         RenderGate::endPump();
+        vlqt::sizemove::pumpEnd();
         // Every window frame of this pump has ended: no lock may outlive it (device.h, lock order).
         vlqt::device::releaseFrameLocks();
         vlqt::res::endFrame(); // frees resources without references, never in a worker

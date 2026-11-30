@@ -38,6 +38,13 @@ public:
     static void beginPump(bool all, RenderGate* const* active, int count);
     static void endPump();
     static bool inPump() { return s_inPump; }
+    // Frames of all windows rendered outside the pump since the start (test: vlqt_test_frames_outside_pump).
+    static unsigned framesOutsidePump() { return s_framesOutsidePump; }
+
+    // Windows' modal size/move loop of a window runs (WM_ENTERSIZEMOVE to WM_EXITSIZEMOVE, platform/platform_win.cpp).
+    // An Expose outside the pump then waits for the next pump: rendered inside the window procedure of the size loop,
+    // QRhi D3D11 waited up to its 1 s timeout for the frame latency object in beginFrame, and the frame stood still.
+    static void setSizeMove(bool on) { s_sizeMove = on; }
 
     // Input delivered at the host frame start (vlqt_app_deliver_input) renders nothing: update requests are
     // swallowed as outside every pump, and an Expose is deferred to the next pump as well.
@@ -61,6 +68,8 @@ private:
     bool holds() const { return m_hold && m_hold(); }
     static inline bool s_inPump = false;
     static inline bool s_delivering = false; // vlqt_app_deliver_input
+    static inline bool s_sizeMove = false;   // setSizeMove
+    static inline unsigned s_framesOutsidePump = 0;
     static inline std::vector<RenderGate*> s_gates;
 };
 

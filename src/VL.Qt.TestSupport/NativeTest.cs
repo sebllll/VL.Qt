@@ -116,6 +116,9 @@ namespace VL.Qt
         /// </summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern uint vlqt_test_device_generation();
+        /// <summary>Frames of all windows rendered outside the pump since the start (an Expose rendered in the window procedure).</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern uint vlqt_test_frames_outside_pump();
         /// <summary>
         /// Makes the shared graphics device lost (<see cref="Wire.TestProtocol.DeviceLost"/>); QtNative rebuilds device,
         /// windows and resources in the next pumps. <see cref="Native.Result.Unsupported"/> = not possible (no shared device, REMOVE

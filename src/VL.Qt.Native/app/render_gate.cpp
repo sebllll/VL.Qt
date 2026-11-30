@@ -14,6 +14,8 @@ RenderGate::RenderGate(QQuickWindow* window) : QObject(window), m_window(window)
     // Every render inside the pump counts, also one started by an Expose (basic loop renders it directly).
     connect(window, &QQuickWindow::beforeSynchronizing, this, [this] {
         m_everRendered = true;
+        if (!s_inPump)
+            s_framesOutsidePump++;
         if (s_inPump && !m_blocked)
             m_rendered = true;
     }, Qt::DirectConnection);
@@ -57,11 +59,11 @@ bool RenderGate::eventFilter(QObject* o, QEvent* e)
         }
         m_pending = false;
     } else if (e->type() == QEvent::Expose && m_window->isExposed()
-               && (s_inPump ? m_blocked || m_rendered || holds() : s_delivering || !m_everRendered)) {
-        // Re-expose after this pump's render (XWayland sends two Expose on show) and the initial Expose outside
-        // the pump (Windows: on show) render once in the pump instead. Later Expose outside the pump
-        // (live resize in Windows' modal size loop) still renders directly, except during the input delivery of
-        // the frame start; un-expose always passes.
+               && (s_inPump ? m_blocked || m_rendered || holds() : s_delivering || s_sizeMove || !m_everRendered)) {
+        // Re-expose after this pump's render (XWayland sends two Expose on show), the initial Expose outside the pump
+        // (Windows: on show) and an Expose during Windows' size/move loop (setSizeMove) render once in the pump
+        // instead. Later Expose outside the pump still renders directly, except during the input delivery of the frame
+        // start; un-expose always passes.
         m_pending = true;
         return true;
     }
