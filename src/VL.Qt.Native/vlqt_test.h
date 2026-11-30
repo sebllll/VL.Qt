@@ -122,6 +122,8 @@ VLQT_API unsigned long long vlqt_test_device_luid(void);
  * Tells a new device apart from the old one; its address cannot: the new device may get the address of the released old
  * one. */
 VLQT_API unsigned vlqt_test_device_generation(void);
+/* Frames of all windows rendered outside the pump since the start (an Expose rendered in the window procedure). */
+VLQT_API unsigned vlqt_test_frames_outside_pump(void);
 /* Makes the shared graphics device lost, mode = vlqt_device_lost. Returns at once; QtNative notices the loss in the
  * next pump and rebuilds device, windows and resources (device.h). 0, VLQT_ERR_UNSUPPORTED not possible (no shared
  * device, REMOVE or REMOVE_FAIL_ONCE without VLQT_TEST_D3D11ON12=1, HANG, not D3D11), VLQT_ERR_BAD_ARGUMENT unknown mode. */

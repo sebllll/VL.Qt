@@ -6,6 +6,7 @@
 #include "../device/device.h"
 #include "../resources/image_resource.h"
 #include "../app/exports.h"
+#include "../app/render_gate.h"
 #include "offscreen/offscreen.h"
 #include "diagnostics/perf.h"
 #include "diagnostics/perf_pages.h"
@@ -227,6 +228,16 @@ VLQT_API unsigned vlqt_test_device_generation(void)
         return VLQT_OK;
     });
     return generation;
+}
+
+VLQT_API unsigned vlqt_test_frames_outside_pump(void)
+{
+    unsigned frames = 0;
+    guardedGui("vlqt_test_frames_outside_pump", [&]() -> int {
+        frames = vlqt::RenderGate::framesOutsidePump();
+        return VLQT_OK;
+    });
+    return frames;
 }
 
 VLQT_API int vlqt_test_device_lost(int mode)
