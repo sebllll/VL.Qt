@@ -127,5 +127,6 @@ Run `tools/test-linux.sh` (see [Linux for contributors](contributing/linux.md)) 
 | A `HowTo …` patch exported for Linux ends at once without a window | no `KeepAppAlive` in the patch | add `KeepAppAlive [System]` with `Is Alive` = true |
 | `libEGL warning`, `MESA: error: ZINK: failed to choose pdev` on stderr | Mesa probes drivers without a DRM device (WSL has `/dev/dxg` only) | harmless |
 | All text shows as boxes | no font installed | see [Fonts](#fonts) |
+| Log `PipeWire has no client configuration on this system (client.conf): QT_AUDIO_BACKEND=pulseaudio` | the system has the PipeWire library but not its configuration (the `pipewire` package is missing); Qt's PipeWire audio backend would crash at the first `Video` element there, so VL.Qt uses PulseAudio | none needed; `sudo apt install pipewire` to use PipeWire, or set `QT_AUDIO_BACKEND` yourself before the start |
 | Copying the export from Windows: `Permission denied` | the executable bit is lost | `chmod +x <name>` |
 | `wsl --install` shows no user prompt (`--no-launch`) | the distribution is installed but never started | start it once with `wsl -d <name>` and create the user, or as root: `useradd -m -s /bin/bash -G sudo <user>` and `printf '[user]\ndefault=<user>\n' > /etc/wsl.conf`, then `wsl --terminate <name>` |
