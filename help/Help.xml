@@ -29,6 +29,8 @@
 	<Topic title="Layout">
 		<VLDocument link="Qt\HowTo Layout with Row and Column.vl" tags="auto layout stack" />
 		<VLDocument link="Qt\HowTo Layout a Spread with Row and Column (Spectral).vl" tags="spread foreach" />
+		<VLDocument link="Qt\HowTo Layout with Grid and Flow.vl" tags="grid flow wrap tags gallery" />
+		<VLDocument link="Qt\HowTo Layout a Spread with Grid and Flow (Spectral).vl" tags="spread foreach gallery keypad tag cloud" />
 		<VLDocument link="Qt\HowTo Label an Element.vl" tags="" />
 	</Topic>
 	<Topic title="Interaction">
