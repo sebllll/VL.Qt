@@ -98,22 +98,28 @@ bool hasSystemFonts()
     return false;
 }
 
-// True if libpipewire finds its client configuration: client.conf (or PIPEWIRE_CONFIG_NAME) in PIPEWIRE_CONFIG_DIR,
-// the user's config folder, /etc/pipewire or /usr/share/pipewire, the folders libpipewire searches.
+// True if libpipewire finds its client configuration, searched as libpipewire does: only PIPEWIRE_CONFIG_DIR when
+// it is set, else the user's config folder, /etc/pipewire and /usr/share/pipewire. A missing PIPEWIRE_CONFIG_NAME
+// falls back to client.conf, so either name counts.
 bool pipewireClientConfigFound()
 {
-    const QByteArray name = qEnvironmentVariableIsEmpty("PIPEWIRE_CONFIG_NAME") ? QByteArray("client.conf")
-                                                                               : qgetenv("PIPEWIRE_CONFIG_NAME");
     QStringList dirs;
-    if (!qEnvironmentVariableIsEmpty("PIPEWIRE_CONFIG_DIR"))
+    if (!qEnvironmentVariableIsEmpty("PIPEWIRE_CONFIG_DIR")) {
         dirs << qEnvironmentVariable("PIPEWIRE_CONFIG_DIR");
-    dirs << (qEnvironmentVariableIsEmpty("XDG_CONFIG_HOME") ? qEnvironmentVariable("HOME") + QStringLiteral("/.config")
-                                                           : qEnvironmentVariable("XDG_CONFIG_HOME"))
-                + QStringLiteral("/pipewire")
-         << QStringLiteral("/etc/pipewire") << QStringLiteral("/usr/share/pipewire");
+    } else {
+        dirs << (qEnvironmentVariableIsEmpty("XDG_CONFIG_HOME") ? qEnvironmentVariable("HOME") + QStringLiteral("/.config")
+                                                               : qEnvironmentVariable("XDG_CONFIG_HOME"))
+                    + QStringLiteral("/pipewire")
+             << QStringLiteral("/etc/pipewire") << QStringLiteral("/usr/share/pipewire");
+    }
+    QStringList names { QStringLiteral("client.conf") };
+    if (!qEnvironmentVariableIsEmpty("PIPEWIRE_CONFIG_NAME"))
+        names << qEnvironmentVariable("PIPEWIRE_CONFIG_NAME");
     for (const QString& dir : dirs) {
-        if (QFileInfo::exists(dir + u'/' + QString::fromLocal8Bit(name)))
-            return true;
+        for (const QString& name : names) {
+            if (QFileInfo::exists(dir + u'/' + name))
+                return true;
+        }
     }
     return false;
 }
