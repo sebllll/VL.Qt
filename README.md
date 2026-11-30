@@ -62,6 +62,17 @@ Start with `HowTo Style Text`, `HowTo Show HTML Text` and `HowTo Build Rich Text
 </details>
 
 <details>
+<summary><b>Layout</b></summary>
+
+`Row` and `Column` stack elements, `Grid` puts them into cells and `Flow` wraps them into lines; each has a Spectral variant that takes a spread of elements. Sizes come from the content, alignment and spacing are pins.
+
+<img src="docs/images/grid-flow.png" width="820" alt="Grid (Spectral) with twelve tiles in four columns, Flow (Spectral) with tags of different widths wrapped into centered lines; Debug on shows the spacing">
+
+Start with `HowTo Layout with Row and Column` and `HowTo Layout a Spread with Grid and Flow (Spectral)`. More: [Coordinates and layout](docs/coordinates.md#layout).
+
+</details>
+
+<details>
 <summary><b>Shapes and paths</b></summary>
 
 `Line`, `Polyline` and `Polygon` draw point lists; `Path` draws anything you build with the `Qt.Paths` chain, with fill, stroke, trim and a fill rule. Bezier and spline nodes turn a few points into a smooth curve.

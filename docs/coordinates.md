@@ -21,6 +21,8 @@ Help patches: [Layout](help-patches.md#layout).
 
 ### Grid and Flow
 
+<img src="images/grid-flow.png" width="820" alt="Grid (Spectral) with twelve tiles in four columns, Flow (Spectral) with tags of different widths wrapped into centered lines; Debug on shows the spacing">
+
 `Grid` places its children in cells, `Flow` places them side by side and wraps. Both have a Spectral variant with one spread input, like `Row` and `Column`, and the same rules for the children: only the size of a child counts, its Transform stays visual around its Anchor, a child of size 0 or with Enabled off takes no space, a child with Opacity 0 keeps it. The pins after `Input`, `Auto Size`, `Size`, `Transform` and `Anchor`:
 
 | Pin | Grid | Flow |
