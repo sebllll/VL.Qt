@@ -181,4 +181,40 @@ public static class ShapeTest
 
         Native.vlqt_scene_destroy(w);
     }
+
+    /// <summary>Shapes stay drawn after Qt Quick dropped the scene graph of the window.</summary>
+    [Test, Category("shapes-hidden-grab")]
+    public static void ShapesHiddenGrab() => Scenario.Run(RunHiddenGrab);
+
+    // A grab of a window that is not exposed yet (before show; under X11 also shortly after show) renders offscreen
+    // and then drops the nodes of every item (QQuickWindow::grabWindow, cleanupNodesOnShutdown); a device loss drops
+    // them the same way. The CurveRenderer drew nothing afterwards until the path changed. Each grab here is such an
+    // offscreen frame: the second one draws with the nodes rebuilt after the first. The rectangle is the control.
+    private static void RunHiddenGrab(Scenario s)
+    {
+        var w = NativeCalls.CreateWindow(800, 600, "VL.Qt shapes hidden grab test");
+        s.Check(w != SceneHandle.Null, "shapes-hidden-grab: window_create");
+        var cmd = new CommandWriter();
+        cmd.ClearColor(0x20 / 255f, 0x20 / 255f, 0x20 / 255f, 1);
+        cmd.Create(Polygon, Protocol.ElementType.Shape);
+        cmd.SetPlace(Polygon, 400, 50, 0, 0);
+        cmd.Reparent(Polygon, 0, 1000);
+        cmd.SetF32Array(Polygon, Protocol.PropertyId.ShapePoints, [0, 0, 150, 0, 150, 120, 0, 120]);
+        cmd.SetBool(Polygon, Protocol.PropertyId.ShapeClosed, true);
+        cmd.SetColor(Polygon, Protocol.PropertyId.ShapeFill, 0, 1, 0, 1);
+        cmd.Create(Rect, Protocol.ElementType.Rectangle);
+        cmd.SetPlace(Rect, 600, 450, 100, 100);
+        cmd.Reparent(Rect, 0, 1000);
+        var rc = Native.Apply(w, cmd.EndFrame());
+        s.Check(rc == 0, $"shapes-hidden-grab: apply ({rc}) {(rc != 0 ? Native.LastError() : "")}");
+        s.Pump(2);
+        for (int i = 1; i <= 2; i++)
+        {
+            using var a = s.Grab(w, $"shapes_hidden_grab_{i}.png");
+            s.Check(Near(Px(a, 650, 500), 255, 255, 255), $"shapes-hidden-grab: grab {i} before show draws the rectangle ({Px(a, 650, 500)})");
+            s.Check(Near(Px(a, 475, 110), 0, 255, 0), $"shapes-hidden-grab: grab {i} before show draws the shape ({Px(a, 475, 110)})");
+            s.Pump(1);
+        }
+        Native.vlqt_scene_destroy(w);
+    }
 }
