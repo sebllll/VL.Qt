@@ -146,6 +146,18 @@ public static class SamplerMipSharedTest
             s.Pump(6);
         }
 
+        // New content reaches the higher binding of cell 1: on OpenGL it reads a copy of the layer, made every frame.
+        cmd.Clear();
+        for (uint k = 0; k < 80; k++)
+            cmd.SetColor(cells[1].group + 1 + k, Protocol.PropertyId.Color, 0, 1, 0, 1);
+        Apply("cell 1 green");
+        s.Pump(6);
+        using (var a = s.Grab(w, "sampler-mip-shared_green.png"))
+        {
+            var p = Px(a, 15 + 155 + 75, 20 + (int)(CellH / 2));
+            gpu(Near(p, 0, 255, 0, 40), $"mip filter on the higher binding follows new content: green ({p})");
+        }
+
         cmd.Clear();
         foreach (var (fx, _) in cells)
             cmd.Destroy(fx);
