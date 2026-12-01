@@ -78,6 +78,7 @@ The builders follow `Skia.Paths` in names and pins, so patchers know them. The f
 - A path that is rebuilt every frame by builders costs one flatten per change; keep inputs unchanged where possible so the memo returns the same instance.
 - Changing the wire layout of `F32_ARRAY` or `PATH` means editing `protocol.h`, `Protocol.cs` and the writer together; `ProtocolDriftTests` and `NativeLayoutTests` protect the constants and layouts, the `shapes` SmokeTest scenario draws the shape element and the unit tests of `QtPath` and the diff protect the semantics.
 - Shape patches need `Qt6::QuickShapes` linked and deployed with QtNative.
+- The `CurveRenderer` of Qt 6.12 builds no new nodes for an unchanged path after Qt Quick dropped the scene graph of a window that stays (a grab before the first expose, a device loss): the shape would stay invisible until its path changes. `ShapeItem::invalidateSceneGraph` (`elements/shape_item.h`) marks the path dirty then; the `shapes-hidden-grab` SmokeTest scenario checks it.
 
 ## Alternatives considered
 

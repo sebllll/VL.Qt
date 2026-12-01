@@ -42,6 +42,9 @@
  *       (elements/shape_path_element.h). Public way: no.
  *   QtQuickShapes/private/qquickshape_p.h   QQuickShape, QQuickShapePath, QQuickShapeTrim built in C++ with typed
  *       setters (elements/type_shape.cpp). Public way: the QML types, set through QMetaProperty.
+ *   QtQuickShapes/private/qquickshape_p_p.h   QQuickShapePrivate, QQuickShapePathPrivate: the path marked dirty after
+ *       Qt Quick dropped the scene graph of the window (ShapeItem::invalidateSceneGraph, elements/shape_item.h). Public
+ *       way: no. Not needed once QQuickShapeCurveRenderer::setRootNode rebuilds unchanged paths itself.
  *   QtQuick/private/qquickpointerdevicehandler_p.h   QQuickPointerDeviceHandler, base of TouchPointsHandler
  *       (scene/touch_handler.h). Public way: no.
  *   QtQuick/private/qsgplaintexture_p.h     QSGPlainTexture around the wrapped QRhiTexture, which it owns
