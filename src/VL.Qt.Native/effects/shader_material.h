@@ -9,6 +9,7 @@
 #include <QtQuick/QSGGeometryNode>
 #include <QtQuick/QSGMaterial>
 #include <QtQuick/QSGTexture>
+#include <rhi/qrhi.h>
 #include <rhi/qshader.h>
 
 #include <array>
@@ -18,12 +19,18 @@ namespace vlqt {
 
 constexpr int kMaxBindings = 16; // sampler bindings 1..15 (0 = uniform block)
 
+// The sampler state (protocol.h "Sampler" encoding) of a texture's own filtering and wrap modes.
+quint64 samplerStateOf(const QSGTexture& t);
+
 // A texture seen through a sampler state: the sampler Qt creates for a draw comes from the filtering and wrap
 // modes of the QSGTexture it gets, and the texture of a layer or an image is shared with other items, so its own modes
 // are never touched. The view carries the modes and forwards everything else.
+// On OpenGL a view can also sample a copy of its texture (copyFrom): GL keeps filtering and wrap modes in the texture
+// object, so two bindings of one texture with different samplers need two textures (EffectShader).
 class SamplerView final : public QSGTexture
 {
 public:
+    ~SamplerView() override;
     void configure(QSGTexture* inner, quint64 st)
     {
         m_inner = inner;
@@ -36,11 +43,21 @@ public:
         setHorizontalWrapMode(wrap(b(2)));
         setVerticalWrapMode(wrap(b(3)));
     }
-    qint64 comparisonKey() const override { return m_inner->comparisonKey(); }
-    QRhiTexture* rhiTexture() const override { return m_inner->rhiTexture(); }
+    // Copies level 0 of the inner texture into the view's own texture in this pass's batch (mip levels generated when the
+    // view's state filters with them and the inner texture has them); the view samples the copy until dropCopy.
+    void copyFrom(QRhi* rhi, QRhiResourceUpdateBatch* batch);
+    void dropCopy();
+    qint64 comparisonKey() const override
+    {
+        return m_copy ? qint64(reinterpret_cast<quintptr>(m_copy)) : m_inner->comparisonKey();
+    }
+    QRhiTexture* rhiTexture() const override { return m_copy ? m_copy : m_inner->rhiTexture(); }
     QSize textureSize() const override { return m_inner->textureSize(); }
     bool hasAlphaChannel() const override { return m_inner->hasAlphaChannel(); }
-    bool hasMipmaps() const override { return m_inner->hasMipmaps(); }
+    bool hasMipmaps() const override
+    {
+        return m_copy ? m_copy->flags().testFlag(QRhiTexture::MipMapped) : m_inner->hasMipmaps();
+    }
     QRectF normalizedTextureSubRect() const override { return m_inner->normalizedTextureSubRect(); }
     bool isAtlasTexture() const override { return m_inner->isAtlasTexture(); }
     void commitTextureOperations(QRhi* rhi, QRhiResourceUpdateBatch* batch) override
@@ -50,6 +67,7 @@ public:
 
 private:
     QSGTexture* m_inner = nullptr;
+    QRhiTexture* m_copy = nullptr; // owned, OpenGL only
 };
 
 class EffectMaterial final : public QSGMaterial
