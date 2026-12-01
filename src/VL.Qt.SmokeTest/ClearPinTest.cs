@@ -274,6 +274,7 @@ public static class ClearPinTest
         // 6) Resize: the source texture is recreated, the trail is gone, the first frame shows no garbage.
         for (int i = 0; i < 6; i++) { x = 50 + i * 50; Frame(); }
         s.Check(Native.vlqt_window_resize(w, 700, 500) == 0, "clear-pin: resize");
+        s.WaitSize(w, 700, 500, pump: () => Pump(1));
         x = 500;
         Frame();
         using (var img = s.Grab(w, P("resize")))
@@ -292,6 +293,7 @@ public static class ClearPinTest
             layer(IsOrange(Px(img, 525, 125, 700, 500)) && IsOrange(Px(img, 600, 125, 700, 500)) && IsBg(Px(img, 75, 125, 700, 500)),
                 $"clear-pin: trail accumulates again after the resize ({Px(img, 525, 125, 700, 500)}, {Px(img, 600, 125, 700, 500)})");
         s.Check(Native.vlqt_window_resize(w, 800, 600) == 0, "clear-pin: resize back");
+        s.WaitSize(w, 800, 600, pump: () => Pump(1));
         Frame();
 
         var off = Best(3, 60);

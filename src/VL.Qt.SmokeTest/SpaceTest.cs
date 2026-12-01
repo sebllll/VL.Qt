@@ -195,6 +195,7 @@ public static class SpaceTest
         // 2) Resize to 400 x 300 (back through the spaces): origin and Normalized scale follow the scene size.
         Native.vlqt_window_resize(r.Window, 400, 300);
         s.Pump(10);
+        s.WaitSize(r.Window, 400, 300);
         var (w1, h1, _) = Metrics();
         s.Check(w1 == 400 && h1 == 300, $"window resized to 400 x 300 DIP ({w1} x {h1})");
         foreach (var sp in new[] { Space.PixelTopLeft, Space.Normalized, Space.DIP, Space.DIPTopLeft })
