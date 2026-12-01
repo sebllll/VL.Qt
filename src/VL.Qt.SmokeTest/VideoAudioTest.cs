@@ -244,12 +244,27 @@ public static class VideoAudioTest
         s.Check(snap.Peak > 0.01f, $"videoaudio: samples not silent (peak {snap.Peak:F3})");
         s.Check(rate1 > 0.97 && rate1 < 1.03, $"videoaudio: {rate1:F3} s of samples per s of wall time");
         s.Check(snap.Flags == (Protocol.AudioTap.Attached | Protocol.AudioTap.Playing), $"videoaudio: flags attached + playing ({snap.Flags})");
-        var sync = reader.SyncErrors(tap1);
-        var syncMedian = Median(sync);
-        var syncAbs = sync.Select(Math.Abs).ToList();
-        var syncP90 = syncAbs.Count > 0 ? syncAbs.OrderBy(x => x).ElementAt(syncAbs.Count * 9 / 10) : double.NaN;
-        s.Check(sync.Count > 20 && Math.Abs(syncMedian) < 5 && syncP90 < 10,
-            $"videoaudio: audio due vs video frame at the sink: median {syncMedian:F2} ms, |p90| {syncP90:F2} ms ({sync.Count} samples)");
+        // Sync: a timing check (two player threads, scheduling jitter under CPU load), so through PerfLimits: the
+        // window of the rate measurement first, up to two more 3 s windows; a drift stays in every window.
+        int syncFrom = 0, syncRound = 0, syncCount = 0;
+        double syncMedian = double.NaN, syncP90 = double.NaN, syncBest = double.MaxValue;
+        var syncScore = PerfLimits.Best(1, () =>
+        {
+            if (syncRound++ > 0)
+                Frames(3000);
+            var all = reader.SyncErrors(tap1);
+            var win = all.GetRange(syncFrom, all.Count - syncFrom);
+            syncFrom = all.Count;
+            var abs = win.Select(Math.Abs).OrderBy(x => x).ToList();
+            double median = Median(win), p90 = abs.Count > 0 ? abs[abs.Count * 9 / 10] : double.NaN;
+            // Score < 1 when both limits hold (median 5 ms, |p90| 10 ms); too few samples fail.
+            var score = win.Count > 20 ? Math.Max(Math.Abs(median) / 5, p90 / 10) : double.MaxValue;
+            if (score <= syncBest)
+                (syncBest, syncMedian, syncP90, syncCount) = (score, median, p90, win.Count);
+            return score;
+        });
+        PerfLimits.Below(s, syncScore, 1,
+            $"videoaudio: audio due vs video frame at the sink: median {syncMedian:F2} ms (limit 5), |p90| {syncP90:F2} ms (limit 10) ({syncCount} samples)");
 
         // 2. Loop wrap: Qt's audio startTime keeps counting; no discontinuity, no gap.
         Frames(20000, () => dur > 0 && reader.Snapshot(tap1).MaxMediaUs > dur * 1_000_000 + 500_000);

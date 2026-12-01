@@ -77,7 +77,11 @@ struct TapContent final : Content
     // Producer side: a try-lock (the player's thread may change, at most one writes), then plain fields it owns.
     std::atomic<bool> writing{false};
     std::atomic<uint32_t> attachGen{0};    // + 1 on every attach/detach: buffers of an older QAudioBufferOutput are ignored
-    std::atomic<bool> newSegment{false};   // main thread: attach, source change, play after pause
+    // Main thread (attach, source change, play after pause): a new segment unless the producer started one after the
+    // segment number stored here; -1 = none. A number, not a flag: Qt starts the player before it signals Playing, so
+    // the first buffer after a pause may already have started the segment (wall gap) when the request arrives.
+    std::atomic<long long> newSegmentAfter{-1};
+    uint32_t pausedSegment = 0;            // main thread only: discontinuity when the player last stopped playing
     std::atomic<double> rate{1};           // main thread: playbackRate of the attached player
     uint64_t writeFrame = 0;               // frames written
     bool hasLast = false, lastDropped = false;

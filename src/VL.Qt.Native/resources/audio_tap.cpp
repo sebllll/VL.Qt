@@ -178,7 +178,8 @@ void produce(TapContent& t, uint32_t gen, const QAudioBuffer& buffer)
     }
     const double rate = t.rate.load(std::memory_order_relaxed);
     const long long mediaUs = buffer.startTime();
-    bool fresh = t.newSegment.exchange(false, std::memory_order_acq_rel) || !t.hasLast || t.lastDropped || rate != t.lastRate;
+    const long long after = t.newSegmentAfter.exchange(-1, std::memory_order_acq_rel);
+    bool fresh = after == static_cast<long long>(t.segment) || !t.hasLast || t.lastDropped || rate != t.lastRate;
     if (!fresh) {
         const long long mediaGap = mediaUs - t.lastMediaEndUs;
         fresh = mediaGap > mediaJumpUs || mediaGap < -mediaJumpUs || emitNs - t.lastEmitEndNs > wallGapNs;
@@ -336,6 +337,18 @@ void setFlag(TapContent& t, int flag, bool on)
         t.flags.fetch_and(~flag, std::memory_order_relaxed);
 }
 
+// Asks for a new segment unless the producer already started one after segment `after`. Of two requests not yet
+// taken the later segment number wins: it is the stricter one.
+void requestSegment(TapContent& t, uint32_t after)
+{
+    long long cur = t.newSegmentAfter.load(std::memory_order_relaxed);
+    while (cur < static_cast<long long>(after)
+        && !t.newSegmentAfter.compare_exchange_weak(cur, after, std::memory_order_acq_rel, std::memory_order_relaxed)) {
+    }
+}
+
+uint32_t currentSegment(const TapContent& t) { return t.discontinuity.load(std::memory_order_acquire); }
+
 // QObject child of a Video item: the tap the item's player writes into. Destroyed with the item (DESTROY).
 class TapAttachment final : public QObject
 {
@@ -372,7 +385,8 @@ public:
         tap->owner = this;
         const uint32_t gen = tap->attachGen.fetch_add(1, std::memory_order_acq_rel) + 1;
         tap->rate.store(player->playbackRate(), std::memory_order_relaxed);
-        tap->newSegment.store(true, std::memory_order_release);
+        tap->pausedSegment = currentSegment(*tap);
+        requestSegment(*tap, tap->pausedSegment);
         tap->flags.store(VLQT_AUDIO_TAP_ATTACHED
                 | (player->playbackState() == QMediaPlayer::PlayingState ? VLQT_AUDIO_TAP_PLAYING : 0),
             std::memory_order_relaxed);
@@ -400,13 +414,17 @@ public:
         m_conns.push_back(connect(player, &QMediaPlayer::playbackStateChanged, this, [raw](QMediaPlayer::PlaybackState s) {
             const bool playing = s == QMediaPlayer::PlayingState;
             setFlag(*raw, VLQT_AUDIO_TAP_PLAYING, playing);
+            // Play after pause: Qt starts the player before this signal, so a buffer may already have started the new
+            // segment; the request names the segment of the pause and is void then (no second flush).
             if (playing)
-                raw->newSegment.store(true, std::memory_order_release); // play after pause
+                requestSegment(*raw, raw->pausedSegment);
+            else
+                raw->pausedSegment = currentSegment(*raw);
         }));
         m_conns.push_back(connect(player, &QMediaPlayer::playbackRateChanged, this,
             [raw](qreal r) { raw->rate.store(r, std::memory_order_relaxed); }));
         m_conns.push_back(connect(player, &QMediaPlayer::sourceChanged, this,
-            [raw] { raw->newSegment.store(true, std::memory_order_release); }));
+            [raw] { requestSegment(*raw, currentSegment(*raw)); }));
         if (sink)
             m_conns.push_back(connect(sink, &QVideoSink::videoFrameChanged, this,
                 [keep = tap, raw, gen](const QVideoFrame& f) {
