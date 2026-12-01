@@ -230,6 +230,16 @@ void setFrameless(QQuickWindow& window, bool on, bool keepClientRect)
     }
 }
 
+// QWindow::resize makes the position frame exclusive again and sends position(), which Qt 6 takes from the platform
+// window: right after setFramePosition that is the requested frame position. On xcb that second request (static
+// gravity) put the client top-left at framePos, the frame one frame margin higher and further left (openbox: 1, 16 px).
+// Resizing first and moving last, as placeWindow does, keeps the last request frame inclusive (NorthWest gravity).
+void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize& size)
+{
+    window.resize(size);
+    window.setFramePosition(framePos);
+}
+
 // Qt's offscreen platform renders into a hidden X window whose swapBuffers does nothing (offscreen/offscreen_glx.h),
 // so nothing flushes a frame. Mesa's llvmpipe then keeps binning every frame into one scene, and that scene holds each
 // texture it sampled: a texture deleted by Qt (glDeleteTextures) keeps its storage until the window's context goes.
