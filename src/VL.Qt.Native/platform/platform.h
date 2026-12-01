@@ -5,7 +5,9 @@
 
 class QFileInfo;
 class QGuiApplication;
+class QPoint;
 class QQuickWindow;
+class QSize;
 class QString;
 
 namespace vlqt::platform {
@@ -25,6 +27,9 @@ bool testSyntheticInputOnly();
 // Turns the window frame on or off (Qt::FramelessWindowHint) without re-creating the window. keepClientRect: a shown
 // window keeps its client rect, the frame grows or disappears around it; otherwise only the flag changes.
 void setFrameless(QQuickWindow& window, bool on, bool keepClientRect);
+// Moves and resizes a shown window to the outer top-left framePos (frame inclusive) and the client size, as on leaving
+// fullscreen. Linux: resize first, then the position, so the last request to the window manager is frame inclusive.
+void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize& size);
 
 // Ends every frame of an on-screen window like a present would, at creation and for the window swap. Linux: on Qt's
 // offscreen platform with OpenGL a glFlush after each frame, since that platform's swapBuffers does nothing (see

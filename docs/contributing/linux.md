@@ -24,7 +24,7 @@ The default platform of `tools/test-linux.sh` is `offscreen` (no window). The wi
 tools/test-linux.sh --skip-native --platform xcb --no-unit --only geometry,renderer,visibility,borderless,fullscreen
 ```
 
-Log and grabbed PNGs are in `build/test-linux-<rid>/xcb/` (`smoke.out`, `smoke/`). On WSL2 Ubuntu 24.04 arm64 (WSLg) `geometry`, `renderer`, `visibility` and the checks of `borderless` and `fullscreen` that do not depend on the window position pass; four checks are about where the compositor puts the window and print `SKIP` there when it misses the requested position (see [Known problems of the tests](#known-problems-of-the-tests)).
+Log and grabbed PNGs are in `build/test-linux-<rid>/xcb/` (`smoke.out`, `smoke/`). On WSL2 Ubuntu 24.04 arm64 (WSLg) `geometry`, `renderer`, `visibility` and the checks of `borderless` and `fullscreen` that do not depend on the window position pass; four checks are about where the compositor puts the window and print `SKIP` there when it misses the requested position (see [Known problems of the tests](#known-problems-of-the-tests)). On Ubuntu 24.04 x64 with Xorg and openbox (NVIDIA) all five scenarios pass, position checks included: leaving fullscreen restores the outer top-left exactly, since the restore resizes before it moves (`platform::setFrameGeometry`).
 
 On x64 the keys were checked in an exported `HelloWorldLinux` under WSLg: `F11` and `Alt+Enter` each switch to fullscreen over the whole screen (3440x1440 on that screen) and back to the original position and size; the app ends with exit code 0 on SIGTERM. The pins and the screen choice with two monitors are not checked yet.
 
