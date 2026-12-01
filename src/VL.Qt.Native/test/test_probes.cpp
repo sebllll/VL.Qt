@@ -32,6 +32,7 @@
 #include <QtGui/QOpenGLFunctions>
 #endif
 
+#include <cstring>
 #include <string>
 
 using vlqt::asSceneHandle;
@@ -112,8 +113,12 @@ VLQT_API int vlqt_test_window_grab(vlqt_scene* p, const char* pngPath)
             int w3, h3;
             vlqt::glx::currentDrawableSize(&w3, &h3);
             const QSize px = window->size() * window->devicePixelRatio();
-            qCWarning(lcGrab, "offscreen GLX framebuffer smaller than the window (%d x %d px, X window %d x %d px): grab %s is incomplete",
-                px.width(), px.height(), w3, h3, pngPath);
+            const char* vendor = reinterpret_cast<const char*>(glx->functions()->glGetString(GL_VENDOR));
+            // Only Mesa follows a resize of the hidden X window (offscreen_glx.h); another driver keeps its first size.
+            const bool mesa = vendor && std::strncmp(vendor, "Mesa", 4) == 0;
+            qCWarning(lcGrab, "offscreen GLX framebuffer smaller than the window (%d x %d px, X window %d x %d px, GL vendor %s): grab %s is incomplete%s",
+                px.width(), px.height(), w3, h3, vendor ? vendor : "?", pngPath,
+                mesa ? "" : "; this driver keeps the first size of the hidden X window, use Mesa (__GLX_VENDOR_LIBRARY_NAME=mesa) or xcb");
         }
 #endif
         if (img.isNull())
