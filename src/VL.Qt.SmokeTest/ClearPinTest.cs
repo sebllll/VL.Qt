@@ -47,10 +47,8 @@ public static class ClearPinTest
         return Native.Apply(w, cmd.EndFrame());
     }
 
-    // Background of a grab with Clear Color alpha 0. The QRhi OpenGL window (Linux) has no alpha buffer (alphaBufferSize 0), so
-    // its grab keeps the RGB of the clear colour. D3D11 clears to transparent black, and the software backend renders the grab
-    // into an opaque pixmap whose transparent areas come out black (vlqt.h); the backend is known after the first frame.
-    private static int ExpectedBg(float alpha) => alpha > 0 || (!OperatingSystem.IsWindows() && !QtHost.QuickSoftware) ? 0x20 : 0;
+    // Background of a grab with Clear Color alpha 0: measured with Clear on before Clear goes off (s_bgAlpha0).
+    private static int ExpectedBg(float alpha) => alpha > 0 ? 0x20 : s_bgAlpha0;
 
     private const float WindowGrey = 0x20 / 255f;
     private const float OffscreenGrey = 0.125f;
@@ -74,6 +72,10 @@ public static class ClearPinTest
     private static bool IsOrange(Color c) => Near(c, 255, 153, 0);
     // The grabbed window shows the clear colour (0x20) while its alpha is > 0; with alpha 0 Qt clears to transparent black (premultiplied).
     private static int s_bg = 0x20;
+    // A window without an alpha channel keeps the RGB of the clear colour (OpenGL with most X visuals: alphaBufferSize 0);
+    // D3D11 and a GL window with alpha (Mesa's GLX on an NVIDIA X server) clear to transparent black, and the software
+    // backend renders the grab into an opaque pixmap whose transparent areas come out black (vlqt.h).
+    private static int s_bgAlpha0 = 0x20;
     private static bool IsBg(Color c) => Near(c, s_bg, s_bg, s_bg);
 
     // Pixels that are neither background nor orange (garbage check).
@@ -194,6 +196,16 @@ public static class ClearPinTest
         // Checks of the feedback layer: QtNative ignores Clear off on the software backend (no ShaderEffectSource there),
         // the frame then renders as with Clear on; the checks without "layer" hold on both backends.
         Action<bool, string> layer = (ok, what) => s.NeedsRhi(ok, what, "Clear off needs a QRhi scenegraph");
+
+        // Reference: the background with Clear Color alpha 0 as Clear on shows it.
+        s.Check(SetClearColor(w, WindowGrey, 0) == 0, "clear-pin: clear colour alpha 0 (Clear on)");
+        Frame();
+        using (var img = s.Grab(w, P("alpha0_on")))
+        {
+            var c = Px(img, 600, 300);
+            s_bgAlpha0 = Near(c, 0x20, 0x20, 0x20) ? 0x20 : 0;
+            s.Check(Near(c, 0x20, 0x20, 0x20) || Near(c, 0, 0, 0), $"clear-pin: Clear on, alpha 0: clear colour or transparent ({c})");
+        }
 
         // 1) Off: the first frame starts from the clear colour (no garbage), the moving rectangle leaves a trail.
         x = 50;
