@@ -126,6 +126,48 @@ internal sealed class Scenario
     /// <summary>Advances the frame clock and processes Qt events, <paramref name="frames"/> times.</summary>
     public void Pump(int frames = 1) => QtHost.Pump(frames);
 
+    /// <summary>
+    /// Pumps until <paramref name="done"/> returns true or <paramref name="seconds"/> have passed; returns the last result of
+    /// <paramref name="done"/>. For answers of the window system that arrive some pumps later (X11: the size after
+    /// vlqt_window_resize, the expose after show). <paramref name="pump"/> replaces <see cref="Pump"/> for scenarios that
+    /// pump the resource client with it. True at once: no pump.
+    /// </summary>
+    public bool PumpUntil(Func<bool> done, double seconds = 5, Action? pump = null)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!done())
+        {
+            if (clock.Elapsed.TotalSeconds >= seconds)
+                return false;
+            if (pump is null)
+                Pump(1);
+            else
+                pump();
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Shows the window and pumps until it has presented a frame, i.e. until it is exposed (Qt renders only exposed windows;
+    /// a frame rendered in show, outside the pump, counts in the next pump). X11 exposes a window some pumps after show: a
+    /// grab before that renders offscreen, a snapshot fails ("not exposed"), input may not arrive. A window that is exposed at
+    /// once costs one pump. After <paramref name="seconds"/> the scenario goes on, its checks report.
+    /// </summary>
+    public void ShowExposed(SceneHandle window, double seconds = 5, Action? pump = null)
+    {
+        Native.vlqt_window_show(window);
+        if (!PumpUntil(() => Native.vlqt_scene_get_perf_sample(window, out var sample) == 0 && sample.swaps > 0, seconds, pump))
+            Info($"window not exposed {seconds} s after show (no frame presented)");
+    }
+
+    /// <summary>
+    /// Pumps until the scene of the window is <paramref name="width"/> x <paramref name="height"/> DIP (vlqt_scene_get_metrics)
+    /// and returns true, false after <paramref name="seconds"/>. X11 applies vlqt_window_resize when the window manager
+    /// answers (ConfigureNotify); a size that is already there costs no pump.
+    /// </summary>
+    public bool WaitSize(SceneHandle window, float width, float height, double seconds = 5, Action? pump = null)
+        => PumpUntil(() => Native.vlqt_scene_get_metrics(window, out var m) == 0 && m.width == width && m.height == height, seconds, pump);
+
     /// <summary>Grabs the window to a PNG (a relative path goes to <see cref="OutDir"/>) and loads it; the caller disposes it.</summary>
     public Bitmap Grab(SceneHandle window, string path)
     {

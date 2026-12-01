@@ -420,7 +420,7 @@ public static partial class HandlerTest
             _s = s;
             W = NativeCalls.CreateWindow(800, 600, $"VL.Qt {tag} test");
             s.Check(W != SceneHandle.Null, $"{tag}: window_create");
-            Native.vlqt_window_show(W);
+            s.ShowExposed(W);
         }
 
         public void Apply(string what)

@@ -118,7 +118,7 @@ public static class SnapshotTest
 
         var w = NativeCalls.CreateWindow(800, 600, "VL.Qt snapshot test");
         s.Check(w != SceneHandle.Null, "window_create");
-        Native.vlqt_window_show(w);
+        s.ShowExposed(w, pump: () => Pump(1)); // a snapshot needs an exposed window
         var cmd = new CommandWriter();
         var scene = new OccurrenceRegistry();
         var interactions = new InteractionRegistry();
