@@ -78,6 +78,8 @@ public static class TearingTest
                     return 1;
                 }
                 windows.Add(w);
+                // Starts the read-back of the driver's swap interval per frame (waits= of the summary).
+                NativeTest.vlqt_test_window_swap_interval(w);
                 sizes[i] = (width, height);
                 if (o.Fullscreen)
                     Native.vlqt_window_set_mode(w, Protocol.WindowMode.Borderless | Protocol.WindowMode.Fullscreen, Protocol.WindowMode.Borderless | Protocol.WindowMode.Fullscreen);
@@ -261,8 +263,9 @@ public static class TearingTest
         return "n/a";
     }
 
-    // The swap interval QtNative set for the one VSync window per pump of X11: 1 = this window waits for the refresh,
-    // 0 = presents without waiting, "-" = none set (the requested interval applies: not X11 with OpenGL, or interval 0).
+    // The driver's swap interval before the window's last swap, for the one VSync window per pump of X11: 1 = this window
+    // waits for the refresh, 0 = presents without waiting, "-" = not read (not X11 with OpenGL or no GLX swap control, or
+    // interval 0).
     private static string Waits(SceneHandle w) => NativeTest.vlqt_test_window_swap_interval(w) is var v and >= 0 ? v.ToString(CultureInfo.InvariantCulture) : "-";
 
     // ok | locked | unknown (non-Windows, or the check itself failed).

@@ -22,6 +22,11 @@ RenderGate::RenderGate(QQuickWindow* window) : QObject(window), m_window(window)
             m_rendered = true;
         applyVsyncRole();
     }, Qt::DirectConnection);
+    // Test: the driver's interval right before the swap (endFrame follows afterRendering), after every makeCurrent of Qt.
+    connect(window, &QQuickWindow::afterRendering, this, [this] {
+        if (s_recordDriverInterval && m_swapInterval >= 0)
+            m_driverSwapInterval = platform::swapInterval(*m_window);
+    }, Qt::DirectConnection);
 }
 
 RenderGate::~RenderGate()
@@ -40,9 +45,8 @@ void RenderGate::applyVsyncRole()
     if (!s_vsyncWaiter || !s_vsyncWaiter->m_window->isExposed())
         s_vsyncWaiter = this;
     const int interval = s_vsyncWaiter == this ? 1 : 0;
-    const unsigned long long winId = m_window->winId();
-    if (interval == m_swapInterval && winId == m_swapWinId)
-        return;
+    // Every frame: Qt sets the format's interval (1) again in each makeCurrent of the window's context (seen with
+    // NVIDIA's GLX: once per frame and window), and beforeSynchronizing comes after that makeCurrent (beginFrame).
     if (!platform::setSwapInterval(*m_window, interval)) {
         // The first call is the waiter's, so nothing has changed yet: all VSync windows keep Qt's interval. Without GLX
         // swap control (WSLg: Mesa without DRI) Qt cannot set one either and no swap waits; with Qt's EGL integration
@@ -62,7 +66,6 @@ void RenderGate::applyVsyncRole()
         s_logged = true;
     }
     m_swapInterval = interval;
-    m_swapWinId = winId;
 }
 
 // The waiter did not render in this pump (nothing changed in its scene) while another VSync window did: no window waited.

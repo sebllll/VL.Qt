@@ -124,9 +124,11 @@ VLQT_API unsigned long long vlqt_test_device_luid(void);
 VLQT_API unsigned vlqt_test_device_generation(void);
 /* Frames of all windows rendered outside the pump since the start (an Expose rendered in the window procedure). */
 VLQT_API unsigned vlqt_test_frames_outside_pump(void);
-/* Swap interval QtNative set on the window for the one VSync window per pump of X11 (app/render_gate.h): 1 = this window
- * waits for the refresh, 0 = it presents without waiting, -1 = none set (VSync off, not rendered yet, not X11 with
- * OpenGL, or an offscreen scene; Qt's interval from the format applies). Negative VLQT_ERR_* for a bad handle. */
+/* The driver's swap interval of the window, read right before its last swap (glXQueryDrawable), for the one VSync window
+ * per pump of X11 (app/render_gate.h): 1 = this window waits for the refresh, 0 = it presents without waiting, -1 = not
+ * read (VSync off, not X11 with OpenGL or no GLX swap control, an offscreen scene, or no frame since the recording
+ * started). The first call starts the recording (a read-back per frame): call it once before the frames to check.
+ * Negative VLQT_ERR_* for a bad handle. */
 VLQT_API int vlqt_test_window_swap_interval(vlqt_scene* window);
 /* Makes the shared graphics device lost, mode = vlqt_device_lost. Returns at once; QtNative notices the loss in the
  * next pump and rebuilds device, windows and resources (device.h). 0, VLQT_ERR_UNSUPPORTED not possible (no shared

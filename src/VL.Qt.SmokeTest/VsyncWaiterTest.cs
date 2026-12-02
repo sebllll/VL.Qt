@@ -7,9 +7,10 @@ using VL.Qt.Interop;
 using VL.Qt.Wire;
 
 // X11 with OpenGL: each VSync window's swap waits a whole refresh, one window after the other, so QtNative lets only one
-// VSync window per pump wait (swap interval 1) and the others present with interval 0 (app/render_gate.h). The role
-// moves to another VSync window when the waiter is hidden, destroyed or stops rendering. Elsewhere QtNative sets no
-// interval (-1 everywhere). The waiting itself (fps per window) is measured with the tearing scenario on a real X server.
+// VSync window per pump wait (swap interval 1 in the driver right before the swap) and the others present with
+// interval 0 (app/render_gate.h). The role moves to another VSync window when the waiter is hidden, destroyed or stops
+// rendering. Elsewhere QtNative sets no interval (-1 everywhere). The waiting itself (fps per window) is measured with
+// the tearing scenario on a real X server.
 [TestFixture, NonParallelizable]
 public static class VsyncWaiterTest
 {
@@ -108,6 +109,9 @@ public static class VsyncWaiterTest
     {
         var w = Native.vlqt_window_create(x, 60, 320, 200, title, interval);
         s.Check(w != SceneHandle.Null, $"window_create {title}");
+        // Starts the probe's read-back of the driver's interval right before each swap, before the first frame: a reset by
+        // Qt after QtNative set the interval shows there.
+        NativeTest.vlqt_test_window_swap_interval(w);
         cmd.Clear();
         cmd.ClearColor(0.06f, 0.06f, 0.06f, 1);
         cmd.Create(1, Protocol.ElementType.Rectangle);

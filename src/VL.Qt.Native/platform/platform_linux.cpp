@@ -280,6 +280,14 @@ bool setSwapInterval(QQuickWindow& window, int interval)
     return glx::setCurrentSwapInterval(interval);
 }
 
+int swapInterval(QQuickWindow& window)
+{
+    QRhi* rhi = window.rhi();
+    if (!rhi || rhi->backend() != QRhi::OpenGLES2 || !rhi->makeThreadLocalNativeContextCurrent())
+        return -1;
+    return glx::currentSwapInterval();
+}
+
 // libc environ (getenv): set before the process starts. .NET on Linux keeps variables set at run time to itself.
 bool testSyntheticInputOnly()
 {

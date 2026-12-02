@@ -43,6 +43,9 @@ bool oneVsyncWaiterPerPump();
 // Sets the swap interval (0 or 1) of the window from its next swap on. Only during a frame of the window (between
 // beforeSynchronizing and the swap). Returns false if not possible (no OpenGL, no GLX swap control; always on Windows).
 bool setSwapInterval(QQuickWindow& window, int interval);
+// The window's swap interval as the driver has it, read during a frame of the window like setSwapInterval; -1 = cannot
+// be read (always on Windows).
+int swapInterval(QQuickWindow& window);
 
 // Identity of a file for a registry: the canonical path, case-folded where the file system ignores case (Windows).
 QString pathKey(const QFileInfo& file);

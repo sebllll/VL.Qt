@@ -106,7 +106,7 @@ VL.Qt sets no font family, so Qt takes the system default via fontconfig (DejaVu
 
 ## Several windows with VSync
 
-On X11 each window with `VSync` on would wait a whole refresh for its own present, one after the other, so two windows would run at half the refresh rate and vvvv's main loop with them. VL.Qt therefore lets only one of them wait for the refresh in each frame; the others present without waiting, and all run at the refresh rate. Those windows may tear when they are on a monitor with another refresh rate, or when the window manager does not composite. Under Wayland and on Windows the rate is not divided, and nothing changes there. Details: [Timing](design/timing.md#several-vsync-windows-on-linux).
+On X11 each window with `VSync` on would wait a whole refresh for its own present, one after the other, so two windows would run at half the refresh rate and vvvv's main loop with them. VL.Qt therefore lets only one of them wait for the refresh in each frame; the others present without waiting, and all run at the refresh rate. With NVIDIA's driver the F5 overlay of a window that does not wait can still show a present of about 15 ms: the driver holds the next swap after the waiting one, and the frame rates are right. Those windows may tear when they are on a monitor with another refresh rate, or when the window manager does not composite (not checked yet). Under Wayland and on Windows the rate is not divided, and nothing changes there. Details: [Timing](design/timing.md#several-vsync-windows-on-linux).
 
 ## Other Linux systems (not tested)
 

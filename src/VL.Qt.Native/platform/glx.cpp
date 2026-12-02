@@ -37,6 +37,7 @@ struct Api
         getGeometry = symbol<decltype(&XGetGeometry)>(x11, "XGetGeometry");
         queryExtensions = symbol<const char* (*)(Display*, int)>(gl, "glXQueryExtensionsString");
         getProcAddress = symbol<void* (*)(const unsigned char*)>(gl, "glXGetProcAddressARB");
+        queryDrawable = symbol<void (*)(Display*, XID, int, unsigned*)>(gl, "glXQueryDrawable");
     }
     Display* (*getDisplay)() = nullptr;
     XID (*getDrawable)() = nullptr;
@@ -44,7 +45,11 @@ struct Api
     decltype(&XGetGeometry) getGeometry = nullptr;
     const char* (*queryExtensions)(Display*, int) = nullptr;
     void* (*getProcAddress)(const unsigned char*) = nullptr;
+    void (*queryDrawable)(Display*, XID, int, unsigned*) = nullptr;
 };
+
+// GLX_EXT_swap_control: attribute of glXQueryDrawable (glxext.h).
+constexpr int swapIntervalAttribute = 0x20F1;
 
 // True if the space-separated list holds the name as a whole word.
 bool hasExtension(const char* list, const char* name)
@@ -64,10 +69,28 @@ struct SwapControl
     int (*mesa)(unsigned) = nullptr;
 };
 
+
 const Api& api()
 {
     static const Api s_api;
     return s_api;
+}
+// Qt GUI thread only (windows render there with the basic loop).
+const SwapControl& swapControl(Display* display)
+{
+    static SwapControl s_control;
+    const Api& x = api();
+    if (s_control.display != display) {
+        s_control = SwapControl{display};
+        const char* extensions = x.queryExtensions(display, DefaultScreen(display));
+        if (hasExtension(extensions, "GLX_EXT_swap_control"))
+            s_control.ext = reinterpret_cast<void (*)(Display*, XID, int)>(
+                x.getProcAddress(reinterpret_cast<const unsigned char*>("glXSwapIntervalEXT")));
+        if (hasExtension(extensions, "GLX_MESA_swap_control"))
+            s_control.mesa = reinterpret_cast<int (*)(unsigned)>(
+                x.getProcAddress(reinterpret_cast<const unsigned char*>("glXSwapIntervalMESA")));
+    }
+    return s_control;
 }
 
 } // namespace
@@ -115,23 +138,26 @@ bool setCurrentSwapInterval(int interval)
     const XID drawable = x.getDrawable();
     if (!display || !drawable)
         return false;
-    // Qt GUI thread only (windows render there with the basic loop).
-    static SwapControl s_control;
-    if (s_control.display != display) {
-        s_control = SwapControl{display};
-        const char* extensions = x.queryExtensions(display, DefaultScreen(display));
-        if (hasExtension(extensions, "GLX_EXT_swap_control"))
-            s_control.ext = reinterpret_cast<void (*)(Display*, XID, int)>(
-                x.getProcAddress(reinterpret_cast<const unsigned char*>("glXSwapIntervalEXT")));
-        if (hasExtension(extensions, "GLX_MESA_swap_control"))
-            s_control.mesa = reinterpret_cast<int (*)(unsigned)>(
-                x.getProcAddress(reinterpret_cast<const unsigned char*>("glXSwapIntervalMESA")));
-    }
-    if (s_control.ext) {
-        s_control.ext(display, drawable, interval);
+    const SwapControl& control = swapControl(display);
+    if (control.ext) {
+        control.ext(display, drawable, interval);
         return true;
     }
-    return s_control.mesa && s_control.mesa(unsigned(interval)) == 0;
+    return control.mesa && control.mesa(unsigned(interval)) == 0;
+}
+
+int currentSwapInterval()
+{
+    const Api& x = api();
+    if (!x.getDisplay || !x.getDrawable || !x.queryExtensions || !x.getProcAddress || !x.queryDrawable)
+        return -1;
+    Display* display = x.getDisplay();
+    const XID drawable = x.getDrawable();
+    if (!display || !drawable || !swapControl(display).ext)
+        return -1;
+    unsigned value = 0;
+    x.queryDrawable(display, drawable, swapIntervalAttribute, &value);
+    return int(value);
 }
 
 } // namespace vlqt::glx

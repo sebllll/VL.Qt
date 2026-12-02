@@ -247,8 +247,9 @@ VLQT_API unsigned vlqt_test_frames_outside_pump(void)
 
 VLQT_API int vlqt_test_window_swap_interval(vlqt_scene* p)
 {
+    vlqt::RenderGate::startDriverIntervalRecording();
     return withWindow(p, "vlqt_test_window_swap_interval", -1, [&](SceneHandle& w) -> int {
-        return w.gate ? w.gate->swapInterval() : -1;
+        return w.gate ? w.gate->driverSwapInterval() : -1;
     });
 }
 

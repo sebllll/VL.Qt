@@ -120,8 +120,10 @@ namespace VL.Qt
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern uint vlqt_test_frames_outside_pump();
         /// <summary>
-        /// Swap interval QtNative set on the window for the one VSync window per pump of X11: 1 = this window waits for the
-        /// refresh, 0 = it presents without waiting, -1 = none set (VSync off, not rendered yet, not X11 with OpenGL, offscreen scene).
+        /// The driver's swap interval of the window, read right before its last swap, for the one VSync window per pump of X11:
+        /// 1 = this window waits for the refresh, 0 = it presents without waiting, -1 = not read (VSync off, not X11 with OpenGL
+        /// or no GLX swap control, offscreen scene, no frame since the recording started). The first call starts the recording:
+        /// call it once before the frames to check.
         /// </summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern int vlqt_test_window_swap_interval(SceneHandle window);

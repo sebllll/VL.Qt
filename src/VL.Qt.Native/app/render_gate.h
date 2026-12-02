@@ -46,8 +46,13 @@ public:
     // at the window's frame (its context current). The waiter keeps the role while it renders; a window that renders
     // while there is no waiter or the waiter is not exposed (hidden, minimized, destroyed) takes it at once, and at the
     // end of a pump in which the waiter did not render but another VSync window did, that window takes it for its next
-    // frame. The swap interval this gate set: -1 = none (Qt's from the format: VSync off, or not X11), else 0 or 1.
+    // frame. Qt sets the format's interval again at every makeCurrent, so the role's interval is set at every frame.
+    // The role's interval of this window: -1 = none (Qt's from the format: VSync off, or not X11), else 0 or 1.
     int swapInterval() const { return m_swapInterval; }
+    // Test: the driver's swap interval of the window read right before its last swap (-1 = not read: no role, no
+    // read-back in the driver, or no frame since startDriverIntervalRecording).
+    int driverSwapInterval() const { return m_driverSwapInterval; }
+    static void startDriverIntervalRecording() { s_recordDriverInterval = true; }
 
     // Windows' modal size/move loop of a window runs (WM_ENTERSIZEMOVE to WM_EXITSIZEMOVE, platform/platform_win.cpp).
     // An Expose outside the pump then waits for the next pump: rendered inside the window procedure of the size loop,
@@ -74,12 +79,13 @@ private:
     bool m_blocked = false; // this pump belongs to another app
     std::function<bool()> m_hold;
     int m_swapInterval = -1;
-    unsigned long long m_swapWinId = 0; // native window the interval was set on; Qt sets its own on a new one
+    int m_driverSwapInterval = -1;
     bool holds() const { return m_hold && m_hold(); }
     void applyVsyncRole();
     static void handOverVsyncWait();
     static inline RenderGate* s_vsyncWaiter = nullptr;
     static inline int s_oneVsyncWaiter = -1; // platform::oneVsyncWaiterPerPump, -1 = not asked yet
+    static inline bool s_recordDriverInterval = false; // test only: a read-back per frame costs a driver call
     static inline bool s_inPump = false;
     static inline bool s_delivering = false; // vlqt_app_deliver_input
     static inline bool s_sizeMove = false;   // setSizeMove

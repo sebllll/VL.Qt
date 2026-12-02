@@ -25,9 +25,13 @@ void currentDrawableSize(int* width, int* height);
 
 // Sets the swap interval of the current GLX drawable (0 = the swap does not wait, 1 = it waits for the refresh) from its
 // next swap on: glXSwapIntervalEXT on the drawable, else glXSwapIntervalMESA (current drawable), as Qt's GLX context
-// does in makeCurrent (QGLXContext::makeCurrent). Qt sets the interval of the window's format there only once per
-// native window (QXcbWindow::swapInterval), so a later value set here stays until the native window is created anew.
-// Returns false if there is no current GLX drawable or the driver has neither extension (Qt on EGL: xcb_egl).
+// does in makeCurrent (QGLXContext::makeCurrent). Qt sets the format's interval again at the window's makeCurrent
+// (seen with NVIDIA's GLX: every frame), so a value set here holds only until then. Returns false if there is no current
+// GLX drawable or the driver has neither extension (Qt on EGL: xcb_egl).
 bool setCurrentSwapInterval(int interval);
+
+// The swap interval of the current GLX drawable as the driver has it (glXQueryDrawable, GLX_SWAP_INTERVAL_EXT), or -1
+// without a current GLX drawable or GLX_EXT_swap_control.
+int currentSwapInterval();
 
 } // namespace vlqt::glx
