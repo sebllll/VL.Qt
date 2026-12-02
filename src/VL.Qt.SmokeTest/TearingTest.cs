@@ -16,7 +16,8 @@ using VL.Qt;
 /// whole width (tearing shows as a broken
 /// bar), pumped like the vvvv main loop. Once per second a line per window (fps = swaps/s, present and pump p50/p99 from
 /// vlqt_perf_sample, refresh rate of the screen) and one for the whole host pump; at the end a TEARING SUMMARY line per
-/// window over the run without the first second (warm-up). Plausibility warnings: fps ~ 0, refresh n/a, locked session.
+/// window over the run without the first second (warm-up), with waits = the swap interval QtNative set on X11 (one VSync
+/// window per pump waits). Plausibility warnings: fps ~ 0, refresh n/a, locked session.
 /// Windows: the display is kept awake (SetThreadExecutionState) and a locked session is detected (OpenInputDesktop).
 /// </summary>
 [TestFixture, NonParallelizable]
@@ -234,10 +235,10 @@ public static class TearingTest
                 refresh[i] = Refresh(windows[i], titles[i]);
                 var fps = measured > 0 ? totSwaps[i] / measured : 0;
                 Console.WriteLine(string.Format(inv,
-                    "TEARING SUMMARY win={0} windows={1} interval={2} fullscreen={3} fps={4:F1} present_p50={5:F2} present_p99={6:F2} pump_p50={7:F2} pump_p99={8:F2} hostpump_p50={9:F2} hostpump_p99={10:F2} refresh={11} display={12}",
+                    "TEARING SUMMARY win={0} windows={1} interval={2} fullscreen={3} fps={4:F1} present_p50={5:F2} present_p99={6:F2} pump_p50={7:F2} pump_p99={8:F2} hostpump_p50={9:F2} hostpump_p99={10:F2} refresh={11} display={12} waits={13}",
                     i, n, o.Interval, o.Fullscreen ? 1 : 0, fps, Percentile(totPresent[i], 0.50), Percentile(totPresent[i], 0.99),
                     Percentile(totPump[i], 0.50), Percentile(totPump[i], 0.99), Percentile(totHost, 0.50), Percentile(totHost, 0.99),
-                    refresh[i], displayEnd));
+                    refresh[i], displayEnd, Waits(windows[i])));
                 if (fps < 1)
                     Console.WriteLine($"TEARING WARNING win={i}: fps ~ 0, no frames after the warm-up second (display off or locked, run too short?)");
                 if (refresh[i] == "n/a")
@@ -259,6 +260,10 @@ public static class TearingTest
             return (1000.0 / ms).ToString("F1", CultureInfo.InvariantCulture);
         return "n/a";
     }
+
+    // The swap interval QtNative set for the one VSync window per pump of X11: 1 = this window waits for the refresh,
+    // 0 = presents without waiting, "-" = none set (the requested interval applies: not X11 with OpenGL, or interval 0).
+    private static string Waits(SceneHandle w) => NativeTest.vlqt_test_window_swap_interval(w) is var v and >= 0 ? v.ToString(CultureInfo.InvariantCulture) : "-";
 
     // ok | locked | unknown (non-Windows, or the check itself failed).
     private static string CheckDisplay() => OperatingSystem.IsWindows() ? Win.InputDesktopState() : "unknown";

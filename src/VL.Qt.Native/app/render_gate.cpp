@@ -1,4 +1,6 @@
 #include "app/render_gate.h"
+#include "app/log.h"
+#include "platform/platform.h"
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QEvent>
@@ -18,12 +20,65 @@ RenderGate::RenderGate(QQuickWindow* window) : QObject(window), m_window(window)
             s_framesOutsidePump++;
         if (s_inPump && !m_blocked)
             m_rendered = true;
+        applyVsyncRole();
     }, Qt::DirectConnection);
 }
 
 RenderGate::~RenderGate()
 {
     s_gates.erase(std::remove(s_gates.begin(), s_gates.end(), this), s_gates.end());
+    if (s_vsyncWaiter == this)
+        s_vsyncWaiter = nullptr;
+}
+
+void RenderGate::applyVsyncRole()
+{
+    if (s_oneVsyncWaiter < 0)
+        s_oneVsyncWaiter = platform::oneVsyncWaiterPerPump() ? 1 : 0;
+    if (!s_oneVsyncWaiter || m_window->requestedFormat().swapInterval() <= 0)
+        return;
+    if (!s_vsyncWaiter || !s_vsyncWaiter->m_window->isExposed())
+        s_vsyncWaiter = this;
+    const int interval = s_vsyncWaiter == this ? 1 : 0;
+    const unsigned long long winId = m_window->winId();
+    if (interval == m_swapInterval && winId == m_swapWinId)
+        return;
+    if (!platform::setSwapInterval(*m_window, interval)) {
+        // The first call is the waiter's, so nothing has changed yet: all VSync windows keep Qt's interval. Without GLX
+        // swap control (WSLg: Mesa without DRI) Qt cannot set one either and no swap waits; with Qt's EGL integration
+        // (xcb_egl) several VSync windows still divide the frame rate.
+        s_oneVsyncWaiter = 0;
+        s_vsyncWaiter = nullptr;
+        log::emitLog(1, "vlqt.gpu", "X11: the swap interval of a window cannot be set (no GLX swap control), every VSync "
+                                    "window keeps the driver's; with Qt's EGL integration (xcb_egl) several VSync windows "
+                                    "divide the frame rate");
+        return;
+    }
+    if (interval == 0 && m_swapInterval < 0) {
+        static bool s_logged = false;
+        if (!s_logged)
+            log::emitLog(1, "vlqt.gpu", "X11: of several VSync windows one waits for the refresh, the others present "
+                                        "without waiting (they may tear on a monitor with another refresh rate)");
+        s_logged = true;
+    }
+    m_swapInterval = interval;
+    m_swapWinId = winId;
+}
+
+// The waiter did not render in this pump (nothing changed in its scene) while another VSync window did: no window waited.
+// The window that rendered waits from its next frame on. Not when the waiter belongs to another app's pump (blocked):
+// each vvvv app pumps once per vvvv frame, so one waiting window per vvvv frame is enough.
+void RenderGate::handOverVsyncWait()
+{
+    RenderGate* waiter = s_vsyncWaiter;
+    if (!waiter || waiter->m_blocked || waiter->m_rendered)
+        return;
+    for (RenderGate* g : s_gates) {
+        if (g != waiter && !g->m_blocked && g->m_rendered && g->m_swapInterval >= 0) {
+            s_vsyncWaiter = g;
+            return;
+        }
+    }
 }
 
 void RenderGate::beginPump(bool all, RenderGate* const* active, int count)
@@ -45,8 +100,10 @@ void RenderGate::endPump()
             QEvent request(QEvent::UpdateRequest);
             QCoreApplication::sendEvent(g->m_window, &request);
         }
-        g->m_blocked = false;
     }
+    handOverVsyncWait();
+    for (RenderGate* g : s_gates)
+        g->m_blocked = false;
     s_inPump = false;
 }
 

@@ -37,6 +37,17 @@ With D3D11 the wait is at the start of the frame, in `QRhi::beginFrame` (frame l
 
 Several VSync windows do not halve the frame rate on Windows: Qt runs one VBlank thread per monitor that posts the update requests of its windows, and each window waits only in its own `beginFrame` for the next refresh. This needs the host to dispatch the Win32 messages of its thread between the pumps, as vvvv's main loop does; a host that only calls the pump renders such a request one pump later.
 
+### Several VSync windows on Linux
+
+On X11 (xcb, OpenGL through GLX) the swap of each VSync window waits a whole refresh, one window after the other: one pump with N VSync windows takes N refresh intervals, so 2 and 3 windows ran at 30 and 20 fps and vvvv's main loop dropped with them. Under Wayland at most one window per pump waits for the compositor's frame callback, and the rate is not divided. WSLg does not divide either: it is xcb, but its GLX (Mesa without DRI, XWayland) has no swap control extension, so no swap waits.
+
+On xcb with OpenGL QtNative therefore lets only one VSync window per pump wait. The render gate of the pump (`app/render_gate.h`) gives one VSync window the role of the waiter; at each frame of a VSync window it sets the swap interval of that window's drawable, 1 for the waiter and 0 for the others (`glXSwapIntervalEXT`, else `glXSwapIntervalMESA`, `platform/glx.h`). Qt applies the interval of the format only once per native window, at its first `makeCurrent`, so the value set later stays. The role moves without a gap of more than one pump:
+
+- a VSync window that renders while there is no waiter, or while the waiter is not exposed (hidden, minimized, destroyed), takes it at once;
+- at the end of a pump in which the waiter did not render (its scene did not change) but another VSync window did, that window takes it for its next frame; not when the waiter belongs to another vvvv app's pump, since each app pumps once per vvvv frame.
+
+All windows then run at the refresh rate. The windows that do not wait present as soon as they are rendered, right after the waiter's swap: they may tear on a monitor with another refresh rate than the waiter's, and without a compositing window manager. Where GLX has no swap control (WSLg) or Qt uses its EGL integration on xcb (`QT_XCB_GL_INTEGRATION=xcb_egl`), the interval cannot be set; QtNative logs it once and leaves the intervals to the driver, so under xcb_egl the rate stays divided. Windows, Wayland and offscreen scenes are unchanged.
+
 ### Perf monitor: phases
 
 Each phase is the time between two `QQuickWindow` signals, taken with a monotonic clock: sync is `beforeSynchronizing` to `afterSynchronizing`, render is `beforeRendering` to `afterRendering` (command recording on the CPU), present is `afterRendering` to `frameSwapped`. Events are the rest of the pump (pump minus vsync wait, sync, render and present): posted events, input, polish, animation ticks and, with several windows, the frames of the other windows.
@@ -69,10 +80,11 @@ With QRhi the timeline is four geometry nodes drawn in this order: over-budget h
 ## Open questions
 
 - **`Animator` types** (`OpacityAnimator`, `XAnimator`, …) in a user QML file may not follow the driver in a scene on a render thread. QtNative installs its driver once, for the main thread (`vlqt::clock::install`), and nothing in QtNative handles animators; Qt may time animator jobs with the animation timer of the thread that renders, which would be the wall clock. This was not run: the code does not guarantee that animators follow the driver, and property animations (`NumberAnimation`, `Behavior`) are the ones that do. A check needs a `QmlElement` with an `OpacityAnimator` in a `QtTexture` scene with `Render Threads` 1 and a paused clock.
-- **Several VSync windows on Linux** (OpenGL, X11 and Wayland) and monitors with different refresh rates are not measured.
+- **Monitors with different refresh rates** are not measured, on any platform; on X11 the windows that do not wait may tear there. A real Wayland desktop (drm weston, mutter, kwin) was not measured either.
 
 ## Evidence
 
 - The behaviour of `QRhi::beginFrame` was read in qtbase v6.12.0 (`qrhid3d11.cpp`, `QRhiD3D11::beginFrame`).
-- Several VSync windows were measured on Windows with 2 and 3 windows: each at the refresh rate, host pump within one refresh interval. Linux was not measured.
+- Several VSync windows were measured on Windows with 2 and 3 windows: each at the refresh rate, host pump within one refresh interval.
+- Linux before the one waiting window (GTX 1080, NVIDIA 580, Ubuntu 24.04, Xorg with a virtual 60 Hz monitor, openbox, no compositor; SmokeTest `tearing`): X11 with interval 1 gave 60, 30 and 20 fps per window with 1, 2 and 3 windows, host pump p50 16.7, 33.3 and 50 ms; nested weston 13 (Wayland, NVIDIA EGL) about 60 fps with 1 to 3 windows. Qt's handling of the GLX swap interval was read in qtbase v6.10.0 (`qglxintegration.cpp`, `QGLXContext::makeCurrent`). The `vsync-waiter` scenario of the SmokeTest checks the roles under xcb.
 - The two timeline alternatives were measured on a Snapdragon notebook with D3D11; the Qt version and the date were not recorded, and x64 was not measured. Rerun with the SmokeTest scenario `perfoverlay` and the F5 Timeline page.

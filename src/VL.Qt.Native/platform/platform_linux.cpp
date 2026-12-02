@@ -3,6 +3,7 @@
 #include "platform/platform.h"
 #include "app/app.h"
 #include "app/log.h"
+#include "platform/glx.h"
 
 #include <QtCore/QByteArray>
 #include <QtCore/QFileInfo>
@@ -240,7 +241,7 @@ void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize&
     window.setFramePosition(framePos);
 }
 
-// Qt's offscreen platform renders into a hidden X window whose swapBuffers does nothing (offscreen/offscreen_glx.h),
+// Qt's offscreen platform renders into a hidden X window whose swapBuffers does nothing (platform/glx.h),
 // so nothing flushes a frame. Mesa's llvmpipe then keeps binning every frame into one scene, and that scene holds each
 // texture it sampled: a texture deleted by Qt (glDeleteTextures) keeps its storage until the window's context goes.
 // An image switched every frame grew the process by one 4K texture (32 MB) per frame. The flush hands the
@@ -257,6 +258,26 @@ void endFramesLikePresent(QQuickWindow& window)
         if (QOpenGLContext* ctx = QOpenGLContext::currentContext())
             ctx->functions()->glFlush();
     }, Qt::DirectConnection);
+}
+
+// Measured on X11 with NVIDIA's GLX: with swap interval 1 every window's swap waits a whole refresh, so 2 and 3 windows
+// ran at 30 and 20 fps and the host pump with them. Under Wayland (frame callbacks) it does not divide. WSLg is xcb as
+// well, but its GLX (Mesa without DRI) has no swap control, so no swap waits there; setSwapInterval fails, as with Qt's
+// EGL integration on xcb (xcb_egl), and render_gate.cpp logs it once and leaves the intervals alone.
+bool oneVsyncWaiterPerPump()
+{
+    return QGuiApplication::platformName() == QLatin1String("xcb")
+           && QQuickWindow::graphicsApi() == QSGRendererInterface::OpenGL;
+}
+
+// Within the window's frame its context is current on its drawable (QRhiGles2::beginFrame);
+// makeThreadLocalNativeContextCurrent makes sure of it.
+bool setSwapInterval(QQuickWindow& window, int interval)
+{
+    QRhi* rhi = window.rhi();
+    if (!rhi || rhi->backend() != QRhi::OpenGLES2 || !rhi->makeThreadLocalNativeContextCurrent())
+        return false;
+    return glx::setCurrentSwapInterval(interval);
 }
 
 // libc environ (getenv): set before the process starts. .NET on Linux keeps variables set at run time to itself.

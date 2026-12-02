@@ -18,7 +18,7 @@
 #include "../device/render_thread.h"
 #include "test_device.h"
 #else
-#include "offscreen/offscreen_glx.h"
+#include "platform/glx.h"
 #endif
 
 #include <QtCore/QLoggingCategory>
@@ -53,7 +53,7 @@ Q_LOGGING_CATEGORY(lcGrab, "vlqt.grab")
 
 #ifndef Q_OS_WIN
 // On Qt's offscreen platform with OpenGL, Mesa's software winsys can keep an old size of the window's default
-// framebuffer (offscreen_glx.h), so a grab would read only part of the frame. Before a grab, make the window's context
+// framebuffer (platform/glx.h), so a grab would read only part of the frame. Before a grab, make the window's context
 // current (Qt sizes its X window to the window) and invalidate the drawable, so the grab's frame takes the window's size.
 // Returns the GL context, or null on other platforms and backends.
 QOpenGLContext* refreshOffscreenGlx(QQuickWindow* window)
@@ -114,7 +114,7 @@ VLQT_API int vlqt_test_window_grab(vlqt_scene* p, const char* pngPath)
             vlqt::glx::currentDrawableSize(&w3, &h3);
             const QSize px = window->size() * window->devicePixelRatio();
             const char* vendor = reinterpret_cast<const char*>(glx->functions()->glGetString(GL_VENDOR));
-            // Only Mesa follows a resize of the hidden X window (offscreen_glx.h); another driver keeps its first size.
+            // Only Mesa follows a resize of the hidden X window (platform/glx.h); another driver keeps its first size.
             const bool mesa = vendor && std::strncmp(vendor, "Mesa", 4) == 0;
             qCWarning(lcGrab, "offscreen GLX framebuffer smaller than the window (%d x %d px, X window %d x %d px, GL vendor %s): grab %s is incomplete%s",
                 px.width(), px.height(), w3, h3, vendor ? vendor : "?", pngPath,
@@ -243,6 +243,13 @@ VLQT_API unsigned vlqt_test_frames_outside_pump(void)
         return VLQT_OK;
     });
     return frames;
+}
+
+VLQT_API int vlqt_test_window_swap_interval(vlqt_scene* p)
+{
+    return withWindow(p, "vlqt_test_window_swap_interval", -1, [&](SceneHandle& w) -> int {
+        return w.gate ? w.gate->swapInterval() : -1;
+    });
 }
 
 VLQT_API int vlqt_test_device_lost(int mode)
