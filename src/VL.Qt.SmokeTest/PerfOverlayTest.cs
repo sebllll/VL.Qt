@@ -67,15 +67,32 @@ public static class PerfOverlayTest
         cmd.SetColor(1, Protocol.PropertyId.Color, 1, 0.6f, 0, 1);
         cmd.Reparent(1, 0, 0);
         Native.Apply(v, cmd.EndFrame());
-        Native.vlqt_window_show(v);
+        s.ShowExposed(v); // the swap rate below counts from the first frame
         NativeTest.vlqt_test_set_overlay(v, Stats | ((Summary + 1) << PageShift));
-        for (var i = 0; i < 40; i++)
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var swaps = 0;
+        // 40 pumps take well under a second with a display refresh; without one each frame waits about a second.
+        for (var i = 0; i < 40 && clock.Elapsed.TotalSeconds < 3; i++)
         {
             cmd.Clear();
             cmd.SetPlace(1, 100 + 50 * MathF.Sin(i * 0.2f), 200, 100, 60);
             Native.Apply(v, cmd.EndFrame());
             s.Pump(1);
+            if (Native.vlqt_scene_get_perf_sample(v, out var sample) == 0)
+                swaps += sample.swaps;
         }
+        // A screen without a real refresh (Xorg on a GPU without a monitor: about 1 Hz) makes every frame wait about a
+        // second: the spike drowns in the wait and the System page has no frame data yet. A miss there is the setup, not
+        // the overlay; a pass counts everywhere.
+        var rate = swaps / Math.Max(clock.Elapsed.TotalSeconds, 1e-3);
+        s.Info($"perfoverlay: VSync window presents {rate:F1} frames/s");
+        Action<bool, string> vsyncCheck = rate >= 10 ? s.Check : (ok, what) =>
+        {
+            if (ok)
+                s.Check(true, what);
+            else
+                s.Skip($"{what}: the VSync window presents {rate:F1} frames/s, no display refresh to wait for (no monitor?)");
+        };
         var sum = PageText(v, Summary);
         var tl = PageText(v, Timeline);
         var sys = PageText(v, SystemPage);
@@ -83,7 +100,7 @@ public static class PerfOverlayTest
         s.Check(sum.Contains("vsync wait") && tl.Contains("vsync wait") && !sum.Contains("incl.") && !tl.Contains("incl.")
             && sum.Contains(" present") && tl.Contains("present"),
             $"perfoverlay: VSync on: 'vsync wait' and plain 'present' in summary and timeline ({LineWith(sum, "vsync wait")} | {LineWith(sum, "present")})");
-        Retry(s, "perfoverlay: VSync on: vsync spike in the vsync wait segment", () =>
+        Retry(vsyncCheck, "perfoverlay: VSync on: vsync spike in the vsync wait segment", () =>
         {
             if (NativeTest.vlqt_test_perf_spike(v, PhaseVsync, 10) != 0) return (false, "inject failed");
             cmd.Clear();
@@ -104,7 +121,7 @@ public static class PerfOverlayTest
         });
         // Allow tearing is a D3D11 notion; other backends (Linux GL) show n/a.
         var tearOn = sys.Contains("backend d3d11", StringComparison.OrdinalIgnoreCase) ? "allow tearing no" : "allow tearing n/a";
-        s.Check(sys.Contains("swap int. 1 VSync on") && Line(sys, "allow tearing").StartsWith(tearOn),
+        vsyncCheck(sys.Contains("swap int. 1 VSync on") && Line(sys, "allow tearing").StartsWith(tearOn),
             $"perfoverlay: VSync on: swap int. 1, {tearOn} ({Line(sys, "swap int.")} | {Line(sys, "allow tearing")} | {Line(sys, "backend")})");
         foreach (var (page, name) in new[] { (Summary, "summary"), (Timeline, "timeline"), (SystemPage, "system") })
         {

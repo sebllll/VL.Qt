@@ -61,7 +61,8 @@ const int maxSamples = 64;
 // Where pass 1 does not hit the cap, pass 2 blurs by less than one pixel, so it is practically the identity.
 int sampleCount(float len)
 {
-    return clamp(int(ceil(len)), 2, maxSamples);
+    // Clamped as float: GLSL 1.20, which the OpenGL backend uses in a compatibility profile, has no int clamp.
+    return int(clamp(ceil(len), 2.0, float(maxSamples)));
 }
 
 // Bilinear sample of the premultiplied source, done by hand: the layers are sampled nearest (not smooth), and a nearest

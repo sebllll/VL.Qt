@@ -258,10 +258,8 @@ void applyFullscreen(SceneHandle* w, bool on)
     if (restore) {
         // Borderless state from w->mode (changes during fullscreen are only kept there).
         applyFrameless(w, w->mode & VLQT_WINDOW_MODE_BORDERLESS);
-        if (!restore->states.testFlag(Qt::WindowMaximized)) { // maximized: Qt keeps the normal geometry itself
-            win->setFramePosition(restore->framePos);
-            win->resize(restore->size);
-        }
+        if (!restore->states.testFlag(Qt::WindowMaximized)) // maximized: Qt keeps the normal geometry itself
+            vlqt::platform::setFrameGeometry(*win, restore->framePos, restore->size);
     }
 }
 

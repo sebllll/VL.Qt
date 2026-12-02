@@ -98,6 +98,32 @@ bool hasSystemFonts()
     return false;
 }
 
+// True if libpipewire finds its client configuration, searched as libpipewire does: only PIPEWIRE_CONFIG_DIR when
+// it is set, else the user's config folder, /etc/pipewire and /usr/share/pipewire. A missing PIPEWIRE_CONFIG_NAME
+// falls back to client.conf, so either name counts.
+bool pipewireClientConfigFound()
+{
+    QStringList dirs;
+    if (!qEnvironmentVariableIsEmpty("PIPEWIRE_CONFIG_DIR")) {
+        dirs << qEnvironmentVariable("PIPEWIRE_CONFIG_DIR");
+    } else {
+        dirs << (qEnvironmentVariableIsEmpty("XDG_CONFIG_HOME") ? qEnvironmentVariable("HOME") + QStringLiteral("/.config")
+                                                               : qEnvironmentVariable("XDG_CONFIG_HOME"))
+                    + QStringLiteral("/pipewire")
+             << QStringLiteral("/etc/pipewire") << QStringLiteral("/usr/share/pipewire");
+    }
+    QStringList names { QStringLiteral("client.conf") };
+    if (!qEnvironmentVariableIsEmpty("PIPEWIRE_CONFIG_NAME"))
+        names << qEnvironmentVariable("PIPEWIRE_CONFIG_NAME");
+    for (const QString& dir : dirs) {
+        for (const QString& name : names) {
+            if (QFileInfo::exists(dir + u'/' + name))
+                return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 namespace vlqt::platform {
@@ -112,8 +138,20 @@ namespace vlqt::platform {
 // unresponsive until `wsl --shutdown`); xcb + d3d12 works. So when we set d3d12 ourselves and the
 // platform is not chosen explicitly, force QT_QPA_PLATFORM=xcb (Qt would otherwise pick Wayland via
 // WAYLAND_DISPLAY). An explicit wayland* platform together with d3d12 only gets a warning.
+// Audio: Qt Multimedia picks its PipeWire backend whenever libpipewire loads, also when libpipewire has no client
+// configuration (the library without the pipewire package: servers, containers, minimal installs). Qt then crashes
+// at the first AudioOutput, that is at the first Video element (null dereference in QPlatformAudioDevices::create).
+// Without that configuration we choose PulseAudio, which fails gracefully without a server.
+// A QT_AUDIO_BACKEND set by the user wins.
+// TODO: Remove the audio fallback once Qt checks the PipeWire context it creates.
 void prepareBeforeApp()
 {
+    if (!std::getenv("QT_AUDIO_BACKEND") && !pipewireClientConfigFound()) {
+        setenv("QT_AUDIO_BACKEND", "pulseaudio", 0);
+        emitLog(1, "vlqt.audio", "PipeWire has no client configuration on this system (client.conf): QT_AUDIO_BACKEND=pulseaudio "
+                                 "(Qt's PipeWire audio backend crashes there at the first video; install the pipewire package "
+                                 "to use PipeWire)");
+    }
     if (qgetenv("VLQT_GPU") != "software" && !std::getenv("GALLIUM_DRIVER")
         && access("/dev/dxg", F_OK) == 0 && access("/usr/lib/wsl/lib/libd3d12.so", F_OK) == 0) {
         setenv("GALLIUM_DRIVER", "d3d12", 0);
@@ -190,6 +228,16 @@ void setFrameless(QQuickWindow& window, bool on, bool keepClientRect)
         QWindowPrivate::get(&window)->positionPolicy = QWindowPrivate::WindowFrameExclusive;
         pw->setGeometry(QHighDpi::toNativeWindowGeometry(client, &window));
     }
+}
+
+// QWindow::resize makes the position frame exclusive again and sends position(), which Qt 6 takes from the platform
+// window: right after setFramePosition that is the requested frame position. On xcb that second request (static
+// gravity) put the client top-left at framePos, the frame one frame margin higher and further left (openbox: 1, 16 px).
+// Resizing first and moving last, as placeWindow does, keeps the last request frame inclusive (NorthWest gravity).
+void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize& size)
+{
+    window.resize(size);
+    window.setFramePosition(framePos);
 }
 
 // Qt's offscreen platform renders into a hidden X window whose swapBuffers does nothing (offscreen/offscreen_glx.h),

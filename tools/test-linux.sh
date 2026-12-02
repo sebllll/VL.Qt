@@ -10,7 +10,7 @@
 # names). Run settings go in the environment VLQT_SMOKE_<NAME> (PERFWARNONLY=1, STRESSSECONDS, STRESSSEED, TEARINGARGS, ...,
 # see src/VL.Qt.SmokeTest/Framework/SmokeParameters.cs); args after -- go to dotnet test (e.g. --filter, --logger).
 # Results in <out>/smoke: smoke.trx, checks.tsv, smoke.log, grabs/ (tools/smoke-summary.py prints the failures).
-# offscreen default: QT_QUICK_BACKEND=rhi (OpenGL via GLX, needs an X server, WSLg has one).
+# offscreen default: QT_QUICK_BACKEND=rhi (OpenGL via Mesa's GLX and llvmpipe, also on an NVIDIA X server; needs an X server, WSLg has one).
 # --software: Qt Quick software backend, no X server/xvfb needed (CI, GPU-less systems); MultiEffect/video pixel checks SKIP.
 # .NET: dotnet from PATH or ~/.dotnet (tools/setup-wsl.sh). Exit 0 = everything green.
 # Window scenarios in a real window (WSLg): tools/test-linux.sh --platform xcb --no-unit --only geometry,renderer,visibility,borderless,fullscreen
@@ -128,6 +128,16 @@ elif [ "$PLATFORM" = offscreen ]; then
     # XWayland, otherwise use --software).
     export QT_QUICK_BACKEND="${QT_QUICK_BACKEND:-rhi}"
     [ -n "${DISPLAY:-}" ] || echo "WARN no DISPLAY: offscreen has no OpenGL without an X server (use --software)" >&2
+    # llvmpipe also on an X server of another GLX vendor: libglvnd picks the vendor of the X screen (NVIDIA), whose
+    # default framebuffer keeps the first size of offscreen's hidden X window (black, noisy or old grabs, offscreen_glx.h).
+    # Under WSLg Mesa is the vendor anyway. VLQT_GPU other than software keeps the vendor of the X screen.
+    if [ "$VLQT_GPU" = software ] && [ -z "${__GLX_VENDOR_LIBRARY_NAME:-}" ]; then
+        if ldconfig -p 2>/dev/null | grep -q 'libGLX_mesa\.so\.0'; then
+            export __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
+        else
+            echo "WARN libGLX_mesa.so.0 not found: offscreen uses the GLX vendor of the X screen (grabs are wrong on NVIDIA; install libglx-mesa0)" >&2
+        fi
+    fi
 fi
 # QtNative must come from the bundle, not from a Qt installation on LD_LIBRARY_PATH.
 unset LD_LIBRARY_PATH
@@ -174,8 +184,9 @@ if [ "$SMOKE" = 1 ]; then
         fi
     fi
     set +e
-    # timeout: guards against hangs (VLQT_SMOKE_TIMEOUT seconds in total)
-    (cd "$SMOKE_DIR" && exec timeout -k 10 "${VLQT_SMOKE_TIMEOUT:-600}" "${RUN[@]}" dotnet test VL.Qt.SmokeTest.dll --nologo "${TEST_ARGS[@]}" "${SMOKE_ARGS[@]}") > "$OUT/smoke.out" 2>&1 &
+    # timeout: guards against hangs (VLQT_SMOKE_TIMEOUT seconds in total). A full offscreen run on llvmpipe takes about
+    # 10 minutes on a 6-core desktop CPU of 2010 (i7 980), so the limit leaves room for slower machines.
+    (cd "$SMOKE_DIR" && exec timeout -k 10 "${VLQT_SMOKE_TIMEOUT:-1200}" "${RUN[@]}" dotnet test VL.Qt.SmokeTest.dll --nologo "${TEST_ARGS[@]}" "${SMOKE_ARGS[@]}") > "$OUT/smoke.out" 2>&1 &
     smoke_pid=$!
     # Known issue (L2d): with Mesa's d3d12 driver under WSLg (Qualcomm arm64, VLQT_GPU != software) the process hangs at
     # exit after the last check. When smoke.trx is written (at the end of the run) but the process is still there after
@@ -204,7 +215,7 @@ if [ "$SMOKE" = 1 ]; then
         echo "WARN SmokeTest finished but did not exit (hang at exit, known with the d3d12 driver under WSLg); result taken from smoke.trx. Workaround: VLQT_GPU=software" >&2
         rc=$sum_rc
     elif [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
-        echo "WARN SmokeTest hung and was stopped after ${VLQT_SMOKE_TIMEOUT:-600} s. Under WSLg try VLQT_GPU=software (d3d12 driver hang)." >&2
+        echo "WARN SmokeTest hung and was stopped after ${VLQT_SMOKE_TIMEOUT:-1200} s. Under WSLg try VLQT_GPU=software (d3d12 driver hang)." >&2
     elif [ "$rc" = 0 ] && [ "$sum_rc" != 0 ]; then
         rc=$sum_rc
     fi

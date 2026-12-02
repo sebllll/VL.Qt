@@ -1,8 +1,10 @@
-// Private Qt API: QQuickShape, QQuickShapePath, QQuickShapeTrim (typed setters); check on Qt updates (list: elements/elements.h).
+// Private Qt API: QQuickShape, QQuickShapePath, QQuickShapeTrim (typed setters), QQuickShapePrivate and
+// QQuickShapePathPrivate (ShapeItem::invalidateSceneGraph); check on Qt updates (list: elements/elements.h).
 #include "elements/element_types.h"
+#include "elements/shape_item.h"
 #include "elements/shape_path_element.h"
 
-#include <QtQuickShapes/private/qquickshape_p.h>         // SHAPE built in C++, typed setters
+#include <QtQuickShapes/private/qquickshape_p_p.h> // QQuickShapePrivate: mark the path dirty after a scene graph loss
 
 #include <algorithm>
 #include <cmath>
@@ -10,6 +12,14 @@
 #include <string>
 
 namespace vlqt {
+
+// Qt Quick's thread for the scene graph: the main thread for windows (basic render loop), a render thread for an
+// offscreen scene, with the main thread blocked. The dirty flag is plain data then; the polish goes to the main thread.
+void ShapeItem::invalidateSceneGraph()
+{
+    QQuickShapePathPrivate::get(path)->dirty = QQuickShapePathPrivate::DirtyAll;
+    QMetaObject::invokeMethod(this, [this] { QQuickShapePrivate::get(this)->_q_shapePathChanged(); });
+}
 
 namespace {
 
@@ -19,11 +29,6 @@ namespace {
 // directly (typed, no QVariant writes). Defaults as the C# Shape element: no geometry, not closed, fill
 // transparent, stroke white with width -1 (no stroke), cap Flat, join Miter, miter limit 4, solid, trim 0/1/0, NonZero.
 // The item keeps width/height 0: the shape draws outside its frame, the element size is the extent of the geometry.
-
-struct ShapeItem final : QQuickShape {
-    QQuickShapePath* path = nullptr;   // child of the item
-    ShapePathElement* element = nullptr;  // child of path
-};
 
 QQuickItem* makeShape()
 {

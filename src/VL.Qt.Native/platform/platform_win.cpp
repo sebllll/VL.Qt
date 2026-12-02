@@ -106,6 +106,13 @@ void setFrameless(QQuickWindow& window, bool on, bool keepClientRect)
         SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE);
 }
 
+// Qt moves and sizes the native window synchronously, so the order does not matter here.
+void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize& size)
+{
+    window.setFramePosition(framePos);
+    window.resize(size);
+}
+
 // NTFS paths are case-insensitive.
 QString pathKey(const QFileInfo& file)
 {

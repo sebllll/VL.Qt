@@ -127,6 +127,10 @@ public static class FontTest
         if (vsDefault == 0)
             // The system default font is the loaded one (DejaVu Sans on a Linux with fonts-dejavu): nothing to compare.
             s.Skip("loaded font differs from the substitute: the default font of this system is the test font itself");
+        else if (vsMissing == 0)
+            // fontconfig substitutes the test font itself for an unknown family (fc-match gives DejaVu Sans); which
+            // substitute Qt takes can depend on the fonts that earlier scenarios loaded into the process.
+            s.Skip("loaded font differs from the substitute: the substitute for a family that is not installed is the test font itself");
         else
             s.Check(vsMissing > 200, $"text with the loaded family differs from a family that is not installed ({vsMissing} px differ)");
         // No check that the substitute equals the default font: Qt picks its own substitute (Tahoma on Windows).
