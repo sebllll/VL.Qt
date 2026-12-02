@@ -113,7 +113,14 @@ if ($Test)
     # The SmokeTest is an NUnit project (one Qt start for the run; qttexture-render-thread / qttexture-main-thread, device-lost
     # and the other own-process scenarios run as helper processes of their own). Results: build/smoke/smoke.trx, grabs in
     # build/smoke/grabs, Qt log smoke.log, one line per check in checks.tsv.
-    Invoke-Step "SmokeTest ($Rid)" {
+    # -SkipNative in a checkout without a built QtNative (a fresh worktree): every scenario needs vlqt.dll, so the step
+    # is skipped instead of aborting the test host.
+    if ($SkipNative -and -not (Test-Path "$repo\runtimes\$Rid\native\vlqt.dll"))
+    {
+        $results["SmokeTest ($Rid)"] = 'SKIP (no vlqt.dll, build QtNative without -SkipNative)'
+        Write-Host "== SmokeTest ($Rid) skipped: runtimes\$Rid\native\vlqt.dll not found" -ForegroundColor Yellow
+    }
+    else { Invoke-Step "SmokeTest ($Rid)" {
         $out = "$repo\build\smoke"
         if (Test-Path $out) { Remove-Item $out -Recurse -Force }
         New-Item -ItemType Directory -Force $out | Out-Null
@@ -172,7 +179,7 @@ if ($Test)
         # an unknown -Only name selects nothing, and dotnet test would still exit 0
         if (-not $counters -or ([int]$counters.executed + $warned) -eq 0) { throw "no SmokeTest ran (filter: $Only), see $out\dotnet-test.log" }
         if ([int]$counters.failed -gt 0) { throw "$($counters.failed) tests failed, see $trx" }
-    }
+    } }
 }
 
 if ($Patch)
