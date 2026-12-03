@@ -413,6 +413,7 @@ TypeDef navigation(quint16 id, const char* name, const char* qml, std::vector<Pr
 TypeDef tabBarType()
 {
     TypeDef t = navigation(VLQT_ELEMENT_TYPE_TAB_BAR, "TAB_BAR", kTabBarQml, tabBarProps());
+    t.container = true; // the debug overlay measures its children
     t.attachChild = attachTab;
     t.detachChild = detachTab;
     return t;
@@ -426,6 +427,7 @@ TypeDef tabButtonType()
 TypeDef swipeViewType()
 {
     TypeDef t = navigation(VLQT_ELEMENT_TYPE_SWIPE_VIEW, "SWIPE_VIEW", kSwipeViewQml, swipeViewProps());
+    t.container = true;
     t.attachChild = attachPage;
     t.detachChild = detachPage;
     return t;
@@ -434,6 +436,7 @@ TypeDef swipeViewType()
 TypeDef stackViewType()
 {
     TypeDef t = navigation(VLQT_ELEMENT_TYPE_STACK_VIEW, "STACK_VIEW", kStackViewQml, stackViewProps());
+    t.container = true;
     t.attachChild = attachStackPage;
     t.detachChild = detachStackPage;
     return t;
@@ -443,6 +446,7 @@ TypeDef drawerType()
 {
     TypeDef t = navigation(VLQT_ELEMENT_TYPE_DRAWER, "DRAWER", kDrawerQml, drawerProps());
     t.applySize = applyDrawerSize;
+    t.container = true;
     t.attachChild = attachDrawerChild;
     t.detachChild = detachDrawerChild;
     t.beforeDestroy = beforeDestroyDrawer;

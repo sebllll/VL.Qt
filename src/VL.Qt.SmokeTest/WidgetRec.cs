@@ -10,6 +10,7 @@ internal readonly record struct WidgetRec(ushort Event, uint Handle, byte[] Payl
     public ushort ValueType => BinaryPrimitives.ReadUInt16LittleEndian(Payload);
     public float F32 => BinaryPrimitives.ReadSingleLittleEndian(Payload.AsSpan(4));
     public int I32 => BinaryPrimitives.ReadInt32LittleEndian(Payload.AsSpan(4));
+    public bool Bool => Payload[4] != 0;
     public uint U32 => BinaryPrimitives.ReadUInt32LittleEndian(Payload);
     public float First => F(1);
     public float Second => F(2);

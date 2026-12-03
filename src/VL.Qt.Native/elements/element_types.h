@@ -94,7 +94,7 @@ struct TypeDef {
     QQuickItem* (*make)() = nullptr; // C++ item instead of QML (Rectangle, Text, Image, Shape); qmlUrl is ignored then
     AutoSize autoSize = AutoSize::None;
     bool layout = false;     // Row/Column/Grid/Flow: a Qt positioner that owns x/y of its children (TransformState::inLayout)
-    bool container = false;  // Group, Row, Column, Grid, Flow: its children are elements that the debug overlay measures
+    bool container = false;  // Group, Row, Column, Grid, Flow, TabBar, SwipeView, StackView, Drawer: its children are elements that the debug overlay measures
     bool styled = false;     // Controls: takes SET_STYLE
     void (*applyAutoSize)(QQuickItem* item, bool on) = nullptr; // the type's own part of applySize: kind of bounds (Group, QML)
     void (*applyImplicitSize)(ElementEntry& n) = nullptr;       // Flow: sets width and height itself while auto-sized (applySize)

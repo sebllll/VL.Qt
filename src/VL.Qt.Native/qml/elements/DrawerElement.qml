@@ -61,6 +61,8 @@ Item {
     modal: host.vlqtModal
     interactive: host.vlqtInteractive
     closePolicy: host.vlqtInteractive ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.NoAutoClose
+    // Escape reaches the drawer only while it has the focus.
+    focus: true
     enabled: host.enabled
     opacity: host.opacity
 

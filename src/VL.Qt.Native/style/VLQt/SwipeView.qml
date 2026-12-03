@@ -25,6 +25,7 @@ T.SwipeView {
         interactive: control.interactive
         currentIndex: control.currentIndex
         focus: control.focus
+        clip: true // the neighbour pages do not show
 
         spacing: control.spacing
         orientation: control.orientation

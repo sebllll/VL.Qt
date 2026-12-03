@@ -64,7 +64,7 @@ The push buttons and the radio button use the same parts as the widgets above, s
 
 ## Navigation
 
-`TabBar`, `TabButton`, `SwipeView`, `StackView` and `Drawer` use the same parts, so the same style nodes and presets apply. TabBar, SwipeView, StackView and Drawer hold other elements: like a Group they pass their resolved style on to them, so a Style on a TabBar also styles its tabs. The state `Checked` means the current tab; `Pressed` a tab that is pressed, a SwipeView while it is swiped and a Drawer while it is dragged.
+`TabBar`, `TabButton`, `SwipeView`, `StackView` and `Drawer` use the same parts, so the same style nodes and presets apply. TabBar, SwipeView, StackView and Drawer hold other elements: like a Group they pass their resolved style on to them, so a Style on a TabBar also styles its tabs. The state `Checked` means the current tab; `Pressed` a tab that is pressed and a SwipeView while it is swiped (the Drawer has no `Pressed` state: Qt has no drag flag for it).
 
 | Widget | Frame | Other parts |
 |---|---|---|
