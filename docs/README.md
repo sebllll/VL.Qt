@@ -82,6 +82,7 @@ Why things are built the way they are. Notes live in [design/](design/README.md)
 | [design/rich-text.md](design/rich-text.md) | Rich text in `Text`: the two native elements, one `TextStyle` type, cascade and role detection through Qt's CSS engine, the `RichText` chain, links, `Render Type` with the Curve limit, and the axis quantization default. |
 | [design/nodeset.md](design/nodeset.md) | Which parts of Qt Quick are nodes, which are left to user QML, the rules for a new node, the gaps with their issues, and the comparison with VL.Skia. |
 | [design/styles.md](design/styles.md) | Design of the nodes that build, merge and read styles for interactive widgets. |
+| [design/item-views.md](design/item-views.md) | Proposal: item views (ListView, GridView, TableView, TreeView) and delegates: model edits from a spread or an outline, the delegate as a region with one patch per pooled row, the way back, open questions. |
 
 ## Plans
 
