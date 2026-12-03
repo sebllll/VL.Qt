@@ -116,6 +116,16 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Edge, Protocol.PropertyId.Modal, Protocol.PropertyId.Interactive,
             Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
         ],
+        [Protocol.ElementType.Popup] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Modal, Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled,
+            Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.Dialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.StandardButtons, Protocol.PropertyId.Modal,
+            Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -180,7 +190,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
         // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
-        // CheckBox/Switch/RadioButton/Drawer Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
+        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -198,6 +208,9 @@ public static class ElementTableTest
         [Protocol.PropertyId.Interactive] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Edge] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Modal] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.ClosePolicy] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Title] = Protocol.ValueType.String,
+        [Protocol.PropertyId.StandardButtons] = Protocol.ValueType.I32,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -224,7 +237,7 @@ public static class ElementTableTest
     // Not element table properties: input handler properties (only on handler objects) and the keys of the effect chain
     // (SET of them is UnknownProperty, protocol.h "Effect chain").
     private static bool IsExempt(ushort prop) =>
-        prop >= Protocol.PropertyId.AcceptedButtons && prop <= Protocol.PropertyId.TakeFocus
+        prop >= Protocol.PropertyId.AcceptedButtons && prop <= Protocol.PropertyId.Timeout
         || prop >= Protocol.MultiEffectKey.BlurEnabled && prop <= Protocol.MultiEffectKey.MaskInverted;
 
     private static ushort TypeValueType(ushort type, ushort prop)
@@ -234,7 +247,8 @@ public static class ElementTableTest
         if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
             return Protocol.ValueType.Vec2; // column gap, row gap
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
-                || type == Protocol.ElementType.Drawer) && prop == Protocol.PropertyId.Value)
+                || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog)
+            && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.String;
@@ -267,7 +281,7 @@ public static class ElementTableTest
         var propNames = Constants(typeof(Protocol.PropertyId)).ToDictionary(c => c.Value, c => c.Name);
 
         // Completeness: a new element type or property must get a row here.
-        foreach (var (name, typeId) in Constants(typeof(Protocol.ElementType)).Where(c => c.Value < Protocol.ElementType.HoverHandler || c.Value > Protocol.ElementType.KeyHandler))
+        foreach (var (name, typeId) in Constants(typeof(Protocol.ElementType)).Where(c => (c.Value < Protocol.ElementType.HoverHandler || c.Value > Protocol.ElementType.KeyHandler) && c.Value != Protocol.ElementType.ToolTipHandler))
             s.Check(s_typeProps.ContainsKey(typeId), $"element-table: type {name} ({typeId}) has a row in s_typeProps");
         var covered = s_typeProps.Values.SelectMany(p => p).ToHashSet();
         foreach (var (name, propId) in Constants(typeof(Protocol.PropertyId)))

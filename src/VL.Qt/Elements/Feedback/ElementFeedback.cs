@@ -216,6 +216,30 @@ namespace VL.Qt.Elements
             pending.Clear();
         }
 
+        /// <summary>Most dialog records kept for a node that does not take them; further ones are dropped.</summary>
+        internal const int MaxPendingDialogRecords = 4096;
+
+        /// <summary>Queues a button click or close of a Dialog (EVENT_DIALOG); dropped beyond <see cref="MaxPendingDialogRecords"/>.</summary>
+        internal void AddDialogRecord(int index, DialogRecord record)
+        {
+            var s = this[index];
+            s.PendingDialogRecords ??= new List<DialogRecord>();
+            if (s.PendingDialogRecords.Count < MaxPendingDialogRecords)
+                s.PendingDialogRecords.Add(record);
+        }
+
+        /// <summary>
+        /// Dialog node: appends the records that arrived since the last call to <paramref name="into"/>, in order, and resets them
+        /// (call once per Update). Allocates nothing once the lists have their size.
+        /// </summary>
+        internal void TakeDialogRecords(List<DialogRecord> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingDialogRecords is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
         /// <summary>A point is down on the item (Point node).</summary>
         public bool IsActive(int index = 0) => TryGet(index, out var s) && s.IsActive;
 

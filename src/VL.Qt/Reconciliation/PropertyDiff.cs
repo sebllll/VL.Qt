@@ -54,6 +54,8 @@ namespace VL.Qt.Reconciliation
         private static readonly SwipeView s_swipeView = new();
         private static readonly StackView s_stackView = new();
         private static readonly Drawer s_drawer = new();
+        private static readonly Popup s_popup = new();
+        private static readonly Dialog s_dialog = new();
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
@@ -91,6 +93,8 @@ namespace VL.Qt.Reconciliation
             ElementType.SwipeView => s_swipeView,
             ElementType.StackView => s_stackView,
             ElementType.Drawer => s_drawer,
+            ElementType.Popup => s_popup,
+            ElementType.Dialog => s_dialog,
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
@@ -213,6 +217,14 @@ namespace VL.Qt.Reconciliation
                 case ElementType.Drawer:
                     DiffAutoSize(id, ((Drawer)prev).AutoSize, ((Drawer)next).AutoSize);
                     DiffDrawer(id, (Drawer)prev, (Drawer)next);
+                    break;
+                case ElementType.Popup:
+                    DiffAutoSize(id, ((Popup)prev).AutoSize, ((Popup)next).AutoSize);
+                    DiffPopup(id, (Popup)prev, (Popup)next);
+                    break;
+                case ElementType.Dialog:
+                    DiffAutoSize(id, ((Dialog)prev).AutoSize, ((Dialog)next).AutoSize);
+                    DiffDialog(id, (Dialog)prev, (Dialog)next);
                     break;
                 case ElementType.Row:
                     var pr = (Row)prev; var nr = (Row)next;
@@ -672,6 +684,42 @@ namespace VL.Qt.Reconciliation
             if (p.Open != n.Open)
                 _sink.SetBool(id, P.Value, n.Open);
         }
+
+        /// <summary>Popup: MODAL and CLOSE_POLICY before VALUE, so an open in the same frame already has them.</summary>
+        private void DiffPopup(uint id, Popup p, Popup n)
+        {
+            if (p.Modal != n.Modal)
+                _sink.SetBool(id, P.Modal, n.Modal);
+            if (p.ClosePolicy != n.ClosePolicy)
+                _sink.SetI32(id, P.ClosePolicy, ToQtClosePolicy(n.ClosePolicy));
+            DiffEnabled(id, p.Enabled, n.Enabled);
+            if (p.Open != n.Open)
+                _sink.SetBool(id, P.Value, n.Open);
+        }
+
+        /// <summary>Dialog: everything before VALUE, so an open in the same frame shows the new title and buttons.</summary>
+        private void DiffDialog(uint id, Dialog p, Dialog n)
+        {
+            if (p.Title != n.Title)
+                _sink.SetString(id, P.Title, n.Title);
+            if (p.StandardButtons != n.StandardButtons)
+                _sink.SetI32(id, P.StandardButtons, (int)n.StandardButtons);
+            if (p.Modal != n.Modal)
+                _sink.SetBool(id, P.Modal, n.Modal);
+            if (p.ClosePolicy != n.ClosePolicy)
+                _sink.SetI32(id, P.ClosePolicy, ToQtClosePolicy(n.ClosePolicy));
+            DiffEnabled(id, p.Enabled, n.Enabled);
+            if (p.Open != n.Open)
+                _sink.SetBool(id, P.Value, n.Open);
+        }
+
+        // Qt's Popup.CloseOnEscape and Popup.CloseOnPressOutside.
+        private const int qtCloseOnEscape = 0x10;
+        private const int qtCloseOnPressOutside = 0x01;
+
+        /// <summary>CLOSE_POLICY: <see cref="ClosePolicy"/> in Qt's closePolicy bits.</summary>
+        internal static int ToQtClosePolicy(ClosePolicy policy)
+            => ((policy & ClosePolicy.Escape) != 0 ? qtCloseOnEscape : 0) | ((policy & ClosePolicy.ClickOutside) != 0 ? qtCloseOnPressOutside : 0);
 
         /// <summary>
         /// TabBar, SwipeView, StackView: VALUE (the current index) once their children are reconciled, so it always refers to

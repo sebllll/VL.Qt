@@ -11,7 +11,8 @@ namespace VL.Qt.Tests.Reconciliation
     {
         private static readonly Type[] s_widgets = { typeof(Button), typeof(RoundButton), typeof(ToolButton), typeof(RadioButton), typeof(DelayButton), typeof(SpinBox), typeof(CheckBox), typeof(Switch), typeof(Slider), typeof(TextField), typeof(TextArea), typeof(ComboBox), typeof(Dial), typeof(RangeSlider), typeof(Tumbler),
             typeof(ProgressBar), typeof(BusyIndicator), typeof(PageIndicator),
-            typeof(TabBar), typeof(TabButton), typeof(SwipeView), typeof(StackView), typeof(Drawer) };
+            typeof(TabBar), typeof(TabButton), typeof(SwipeView), typeof(StackView), typeof(Drawer),
+            typeof(Popup), typeof(Dialog) };
         private static readonly Type[] s_resolveOnly = { typeof(Group), typeof(Row), typeof(Column), typeof(Grid), typeof(Flow) };
 
         // Every other concrete element class passes the inherited style on. A new element class goes into one of the three lists.

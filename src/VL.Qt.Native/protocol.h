@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 41
+#define VLQT_ABI_VERSION 42
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -211,8 +211,15 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_TAB_BUTTON = 45,  /* QtQuick.Controls TabButton: a tab of a TabBar (TEXT, ENABLED), no events of its own */
     VLQT_ELEMENT_TYPE_SWIPE_VIEW = 46,  /* QtQuick.Controls SwipeView: children are the pages, VALUE i32 currentIndex, EVENT_VALUE i32 on a swipe */
     VLQT_ELEMENT_TYPE_STACK_VIEW = 47,  /* QtQuick.Controls StackView: children are the pages, VALUE i32 = depth - 1 (push/pop), no events */
-    VLQT_ELEMENT_TYPE_DRAWER = 48       /* QtQuick.Controls Drawer (popup in the window overlay): children are the content, VALUE bool open,
+    VLQT_ELEMENT_TYPE_DRAWER = 48,      /* QtQuick.Controls Drawer (popup in the window overlay): children are the content, VALUE bool open,
                                          * EVENT_VALUE bool on a user open/close */
+    /* Popup widgets 49..50: hosts like the Drawer, drawn in the window overlay (protocol.md "Popup"). */
+    VLQT_ELEMENT_TYPE_POPUP = 49,  /* QtQuick.Controls Popup at the place of its item: children are the content, VALUE bool open,
+                                    * EVENT_VALUE bool on a close by Qt (Escape, press outside) */
+    VLQT_ELEMENT_TYPE_DIALOG = 50, /* QtQuick.Controls Dialog centered in the window: children are the content, VALUE bool open,
+                                    * EVENT_VALUE bool on a close by Qt, EVENT_DIALOG per button click and per close */
+    /* Input handler again at 51: a protocol object attached to an element by REPARENT, like 32..40. */
+    VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51 /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -288,7 +295,13 @@ enum vlqt_property {
      * close on Escape or a press outside (default true) */
     VLQT_PROPERTY_INTERACTIVE = 721,
     VLQT_PROPERTY_EDGE = 722,  /* i32 Qt::Edge, Drawer: 1 top, 2 left (default), 4 right, 8 bottom */
-    VLQT_PROPERTY_MODAL = 723, /* bool, Drawer: dims the window and blocks input below it (default true) */
+    /* bool, dims the window and blocks input below it: Drawer and Dialog (default true), Popup (default false) */
+    VLQT_PROPERTY_MODAL = 723,
+    /* i32 QQuickPopup::ClosePolicy, Popup and Dialog: 0x10 CloseOnEscape | 0x01 CloseOnPressOutside (default 0x11), 0 = only VALUE closes */
+    VLQT_PROPERTY_CLOSE_POLICY = 724,
+    VLQT_PROPERTY_TITLE = 725, /* string, Dialog: title in the header, empty = no header (default empty) */
+    /* i32 QPlatformDialogHelper::StandardButtons, Dialog: the buttons of the footer (default Ok | Cancel = 0x00400400), 0 = no footer */
+    VLQT_PROPERTY_STANDARD_BUTTONS = 726,
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -300,6 +313,9 @@ enum vlqt_property {
     VLQT_PROPERTY_OCCLUSION = 776,        /* bool, Touch Points handler: ignore presses an element on top grabs (default true) */
     VLQT_PROPERTY_FOCUS_ON_PRESS = 777,   /* bool, Key handler: a press inside the item gives it the keyboard focus (default true) */
     VLQT_PROPERTY_TAKE_FOCUS = 778,       /* bool, Key handler: the change from false to true gives the item the keyboard focus (default false) */
+    /* ToolTip handler: TEXT (string, default empty), DELAY (f32 seconds until it shows on hover, default 0.5), VALUE (bool, shows or
+     * hides it, default false) and TIMEOUT. */
+    VLQT_PROPERTY_TIMEOUT = 779,          /* f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends) */
     /* 832 ... 855: keys of MULTI links, vlqt_multi_effect_key below; not settable by SET */
     /* 896.. ShaderEffect (it also takes SOURCE and AUTO_SIZE) */
     VLQT_PROPERTY_FRAGMENT_SHADER = 896,  /* u64 shader resource id (stage FRAGMENT), 0 = none */
@@ -488,7 +504,10 @@ enum vlqt_event {
     VLQT_EVENT_LINK_HOVERED = 20, /* UTF-8 address of the link under the mouse (no terminator), empty = no link; on change */
     VLQT_EVENT_LINK_CLICKED = 21, /* UTF-8 address of the clicked link (no terminator), one record per click */
     VLQT_EVENT_KEY = 22,   /* i32 key (Qt::Key), u32 modifiers (Qt::KeyboardModifiers), u32 flags (vlqt_key_record); one record per key event */
-    VLQT_EVENT_FOCUS = 23  /* u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change */
+    VLQT_EVENT_FOCUS = 23, /* u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change */
+    /* u32 button (QPlatformDialogHelper::StandardButton, 0 = none: Escape or a press outside), u32 result (vlqt_dialog_result);
+     * Dialog: one record per button click and per close by Qt */
+    VLQT_EVENT_DIALOG = 24
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */
@@ -547,6 +566,13 @@ enum vlqt_key_event {
 enum vlqt_key_record {
     VLQT_KEY_RECORD_RELEASE = 1,     /* key release, else a press */
     VLQT_KEY_RECORD_AUTO_REPEAT = 2  /* a press or release the system repeats while the key is held */
+};
+
+/* Result of an EVENT_DIALOG record (u32). */
+enum vlqt_dialog_result {
+    VLQT_DIALOG_RESULT_NONE = 0,     /* the dialog stays open (Apply, Reset, Help, Discard) */
+    VLQT_DIALOG_RESULT_ACCEPTED = 1, /* closed by a button of AcceptRole or YesRole (Ok, Save, Yes, Retry, Ignore) */
+    VLQT_DIALOG_RESULT_REJECTED = 2  /* closed by a button of RejectRole or NoRole (Cancel, Close, No, Abort), Escape or a press outside */
 };
 
 /* Resource kinds of vlqt_res_create (int); 1 is VLQT_RESOURCE_KIND_TEST of vlqt_test.h */
