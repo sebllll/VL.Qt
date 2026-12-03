@@ -256,7 +256,12 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/Drawer.qml
         style/VLQt/Popup.qml
         style/VLQt/Dialog.qml
-        style/VLQt/DialogButtonBox.qml)
+        style/VLQt/DialogButtonBox.qml
+        style/VLQt/Frame.qml
+        style/VLQt/Pane.qml
+        style/VLQt/GroupBox.qml
+        style/VLQt/Page.qml
+        style/VLQt/SplitView.qml)
 # Built-in QML: the QML of the element types (qml/elements), the effect chain stages (qml/effects), the input handlers
 # (qml/handlers) and the perf overlay (qml/perf), loaded as qrc:/vlqt/qml/<folder>/<File>.qml (TypeDef::qmlUrl, effects/effect_chain.cpp,
 # scene/handlers.cpp, diagnostics/perf_monitor.cpp). Files of elements and handlers end in "Element": a file Button.qml with
@@ -281,6 +286,12 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/DrawerElement.qml
         qml/elements/PopupElement.qml
         qml/elements/DialogElement.qml
+        qml/elements/FrameElement.qml
+        qml/elements/PaneElement.qml
+        qml/elements/GroupBoxElement.qml
+        qml/elements/PageElement.qml
+        qml/elements/ScrollViewElement.qml
+        qml/elements/SplitViewElement.qml
         qml/elements/DelayButtonElement.qml
         qml/elements/RadioButtonElement.qml
         qml/elements/RoundButtonElement.qml

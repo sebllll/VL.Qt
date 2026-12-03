@@ -292,7 +292,7 @@ public static class ElementTableTest
     [Test, Category("element-table")]
     public static void ElementTable() => Scenario.Run(Run);
 
-    /// <summary>Navigation and popup hosts with children: attach, move, detach, destroy of a child and of the host, RESET, no Qt warning;
+    /// <summary>Navigation, popup and layout-container hosts with children: attach, move, detach, destroy of a child and of the host, RESET, no Qt warning;
     /// the ToolTip handler with its properties.</summary>
     [Test, Category("navigation-children")]
     public static void NavigationChildren() => Scenario.Run(RunNavigationChildren);
@@ -352,9 +352,10 @@ public static class ElementTableTest
         }
     }
 
-    // The hosts TabBar, SwipeView, StackView, Drawer, Popup and Dialog take their children through TypeDef::attachChild / detachChild: every
-    // structural command a Reconciler sends (REPARENT with an index, a move within the host, REPARENT elsewhere, DESTROY of a
-    // child or of the host, RESET) has to apply, and Qt must not complain (a QML error or a warning of the elements).
+    // The hosts TabBar, SwipeView, StackView, Drawer, Popup, Dialog and the layout containers take their children through
+    // TypeDef::attachChild / detachChild: every structural command a Reconciler sends (REPARENT with an index, a move within the
+    // host, REPARENT elsewhere, DESTROY of a child or of the host, RESET) has to apply, and Qt must not complain (a QML error or a
+    // warning of the elements).
     private static void RunNavigationChildren(Scenario s)
     {
         var w = NativeCalls.CreateWindow(400, 300, "VL.Qt navigation children test");
@@ -366,14 +367,20 @@ public static class ElementTableTest
             Native.vlqt_window_show(w);
             var buf = new Buf();
             const uint host = 1, group = 9;
-            foreach (var (hostType, childType, valueIsBool) in new (ushort, ushort, bool)[]
+            foreach (var (hostType, childType) in new (ushort, ushort)[]
             {
-                (Protocol.ElementType.TabBar, Protocol.ElementType.TabButton, false),
-                (Protocol.ElementType.SwipeView, Protocol.ElementType.Rectangle, false),
-                (Protocol.ElementType.StackView, Protocol.ElementType.Rectangle, false),
-                (Protocol.ElementType.Drawer, Protocol.ElementType.Rectangle, true),
-                (Protocol.ElementType.Popup, Protocol.ElementType.Rectangle, true),
-                (Protocol.ElementType.Dialog, Protocol.ElementType.Rectangle, true),
+                (Protocol.ElementType.TabBar, Protocol.ElementType.TabButton),
+                (Protocol.ElementType.SwipeView, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.StackView, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Drawer, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Popup, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Dialog, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Frame, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Pane, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.GroupBox, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Page, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.ScrollView, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.SplitView, Protocol.ElementType.Rectangle),
             })
             {
                 var name = hostType.ToString();
@@ -385,9 +392,35 @@ public static class ElementTableTest
                     buf.Clear();
                     s.Pump(3);
                 }
-                void SetValue(uint id, int index, bool open) => buf.Set(id, Protocol.PropertyId.Value,
-                    valueIsBool ? Protocol.ValueType.Bool : Protocol.ValueType.I32,
-                    valueIsBool ? new[] { open ? (byte)1 : (byte)0 } : BitConverter.GetBytes(index));
+                // The property that follows the children of the host: the index or open state, the Page's header and footer, the scroll
+                // offset, the pane sizes, or (Frame, Pane, GroupBox: nothing of the kind) the padding.
+                void SetValue(uint id, int index, bool open)
+                {
+                    switch (hostType)
+                    {
+                        case Protocol.ElementType.Drawer or Protocol.ElementType.Popup or Protocol.ElementType.Dialog:
+                            buf.Set(id, Protocol.PropertyId.Value, Protocol.ValueType.Bool, new[] { open ? (byte)1 : (byte)0 });
+                            break;
+                        case Protocol.ElementType.Page:
+                            buf.Set(id, Protocol.PropertyId.Header, Protocol.ValueType.I32, BitConverter.GetBytes(index))
+                                .Set(id, Protocol.PropertyId.Footer, Protocol.ValueType.I32, BitConverter.GetBytes(open ? index : index + 1));
+                            break;
+                        case Protocol.ElementType.ScrollView:
+                            buf.Set(id, Protocol.PropertyId.Value, Protocol.ValueType.Vec2,
+                                BitConverter.GetBytes(10f * index).Concat(BitConverter.GetBytes(5f * index)).ToArray());
+                            break;
+                        case Protocol.ElementType.SplitView:
+                            buf.Set(id, Protocol.PropertyId.Sizes, Protocol.ValueType.F32Array,
+                                BitConverter.GetBytes(3u).Concat(new[] { 30f + index, 0f, 20f }.SelectMany(BitConverter.GetBytes)).ToArray());
+                            break;
+                        case Protocol.ElementType.Frame or Protocol.ElementType.Pane or Protocol.ElementType.GroupBox:
+                            buf.Set(id, Protocol.PropertyId.Padding, Protocol.ValueType.F32, BitConverter.GetBytes(open ? 4f * index : -1f));
+                            break;
+                        default:
+                            buf.Set(id, Protocol.PropertyId.Value, Protocol.ValueType.I32, BitConverter.GetBytes(index));
+                            break;
+                    }
+                }
 
                 // Host with three children, VALUE set after them (the order of the Reconciler), another VALUE, a new child in front.
                 buf.Create(host, hostType).Reparent(host, 0, 0).Create(group, Protocol.ElementType.Group).Reparent(group, 0, 1);

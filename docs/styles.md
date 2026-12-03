@@ -85,7 +85,7 @@ The push buttons and the radio button use the same parts as the widgets above, s
 
 ## Layout containers
 
-`Frame`, `Pane`, `GroupBox`, `Page`, `ScrollView` and `SplitView` (category `Qt.Elements.Layout`) use the same parts. Like a Group they pass their resolved style on to their children, so a Style on a Pane styles the widgets in it. `PaddingX` and `PaddingY` of `Frame` are their padding unless the node's `Padding` pin is set.
+`Frame`, `Pane`, `GroupBox`, `Page`, `ScrollView` and `SplitView` (category `Qt.Elements.Layout`) use the same parts. Like a Group they pass their resolved style on to their children, so a Style on a Pane styles the widgets in it. `PaddingX` and `PaddingY` of `Frame` are their padding unless the node's `Padding` pin is set; a `SplitView` has none (its panes fill it).
 
 | Widget | Frame | Other parts |
 |---|---|---|

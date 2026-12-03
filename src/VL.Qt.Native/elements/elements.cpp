@@ -3,6 +3,7 @@
 
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QUrl>
+#include <QtQml/QJSValue>
 #include <QtQml/QQmlComponent>
 #include <QtQml/QQmlEngine>
 #include <QtQuick/QQuickItem>
@@ -139,6 +140,9 @@ bool Elements::takeUserValue(const ElementEntry& node, QVariant& out)
         return false;
     c.userCount.write(node.item, 0);
     out = c.userValue.read(node.item);
+    // A `var` property (SplitView sizes: an array) reads as a QJSValue.
+    if (out.metaType() == QMetaType::fromType<QJSValue>())
+        out = out.value<QJSValue>().toVariant();
     return true;
 }
 
