@@ -33,7 +33,7 @@ A Qt feature becomes a node when all of these hold:
 | Repeater, ListView, GridView, models | none | a spread of elements is the model; virtualised views would hide which elements exist |
 | Anchors between items | none | references between elements are hard to express as dataflow |
 | Controls: Button, RadioButton, Switch, Slider, TextField, SpinBox | `Button`, `RoundButton`, `ToolButton`, `DelayButton`, `CheckBox`, `RadioButton`, `Switch`, `Slider (Float)`, `RangeSlider`, `Dial (Float)`, `TextField`, `TextArea`, `SpinBox`, `ComboBox`, `Tumbler` (`Qt.Widgets.Button` and `Qt.Widgets.Input`), `Style` pin, `Set …` nodes | the widgets of media and kiosk UIs ([styles.md](styles.md)) |
-| Controls: ComboBox, ProgressBar, TextArea, Dial | not yet | added one by one when a patch needs them, see [#446](https://github.com/sebllll/VL.Qt/issues/446); until then `IStylable` or user QML |
+| Controls: ProgressBar | not yet | added one by one when a patch needs them, see [#446](https://github.com/sebllll/VL.Qt/issues/446); until then `IStylable` or user QML |
 | Dialogs, popups, menus, tab bars, scroll views | none | they bring their own windows or navigation state |
 | Pointer, hover, tap, drag, pinch, wheel, touch handlers | `Interaction` chain: `Click`, `Hover`, `Drag`, `Pinch`, `Wheel`, `Point`, `TouchPoints` | the patch needs the values; [input.md](input.md) |
 | Keyboard (`Keys`, focus) | `Key` in the `Interaction` chain; widgets and user QML handle their own keys | arrow keys, a key per cue and shortcuts on an element; [input.md](input.md#keyboard-and-focus), [#448](https://github.com/sebllll/VL.Qt/issues/448) |

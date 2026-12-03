@@ -40,6 +40,18 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `DelayButton` | background of the button | `Track Fill` is the progress bar inside the frame; it grows while the button is held and runs back after the release; text |
 | `RadioButton` | padding area around the circle and the label | `Track` color fills the circle; `Indicator` sets its size and border and colors the dot (half the circle, shown while checked); text |
 
+## Input widgets
+
+`RangeSlider`, `Dial (Float)`, `ComboBox`, `Tumbler` and `TextArea` use the same parts, so the same style nodes and presets apply. The state `Pressed` means: a handle or the dial is pressed, the popup of the ComboBox is open, the Tumbler wheel is moving; for the TextArea it means editing (focus).
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `RangeSlider` | background (padding area) | `Track` is the groove, `Track Fill` the part between the handles, `Indicator` colors and sizes both handles |
+| `Dial (Float)` | background (padding area) | `Track` is the ring (its `Thickness`; `Radius` is not used), `Track Fill` the part of the ring up to the value, `Indicator` the knob on the ring |
+| `ComboBox` | the box; the popup takes the same frame | text: the current entry and the entries of the popup; `Indicator` is the arrow at the right; `Track Fill` is the highlighted entry of the popup |
+| `Tumbler` | background (padding area) | text: the rows, fading towards the edges; `Track Fill` is the band behind the current row |
+| `TextArea` | the box; the text scrolls inside it | text: the text color and font; `Track Fill` is the selection; the placeholder is the text color at half opacity |
+
 ## Text of a widget
 
 The text of a widget (label, input text) is described by the same type as the text of the `Text` element: `TextStyle` (category `Qt.Text`, see [Text](text.md#style)). `SetText` takes one `TextStyle` in its `Style` pin and lays its set fields over the style at `Input` for every state in `States`; a field you do not set stays inherited.
