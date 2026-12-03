@@ -46,6 +46,9 @@ namespace VL.Qt.Reconciliation
         private static readonly Dial s_dial = new();
         private static readonly RangeSlider s_rangeSlider = new();
         private static readonly Tumbler s_tumbler = new();
+        private static readonly ProgressBar s_progressBar = new();
+        private static readonly BusyIndicator s_busyIndicator = new();
+        private static readonly PageIndicator s_pageIndicator = new();
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
@@ -75,6 +78,9 @@ namespace VL.Qt.Reconciliation
             ElementType.Dial => s_dial,
             ElementType.RangeSlider => s_rangeSlider,
             ElementType.Tumbler => s_tumbler,
+            ElementType.ProgressBar => s_progressBar,
+            ElementType.BusyIndicator => s_busyIndicator,
+            ElementType.PageIndicator => s_pageIndicator,
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
@@ -164,6 +170,18 @@ namespace VL.Qt.Reconciliation
                 case ElementType.Tumbler:
                     DiffAutoSize(id, ((Tumbler)prev).AutoSize, ((Tumbler)next).AutoSize);
                     DiffTumbler(id, (Tumbler)prev, (Tumbler)next);
+                    break;
+                case ElementType.ProgressBar:
+                    DiffAutoSize(id, ((ProgressBar)prev).AutoSize, ((ProgressBar)next).AutoSize);
+                    DiffProgressBar(id, (ProgressBar)prev, (ProgressBar)next);
+                    break;
+                case ElementType.BusyIndicator:
+                    DiffAutoSize(id, ((BusyIndicator)prev).AutoSize, ((BusyIndicator)next).AutoSize);
+                    DiffBusyIndicator(id, (BusyIndicator)prev, (BusyIndicator)next);
+                    break;
+                case ElementType.PageIndicator:
+                    DiffAutoSize(id, ((PageIndicator)prev).AutoSize, ((PageIndicator)next).AutoSize);
+                    DiffPageIndicator(id, (PageIndicator)prev, (PageIndicator)next);
                     break;
                 case ElementType.Row:
                     var pr = (Row)prev; var nr = (Row)next;
@@ -558,6 +576,39 @@ namespace VL.Qt.Reconciliation
                 _sink.SetI32(id, P.VisibleItemCount, n.VisibleItemCount);
             if (p.Wrap != n.Wrap)
                 _sink.SetBool(id, P.Wrap, n.Wrap);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        /// <summary>ProgressBar: From/To (wire MINIMUM/MAXIMUM) before Value and Value again after a bound change, like <see cref="DiffSlider"/>.</summary>
+        private void DiffProgressBar(uint id, ProgressBar p, ProgressBar n)
+        {
+            if (DiffBounds(id, p.From, n.From, p.To, n.To) || p.Value != n.Value)
+                _sink.SetF32(id, P.Value, n.Value);
+            if (p.Indeterminate != n.Indeterminate)
+                _sink.SetBool(id, P.Indeterminate, n.Indeterminate);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        private void DiffBusyIndicator(uint id, BusyIndicator p, BusyIndicator n)
+        {
+            if (p.Running != n.Running)
+                _sink.SetBool(id, P.Running, n.Running);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        /// <summary>PageIndicator: COUNT before VALUE, and VALUE again after COUNT, so the index is applied to the new dots.</summary>
+        private void DiffPageIndicator(uint id, PageIndicator p, PageIndicator n)
+        {
+            bool count = p.Count != n.Count;
+            if (count)
+                _sink.SetI32(id, P.Count, n.Count);
+            if (count || p.Index != n.Index)
+                _sink.SetI32(id, P.Value, n.Index);
+            if (p.Interactive != n.Interactive)
+                _sink.SetBool(id, P.Interactive, n.Interactive);
             if (p.Enabled != n.Enabled)
                 _sink.SetBool(id, P.Enabled, n.Enabled);
         }

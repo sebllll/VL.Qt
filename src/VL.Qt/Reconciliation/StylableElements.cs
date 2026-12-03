@@ -18,6 +18,6 @@ namespace VL.Qt.Reconciliation
 
         /// <summary>Widgets (Qt Quick Controls): the resolved style is sent to QtNative as SET_STYLE.</summary>
         public static bool IsWidget(Element element) => element is ButtonBase or RadioButton or DelayButton or SpinBox or CheckBox or Switch or Slider
-            or TextField or TextArea or ComboBox or Dial or RangeSlider or Tumbler;
+            or TextField or TextArea or ComboBox or Dial or RangeSlider or Tumbler or ProgressBar or BusyIndicator or PageIndicator;
     }
 }

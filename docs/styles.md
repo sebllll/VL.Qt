@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -51,6 +51,16 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `ComboBox` | the box; the popup takes the same frame | text: the current entry and the entries of the popup; `Indicator` is the arrow at the right; `Track Fill` is the highlighted entry of the popup |
 | `Tumbler` | background (padding area) | text: the rows, fading towards the edges; `Track Fill` is the band behind the current row |
 | `TextArea` | the box; the text scrolls inside it | text: the text color and font; `Track Fill` is the selection; the placeholder is the text color at half opacity |
+
+## Indicators
+
+`ProgressBar`, `BusyIndicator` and `PageIndicator` use the same parts, so the same style nodes and presets apply. They have no text. The state `Pressed` means: a dot of an interactive PageIndicator is pressed; the bar and the busy indicator are never pressed.
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `ProgressBar` | background (padding area) | `Track` is the groove (its `Thickness` and `Radius`), `Track Fill` the part up to the value; indeterminate: the moving segment |
+| `BusyIndicator` | background (padding area) | `Track` is the ring (its `Thickness`; `Radius` is not used), `Track Fill` the turning arc |
+| `PageIndicator` | background (padding area) | `Indicator` sets the size, radius and border of each dot and colors the current one; `Track` colors the other dots |
 
 ## Text of a widget
 

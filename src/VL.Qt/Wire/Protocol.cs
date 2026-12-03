@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 39;
+        public const int AbiVersion = 40;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -225,7 +225,7 @@ namespace VL.Qt.Wire
             /// (i32 index) on a user move.</summary>
             public const ushort Tumbler = 31;
             /// <summary>
-            /// Input handlers from 32: protocol objects attached to an element by REPARENT (index ignored).
+            /// Input handlers 32..40: protocol objects attached to an element by REPARENT (index ignored).
             /// </summary>
             public const ushort HoverHandler = 32;
             /// <summary>Qt TapHandler (ReleaseWithinBounds): <see cref="EventId.Press"/>, <see cref="EventId.Click"/>,
@@ -245,6 +245,14 @@ namespace VL.Qt.Wire
             public const ushort LinkHandler = 39;
             /// <summary>Own QtNative handler (event filter at the item, makes it focusable): <see cref="EventId.Key"/>, <see cref="EventId.Focus"/>.</summary>
             public const ushort KeyHandler = 40;
+            // Elements again from 41.
+            /// <summary>QtQuick.Controls ProgressBar: display only, no events.</summary>
+            public const ushort ProgressBar = 41;
+            /// <summary>QtQuick.Controls BusyIndicator: display only, no events.</summary>
+            public const ushort BusyIndicator = 42;
+            /// <summary>QtQuick.Controls PageIndicator: <see cref="EventId.Value"/> (i32 index) on a click, only while
+            /// <see cref="PropertyId.Interactive"/>.</summary>
+            public const ushort PageIndicator = 43;
         }
 
         /// <summary>
@@ -308,12 +316,12 @@ namespace VL.Qt.Wire
             public const ushort AudioTap = 677;
             public const ushort Enabled = 704;
             public const ushort AutoRepeat = 705;
-            /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler i32; CheckBox/Switch bool;
-            /// Slider, Dial f32; RangeSlider vec2; TextField, TextArea string).</summary>
+            /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler, PageIndicator i32;
+            /// CheckBox/Switch bool; Slider, Dial, ProgressBar f32; RangeSlider vec2; TextField, TextArea string).</summary>
             public const ushort Value = 706;
-            /// <summary>SpinBox i32 (default int.MinValue), Slider, Dial, RangeSlider f32 (default 0).</summary>
+            /// <summary>SpinBox i32 (default int.MinValue), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0).</summary>
             public const ushort Minimum = 707;
-            /// <summary>SpinBox i32 (default int.MaxValue), Slider, Dial, RangeSlider f32 (default 1).</summary>
+            /// <summary>SpinBox i32 (default int.MaxValue), Slider, Dial, RangeSlider, ProgressBar (to) f32 (default 1).</summary>
             public const ushort Maximum = 708;
             /// <summary>SpinBox i32 (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous).</summary>
             public const ushort Step = 709;
@@ -335,6 +343,14 @@ namespace VL.Qt.Wire
             public const ushort Items = 716;
             /// <summary>i32 &gt;= 1, Tumbler (default 5).</summary>
             public const ushort VisibleItemCount = 717;
+            /// <summary>bool, ProgressBar: busy animation instead of the value (default false).</summary>
+            public const ushort Indeterminate = 718;
+            /// <summary>bool, BusyIndicator: shown and animated (default true).</summary>
+            public const ushort Running = 719;
+            /// <summary>i32 &gt;= 0, PageIndicator: number of pages (default 0).</summary>
+            public const ushort Count = 720;
+            /// <summary>bool, PageIndicator: a click on a dot sends <see cref="EventId.Value"/> (default false).</summary>
+            public const ushort Interactive = 721;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;

@@ -22,6 +22,9 @@
         /// SpinBox, ComboBox, Tumbler.</summary>
         internal const string WidgetInputs = "Qt.Widgets.Input";
 
+        /// <summary>Controls for status/debug panels (like ImGui) that show a state: ProgressBar, BusyIndicator, PageIndicator.</summary>
+        internal const string WidgetIndicators = "Qt.Widgets.Indicator";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 39
+#define VLQT_ABI_VERSION 40
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -192,7 +192,7 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_DIAL = 29, /* QtQuick.Controls Dial: EVENT_VALUE f32 on moved */
     VLQT_ELEMENT_TYPE_RANGE_SLIDER = 30, /* QtQuick.Controls RangeSlider: EVENT_VALUE vec2 (first, second) on moved of either handle */
     VLQT_ELEMENT_TYPE_TUMBLER = 31, /* QtQuick.Controls Tumbler: model from ITEMS, EVENT_VALUE i32 index on a user move */
-    /* Input handlers from 32: protocol objects attached to an element by REPARENT. */
+    /* Input handlers 32..40: protocol objects attached to an element by REPARENT. */
     VLQT_ELEMENT_TYPE_HOVER_HANDLER = 32, /* Qt Quick HoverHandler: EVENT_HOVER (positions: Point handler) */
     VLQT_ELEMENT_TYPE_TAP_HANDLER = 33,   /* TapHandler (ReleaseWithinBounds): EVENT_PRESS, EVENT_CLICK, EVENT_TAP_COUNT, EVENT_LONG_PRESS */
     VLQT_ELEMENT_TYPE_POINT_HANDLER = 34, /* PointHandler: EVENT_ACTIVE, EVENT_POINTER while active; buttons 0: mouse hover */
@@ -201,7 +201,11 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_PINCH_HANDLER = 37, /* PinchHandler (target null): EVENT_ACTIVE, EVENT_PINCH; moves nothing */
     VLQT_ELEMENT_TYPE_DRAG_HANDLER = 38,  /* DragHandler (target null): EVENT_ACTIVE, EVENT_DRAG; moves the item by its drag offset */
     VLQT_ELEMENT_TYPE_LINK_HANDLER = 39,  /* links of a RICH_TEXT element only: EVENT_LINK_HOVERED, EVENT_LINK_CLICKED */
-    VLQT_ELEMENT_TYPE_KEY_HANDLER = 40    /* own handler (event filter at the item, makes it focusable): EVENT_KEY, EVENT_FOCUS */
+    VLQT_ELEMENT_TYPE_KEY_HANDLER = 40,   /* own handler (event filter at the item, makes it focusable): EVENT_KEY, EVENT_FOCUS */
+    /* Elements again from 41. */
+    VLQT_ELEMENT_TYPE_PROGRESS_BAR = 41,   /* QtQuick.Controls ProgressBar: display only, no events */
+    VLQT_ELEMENT_TYPE_BUSY_INDICATOR = 42, /* QtQuick.Controls BusyIndicator: display only, no events */
+    VLQT_ELEMENT_TYPE_PAGE_INDICATOR = 43  /* QtQuick.Controls PageIndicator: EVENT_VALUE i32 index on a click, only while INTERACTIVE */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -254,11 +258,11 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    /* value of a value input (SpinBox, ComboBox, Tumbler i32; CheckBox/Switch bool; Slider, Dial f32; RangeSlider vec2;
-     * TextField, TextArea string), no EVENT_VALUE echo */
+    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator i32; CheckBox/Switch bool; Slider, Dial, ProgressBar f32;
+     * RangeSlider vec2; TextField, TextArea string), no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
-    VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider, Dial, RangeSlider f32 (default 0) */
-    VLQT_PROPERTY_MAXIMUM = 708, /* SpinBox i32 (default INT32_MAX), Slider, Dial, RangeSlider f32 (default 1) */
+    VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0) */
+    VLQT_PROPERTY_MAXIMUM = 708, /* SpinBox i32 (default INT32_MAX), Slider, Dial, RangeSlider, ProgressBar (to) f32 (default 1) */
     /* SpinBox i32 step of +/-, arrow keys and wheel (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous) */
     VLQT_PROPERTY_STEP = 709,
     VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField, TextArea: not readOnly (default true) */
@@ -270,6 +274,10 @@ enum vlqt_property {
     VLQT_PROPERTY_INPUT_MODE = 715, /* i32 Dial.InputMode: 0 circular (default), 1 horizontal, 2 vertical */
     VLQT_PROPERTY_ITEMS = 716, /* LIST of STRING, ComboBox + Tumbler model (default empty); the current index follows as VALUE */
     VLQT_PROPERTY_VISIBLE_ITEM_COUNT = 717, /* i32 >= 1, Tumbler (default 5) */
+    VLQT_PROPERTY_INDETERMINATE = 718, /* bool, ProgressBar: busy animation instead of the value (default false) */
+    VLQT_PROPERTY_RUNNING = 719, /* bool, BusyIndicator: shown and animated (default true) */
+    VLQT_PROPERTY_COUNT = 720, /* i32 >= 0, PageIndicator: number of pages (default 0) */
+    VLQT_PROPERTY_INTERACTIVE = 721, /* bool, PageIndicator: a click on a dot sends EVENT_VALUE (default false) */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
