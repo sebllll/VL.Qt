@@ -13,7 +13,9 @@ Writes small fixture patches (UTF-8 with BOM, CRLF, like vvvv) to a temporary fo
   - QtTexture of VL.Qt.Stride (node-api.txt): pins in the catalog, no false missing-pin, IOBox on Interaction-like
     rules and hidden pins work like for the other nodes; the default run (no argument) includes VL.Qt.Stride/help/*.vl;
   - Video (VL.Audio) of VL.Qt.Audio (node-api.txt): pins in the catalog (also with the name in parentheses),
-    a hidden Audio Offset with a non-default value is an error; the default run includes VL.Qt.Audio/help/*.vl.
+    a hidden Audio Offset with a non-default value is an error; the default run includes VL.Qt.Audio/help/*.vl;
+  - the rules from the review of the widget help patches (815193db): hidden-required (hint, --strict, --fix),
+    unknown-pin, shared-channel-iobox (error), iobox-offset (pins as vvvv draws them), title-width, unshown-value.
 """
 import json, os, subprocess, sys, tempfile
 
@@ -48,9 +50,11 @@ def node(nid, name, category, pins):
       </Node>'''
 
 
-def pad(pid, value=None, comment='Pad', extra=''):
+def pad(pid, value=None, comment='Pad', extra='', at=None):
+    """An IOBox; without `at` (x, y) it has no Bounds, so the geometry rules skip it (fixtures about pins and values)."""
     v = f' Value="{value}"' if value is not None else ''
-    return f'\n      <Pad Id="{pid}" Comment="{comment}" Bounds="10,10,35,15" ShowValueBox="true" isIOBox="true"{v}{extra} />'
+    b = f' Bounds="{at[0]},{at[1]},35,15"' if at else ''
+    return f'\n      <Pad Id="{pid}" Comment="{comment}"{b} ShowValueBox="true" isIOBox="true"{v}{extra} />'
 
 
 def document(canvas, links, inner=''):
@@ -302,12 +306,126 @@ def test_baseline(tmp):
            'baseline: entry of a removed element is reported as stale')
 
 
+def comment(cid, text, size, x=85, y=16, w=400, h=52):
+    """A comment pad as vvvv writes it (CRLF in the text as &#xD;&#xA;)."""
+    value = text.replace('\n', '&#xD;&#xA;')
+    return (f'\n      <Pad Id="{cid}" Bounds="{x},{y},{w},{h}" ShowValueBox="true" isIOBox="true" Value="{value}">'
+            f'\n        <p:ValueBoxSettings>\n          <p:fontsize p:Type="Int32">{size}</p:fontsize>'
+            f'\n          <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>'
+            f'\n        </p:ValueBoxSettings>\n      </Pad>')
+
+
+def findings(raw, rule):
+    found, _ = checker.check_patch(raw, pc.load_catalog())
+    return [f for f in found if f.rule == rule]
+
+
+def test_hidden_required(tmp):
+    # Rectangle: Transform is not optional, Debug is; CheckBox: Value is an output that is not optional.
+    canvas = (node('Q', 'Rectangle', 'Qt.Elements', [('QSize', 'Size', 'InputPin', ''), ('QTransform', 'Transform', 'InputPin', ' IsHidden="true"'),
+                                                     ('QDebug', 'Debug', 'InputPin', ' IsHidden="true"'), ('QOut', 'Output', 'OutputPin', '')])
+              + node('C', 'CheckBox', 'Qt.Widgets', [('CValue', 'Value', 'OutputPin', ' IsHidden="true"'), ('COut', 'Output', 'OutputPin', '')]))
+    raw = document(canvas, [])
+    hidden = sorted(f.id for f in findings(raw, 'hidden-required'))
+    expect(hidden == ['CValue', 'QTransform'], 'hidden-required: hidden Transform and Value outputs, not the optional Debug')
+    path = os.path.join(tmp, 'hidden.vl')
+    open(path, 'wb').write(raw)
+    base = f'--baseline={os.path.join(tmp, "base.json")}'
+    code, out = run(path, base)
+    expect(code == 0 and len(lines_with(out, 'hint hidden-required', 'Rectangle.Transform')) == 1, 'hidden-required: a hint, exit code 0')
+    code, out = run(path, base, '--strict')
+    expect(code == 1 and '(--strict: hints fail)' in out, '--strict: hints give exit code 1')
+    run(path, base, '--fix')
+    after = open(path, 'rb').read()
+    expected = raw.replace(b'Name="Transform" Kind="InputPin" IsHidden="true"', b'Name="Transform" Kind="InputPin"') \
+                  .replace(b'Name="Value" Kind="OutputPin" IsHidden="true"', b'Name="Value" Kind="OutputPin"')
+    expect(after == expected, '--fix: makes the required pins visible, the optional Debug stays hidden')
+
+
+def test_unknown_pin():
+    canvas = (node('R', 'Renderer', 'Qt', [('RIn', 'Input', 'InputPin', ''), ('RErr', 'Error', 'OutputPin', ' IsHidden="true"')])
+              + node('Q', 'Rectangle', 'Qt.Elements', [('QOut', 'Output', 'OutputPin', '')]))
+    found = findings(document(canvas, [('QOut', 'RIn')]), 'unknown-pin')
+    expect([f.id for f in found] == ['RErr'], 'unknown-pin: a pin without link the node no longer has (Renderer Error)')
+    column = node('K', 'Column', 'Qt.Layout', [('KIn', 'Input', 'InputPin', ''), ('KIn3', 'Input 3', 'InputPin', '')])
+    expect(findings(document(column, []), 'unknown-pin') == [], 'unknown-pin: a pin of a pin group (Input 3) is known')
+
+
+def test_shared_channel():
+    popup = node('U', 'Popup', 'Qt.Widgets', [('UOpen', 'Open', 'InputPin', ''), ('UModal', 'Modal', 'InputPin', '')])
+    check = node('C', 'CheckBox', 'Qt.Widgets', [('CChannel', 'Channel', 'InputPin', '')])
+    raw = document(popup + check + pad('POpen', 'False', 'Open'), [('POpen', 'UOpen'), ('POpen', 'CChannel')])
+    found = findings(raw, 'shared-channel-iobox')
+    expect(len(found) == 1 and found[0].id == 'POpen' and found[0].level == 'error',
+           'shared-channel-iobox: one IOBox into Popup Open and CheckBox Channel is an error')
+    raw = document(popup + check + pad('POpen', 'False', 'Open') + pad('PModal', 'True', 'Modal'),
+                   [('POpen', 'UOpen'), ('PModal', 'UModal'), ('PModal', 'CChannel')])
+    expect(findings(raw, 'shared-channel-iobox') == [], 'shared-channel-iobox: one channel pin per IOBox, or a value pin, is fine')
+    channel = node('H', 'Channel', 'Reactive', [('HOut', 'Output', 'StateOutputPin', '')])
+    raw = document(popup + check + channel, [('HOut', 'UOpen'), ('HOut', 'CChannel')])
+    expect(findings(raw, 'shared-channel-iobox') == [], 'shared-channel-iobox: a Channel node into both pins is fine')
+
+
+def test_iobox_offset():
+    # Visible inputs of the Rectangle: Size, Transform (hidden but required), Fill Color -> x 102, 142, 182 at width 85
+    # (wider than the pins, 45, and the name, about 60, need).
+    pins = [('QSize', 'Size', 'InputPin', ''), ('QTransform', 'Transform', 'InputPin', ' IsHidden="true"'),
+            ('QAnchor', 'Anchor', 'InputPin', ' IsHidden="true"'), ('QFill', 'Fill Color', 'InputPin', ''),
+            ('QOut', 'Output', 'OutputPin', ''), ('QScene', 'Scene Bounds', 'OutputPin', '')]
+
+    def offsets(pads, links, width=85):
+        canvas = node('Q', 'Rectangle', 'Qt.Elements', pins).replace('Bounds="100,100,65,19"', f'Bounds="100,100,{width},19"')
+        raw = document(canvas + pads, links)
+        return sorted(f.id for f in findings(raw, 'iobox-offset'))
+
+    aligned = pad('PSize', '1, 1', 'Size', at=(102, 40)) + pad('PFill', '1, 0, 0, 1', 'Fill', at=(182, 70))
+    expect(offsets(aligned, [('PSize', 'QSize'), ('PFill', 'QFill')]) == [], 'iobox-offset: IOBoxes on their pins are fine')
+    narrow = pad('PSize', '1, 1', 'Size', at=(102, 40)) + pad('PFill', '1, 0, 0, 1', 'Fill', at=(142, 70))
+    expect(offsets(narrow, [('PSize', 'QSize'), ('PFill', 'QFill')]) == ['PFill'],
+           'iobox-offset: an IOBox laid out as if the required Transform were hidden is off')
+    # A stretched node spreads its pins: width 205 -> inputs at 102, 202, 302; outputs at 102, 302.
+    stretched = pad('PFill', '1, 0, 0, 1', 'Fill', at=(302, 70)) + pad('PScene', None, 'Scene', at=(302, 140))
+    expect(offsets(stretched, [('PFill', 'QFill'), ('QScene', 'PScene')], width=205) == [],
+           'iobox-offset: pins spread over a stretched node, inputs and outputs')
+    bent = pad('PFill', '1, 0, 0, 1', 'Fill', at=(500, 70))
+    canvas = node('Q', 'Rectangle', 'Qt.Elements', pins) + bent
+    raw = document(canvas, []).replace(b'</Canvas>', b'</Canvas>\r\n    <Link Id="LB" Ids="PFill,CP1,QFill" />')
+    expect(findings(raw, 'iobox-offset') == [], 'iobox-offset: a link with control points is not checked')
+
+
+def test_title_width():
+    short = comment('T1', 'How To Ask with a Dialog', 25, w=380)
+    wide = comment('T2', 'How To Ask with a Dialog', 25, w=544)
+    text = comment('T3', 'A long comment in font size 9 that wraps in its box, which is fine', 9, w=100, h=80)
+    found = findings(document(short + wide + text, []), 'title-width')
+    expect([f.id for f in found] == ['T1'], 'title-width: a title box narrower than its text (380 for 24 characters), not a wrapping text')
+
+
+def test_unshown_value():
+    features = comment('F', 'Popup [Qt]\n- Open: channel with the open state\n- Modal dims the window', 9, y=85, w=830, h=84)
+    popup = node('U', 'Popup', 'Qt.Widgets', [('UOpen', 'Open', 'InputPin', ''), ('UModal', 'Modal', 'InputPin', ' DefaultValue="True"'),
+                                              ('UPolicy', 'Close Policy', 'InputPin', ' DefaultValue="None"')])
+    other = node('C', 'CheckBox', 'Qt.Widgets', [('CEnabled', 'Enabled', 'InputPin', ' DefaultValue="False"')])
+    found = findings(document(features + popup + other, []), 'unshown-value')
+    expect([f.id for f in found] == ['UModal'],
+           'unshown-value: Modal of the presented Popup is named in the features but sits in the pin; not Close Policy (not named), not CheckBox (not presented)')
+    shown = popup.replace(' DefaultValue="True"', '') + pad('PModal', 'True', 'Modal')
+    expect(findings(document(features + shown, [('PModal', 'UModal')]), 'unshown-value') == [], 'unshown-value: Modal shown by an IOBox is fine')
+    expect(findings(document(popup, []), 'unshown-value') == [], 'unshown-value: no features comment, no finding')
+
+
 def main():
     test_catalog()
     test_stride_catalog()
     test_audio_catalog()
     test_default_run()
+    test_unknown_pin()
+    test_shared_channel()
+    test_iobox_offset()
+    test_title_width()
+    test_unshown_value()
     with tempfile.TemporaryDirectory() as tmp:
+        test_hidden_required(tmp)
         test_overloads(tmp)
         test_clean(tmp)
         test_errors(tmp)
