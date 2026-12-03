@@ -41,6 +41,10 @@ public static class InputWidgetsTest
     [Test, Category("text-area")]
     public static void TextArea() => Scenario.Run(RunTextArea);
 
+    /// <summary>PageIndicator: count and current dot, a tap on a dot only while INTERACTIVE, no echo of SET.</summary>
+    [Test, Category("page-indicator")]
+    public static void PageIndicator() => Scenario.Run(RunPageIndicator);
+
     private const int KeyTab = 0x01000001;
     private const int KeyReturn = 0x01000004;
     private const int KeyEnd = 0x01000011;
@@ -749,6 +753,151 @@ public static class InputWidgetsTest
         r.Cmd.Destroy(B);
         r.Cmd.Destroy(M);
         r.Apply("text area destroy");
+        r.Finish();
+    }
+
+    // --- PageIndicator ---
+
+    private static void RunPageIndicator(Scenario s)
+    {
+        const uint P = 1, H = 91;
+        var r = new Rig(s, "VL.Qt page indicator test");
+        // 200 x 40 at (100, 100), base style: dots of 14 with a gap of 7, centred; four dots start at x = 161.5, centres 21 apart.
+        r.Widget(P, Protocol.ElementType.PageIndicator, H, 100, 100, 200, 40, null, 0);
+        r.Cmd.SetI32(P, Protocol.PropertyId.Count, 4);
+        r.Cmd.SetI32(P, Protocol.PropertyId.Value, 1);
+        r.Apply("page indicator create");
+        r.Away();
+        var recs = r.Frame(2);
+        s.Check(Values(recs, H).Count == 0, $"SET COUNT and VALUE give no EVENT_VALUE ({S(recs)})");
+
+        // The current dot has the indicator colour (0x9A), the others the track colour (0x2A, darker than the frame).
+        float Dot(int i) => 168.5f + 21 * i;
+        void Current(int expected, int count, string what)
+        {
+            using var a = s.Grab(r.W, "page-indicator.png");
+            for (int i = 0; i < count; i++)
+            {
+                var isCurrent = Px(a, (int)Dot(i), 120).R > 0x80;
+                s.Check(isCurrent == (i == expected), $"{what}: dot {i} {(i == expected ? "is" : "is not")} the current one");
+            }
+        }
+        Current(1, 4, "VALUE 1 of 4");
+
+        // Not interactive (the default): a tap on a dot does nothing.
+        r.Click(Dot(3), 120);
+        recs = r.Frame(4);
+        s.Check(Values(recs, H).Count == 0, $"tap while not INTERACTIVE -> no EVENT_VALUE ({S(recs)})");
+        Current(1, 4, "after the tap while not interactive");
+
+        // Interactive: a tap on a dot reports its index and moves the current dot; a gap is no dot.
+        r.Cmd.SetBool(P, Protocol.PropertyId.Interactive, true);
+        r.Apply("page indicator interactive");
+        s.Check(Values(r.Frame(2), H).Count == 0, "SET INTERACTIVE -> no EVENT_VALUE");
+
+        // A held press gives the Pressed colours (white indicator) to the dot under it only, not to the current dot.
+        void Pressed(int pressed, int current, string what)
+        {
+            r.Frame(2);
+            using var a = s.Grab(r.W, "page-indicator.png");
+            for (int i = 0; i < 4; i++)
+            {
+                var red = Px(a, (int)Dot(i), 120).R;
+                var expected = i == pressed ? "white (Pressed)" : i == current ? "the indicator grey" : "the track";
+                var ok = i == pressed ? red >= 0xE8 : i == current ? red >= 0x80 && red <= 0xB0 : red < 0x50;
+                s.Check(ok, $"{what}: dot {i} is {expected} (R {red:X2})");
+            }
+        }
+        r.Mouse(TestProtocol.Mouse.Move, Dot(3), 120);
+        r.Mouse(TestProtocol.Mouse.Press, Dot(3), 120);
+        Pressed(3, 1, "press on dot 3, current 1");
+        r.Mouse(TestProtocol.Mouse.Release, Dot(3), 120);
+        recs = r.Frame(4);
+        var v = Values(recs, H);
+        s.Check(v.Count == 1 && v[0].ValueType == Protocol.ValueType.I32 && v[0].I32 == 3, $"tap on dot 3 -> EVENT_VALUE i32 3 ({S(recs)})");
+        Current(3, 4, "after the tap on dot 3");
+        r.Click((Dot(0) + Dot(1)) / 2, 120);
+        recs = r.Frame(4);
+        s.Check(Values(recs, H).Count == 0, $"tap in the gap between two dots -> no EVENT_VALUE ({S(recs)})");
+        r.Click(Dot(3), 120);
+        v = Values(r.Frame(4), H);
+        s.Check(v.Count == 1 && v[0].I32 == 3, $"tap on the current dot -> EVENT_VALUE i32 3 ({S(v)})");
+
+        // The press on the current dot: it is the pressed one; in a gap no dot is.
+        r.Mouse(TestProtocol.Mouse.Move, Dot(3), 120);
+        r.Mouse(TestProtocol.Mouse.Press, Dot(3), 120);
+        Pressed(3, 3, "press on the current dot 3");
+        r.Mouse(TestProtocol.Mouse.Release, Dot(3), 120);
+        r.Frame(4);
+        var gap = (Dot(0) + Dot(1)) / 2;
+        r.Mouse(TestProtocol.Mouse.Move, gap, 120);
+        r.Mouse(TestProtocol.Mouse.Press, gap, 120);
+        Pressed(-1, 3, "press in the gap, current 3");
+        r.Mouse(TestProtocol.Mouse.Release, gap, 120);
+        r.Frame(4);
+        Pressed(-1, 3, "after the release");
+
+        // SET VALUE and SET COUNT never report.
+        r.Cmd.SetI32(P, Protocol.PropertyId.Value, 0);
+        r.Apply("page indicator set 0");
+        s.Check(Values(r.Frame(2), H).Count == 0, "SET VALUE -> no EVENT_VALUE");
+        Current(0, 4, "SET VALUE 0");
+        r.Cmd.SetI32(P, Protocol.PropertyId.Value, 3);
+        r.Apply("page indicator set 3");
+        r.Frame(2);
+        Current(3, 4, "SET VALUE 3");
+
+        // Fewer dots than the current index: the index is clamped to the last dot, without an event; a tap works.
+        r.Cmd.SetI32(P, Protocol.PropertyId.Count, 2);
+        r.Apply("page indicator count 2");
+        s.Check(Values(r.Frame(2), H).Count == 0, "SET COUNT -> no EVENT_VALUE");
+        {
+            using var a = s.Grab(r.W, "page-indicator.png");
+            // Two dots, centred: centres at 189.5 and 210.5.
+            var lit = new List<int>();
+            for (int i = 0; i < 2; i++)
+                if (Px(a, 189 + 21 * i, 120).R > 0x80)
+                    lit.Add(i);
+            s.Check(lit.Count == 1 && lit[0] == 1, $"COUNT 2 below VALUE 3: the last dot is the current one (lit [{string.Join(",", lit)}])");
+            s.Check(Px(a, 168, 120).R < 0x50 && Px(a, 232, 120).R < 0x50, "COUNT 2: the outer dots are gone");
+        }
+        r.Click(189 + 21, 120);
+        v = Values(r.Frame(4), H);
+        s.Check(v.Count == 1 && v[0].I32 == 1, $"tap on dot 1 of 2 after the count dropped -> EVENT_VALUE i32 1 ({S(v)})");
+        r.Cmd.SetI32(P, Protocol.PropertyId.Value, 3);
+        r.Cmd.SetI32(P, Protocol.PropertyId.Count, 5);
+        r.Apply("page indicator count 5");
+        r.Frame(2);
+        {
+            // Five dots start at x = 151, centres 21 apart from 158.
+            using var a = s.Grab(r.W, "page-indicator.png");
+            var lit = new List<int>();
+            for (int i = 0; i < 5; i++)
+                if (Px(a, 158 + 21 * i, 120).R > 0x80)
+                    lit.Add(i);
+            s.Check(lit.Count == 1 && lit[0] == 3, $"COUNT 5 with VALUE 3: dot 3 is the current one (lit [{string.Join(",", lit)}])");
+        }
+        r.Cmd.SetI32(P, Protocol.PropertyId.Value, 0);
+        r.Cmd.SetI32(P, Protocol.PropertyId.Count, 2);
+        r.Apply("page indicator count 2 value 0");
+        r.Frame(2);
+
+        // A negative count is refused.
+        r.Cmd.SetI32(P, Protocol.PropertyId.Count, -1);
+        var rc = Native.Apply(r.W, r.Cmd.EndFrame());
+        r.Cmd.Clear();
+        s.Check(rc != 0, $"negative COUNT is refused ({rc})");
+
+        // Disabled: no tap.
+        r.Cmd.SetBool(P, Protocol.PropertyId.Enabled, false);
+        r.Apply("page indicator disabled");
+        r.Frame(2);
+        r.Click(168.5f + 21, 120);
+        recs = r.Frame(4);
+        s.Check(Values(recs, H).Count == 0, $"tap while disabled -> no EVENT_VALUE ({S(recs)})");
+
+        r.Cmd.Destroy(P);
+        r.Apply("page indicator destroy");
         r.Finish();
     }
 }

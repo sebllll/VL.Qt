@@ -160,6 +160,9 @@ TypeDef comboBoxType();   // type_controls.cpp
 TypeDef dialType();       // type_controls.cpp
 TypeDef rangeSliderType(); // type_controls.cpp
 TypeDef tumblerType();    // type_controls.cpp
+TypeDef progressBarType(); // type_controls.cpp
+TypeDef busyIndicatorType(); // type_controls.cpp
+TypeDef pageIndicatorType(); // type_controls.cpp
 TypeDef shaderType();     // type_shader.cpp
 TypeDef qmlType();        // type_qml.cpp
 TypeDef shapeType();      // type_shape.cpp

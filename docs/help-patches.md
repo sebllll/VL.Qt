@@ -60,6 +60,8 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Set values with Dial and RangeSlider` — a rotary knob and a two-handle range slider: Min, Max, Step, Wrap, Input Mode, Orientation, the range as a Vector2
 - `HowTo Choose from a list with ComboBox and Tumbler` — Items as a Spread of strings, the chosen index as Channel and Value, Selected Item as text
 - `HowTo Enter several lines with TextArea` — multi-line text with Wrap, Editable and Placeholder; the text counts when the area loses focus
+- `HowTo Show progress with ProgressBar and BusyIndicator` — a bar with Value, From and To, the indeterminate busy animation, and a spinner with Running; display only
+- `HowTo Show pages with PageIndicator` — dots for Count pages, the index as Channel and Value, Interactive for clicks, Has Changed, Enabled
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state
 - `HowTo Style Control Parts` — indicator and track of CheckBox/Switch/Slider, Merge with a preset
 - `HowTo Style Widgets with a Group` — one style for everything inside a Group, overrides per widget

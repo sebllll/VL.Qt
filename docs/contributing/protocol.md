@@ -52,7 +52,7 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)) |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)) |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -151,7 +151,7 @@ Per handler:
 
 ### Value inputs
 
-SpinBox, ComboBox and Tumbler (`i32`), CheckBox and Switch (`bool`), Slider and Dial (`f32`), RangeSlider (`vec2`), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
+SpinBox, ComboBox, Tumbler and PageIndicator (`i32`), CheckBox and Switch (`bool`), Slider and Dial (`f32`), RangeSlider (`vec2`), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
 
 - SpinBox: `valueModified` (plus/minus, arrow keys, wheel at once; typed text on Enter or focus loss).
 - CheckBox, Switch: `toggled` (click, Space).
@@ -159,6 +159,7 @@ SpinBox, ComboBox and Tumbler (`i32`), CheckBox and Switch (`bool`), Slider and 
 - TextField: Enter or focus loss, only if the text differs from the last set or committed one.
 - TextArea: focus loss (Enter starts a new line), only if the text differs from the last set or committed one.
 - Dial: `moved`. RangeSlider: `moved` of either handle, the payload is both values `(first, second)`.
+- PageIndicator: a click on a dot (Qt's `interactive`), only while `INTERACTIVE` is on.
 - ComboBox: `activated` (a choice from the popup, also of the current entry). Tumbler: a change of `currentIndex` while the user moves the wheel (drag, flick, wheel, keys).
 
 `SET VALUE`, `MINIMUM` and `MAXIMUM` never echo, also not when Qt clamps the value. The payload is the value the user produced, captured when the signal fires, so a `SET VALUE` applied between the user change and the poll does not hide it. Several user changes between two polls give one `EVENT_VALUE` with the last one. A new `feedbackId` drops a change that was not polled.
@@ -182,9 +183,17 @@ TextArea (23), ComboBox (28), Dial (29), RangeSlider (30) and Tumbler (31) take 
 
 `ITEMS` is the only `SET` with a `LIST` value: `u16 elemType` = `STRING`, `u16 0`, `u32 count`, then per item `u32 len`, UTF-8, padding to 4; another element type is `-7`.
 
+### Indicators
+
+ProgressBar (41), BusyIndicator (42) and PageIndicator (43) take `ENABLED` and `AUTO_SIZE`. They are elements again after the handler block 32..40.
+
+- ProgressBar: display only, no events. `VALUE` (`f32`, default 0), `MINIMUM` and `MAXIMUM` as Qt's `from` and `to` (`f32`, defaults 0 and 1; C# sends the bounds before `VALUE` and `VALUE` again after a bound change), `INDETERMINATE` (`bool`, default false).
+- BusyIndicator: display only, no events. `RUNNING` (`bool`, default true; off hides it, the item keeps its size).
+- PageIndicator: `COUNT` (`i32`, default 0; negative is `-7`), `VALUE` (`i32` `currentIndex`, default 0; C# sends it after every `COUNT` and clamps it to the dots, -1 only without dots), `INTERACTIVE` (`bool`, default false like Qt). While interactive, a click on a dot sends `EVENT_VALUE` (`i32`) as above; `SET VALUE` is never echoed.
+
 ## SET_STYLE
 
-The resolved style of a widget, on Controls types (10..15, 19..23, 28..31) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
+The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..43) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
 
 - Without `STYLE_SET_CLEAR` the entries are laid over the table (diff); with it the table is emptied first (full send).
 - An unset (field, state) falls back to (field, `NORMAL`), then to 0 or transparent. The base style values live only in C#.

@@ -14,3 +14,6 @@ ComboBox 6.0 ComboBox.qml
 Dial 6.0 Dial.qml
 RangeSlider 6.0 RangeSlider.qml
 Tumbler 6.0 Tumbler.qml
+ProgressBar 6.0 ProgressBar.qml
+BusyIndicator 6.0 BusyIndicator.qml
+PageIndicator 6.0 PageIndicator.qml

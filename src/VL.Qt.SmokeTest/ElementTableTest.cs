@@ -95,6 +95,14 @@ public static class ElementTableTest
             Protocol.PropertyId.Items, Protocol.PropertyId.Value, Protocol.PropertyId.VisibleItemCount, Protocol.PropertyId.Wrap,
             Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
         ],
+        [Protocol.ElementType.ProgressBar] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Minimum, Protocol.PropertyId.Maximum, Protocol.PropertyId.Indeterminate,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.BusyIndicator] = [Protocol.PropertyId.Running, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.PageIndicator] =
+            [Protocol.PropertyId.Count, Protocol.PropertyId.Value, Protocol.PropertyId.Interactive, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -158,7 +166,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.Enabled] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
-        // SpinBox, ComboBox, Tumbler; CheckBox/Switch/RadioButton Bool, Slider/Dial F32, RangeSlider Vec2, TextField/TextArea String
+        // SpinBox, ComboBox, Tumbler, PageIndicator; CheckBox/Switch/RadioButton Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -170,6 +178,10 @@ public static class ElementTableTest
         [Protocol.PropertyId.InputMode] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Items] = Protocol.ValueType.List,
         [Protocol.PropertyId.VisibleItemCount] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Indeterminate] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.Running] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.Count] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Interactive] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -211,7 +223,8 @@ public static class ElementTableTest
             return Protocol.ValueType.String;
         if (type == Protocol.ElementType.RangeSlider && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Vec2;
-        if ((type == Protocol.ElementType.Slider || type == Protocol.ElementType.Dial || type == Protocol.ElementType.RangeSlider)
+        if ((type == Protocol.ElementType.Slider || type == Protocol.ElementType.Dial || type == Protocol.ElementType.RangeSlider
+                || type == Protocol.ElementType.ProgressBar)
             && (prop == Protocol.PropertyId.Value || prop == Protocol.PropertyId.Minimum || prop == Protocol.PropertyId.Maximum || prop == Protocol.PropertyId.Step))
             return Protocol.ValueType.F32;
         return s_valueType[prop];
@@ -233,7 +246,7 @@ public static class ElementTableTest
         var propNames = Constants(typeof(Protocol.PropertyId)).ToDictionary(c => c.Value, c => c.Name);
 
         // Completeness: a new element type or property must get a row here.
-        foreach (var (name, typeId) in Constants(typeof(Protocol.ElementType)).Where(c => c.Value < Protocol.ElementType.HoverHandler))
+        foreach (var (name, typeId) in Constants(typeof(Protocol.ElementType)).Where(c => c.Value < Protocol.ElementType.HoverHandler || c.Value > Protocol.ElementType.KeyHandler))
             s.Check(s_typeProps.ContainsKey(typeId), $"element-table: type {name} ({typeId}) has a row in s_typeProps");
         var covered = s_typeProps.Values.SelectMany(p => p).ToHashSet();
         foreach (var (name, propId) in Constants(typeof(Protocol.PropertyId)))
@@ -301,6 +314,7 @@ public static class ElementTableTest
                     case Protocol.PropertyId.ChildAlignment: I(type == Protocol.ElementType.Row ? 0x20 : 0x1); break;
                     case Protocol.PropertyId.Orientation: I(1); break;
                     case Protocol.PropertyId.VisibleItemCount: I(5); break;
+                    case Protocol.PropertyId.Count: I(3); break;
                     case Protocol.PropertyId.Maximum: I(10); break;
                     case Protocol.PropertyId.Value: case Protocol.PropertyId.Step: I(1); break;
                     default: I(0); break; // enums: first value

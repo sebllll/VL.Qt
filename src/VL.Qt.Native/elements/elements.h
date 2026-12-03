@@ -195,7 +195,7 @@ public:
     /* BUTTON, ROUND_BUTTON, TOOL_BUTTON, RADIO_BUTTON: clicked signals since the last call (DELAY_BUTTON: activated); QML
      * property vlqtClicks, reset to 0; 0 for other types. */
     quint32 takeClicks(const ElementEntry& node);
-    /* Value inputs (SPIN_BOX; more; DELAY_BUTTON: progress; the input widgets): true + the value of the last user change
+    /* Value inputs (SPIN_BOX; more; DELAY_BUTTON: progress; the input widgets; PageIndicator): true + the value of the last user change
      * (QML vlqtUserValue: int, real, bool, string or vector2d) if there was one since the last call (QML vlqtUserCount,
      * reset to 0); false otherwise and for other types. See "Value inputs" in type_controls.cpp. */
     bool takeUserValue(const ElementEntry& node, QVariant& out);
