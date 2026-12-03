@@ -44,6 +44,8 @@ ScrollView {
     id: area
     padding: 0
     background: null
+    // Wrapping breaks at the view's width; without wrap the text keeps its own width and the view scrolls sideways.
+    width: view.wrap ? view.availableWidth : Math.max(implicitWidth, view.availableWidth)
     hoverEnabled: true
     selectByMouse: true
     wrapMode: view.wrap ? TextEdit.Wrap : TextEdit.NoWrap

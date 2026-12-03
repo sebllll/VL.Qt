@@ -444,10 +444,7 @@ public static class InputWidgetsTest
             v = Values(r.Frame(3), H);
             using var after = s.Grab(r.W, "dial-after-wheel.png");
             s.Check(!SameImage(before, after), "wheel up over the dial moves the knob");
-            if (v.Count == 0)
-                s.Warn("the wheel changes the dial without EVENT_VALUE: Qt emits no moved for it, the value is not reported to the host");
-            else
-                s.Check(v.Count == 1 && Math.Abs(v[0].F32 - 50) < 0.001f, $"wheel up -> one step, 50 ({S(v)})");
+            s.Check(v.Count == 1 && Math.Abs(v[0].F32 - 50) < 0.001f, $"wheel up -> one EVENT_VALUE, one step, 50 ({S(v)})");
         }
 
         // WRAP: a drag across the gap at the bottom. Without wrap the value stays at the end it left, with wrap it jumps over.
@@ -689,8 +686,7 @@ public static class InputWidgetsTest
         using (var a = s.Grab(r.W, "text-area5.png"))
         {
             int again = Lines(a, ax0, ay0, ax1, ay1);
-            if (again != wrapped)
-                s.Warn($"WRAP on again after off: the text does not wrap again ({wrapped} lines before, {again} now)");
+            s.Check(again == wrapped, $"WRAP on again after off: the text wraps again ({wrapped} lines before, {again} now)");
         }
 
         // ScrollView: a text taller than the frame scrolls with the wheel.
