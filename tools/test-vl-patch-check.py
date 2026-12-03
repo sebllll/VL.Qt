@@ -15,7 +15,7 @@ Writes small fixture patches (UTF-8 with BOM, CRLF, like vvvv) to a temporary fo
   - Video (VL.Audio) of VL.Qt.Audio (node-api.txt): pins in the catalog (also with the name in parentheses),
     a hidden Audio Offset with a non-default value is an error; the default run includes VL.Qt.Audio/help/*.vl;
   - the rules from the review of the widget help patches (815193db): hidden-required (hint, --strict, --fix),
-    unknown-pin, shared-channel-iobox (error), iobox-offset (pins as vvvv draws them), title-width, unshown-value.
+    unknown-pin, shared-channel-iobox and comment-iobox (errors), bool-channel-iobox, stretched-node, iobox-offset (pins as vvvv draws them), title-width, unshown-value.
 """
 import json, os, subprocess, sys, tempfile
 
@@ -38,10 +38,11 @@ def expect(cond, msg):
     print(('ok   ' if cond else 'FAIL ') + msg)
 
 
-def node(nid, name, category, pins):
+def node(nid, name, category, pins, width=45):
+    """A VL.Qt node; the width 45 is not more than any node needs by itself, so stretched-node stays quiet."""
     pin_xml = ''.join(f'\n        <Pin Id="{pid}" Name="{pname}" Kind="{kind}"{extra} />' for pid, pname, kind, extra in pins)
     return f'''
-      <Node Bounds="100,100,65,19" Id="{nid}">
+      <Node Bounds="100,100,{width},19" Id="{nid}">
         <p:NodeReference LastCategoryFullName="{category}" LastDependency="VL.Qt.dll">
           <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
           <Choice Kind="ProcessAppFlag" Name="{name}" />
@@ -366,6 +367,35 @@ def test_shared_channel():
     expect(findings(raw, 'shared-channel-iobox') == [], 'shared-channel-iobox: a Channel node into both pins is fine')
 
 
+def test_bool_channel():
+    popup = node('U', 'Popup', 'Qt.Widgets', [('UOpen', 'Open', 'InputPin', '')])
+    combo = node('B', 'ComboBox', 'Qt.Widgets', [('BChannel', 'Channel', 'InputPin', '')])
+    raw = document(popup + combo + pad('POpen', 'False', 'Open') + pad('PIndex', '1', 'Channel'), [('POpen', 'UOpen'), ('PIndex', 'BChannel')])
+    found = findings(raw, 'bool-channel-iobox')
+    expect([f.id for f in found] == ['POpen'] and found[0].level == 'hint',
+           'bool-channel-iobox: a Boolean IOBox on Open is a hint, an Integer IOBox on a ComboBox Channel is not')
+
+
+def test_comment_iobox():
+    area = node('A', 'TextArea', 'Qt.Widgets', [('AValue', 'Value', 'OutputPin', '')])
+    linked = comment('CV', 'text', 9, x=100, y=200, w=120, h=60)
+    alone = comment('CA', 'A note', 9, x=300, y=200)
+    found = findings(document(area + linked + alone, [('AValue', 'CV')]), 'comment-iobox')
+    expect([f.id for f in found] == ['CV'] and found[0].level == 'error', 'comment-iobox: a comment IOBox on an output is an error, a lone comment is fine')
+
+
+def test_stretched_node():
+    def stretched(name, category, pins, width):
+        canvas = node('N', name, category, pins, width)
+        return [f.id for f in findings(document(canvas, []), 'stretched-node')]
+
+    area = [('ASize', 'Size', 'InputPin', ''), ('AOut', 'Output', 'OutputPin', '')]
+    expect(stretched('TextArea', 'Qt.Widgets', area, 265) == ['N'], 'stretched-node: a TextArea of width 265 is stretched')
+    expect(stretched('TextArea', 'Qt.Widgets', area, 65) == [], 'stretched-node: its natural width is fine')
+    row = [('RIn', 'Input', 'InputPin', ''), ('RIn2', 'Input 2', 'InputPin', '')]
+    expect(stretched('Row', 'Qt.Layout', row, 905) == [], 'stretched-node: a collecting node (pin group) may be stretched')
+
+
 def test_iobox_offset():
     # Visible inputs of the Rectangle: Size, Transform (hidden but required), Fill Color -> x 102, 142, 182 at width 85
     # (wider than the pins, 45, and the name, about 60, need).
@@ -374,7 +404,7 @@ def test_iobox_offset():
             ('QOut', 'Output', 'OutputPin', ''), ('QScene', 'Scene Bounds', 'OutputPin', '')]
 
     def offsets(pads, links, width=85):
-        canvas = node('Q', 'Rectangle', 'Qt.Elements', pins).replace('Bounds="100,100,65,19"', f'Bounds="100,100,{width},19"')
+        canvas = node('Q', 'Rectangle', 'Qt.Elements', pins, width)
         raw = document(canvas + pads, links)
         return sorted(f.id for f in findings(raw, 'iobox-offset'))
 
@@ -388,7 +418,7 @@ def test_iobox_offset():
     expect(offsets(stretched, [('PFill', 'QFill'), ('QScene', 'PScene')], width=205) == [],
            'iobox-offset: pins spread over a stretched node, inputs and outputs')
     bent = pad('PFill', '1, 0, 0, 1', 'Fill', at=(500, 70))
-    canvas = node('Q', 'Rectangle', 'Qt.Elements', pins) + bent
+    canvas = node('Q', 'Rectangle', 'Qt.Elements', pins, 85) + bent
     raw = document(canvas, []).replace(b'</Canvas>', b'</Canvas>\r\n    <Link Id="LB" Ids="PFill,CP1,QFill" />')
     expect(findings(raw, 'iobox-offset') == [], 'iobox-offset: a link with control points is not checked')
 
@@ -421,6 +451,9 @@ def main():
     test_default_run()
     test_unknown_pin()
     test_shared_channel()
+    test_bool_channel()
+    test_comment_iobox()
+    test_stretched_node()
     test_iobox_offset()
     test_title_width()
     test_unshown_value()

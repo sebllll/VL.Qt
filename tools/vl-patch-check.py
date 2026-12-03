@@ -20,6 +20,8 @@ Errors (exit code 1):
   shared-channel-iobox  one IOBox is linked to two or more channel pins (Open, Current Index, Channel, ...). Every pin
                       makes a channel of its own from the value, so the elements do not share their state: use a
                       Channel node and link its Output to the pins.
+  comment-iobox       a comment IOBox (StringType Comment) is linked to a pin. An IOBox that shows or sets a value is a
+                      plain IOBox (a String IOBox for text), a comment stands alone.
   stale-baseline      a baseline entry whose element no longer exists or that no longer matches a finding.
 Hints (exit code stays 0, 1 with --strict):
   default-iobox       an input IOBox holds the pin's default value (sometimes intended in help patches: accept it).
@@ -27,6 +29,10 @@ Hints (exit code stays 0, 1 with --strict):
                       review in vvvv (815193db) none of 290 such pins was hidden any more, also in patches where only
                       IOBoxes moved: the node is wider than the layout around it assumed. A hint because older patches
                       still have it.
+  bool-channel-iobox  a Boolean IOBox on a channel pin (Open, Visible, Channel of a CheckBox): link a Channel node
+                      instead, the IOBox on its Value pin, so the patch can read and set the state.
+  stretched-node      a node (not a collecting one with a pin group) is stored more than 30 wider than it needs by itself:
+                      write no width of your own, vvvv sizes the node.
   unknown-pin         the node has a pin without a link that it no longer has (copied from an old patch); vvvv drops it.
   iobox-offset        an IOBox does not stand at the x of its pin (more than 8 off). The pins are computed like vvvv
                       draws them: the visible pins of a row in the order of the file, the first 2 right of the node's
@@ -56,7 +62,8 @@ import vl_node_api as api  # noqa: E402
 P = '{property}'
 DEFAULT_PATCHES = ('help/Qt/*.vl', 'help/*.vl', 'VL.Qt.Stride/help/*.vl', 'src/VL.Qt.Stride/help/manual-checks/*.vl', 'VL.Qt.Audio/help/*.vl')
 DEFAULT_BASELINE = os.path.join(ROOT, 'help', '.padlint.json')
-ERRORS = ('hidden-non-default', 'forbidden-iobox', 'missing-pin', 'shared-channel-iobox', 'stale-baseline')
+ERRORS = ('hidden-non-default', 'forbidden-iobox', 'missing-pin', 'shared-channel-iobox', 'comment-iobox',
+          'stale-baseline')
 HIDDEN_RULES = ('hidden-non-default', 'hidden-required')  # what --fix repairs
 # An IOBox on these pins is an error: an IOBox on Interaction makes the element opaque to input.
 FORBIDDEN_IOBOX = {'Interaction'}
@@ -65,6 +72,9 @@ FORBIDDEN_IOBOX = {'Interaction'}
 WRITTEN_BY_NODE = {('Renderer', 'Bounds')}
 KNOWN_EXTRA_PINS = {'Node Context'}  # written by vvvv for every process node, hidden, not part of the catalog
 CHANNEL_TYPE = 'VL.Lib.Reactive.IChannel<'
+BOOL_CHANNEL_TYPE = 'VL.Lib.Reactive.IChannel<bool>'
+# A node stored this much wider than it needs was stretched by hand (or by an agent).
+STRETCH_TOLERANCE = 30
 # Editor geometry (vvvv-fileformat skill, measured in vvvv): a pin is 5 wide, pins are at least 15 apart; the first pin
 # sits 2 right of the node's left edge, the others spread over the width.
 PIN_STEP = 20
@@ -165,12 +175,18 @@ class NodeInfo:
         return [p for p in self.pins if (p.get('Kind') or '').endswith(direction) and self.visible(p)
                 and p.get('Name') not in KNOWN_EXTRA_PINS]
 
-    def width(self):
-        """The width vvvv draws: the stored one, at least what the visible pins and the name need."""
+    def natural_width(self):
+        """The width vvvv gives the node by itself: what the visible pins and the name need."""
         name = self.name or node_label(self.element)
-        need = max(min_width(len(self.row('InputPin'))), min_width(len(self.row('OutputPin'))),
+        return max(min_width(len(self.row('InputPin'))), min_width(len(self.row('OutputPin'))),
                    NAME_PAD + NAME_PX_PER_CHAR * len(name))
-        return max(self.bounds[2] if len(self.bounds) > 2 else 0, need)
+
+    def stored_width(self):
+        return self.bounds[2] if self.bounds and len(self.bounds) > 2 else 0
+
+    def width(self):
+        """The width vvvv draws: the stored one, at least the natural one."""
+        return max(self.stored_width(), self.natural_width())
 
 
 def check_patch(raw, catalog):
@@ -234,6 +250,11 @@ def check_patch(raw, catalog):
 
     for pad_id, pad in iopads.items():
         linked = peers.get(pad_id, [])
+        if linked and comment_font_size(pad) is not None:
+            owner = pin_owner.get(linked[0])
+            findings.append(Finding('comment-iobox', owner.name or node_label(owner.element) if owner else '-', '-', pad_id,
+                                    'a comment IOBox is linked to a pin; an IOBox showing a value is a plain IOBox '
+                                    '(a String IOBox for text)'))
         channel_pins = [pins[x] for x in linked if x in pins and pad_id in sources.get(x, [])
                         and (api.find_pin(pins[x][2], pins[x][1].get('Name')) or {}).get('type', '').startswith(CHANNEL_TYPE)]
         if len(channel_pins) > 1:
@@ -241,6 +262,10 @@ def check_patch(raw, catalog):
             findings.append(Finding('shared-channel-iobox', channel_pins[0][0], channel_pins[0][1].get('Name'), pad_id,
                                     f'one IOBox feeds the channel pins {names}: each makes its own channel, so they '
                                     'do not share the state; link a Channel node instead'))
+        elif channel_pins and api.find_pin(channel_pins[0][2], channel_pins[0][1].get('Name'))['type'] == BOOL_CHANNEL_TYPE:
+            findings.append(Finding('bool-channel-iobox', channel_pins[0][0], channel_pins[0][1].get('Name'), pad_id,
+                                    'a Boolean IOBox on a channel pin; link a Channel node (its Value pin takes the '
+                                    'IOBox) so the state can be read and set from the patch'))
         if len(linked) != 1 or linked[0] not in pins:
             continue
         pid = linked[0]
@@ -258,14 +283,23 @@ def check_patch(raw, catalog):
             findings.append(Finding('default-iobox', name, pin.get('Name'), pad_id,
                                     f'IOBox holds the default "{value}"'))
 
-    findings += check_geometry(iopads, peers, pin_owner, bent)
+    findings += check_geometry(nodes, iopads, peers, pin_owner, bent)
     findings += check_comments(root, nodes, sources)
     return findings, ids
 
 
-def check_geometry(iopads, peers, pin_owner, bent):
-    """iobox-offset."""
+def check_geometry(nodes, iopads, peers, pin_owner, bent):
+    """stretched-node and iobox-offset."""
     findings = []
+    for info in nodes:
+        # Collecting nodes (a pin group: Row, Column, Group) are stretched on purpose to reach their inputs.
+        if info.name is None or any(p['group'] for p in info.spec_node['pins']):
+            continue
+        natural = info.natural_width()
+        if info.stored_width() > natural + STRETCH_TOLERANCE:
+            findings.append(Finding('stretched-node', info.name, '-', info.element.get('Id'),
+                                    f'width {info.stored_width()}, by itself about {natural:.0f}: write no width of '
+                                    'your own, vvvv sizes the node'))
     for pad_id, pad in iopads.items():
         linked = peers.get(pad_id, [])
         if len(linked) != 1 or pad_id in bent or linked[0] not in pin_owner or comment_font_size(pad) is not None:
