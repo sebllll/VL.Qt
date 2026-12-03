@@ -23,8 +23,11 @@ Item {
   property bool vlqtClosing: false
   readonly property QtObject vlqtPanel: panel
 
+  // The implicit size is the drawer's (EVENT_MEASURED); the host item keeps no size of its own, so it is no part of a Group frame.
   implicitWidth: panel.width
   implicitHeight: panel.height
+  width: 0
+  height: 0
 
   function vlqtSync() {
     if (!panel.parent)

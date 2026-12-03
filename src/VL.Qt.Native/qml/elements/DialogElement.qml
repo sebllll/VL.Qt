@@ -24,6 +24,13 @@ Item {
   property bool vlqtClickedClose: false
   readonly property QtObject vlqtPanel: panel
 
+  // EVENT_MEASURED reports the size of the dialog (the implicit size); the host item keeps no size of its own, so it is no part of a
+  // Group frame (GroupItem skips children without a size).
+  implicitWidth: panel.width
+  implicitHeight: panel.height
+  width: 0
+  height: 0
+
   Window.onWindowChanged: vlqtSync()
 
   function vlqtSync() {

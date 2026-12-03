@@ -17,7 +17,7 @@ T.Dialog {
     implicitHeight: Math.max(VlStyle.frame.minHeight, implicitBackgroundHeight + topInset + bottomInset,
                              implicitContentHeight + topPadding + bottomPadding
                              + (header && header.visible && implicitHeaderHeight > 0 ? implicitHeaderHeight + spacing : 0)
-                             + (footer && footer.visible && implicitFooterHeight > 0 ? implicitFooterHeight + spacing : 0))
+                             + (footer && implicitFooterHeight > 0 ? implicitFooterHeight + spacing : 0))
 
     padding: 0
     leftPadding: VlStyle.frame.paddingX
@@ -47,8 +47,9 @@ T.Dialog {
         bottomPadding: control.VlStyle.frame.paddingY
     }
 
+    // Always visible and zero high without buttons: Qt's footer does not take its place again when `visible` flips while the buttons are
+    // replaced (a button swapped at run time then sticks out below the dialog).
     footer: DialogButtonBox {
-        visible: count > 0
         vlqtStyle: control.VlStyle
     }
 
