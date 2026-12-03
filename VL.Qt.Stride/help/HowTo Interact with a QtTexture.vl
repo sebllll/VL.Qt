@@ -52,10 +52,12 @@
             <Pin Id="NXQ3SUfRlgONJtanDbS0CO" Name="Output" Kind="OutputPin" />
           </Node>
           <Node Bounds="120,300,65,19" Id="KdQmtU7CumAMUEt8CM6hHw">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Button" />
             </p:NodeReference>
@@ -117,10 +119,12 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="268,310,105,19" Id="QNpxDbaZqxQQTAYZ0zG5xK">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Slider (Float)" />
             </p:NodeReference>
@@ -366,7 +370,7 @@
             <Pin Id="JzFxnsV316LLe7k4rxDvpm" Name="Depth Buffer" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Pad Id="SUU367W5afgQLbvAPfEEPj" SlotId="N1wCR75Zn1nO63A4lbzDec" Bounds="339,1195" />
-          <Pad Id="QFxMEGgaKoAPwvfFnrI8EX" Bounds="85,1230,900,244" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Coordinates: Input Notifications takes positions in texture pixels, origin top left, 1 DIP = 1 pixel (Space DIPTopLeft: 1 unit = 100 DIP).&#xD;&#xA;- ToTexturePixels expects the texture on Stride's unit quad (-0.5 ... 0.5, +Y up) placed by World: the Quad here uses Size Mode Size. Fullscreen: World = Scaling (2, 2, 1), View and Projection unconnected.&#xD;&#xA;- A position off the quad lies outside 0 ... Texture Size: the elements see the pointer leave.&#xD;&#xA;- Keyboard focus: a press inside the texture gives its scene the focus (an Input (String) then gets the keys), a press outside releases it.&#xD;&#xA;- Wheel: horizontal positive = left, as in Qt.&#xD;&#xA;- The Projection comes from the Camera Component, which Stride updates while rendering: after a window resize it is one frame late.&#xD;&#xA;- Another mesh: raycast to UV in the patch and feed positions in texture pixels directly.&#xD;&#xA;- Windows only (Direct3D 11). QtTexture and ToTexturePixels are Experimental.">
+          <Pad Id="QFxMEGgaKoAPwvfFnrI8EX" Bounds="85,1230,900,244" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Coordinates: Input Notifications takes positions in texture pixels, origin top left, 1 DIP = 1 pixel (Space DIPTopLeft: 1 unit = 100 DIP).&#xD;&#xA;- ToTexturePixels expects the texture on Stride's unit quad (-0.5 ... 0.5, +Y up) placed by World: the Quad here uses Size Mode Size. Fullscreen: World = Scaling (2, 2, 1), View and Projection unconnected.&#xD;&#xA;- A position off the quad lies outside 0 ... Texture Size: the elements see the pointer leave.&#xD;&#xA;- Keyboard focus: a press inside the texture gives its scene the focus (a TextField then gets the keys), a press outside releases it.&#xD;&#xA;- Wheel: horizontal positive = left, as in Qt.&#xD;&#xA;- The Projection comes from the Camera Component, which Stride updates while rendering: after a window resize it is one frame late.&#xD;&#xA;- Another mesh: raycast to UV in the patch and feed positions in texture pixels directly.&#xD;&#xA;- Windows only (Direct3D 11). QtTexture and ToTexturePixels are Experimental.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
