@@ -4,7 +4,7 @@
 The file lives on the branch cla-signatures next to the signatures: the workflow contributors.yml writes it
 there, because develop and main only take pull requests.
 
-A login is listed if it signed the CLA (signatures/cla.json of the contributor-assistant action),
+A login is listed if it signed the CLA (signatures/cla.json, written by tools/cla-check.py),
 has at least one merged pull request and is not on the opt-out list. Logins passed with
 --include are always listed (the maintainer, who never signs).
 
@@ -12,7 +12,7 @@ Usage:
   python tools/update-contributors.py --signatures cla.json --merged merged.txt --out CONTRIBUTORS.md
                                       [--optout optout.txt] [--include <login> ...]
 
-  --signatures  JSON file of the action: {"signedContributors": [{"name": "<login>", ...}, ...]}
+  --signatures  JSON file of the CLA check: {"signedContributors": [{"name": "<login>", ...}, ...]}
   --merged      text file with one GitHub login per line (authors of merged pull requests)
   --optout      optional text file with one login per line (empty lines and lines starting with # ignored);
                 kept in signatures/optout.txt on the branch cla-signatures

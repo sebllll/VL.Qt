@@ -39,6 +39,10 @@ Per release:
 - [ ] A tag on a commit that is not on `main` builds and tests but does not release (warning in the job `release-gate`). Delete the tag and tag the right commit.
 - [ ] After publishing: check the package on nuget.org and install it with `tools/start-vvvv-with-nupkg.ps1`.
 
+## The CLA check (maintainers)
+
+The job `CLA Assistant` of `.github/workflows/cla.yml` runs `tools/cla-check.py` (no third-party action; test: `tools/test-cla-check.py`). On every opened or updated pull request it compares the authors of its commits with `signatures/cla.json` on the branch `cla-signatures` and fails while one has not signed or a commit has no GitHub account; a bot comment says who has to sign. The comment `I have read the CLA Document and I hereby sign the CLA` by an author adds the signature to that file, and that comment or `recheck` runs the check of the pull request again. Logins that never sign are the `--allow` arguments in `cla.yml`. The sign phrase is fixed in the script and quoted in [CLA.md](../../CLA.md).
+
 ## The contributors list (maintainers)
 
 The list is [CONTRIBUTORS.md on the branch `cla-signatures`](https://github.com/sebllll/VL.Qt/blob/cla-signatures/CONTRIBUTORS.md); `CONTRIBUTORS.md` in `develop` only links to it, because `develop` and `main` take changes only through pull requests. The workflow `.github/workflows/contributors.yml` writes it with `tools/update-contributors.py` after every push to `develop` or `main`. It lists the signers of the CLA (`signatures/cla.json` on the branch `cla-signatures`) who have at least one merged pull request. Opt-outs are one GitHub login per line in `signatures/optout.txt` on the same branch (lines starting with `#` are comments); a maintainer adds a login there when a pull request contains "no CONTRIBUTORS listing" and then runs the workflow by hand. Do not edit the list by hand.
