@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -61,6 +61,18 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `ProgressBar` | background (padding area) | `Track` is the groove (its `Thickness` and `Radius`), `Track Fill` the part up to the value; indeterminate: the moving segment |
 | `BusyIndicator` | background (padding area) | `Track` is the ring (its `Thickness`; `Radius` is not used), `Track Fill` the turning arc |
 | `PageIndicator` | background (padding area) | `Indicator` sets the size, radius and border of each dot and colors the current one; `Track` colors the other dots |
+
+## Navigation
+
+`TabBar`, `TabButton`, `SwipeView`, `StackView` and `Drawer` use the same parts, so the same style nodes and presets apply. TabBar, SwipeView, StackView and Drawer hold other elements: like a Group they pass their resolved style on to them, so a Style on a TabBar also styles its tabs. The state `Checked` means the current tab; `Pressed` a tab that is pressed, a SwipeView while it is swiped and a Drawer while it is dragged.
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `TabBar` | background behind the tabs | `Track` is the line under the tabs (its `Thickness`) |
+| `TabButton` | background of the tab; `Checked` is the current tab | text; `Indicator` is the mark under the current tab (its `Size` is the height, colors only while checked) |
+| `SwipeView` | background behind the pages (transparent in the base style) | none |
+| `StackView` | background behind the pages (transparent in the base style) | none |
+| `Drawer` | the panel (`Radius` rounds the corners away from the edge) | `Track` colors the dimming of the window while modal; `Border` is the line along the open side |
 
 ## Text of a widget
 

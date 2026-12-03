@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 40
+#define VLQT_ABI_VERSION 41
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -205,7 +205,14 @@ enum vlqt_element_type {
     /* Elements again from 41. */
     VLQT_ELEMENT_TYPE_PROGRESS_BAR = 41,   /* QtQuick.Controls ProgressBar: display only, no events */
     VLQT_ELEMENT_TYPE_BUSY_INDICATOR = 42, /* QtQuick.Controls BusyIndicator: display only, no events */
-    VLQT_ELEMENT_TYPE_PAGE_INDICATOR = 43  /* QtQuick.Controls PageIndicator: EVENT_VALUE i32 index on a click, only while INTERACTIVE */
+    VLQT_ELEMENT_TYPE_PAGE_INDICATOR = 43, /* QtQuick.Controls PageIndicator: EVENT_VALUE i32 index on a click, only while INTERACTIVE */
+    /* Navigation widgets 44..48: widgets with element children; QtNative attaches each child per type (protocol.md "Navigation"). */
+    VLQT_ELEMENT_TYPE_TAB_BAR = 44,     /* QtQuick.Controls TabBar: children are the tabs, VALUE i32 currentIndex, EVENT_VALUE i32 on a user change */
+    VLQT_ELEMENT_TYPE_TAB_BUTTON = 45,  /* QtQuick.Controls TabButton: a tab of a TabBar (TEXT, ENABLED), no events of its own */
+    VLQT_ELEMENT_TYPE_SWIPE_VIEW = 46,  /* QtQuick.Controls SwipeView: children are the pages, VALUE i32 currentIndex, EVENT_VALUE i32 on a swipe */
+    VLQT_ELEMENT_TYPE_STACK_VIEW = 47,  /* QtQuick.Controls StackView: children are the pages, VALUE i32 = depth - 1 (push/pop), no events */
+    VLQT_ELEMENT_TYPE_DRAWER = 48       /* QtQuick.Controls Drawer (popup in the window overlay): children are the content, VALUE bool open,
+                                         * EVENT_VALUE bool on a user open/close */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -258,15 +265,15 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator i32; CheckBox/Switch bool; Slider, Dial, ProgressBar f32;
-     * RangeSlider vec2; TextField, TextArea string), no EVENT_VALUE echo */
+    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; CheckBox/Switch, Drawer bool;
+     * Slider, Dial, ProgressBar f32; RangeSlider vec2; TextField, TextArea string), no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
     VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0) */
     VLQT_PROPERTY_MAXIMUM = 708, /* SpinBox i32 (default INT32_MAX), Slider, Dial, RangeSlider, ProgressBar (to) f32 (default 1) */
     /* SpinBox i32 step of +/-, arrow keys and wheel (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous) */
     VLQT_PROPERTY_STEP = 709,
     VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField, TextArea: not readOnly (default true) */
-    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider: 1 horizontal (default), 2 vertical */
+    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider, SwipeView: 1 horizontal (default), 2 vertical */
     VLQT_PROPERTY_PLACEHOLDER = 712, /* string, TextField, TextArea placeholderText shown while empty (default empty) */
     VLQT_PROPERTY_DELAY = 713, /* f32 seconds, DelayButton: hold time until activation (default 0.3) */
     /* bool, TextArea: wrap at word boundaries or anywhere (default true); Dial: wrap past Max (default false); Tumbler (default true) */
@@ -277,7 +284,11 @@ enum vlqt_property {
     VLQT_PROPERTY_INDETERMINATE = 718, /* bool, ProgressBar: busy animation instead of the value (default false) */
     VLQT_PROPERTY_RUNNING = 719, /* bool, BusyIndicator: shown and animated (default true) */
     VLQT_PROPERTY_COUNT = 720, /* i32 >= 0, PageIndicator: number of pages (default 0) */
-    VLQT_PROPERTY_INTERACTIVE = 721, /* bool, PageIndicator: a click on a dot sends EVENT_VALUE (default false) */
+    /* bool, PageIndicator: a click on a dot sends EVENT_VALUE (default false); SwipeView: swiping (default true); Drawer: edge drag and
+     * close on Escape or a press outside (default true) */
+    VLQT_PROPERTY_INTERACTIVE = 721,
+    VLQT_PROPERTY_EDGE = 722,  /* i32 Qt::Edge, Drawer: 1 top, 2 left (default), 4 right, 8 bottom */
+    VLQT_PROPERTY_MODAL = 723, /* bool, Drawer: dims the window and blocks input below it (default true) */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */

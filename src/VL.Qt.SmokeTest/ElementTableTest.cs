@@ -103,6 +103,19 @@ public static class ElementTableTest
         [Protocol.ElementType.BusyIndicator] = [Protocol.PropertyId.Running, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.PageIndicator] =
             [Protocol.PropertyId.Count, Protocol.PropertyId.Value, Protocol.PropertyId.Interactive, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.TabBar] = [Protocol.PropertyId.Value, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.TabButton] = [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.SwipeView] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Interactive, Protocol.PropertyId.Orientation, Protocol.PropertyId.Enabled,
+            Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.StackView] = [Protocol.PropertyId.Value, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Drawer] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Edge, Protocol.PropertyId.Modal, Protocol.PropertyId.Interactive,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -166,7 +179,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.Enabled] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
-        // SpinBox, ComboBox, Tumbler, PageIndicator; CheckBox/Switch/RadioButton Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
+        // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
+        // CheckBox/Switch/RadioButton/Drawer Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -182,6 +196,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.Running] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Count] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Interactive] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.Edge] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Modal] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -217,7 +233,8 @@ public static class ElementTableTest
             return Protocol.ValueType.Ref;
         if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
             return Protocol.ValueType.Vec2; // column gap, row gap
-        if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton) && prop == Protocol.PropertyId.Value)
+        if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
+                || type == Protocol.ElementType.Drawer) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.String;
@@ -315,6 +332,7 @@ public static class ElementTableTest
                     case Protocol.PropertyId.Orientation: I(1); break;
                     case Protocol.PropertyId.VisibleItemCount: I(5); break;
                     case Protocol.PropertyId.Count: I(3); break;
+                    case Protocol.PropertyId.Edge: I(2); break; // Qt::LeftEdge
                     case Protocol.PropertyId.Maximum: I(10); break;
                     case Protocol.PropertyId.Value: case Protocol.PropertyId.Step: I(1); break;
                     default: I(0); break; // enums: first value
