@@ -285,9 +285,10 @@ std::vector<PropDef> rangeSliderProps()
 // (to) are f32 like Slider's, INDETERMINATE swaps the fill for a moving segment. BusyIndicator RUNNING off hides it; the item
 // keeps its size.
 //
-// PageIndicator: COUNT dots, VALUE the current one (i32 currentIndex, -1 = none). Qt's `interactive` is not used (it moves
-// currentIndex without a signal): INTERACTIVE sets vlqtInteractive and the element handles the tap on a dot itself
-// (PageIndicatorElement.qml), reporting its index as the user value. COUNT, VALUE and INTERACTIVE never echo.
+// PageIndicator: COUNT dots, VALUE the current one (i32, kept as vlqtIndex; the element derives currentIndex from it, clamped
+// to the dots, -1 without dots, no event for the clamp). Qt's `interactive` is not used (it moves currentIndex without a
+// signal): INTERACTIVE sets vlqtInteractive and the element handles the tap on a dot itself (PageIndicatorElement.qml),
+// reporting its index as the user value. COUNT, VALUE and INTERACTIVE never echo.
 
 // SET COUNT of PageIndicator: the number of dots, not negative.
 bool setPageCount(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
@@ -322,7 +323,7 @@ std::vector<PropDef> pageIndicatorProps()
 {
     return {
         {VLQT_PROPERTY_COUNT, VLQT_VALUE_TYPE_I32, setPageCount, "count"},
-        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, setQmlInt, "currentIndex"},
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, setQmlInt, "vlqtIndex"},
         {VLQT_PROPERTY_INTERACTIVE, VLQT_VALUE_TYPE_BOOL, setQmlBool, "vlqtInteractive"},
         {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
     };

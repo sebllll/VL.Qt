@@ -847,7 +847,7 @@ public static class InputWidgetsTest
         r.Frame(2);
         Current(3, 4, "SET VALUE 3");
 
-        // Fewer dots than the current index: Qt keeps the index (the dots just go), more dots bring it back; a tap works.
+        // Fewer dots than the current index: the index is clamped to the last dot, without an event; a tap works.
         r.Cmd.SetI32(P, Protocol.PropertyId.Count, 2);
         r.Apply("page indicator count 2");
         s.Check(Values(r.Frame(2), H).Count == 0, "SET COUNT -> no EVENT_VALUE");
@@ -858,9 +858,7 @@ public static class InputWidgetsTest
             for (int i = 0; i < 2; i++)
                 if (Px(a, 189 + 21 * i, 120).R > 0x80)
                     lit.Add(i);
-            // Qt does not clamp currentIndex when the count drops below it: no dot is current until a tap or SET VALUE.
-            if (lit.Count == 0)
-                s.Warn("COUNT 2 below VALUE 3: the index stays 3 and no dot is current (QtNative does not clamp it, EVENT_VALUE is not sent)");
+            s.Check(lit.Count == 1 && lit[0] == 1, $"COUNT 2 below VALUE 3: the last dot is the current one (lit [{string.Join(",", lit)}])");
             s.Check(Px(a, 168, 120).R < 0x50 && Px(a, 232, 120).R < 0x50, "COUNT 2: the outer dots are gone");
         }
         r.Click(189 + 21, 120);
