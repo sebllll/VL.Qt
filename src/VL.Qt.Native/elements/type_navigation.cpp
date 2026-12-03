@@ -202,7 +202,14 @@ void syncStack(ElementEntry& host, bool rebuild)
     callQml(host.item, "vlqtSync", pages, top, rebuild);
 }
 
-int stackTop(const ElementEntry& host) { return host.item->property("depth").toInt() - 1; }
+// The highest slot the stack holds or a waiting top will reach (StackViewElement.qml keeps a top that comes during a transition
+// until it ends): a change at or below it rebuilds the stack.
+int stackTop(ElementEntry& host)
+{
+    const int n = int(navState(host).children.size());
+    const int target = n > 0 ? std::clamp(host.item->property("vlqtIndex").toInt(), 0, n - 1) : -1;
+    return std::max(host.item->property("depth").toInt() - 1, target);
+}
 
 void attachStackPage(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index)
 {
