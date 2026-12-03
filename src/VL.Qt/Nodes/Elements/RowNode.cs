@@ -19,7 +19,7 @@ namespace VL.Qt.Nodes
     /// keep theirs). Ctrl+/Ctrl- adds/removes inputs.
     /// Lengths in units of the renderer's space (DIPTopLeft: 1 unit = 100 DIP).
     /// </summary>
-    [ProcessNode(Name = "Row", Category = Categories.Elements)]
+    [ProcessNode(Name = "Row", Category = Categories.Layout)]
     public sealed class RowNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, float Spacing, float Padding, VerticalAlignment ChildAlignment, bool AutoSize, Style? Style);
