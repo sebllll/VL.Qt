@@ -54,7 +54,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 ## Widgets and Styles
 
 - `HowTo Use a Button` — click as Bang and channel
-- `HowTo Use a CheckBox and a Switch`, `HowTo Use a Slider`, `HowTo Use Input (String)`, `HowTo Use Input (Int)` — input widgets with value channels
+- `HowTo Use a CheckBox and a Switch`, `HowTo Use a Slider`, `HowTo Use a TextField`, `HowTo Use a SpinBox` — input widgets with value channels
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state
 - `HowTo Style Control Parts` — indicator and track of CheckBox/Switch/Slider, Merge with a preset
 - `HowTo Style Widgets with a Group` — one style for everything inside a Group, overrides per widget
