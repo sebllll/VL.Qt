@@ -26,6 +26,7 @@ namespace VL.Qt.Tests.Support
         public virtual void SetPath(uint id, ushort prop, ReadOnlySpan<byte> verbs, ReadOnlySpan<float> points) { }
         public virtual void SetRef(uint id, ushort prop, uint refId) { }
         public virtual void SetU64(uint id, ushort prop, ulong value) { }
+        public virtual void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values) { }
         public virtual void SetVec2(uint id, ushort prop, float x, float y) { }
         public virtual void SetIvec2(uint id, ushort prop, int x, int y) { }
         public virtual void BeginStyle(uint id, ushort flags) { }

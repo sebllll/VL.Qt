@@ -59,6 +59,7 @@ namespace VL.Qt.Tests.Support
         public void SetPath(uint id, ushort prop, ReadOnlySpan<byte> verbs, ReadOnlySpan<float> points) { Tick(); _inner.SetPath(id, prop, verbs, points); }
         public void SetRef(uint id, ushort prop, uint refId) { Tick(); _inner.SetRef(id, prop, refId); }
         public void SetU64(uint id, ushort prop, ulong value) { Tick(); _inner.SetU64(id, prop, value); }
+        public void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values) { Tick(); _inner.SetStringList(id, prop, values); }
         public void SetVec2(uint id, ushort prop, float x, float y) { Tick(); _inner.SetVec2(id, prop, x, y); }
         public void SetIvec2(uint id, ushort prop, int x, int y) { Tick(); _inner.SetIvec2(id, prop, x, y); }
 

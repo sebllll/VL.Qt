@@ -96,6 +96,29 @@ namespace VL.Qt.Tests.Wire
                 Is.EqualTo(SetHdr(8, 3, Protocol.PropertyId.Size, Protocol.ValueType.Vec2) + F32(300) + F32(400)));
 
         [Test]
+        public void SetStringList_Items_IsAListOfStrings()
+        {
+            // LIST value: u16 element type, u16 0, u32 count, then each string as u32 byte length + UTF-8 padded to 4.
+            var elements = U32(1) + "61000000" + U32(3) + "68C3A400" + U32(0) + U32(0);
+            Assert.That(Hex(Write(w => w.SetStringList(3, Protocol.PropertyId.Items, new[] { "a", "hä", "", null! }))),
+                Is.EqualTo(SetHdr(8 + elements.Length / 2, 3, Protocol.PropertyId.Items, Protocol.ValueType.List)
+                    + U16(Protocol.ValueType.String) + U16(0) + U32(4) + elements));
+        }
+
+        [Test]
+        public void SetStringList_Empty_IsAListWithCountZero() =>
+            Assert.That(Hex(Write(w => w.SetStringList(3, Protocol.PropertyId.Items, ReadOnlySpan<string>.Empty))),
+                Is.EqualTo(SetHdr(8, 3, Protocol.PropertyId.Items, Protocol.ValueType.List) + U16(Protocol.ValueType.String) + U16(0) + U32(0)));
+
+        [Test]
+        public void SetStringList_MoreThanTheMaximum_ThrowsAndWritesNothing()
+        {
+            var w = new CommandWriter();
+            Assert.Throws<ArgumentException>(() => w.SetStringList(3, Protocol.PropertyId.Items, new string[Protocol.ListValueMaxCount + 1]));
+            Assert.That(w.Written.Length, Is.EqualTo(0));
+        }
+
+        [Test]
         public void SetMat4_RowMajorLikeStride()
         {
             var m = Matrix.Translation(1, 2, 3); // row-major: translation in M41..M43
