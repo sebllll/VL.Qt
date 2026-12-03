@@ -111,6 +111,26 @@ namespace VL.Qt.Tests.Wire
                 Is.EqualTo(SetHdr(8, 3, Protocol.PropertyId.Items, Protocol.ValueType.List) + U16(Protocol.ValueType.String) + U16(0) + U32(0)));
 
         [Test]
+        public void ReusedDirtyBuffer_WritesTheSameBytesAsAFreshOne()
+        {
+            // Clear() keeps the buffer: reserved fields and the padding inside values must be written, not left over.
+            byte[] Command(CommandWriter w)
+            {
+                w.SetStringList(3, Protocol.PropertyId.Items, new[] { "a", "hä", "", "abcde" });
+                w.SetPath(3, Protocol.PropertyId.ShapePath, new byte[] { 0, 1, 1 }, new float[] { 0, 0, 1, 1, 2, 2 });
+                w.SetString(3, 257, "ab");
+                return w.Written.ToArray();
+            }
+
+            var fresh = Command(new CommandWriter());
+            var reused = new CommandWriter();
+            // The buffer is full of 'z' (0x7A) and a length of 70000 (a non-zero u16 where a list has its reserved field) before it is reused.
+            reused.SetString(3, 257, new string('z', 70_000));
+            reused.Clear();
+            Assert.That(Command(reused), Is.EqualTo(fresh));
+        }
+
+        [Test]
         public void SetStringList_MoreThanTheMaximum_ThrowsAndWritesNothing()
         {
             var w = new CommandWriter();

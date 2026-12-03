@@ -227,7 +227,7 @@ namespace VL.Qt.Wire
             var p = BeginSet(id, prop, Protocol.ValueType.Path, 8 + paddedVerbs + 8 * pointCount);
             WriteU32(p, (uint)verbs.Length);
             WriteU32(p.Slice(4), (uint)pointCount);
-            // The padding bytes are already zero (Begin clears the reserved area).
+            // The padding bytes are already zero (Begin clears the payload).
             verbs.CopyTo(p.Slice(8));
             var pts = p.Slice(8 + paddedVerbs);
             for (int i = 0; i < points.Length; i++)
@@ -380,7 +380,6 @@ namespace VL.Qt.Wire
             if (size > Protocol.MaxCommandPayload)
                 throw new ArgumentOutOfRangeException(nameof(text), size, $"SET_RICH_TEXT exceeds {Protocol.MaxCommandPayload} bytes.");
             var p = Begin(Protocol.Op.SetRichText, (int)size);
-            p.Clear(); // the padding after text and link
             WriteU32(p, id);
             WriteU32(p.Slice(4), (uint)runs.Length);
             int o = Protocol.RichTextFieldsSize;
@@ -832,7 +831,7 @@ namespace VL.Qt.Wire
             return p.Slice(Protocol.SetFieldsSize);
         }
 
-        /// <summary>Writes the header, reserves payload + padding (zeroed) and returns the payload span.</summary>
+        /// <summary>Writes the header, reserves payload + padding (both zeroed) and returns the payload span.</summary>
         private Span<byte> Begin(ushort op, int payloadLen)
         {
             if (_open != Open.None)
@@ -845,10 +844,11 @@ namespace VL.Qt.Wire
 
             var cmd = new Span<byte>(_buffer, _length, total);
             WriteU16(cmd, op);
-            // Flags (reserved, 0): written explicitly, the buffer is reused and only the padding is cleared.
+            // Flags (reserved, 0): written explicitly. The payload is cleared below, the buffer is reused.
             WriteU16(cmd.Slice(2), 0);
             WriteU32(cmd.Slice(4), (uint)payloadLen);
-            cmd.Slice(Protocol.HeaderSize + payloadLen).Clear(); // padding
+            // Payload and padding: reserved fields and the padding inside values (list strings, path verbs) stay zero.
+            cmd.Slice(Protocol.HeaderSize).Clear();
             _length += total;
             _count++;
             return cmd.Slice(Protocol.HeaderSize, payloadLen);
