@@ -23,7 +23,7 @@
  * Button items (Button, RoundButton, ToolButton, RadioButton; DelayButton: `activated`) additionally report Qt `clicked` as
  *   EVENT_CLICK (u32 count delta)              clicked signals since the last poll
  * Value inputs (SpinBox; CheckBox, Switch, Slider, TextField; DelayButton: progress; TextArea, ComboBox, Dial, RangeSlider, Tumbler;
- * PageIndicator: a tap on a dot while INTERACTIVE; TabBar, SwipeView, Drawer: see elements/type_navigation.cpp)
+ * PageIndicator: a tap on a dot while INTERACTIVE; TabBar, SwipeView, Drawer: see elements/type_navigation.cpp; Popup, Dialog: elements/type_popup.cpp)
  * additionally report user changes as
  *   EVENT_VALUE (u16 valueType, u16 0, value like SET)  after a user change since the last poll, with the value of the
  *                   last one, captured when Qt's user-only signal fired (SpinBox valueModified); never for SET (no

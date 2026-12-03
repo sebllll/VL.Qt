@@ -125,6 +125,32 @@ void VlStyle::commit()
     emit revisionChanged();
 }
 
+void VlStyle::setSource(VlStyle* source)
+{
+    if (source == m_source || source == this)
+        return;
+    if (m_source)
+        disconnect(m_source, &VlStyle::revisionChanged, this, &VlStyle::followSource);
+    m_source = source;
+    if (m_source) {
+        connect(m_source, &VlStyle::revisionChanged, this, &VlStyle::followSource);
+        followSource();
+    }
+    emit sourceChanged();
+}
+
+void VlStyle::followSource()
+{
+    if (!m_source)
+        return;
+    m_cells = m_source->m_cells;
+    m_fonts = m_source->m_fonts;
+    m_textColors = m_source->m_textColors;
+    refresh();
+    ++m_revision;
+    emit revisionChanged();
+}
+
 void VlStyle::setTextStyles(const TextStyleTable& table)
 {
     bool changed = false;

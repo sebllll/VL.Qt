@@ -271,7 +271,8 @@ public static class ElementTableTest
     [Test, Category("element-table")]
     public static void ElementTable() => Scenario.Run(Run);
 
-    /// <summary>Navigation hosts with children: attach, move, detach, destroy of a child and of the host, RESET, no Qt warning.</summary>
+    /// <summary>Navigation and popup hosts with children: attach, move, detach, destroy of a child and of the host, RESET, no Qt warning;
+    /// the ToolTip handler with its properties.</summary>
     [Test, Category("navigation-children")]
     public static void NavigationChildren() => Scenario.Run(RunNavigationChildren);
 
@@ -330,7 +331,7 @@ public static class ElementTableTest
         }
     }
 
-    // The hosts TabBar, SwipeView, StackView and Drawer take their children through TypeDef::attachChild / detachChild: every
+    // The hosts TabBar, SwipeView, StackView, Drawer, Popup and Dialog take their children through TypeDef::attachChild / detachChild: every
     // structural command a Reconciler sends (REPARENT with an index, a move within the host, REPARENT elsewhere, DESTROY of a
     // child or of the host, RESET) has to apply, and Qt must not complain (a QML error or a warning of the elements).
     private static void RunNavigationChildren(Scenario s)
@@ -350,6 +351,8 @@ public static class ElementTableTest
                 (Protocol.ElementType.SwipeView, Protocol.ElementType.Rectangle, false),
                 (Protocol.ElementType.StackView, Protocol.ElementType.Rectangle, false),
                 (Protocol.ElementType.Drawer, Protocol.ElementType.Rectangle, true),
+                (Protocol.ElementType.Popup, Protocol.ElementType.Rectangle, true),
+                (Protocol.ElementType.Dialog, Protocol.ElementType.Rectangle, true),
             })
             {
                 var name = hostType.ToString();
@@ -401,6 +404,43 @@ public static class ElementTableTest
                 Apply("RESET");
                 var bad = QtHost.LogSince(logStart).Split('\n').Where(l => l.Contains("vlqt.elements") || l.Contains("qml:") || l.Contains("TypeError")).ToList();
                 s.Check(bad.Count == 0, $"navigation-children: {name} no QML or elements warning ({string.Join(" | ", bad)})");
+            }
+
+            // The ToolTip handler at an element and at a popup: properties before and after the REPARENT (also a SET VALUE that opens it
+            // at once), a bad value, DESTROY of the handler, of its owner.
+            {
+                var logStart = QtHost.LogLength;
+                const uint owner = 40, tip = 41, popup = 42, popupTip = 43;
+                byte[] Str(string text) => BitConverter.GetBytes(Encoding.UTF8.GetByteCount(text)).Concat(Encoding.UTF8.GetBytes(text)).ToArray();
+                void Apply(string what, Native.Result expected = 0)
+                {
+                    var rc = Native.Apply(w, buf.Span);
+                    s.Check(rc == expected, $"navigation-children: ToolTip {what} ({rc}) {(rc != 0 ? Native.LastError() : "")}");
+                    buf.Clear();
+                    s.Pump(3);
+                }
+                buf.Create(owner, Protocol.ElementType.Button).Reparent(owner, 0, 0)
+                    .Create(tip, Protocol.ElementType.ToolTipHandler)
+                    .Set(tip, Protocol.PropertyId.Text, Protocol.ValueType.String, Str("Tip"))
+                    .Set(tip, Protocol.PropertyId.Delay, Protocol.ValueType.F32, BitConverter.GetBytes(0.1f))
+                    .Reparent(tip, owner, 0)
+                    .Set(tip, Protocol.PropertyId.Timeout, Protocol.ValueType.F32, BitConverter.GetBytes(0.5f))
+                    .Set(tip, Protocol.PropertyId.Value, Protocol.ValueType.Bool, new byte[] { 1 });
+                Apply("create, SET before and after the REPARENT, VALUE true");
+                buf.Set(tip, Protocol.PropertyId.Text, Protocol.ValueType.String, Str(""))
+                    .Set(tip, Protocol.PropertyId.Value, Protocol.ValueType.Bool, new byte[] { 0 });
+                Apply("empty text, VALUE false");
+                buf.Set(tip, Protocol.PropertyId.Delay, Protocol.ValueType.F32, BitConverter.GetBytes(-1f));
+                Apply("negative delay is a bad value", Native.Result.BadArgument);
+                buf.Create(popup, Protocol.ElementType.Popup).Reparent(popup, 0, 1)
+                    .Create(popupTip, Protocol.ElementType.ToolTipHandler).Reparent(popupTip, popup, 0)
+                    .Set(popupTip, Protocol.PropertyId.Text, Protocol.ValueType.String, Str("In a popup"))
+                    .Set(popup, Protocol.PropertyId.Value, Protocol.ValueType.Bool, new byte[] { 1 });
+                Apply("handler at a popup");
+                buf.Destroy(tip).Destroy(owner).Destroy(popup);
+                Apply("destroy the handler, the owner and the popup");
+                var bad = QtHost.LogSince(logStart).Split('\n').Where(l => l.Contains("vlqt.elements") || l.Contains("vlqt.events") || l.Contains("qml:") || l.Contains("TypeError")).ToList();
+                s.Check(bad.Count == 0, $"navigation-children: ToolTip no QML or events warning ({string.Join(" | ", bad)})");
             }
         }
         finally

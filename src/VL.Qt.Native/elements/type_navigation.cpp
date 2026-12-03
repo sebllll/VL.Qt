@@ -24,13 +24,30 @@ namespace vlqt {
 //   SwipeView  each child sits in a plain page slot (a QQuickItem owned by the host) that is the Container item; the slot's
 //              implicit size is the child's frame, Qt sizes the slot to the view.
 //   StackView  the same slots, parked hidden under the view; the stack holds the slots 0..VALUE (StackViewElement.qml vlqtSync).
-//   Drawer     the host item is empty; the QML Drawer's contentItem is a Group frame item (GroupItem), the children go into it.
+//   Drawer     the host item is empty; the QML Drawer's contentItem is a Group frame item (GroupItem), the children go into it. The
+//              overlay functions (overlayPanel ... beforeDestroyOverlay) do this for every overlay host; Popup and Dialog (type_popup.cpp)
+//              use them too.
 // Every SET VALUE of an index type or the open state goes through the element's QML (vlqtSetIndex, vlqtSetOpen) and never
 // echoes; Qt moving currentIndex when children come and go is put back by the QML (vlqtApply).
 
 struct NavState {
     std::vector<QPointer<QQuickItem>> children; // the element children in order (their items, not their slots)
 };
+
+void callQml(QObject* item, const char* fn, const QVariant& a, const QVariant& b, const QVariant& c)
+{
+    bool ok;
+    if (c.isValid())
+        ok = QMetaObject::invokeMethod(item, fn, Q_ARG(QVariant, a), Q_ARG(QVariant, b), Q_ARG(QVariant, c));
+    else if (b.isValid())
+        ok = QMetaObject::invokeMethod(item, fn, Q_ARG(QVariant, a), Q_ARG(QVariant, b));
+    else if (a.isValid())
+        ok = QMetaObject::invokeMethod(item, fn, Q_ARG(QVariant, a));
+    else
+        ok = QMetaObject::invokeMethod(item, fn);
+    Q_ASSERT_X(ok, "callQml", fn);
+    Q_UNUSED(ok);
+}
 
 namespace {
 
@@ -48,22 +65,6 @@ NavState& navState(ElementEntry& host)
 }
 
 QVariant object(QObject* o) { return QVariant::fromValue<QObject*>(o); }
-
-// Calls a function of the element's QML (parameters are var).
-void call(QObject* item, const char* fn, const QVariant& a = QVariant(), const QVariant& b = QVariant(), const QVariant& c = QVariant())
-{
-    bool ok;
-    if (c.isValid())
-        ok = QMetaObject::invokeMethod(item, fn, Q_ARG(QVariant, a), Q_ARG(QVariant, b), Q_ARG(QVariant, c));
-    else if (b.isValid())
-        ok = QMetaObject::invokeMethod(item, fn, Q_ARG(QVariant, a), Q_ARG(QVariant, b));
-    else if (a.isValid())
-        ok = QMetaObject::invokeMethod(item, fn, Q_ARG(QVariant, a));
-    else
-        ok = QMetaObject::invokeMethod(item, fn);
-    Q_ASSERT_X(ok, "type_navigation", fn);
-    Q_UNUSED(ok);
-}
 
 int positionOf(const NavState& s, const QQuickItem* item)
 {
@@ -121,14 +122,14 @@ void attachTab(Elements& els, ElementEntry& host, ElementEntry& child, quint32 i
         auto moved = s.children[size_t(pos)];
         s.children.erase(s.children.begin() + pos);
         s.children.insert(s.children.begin() + to, moved);
-        call(host.item, "vlqtMove", pos, to);
+        callQml(host.item, "vlqtMove", pos, to);
         return;
     }
     const int at = clampIndex(index, int(s.children.size()));
     s.children.insert(s.children.begin() + at, child.item);
     child.navHost = host.item;
     child.xf->inLayout = true; // the tab bar places its tabs
-    call(host.item, "vlqtInsert", at, object(child.item));
+    callQml(host.item, "vlqtInsert", at, object(child.item));
     els.placeAfterReparent(child);
 }
 
@@ -139,13 +140,13 @@ void detachTab(Elements&, ElementEntry& host, ElementEntry& child)
     if (pos < 0)
         return;
     s.children.erase(s.children.begin() + pos);
-    call(host.item, "vlqtTake", pos);
+    callQml(host.item, "vlqtTake", pos);
     child.item->setParentItem(nullptr);
 }
 
 bool setIndexOfView(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    call(n.item, "vlqtSetIndex", int(v.i));
+    callQml(n.item, "vlqtSetIndex", int(v.i));
     return true;
 }
 
@@ -163,14 +164,14 @@ void attachPage(Elements& els, ElementEntry& host, ElementEntry& child, quint32 
         auto moved = s.children[size_t(pos)];
         s.children.erase(s.children.begin() + pos);
         s.children.insert(s.children.begin() + to, moved);
-        call(host.item, "vlqtMove", pos, to);
+        callQml(host.item, "vlqtMove", pos, to);
         return;
     }
     const int at = clampIndex(index, int(s.children.size()));
     s.children.insert(s.children.begin() + at, child.item);
     child.navHost = host.item;
     QQuickItem* slot = makeSlot(els, host, child);
-    call(host.item, "vlqtInsert", at, object(slot));
+    callQml(host.item, "vlqtInsert", at, object(slot));
 }
 
 void detachPage(Elements&, ElementEntry& host, ElementEntry& child)
@@ -181,7 +182,7 @@ void detachPage(Elements&, ElementEntry& host, ElementEntry& child)
         return;
     QQuickItem* slot = slotOf(child);
     s.children.erase(s.children.begin() + pos);
-    call(host.item, "vlqtTake", pos);
+    callQml(host.item, "vlqtTake", pos);
     dropSlot(slot, child);
 }
 
@@ -198,7 +199,7 @@ void syncStack(ElementEntry& host, bool rebuild)
     const int n = int(pages.size());
     const int value = host.item->property("vlqtIndex").toInt();
     const int top = n > 0 ? std::clamp(value, 0, n - 1) : -1;
-    call(host.item, "vlqtSync", pages, top, rebuild);
+    callQml(host.item, "vlqtSync", pages, top, rebuild);
 }
 
 int stackTop(const ElementEntry& host) { return host.item->property("depth").toInt() - 1; }
@@ -249,14 +250,16 @@ bool setStackIndex(Elements&, ElementEntry& n, const ResolvedProp&, const Value&
     return true;
 }
 
+} // namespace
+
 // ---------------------------------------------------------------------------------------------
-// Drawer
+// Overlay hosts (Drawer, Popup, Dialog; declared in element_types.h): a QML popup whose contentItem is a Group frame item.
 
-QObject* drawerPanel(const ElementEntry& n) { return n.item->property("vlqtPanel").value<QObject*>(); }
+QObject* overlayPanel(const ElementEntry& n) { return n.item->property("vlqtPanel").value<QObject*>(); }
 
-QQuickItem* drawerInputItem(const ElementEntry& n)
+QQuickItem* overlayInputItem(const ElementEntry& n)
 {
-    QObject* panel = drawerPanel(n);
+    QObject* panel = overlayPanel(n);
     return panel ? panel->property("popupItem").value<QQuickItem*>() : n.item;
 }
 
@@ -270,17 +273,17 @@ GroupItem* contentOf(QQuickItem* host)
 }
 
 // The content of the drawer: a Group frame item, made on first use (the QML has the default Drawer without content).
-GroupItem* drawerContent(ElementEntry& host)
+GroupItem* overlayContent(ElementEntry& host)
 {
     if (auto* g = contentOf(host.item))
         return g;
     auto* g = new GroupItem();
     g->setParent(host.item); // deleted with the host
-    drawerPanel(host)->setProperty("contentItem", QVariant::fromValue<QQuickItem*>(g));
+    overlayPanel(host)->setProperty("contentItem", QVariant::fromValue<QQuickItem*>(g));
     return g;
 }
 
-void orderDrawerChildren(const NavState& s)
+void orderOverlayChildren(const NavState& s)
 {
     QQuickItem* prev = nullptr;
     for (const auto& c : s.children) {
@@ -290,10 +293,10 @@ void orderDrawerChildren(const NavState& s)
     }
 }
 
-void attachDrawerChild(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index)
+void attachOverlayChild(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index)
 {
     NavState& s = navState(host);
-    GroupItem* content = drawerContent(host);
+    GroupItem* content = overlayContent(host);
     const int pos = positionOf(s, child.item);
     if (pos >= 0) {
         const int to = clampIndex(index, int(s.children.size()) - 1);
@@ -307,10 +310,10 @@ void attachDrawerChild(Elements& els, ElementEntry& host, ElementEntry& child, q
         child.xf->inLayout = false;
         els.placeAfterReparent(child);
     }
-    orderDrawerChildren(s);
+    orderOverlayChildren(s);
 }
 
-void detachDrawerChild(Elements&, ElementEntry& host, ElementEntry& child)
+void detachOverlayChild(Elements&, ElementEntry& host, ElementEntry& child)
 {
     NavState& s = navState(host);
     const int pos = positionOf(s, child.item);
@@ -321,7 +324,7 @@ void detachDrawerChild(Elements&, ElementEntry& host, ElementEntry& child)
 }
 
 // Closed and emptied before the item goes: the content is a child of the host and must not be left to the popup's cleanup.
-void beforeDestroyDrawer(QQuickItem* item)
+void beforeDestroyOverlay(QQuickItem* item)
 {
     QPointer<QQuickItem> content = contentOf(item);
     if (!content)
@@ -331,9 +334,14 @@ void beforeDestroyDrawer(QQuickItem* item)
     delete content.data(); // null if the popup took it along
 }
 
+// ---------------------------------------------------------------------------------------------
+// Drawer
+
+namespace {
+
 bool setDrawerOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    call(n.item, "vlqtSetOpen", v.b);
+    callQml(n.item, "vlqtSetOpen", v.b);
     return true;
 }
 
@@ -348,8 +356,8 @@ bool setDrawerEdge(Elements&, ElementEntry& n, const ResolvedProp& rp, const Val
 // SIZE and AUTO_SIZE go to the panel (the host item keeps no size, so it is no part of a Group frame).
 void applyDrawerSize(ElementEntry& n)
 {
-    drawerContent(n);
-    call(n.item, "vlqtApplySize", n.size[0], n.size[1], n.autoSize);
+    overlayContent(n);
+    callQml(n.item, "vlqtApplySize", n.size[0], n.size[1], n.autoSize);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -447,11 +455,11 @@ TypeDef drawerType()
     TypeDef t = navigation(VLQT_ELEMENT_TYPE_DRAWER, "DRAWER", kDrawerQml, drawerProps());
     t.applySize = applyDrawerSize;
     t.container = true;
-    t.attachChild = attachDrawerChild;
-    t.detachChild = detachDrawerChild;
-    t.beforeDestroy = beforeDestroyDrawer;
-    t.styleOwner = drawerPanel;
-    t.inputItem = drawerInputItem;
+    t.attachChild = attachOverlayChild;
+    t.detachChild = detachOverlayChild;
+    t.beforeDestroy = beforeDestroyOverlay;
+    t.styleOwner = overlayPanel;
+    t.inputItem = overlayInputItem;
     return t;
 }
 

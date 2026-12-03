@@ -64,6 +64,7 @@ struct ResolvedProp {
 };
 
 class Elements;
+class GroupItem; // elements/group_item.h
 
 /* Setter: returns false + err on a rejected value (-> ApplyBadValue). rp is resolved (or empty for
  * properties without a QML name, which use the typed C++ API of the item: Rectangle, Text, Image, Shape). */
@@ -116,6 +117,18 @@ const TypeDef* findType(quint16 type);
 /* Where the VlStyle of the element is attached and which item its input handlers go to: the item, or what the type names. */
 QObject* styleOwnerOf(const ElementEntry& n);
 QQuickItem* inputItemOf(const ElementEntry& n);
+
+/* Calls a function of the element's QML (parameters are var; elements/type_navigation.cpp). */
+void callQml(QObject* item, const char* fn, const QVariant& a = QVariant(), const QVariant& b = QVariant(), const QVariant& c = QVariant());
+
+/* Overlay hosts (Drawer, Popup, Dialog; elements/type_navigation.cpp): the element's QML exposes its QML popup as `vlqtPanel`; the
+ * children go into the popup's contentItem, a Group frame item made on first use. Hooks of TypeDef for these types. */
+QObject* overlayPanel(const ElementEntry& n);
+QQuickItem* overlayInputItem(const ElementEntry& n);
+GroupItem* overlayContent(ElementEntry& host);
+void attachOverlayChild(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index);
+void detachOverlayChild(Elements& els, ElementEntry& host, ElementEntry& child);
+void beforeDestroyOverlay(QQuickItem* item);
 
 /* Helpers for setters. */
 bool writeQml(QQuickItem* item, const ResolvedProp& rp, const QVariant& v, std::string& err);
@@ -182,6 +195,8 @@ TypeDef tabButtonType();  // type_navigation.cpp
 TypeDef swipeViewType();  // type_navigation.cpp
 TypeDef stackViewType();  // type_navigation.cpp
 TypeDef drawerType();     // type_navigation.cpp
+TypeDef popupType();      // type_popup.cpp
+TypeDef dialogType();     // type_popup.cpp
 TypeDef shaderType();     // type_shader.cpp
 TypeDef qmlType();        // type_qml.cpp
 TypeDef shapeType();      // type_shape.cpp

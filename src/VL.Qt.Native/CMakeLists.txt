@@ -112,6 +112,7 @@ target_sources(vlqt PRIVATE
     elements/type_image.cpp
     elements/type_layout.cpp
     elements/type_navigation.cpp
+    elements/type_popup.cpp
     elements/type_qml.cpp
     elements/type_rich_text.cpp
     elements/type_rectangle.cpp
@@ -251,7 +252,10 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/TabButton.qml
         style/VLQt/SwipeView.qml
         style/VLQt/StackView.qml
-        style/VLQt/Drawer.qml)
+        style/VLQt/Drawer.qml
+        style/VLQt/Popup.qml
+        style/VLQt/Dialog.qml
+        style/VLQt/DialogButtonBox.qml)
 # Built-in QML: the QML of the element types (qml/elements), the effect chain stages (qml/effects), the input handlers
 # (qml/handlers) and the perf overlay (qml/perf), loaded as qrc:/vlqt/qml/<folder>/<File>.qml (TypeDef::qmlUrl, effects/effect_chain.cpp,
 # scene/handlers.cpp, diagnostics/perf_monitor.cpp). Files of elements and handlers end in "Element": a file Button.qml with
@@ -274,6 +278,8 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/SwipeViewElement.qml
         qml/elements/StackViewElement.qml
         qml/elements/DrawerElement.qml
+        qml/elements/PopupElement.qml
+        qml/elements/DialogElement.qml
         qml/elements/DelayButtonElement.qml
         qml/elements/RadioButtonElement.qml
         qml/elements/RoundButtonElement.qml
@@ -293,6 +299,7 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/handlers/PinchHandlerElement.qml
         qml/handlers/PointHandlerElement.qml
         qml/handlers/TapHandlerElement.qml
+        qml/handlers/ToolTipHandlerElement.qml
         qml/handlers/WheelHandlerElement.qml
         qml/perf/perf_overlay.qml)
 # Default window icon: PNGs in several sizes (scaled from docs/icon/icon.png) embedded as
