@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 42;
+        public const int AbiVersion = 43;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -278,6 +278,23 @@ namespace VL.Qt.Wire
             /// <summary>Input handler (like 32..40): QtQuick.Controls ToolTip at the item, shown on hover; <see cref="EventId.Value"/>
             /// (bool visible) on change.</summary>
             public const ushort ToolTipHandler = 51;
+            // Layout containers 52..57: hosts whose element children lie free in them like in a Group.
+            /// <summary>QtQuick.Controls Frame: the children are the content, <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort Frame = 52;
+            /// <summary>QtQuick.Controls Pane: the children are the content, <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort Pane = 53;
+            /// <summary>QtQuick.Controls GroupBox: the children are the content, <see cref="PropertyId.Title"/>,
+            /// <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort GroupBox = 54;
+            /// <summary>QtQuick.Controls Page: the children are the content, the header and the footer (<see cref="PropertyId.Header"/>,
+            /// <see cref="PropertyId.Footer"/>), <see cref="PropertyId.Title"/>, <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort Page = 55;
+            /// <summary>QtQuick.Controls ScrollView: the children are the content; <see cref="PropertyId.Value"/> vec2 scroll position,
+            /// <see cref="EventId.Value"/> (vec2) on a scroll by the user.</summary>
+            public const ushort ScrollView = 56;
+            /// <summary>QtQuick.Controls SplitView: the children are the panes; <see cref="PropertyId.Sizes"/>, <see cref="EventId.Value"/>
+            /// (f32 array) on a handle drag.</summary>
+            public const ushort SplitView = 57;
         }
 
         /// <summary>
@@ -323,6 +340,7 @@ namespace VL.Qt.Wire
             /// <summary>u64 image resource id, 0 = no image.</summary>
             public const ushort Image = 547;
             public const ushort Spacing = 576;
+            /// <summary>f32, Row, Column, Grid, Flow (default 0); Frame, Pane, GroupBox, Page, ScrollView: &lt; 0 = the style's (default -1).</summary>
             public const ushort Padding = 577;
             public const ushort ChildAlignment = 578;
             /// <summary>i32, Grid: column count, &lt;= 0 = from <see cref="Rows"/> and the child count (default 3).</summary>
@@ -342,8 +360,8 @@ namespace VL.Qt.Wire
             public const ushort Enabled = 704;
             public const ushort AutoRepeat = 705;
             /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar,
-            /// SwipeView, StackView i32; CheckBox/Switch, Drawer bool; Slider, Dial, ProgressBar f32; RangeSlider vec2;
-            /// TextField, TextArea string).</summary>
+            /// SwipeView, StackView i32; CheckBox/Switch, Drawer bool; Slider, Dial, ProgressBar f32; RangeSlider vec2; ScrollView vec2
+            /// scroll position in logical pixels; TextField, TextArea string).</summary>
             public const ushort Value = 706;
             /// <summary>SpinBox i32 (default int.MinValue), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0).</summary>
             public const ushort Minimum = 707;
@@ -353,7 +371,7 @@ namespace VL.Qt.Wire
             public const ushort Step = 709;
             /// <summary>bool, SpinBox: the value can be typed; TextField, TextArea: not read-only (default true).</summary>
             public const ushort Editable = 710;
-            /// <summary>i32 Qt::Orientation, Slider, RangeSlider, SwipeView: 1 horizontal (default), 2 vertical.</summary>
+            /// <summary>i32 Qt::Orientation, Slider, RangeSlider, SwipeView, SplitView: 1 horizontal (default), 2 vertical.</summary>
             public const ushort Orientation = 711;
             /// <summary>string, TextField, TextArea placeholder text shown while empty (default empty).</summary>
             public const ushort Placeholder = 712;
@@ -385,11 +403,24 @@ namespace VL.Qt.Wire
             /// <summary>i32 Qt Popup closePolicy, Popup and Dialog: 0x10 close on Escape | 0x01 close on a press outside
             /// (default 0x11), 0 = only <see cref="Value"/> closes.</summary>
             public const ushort ClosePolicy = 724;
-            /// <summary>string, Dialog: title in the header, empty = no header (default empty).</summary>
+            /// <summary>string, Dialog, GroupBox, Page: title in the header, empty = no header (default empty).</summary>
             public const ushort Title = 725;
             /// <summary>i32 Qt standard buttons (<see cref="Elements.DialogButton"/> values), Dialog: the buttons of the footer
             /// (default Ok | Cancel), 0 = no footer.</summary>
             public const ushort StandardButtons = 726;
+            /// <summary>i32, Page: index of the header among the element children, -1 = none (default -1).</summary>
+            public const ushort Header = 727;
+            /// <summary>i32, Page: index of the footer among the element children, -1 = none (default -1).</summary>
+            public const ushort Footer = 728;
+            /// <summary>i32 Qt::ScrollBarPolicy, ScrollView: 0 as needed (default), 1 always off, 2 always on.</summary>
+            public const ushort HorizontalScrollBar = 729;
+            /// <summary>i32 Qt::ScrollBarPolicy, ScrollView: 0 as needed (default), 1 always off, 2 always on.</summary>
+            public const ushort VerticalScrollBar = 730;
+            /// <summary>i32, ScrollView: 0 ScrollBar (default), 1 ScrollIndicator.</summary>
+            public const ushort ScrollBarKind = 731;
+            /// <summary>f32 array, SplitView: preferred size of each pane in child order along <see cref="Orientation"/> (logical pixels);
+            /// a missing entry or one &lt;= 0 = Qt's (implicit size, the last pane fills); empty = Qt's distribution (default).</summary>
+            public const ushort Sizes = 732;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -656,7 +687,7 @@ namespace VL.Qt.Wire
             public const ushort TouchPoints = 15;
             /// <summary>6 x f32 scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space); Pinch handler.</summary>
             public const ushort Pinch = 16;
-            /// <summary>User change of a value input: u16 value type (<see cref="ValueType"/>: I32, F32, Bool, String or Vec2), u16 0,
+            /// <summary>User change of a value input: u16 value type (<see cref="ValueType"/>: I32, F32, Bool, String, Vec2 or F32Array), u16 0,
             /// value encoded like SET.</summary>
             public const ushort Value = 17;
             /// <summary>A root property that QML changed: u16 name length, u16 value type, name, padding to 4, value like SET (the types of

@@ -48,11 +48,11 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 256 | Rectangle |
 | 512 | Text, Rich Text (`TEXT_FORMAT` 525 only on Rich Text) |
 | 544 | Image (`SOURCE` and `FILL_MODE` are shared with Video; Image itself has no `SOURCE`, it takes an image resource, so `SOURCE` on it is `-6`) |
-| 576 | Row, Column, Grid, Flow (`COLUMNS`, `ROWS` only on Grid, `FLOW_DIRECTION` on Grid and Flow) |
+| 576 | Row, Column, Grid, Flow (`COLUMNS`, `ROWS` only on Grid, `FLOW_DIRECTION` on Grid and Flow); `PADDING` also on the layout containers ([Layout containers](#layout-containers)) |
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)) |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), `TITLE` 725 and 727..732 on the layout containers ([Layout containers](#layout-containers)) |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only. The ToolTip handler also takes `TEXT`, `DELAY` and `VALUE` ([Popup](#popup)) |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -154,7 +154,7 @@ Per handler:
 
 ### Value inputs
 
-SpinBox, ComboBox, Tumbler, PageIndicator, TabBar and SwipeView (`i32`), CheckBox, Switch, Drawer, Popup and Dialog (`bool`), Slider and Dial (`f32`), RangeSlider (`vec2`), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
+SpinBox, ComboBox, Tumbler, PageIndicator, TabBar and SwipeView (`i32`), CheckBox, Switch, Drawer, Popup and Dialog (`bool`), Slider and Dial (`f32`), RangeSlider and ScrollView (`vec2`), SplitView (`f32` array), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
 
 - SpinBox: `valueModified` (plus/minus, arrow keys, wheel at once; typed text on Enter or focus loss).
 - CheckBox, Switch: `toggled` (click, Space).
@@ -163,7 +163,7 @@ SpinBox, ComboBox, Tumbler, PageIndicator, TabBar and SwipeView (`i32`), CheckBo
 - TextArea: focus loss (Enter starts a new line), only if the text differs from the last set or committed one.
 - Dial: `moved`. RangeSlider: `moved` of either handle, the payload is both values `(first, second)`.
 - PageIndicator: a click on a dot (Qt's `interactive`), only while `INTERACTIVE` is on.
-- TabBar, SwipeView, Drawer: see [Navigation](#navigation). Popup, Dialog: see [Popup](#popup).
+- TabBar, SwipeView, Drawer: see [Navigation](#navigation). Popup, Dialog: see [Popup](#popup). ScrollView, SplitView: see [Layout containers](#layout-containers).
 - ComboBox: `activated` (a choice from the popup, also of the current entry). Tumbler: a change of `currentIndex` while the user moves the wheel (drag, flick, wheel, keys).
 
 `SET VALUE`, `MINIMUM` and `MAXIMUM` never echo, also not when Qt clamps the value. The payload is the value the user produced, captured when the signal fires, so a `SET VALUE` applied between the user change and the poll does not hide it. Several user changes between two polls give one `EVENT_VALUE` with the last one. A new `feedbackId` drops a change that was not polled.
@@ -250,9 +250,30 @@ Popup (49) and Dialog (50) are hosts like the Drawer: widgets with element child
 - Showing: the hover starts → after `DELAY` the tip opens; the hover ends → it closes; `TIMEOUT` > 0 closes it after that time. `SET VALUE` true opens it at once (no delay, also without hover), false closes it; the hover rules go on as before. A `TEXT` change of an open tip updates the text.
 - `EVENT_VALUE` (`bool`) when the tip shows or hides, not caused by `SET VALUE`; several changes between two polls give the last state. A new `feedbackId` sends the current state again, as for `HOVER`.
 - No `SET_STYLE` (no Style pin yet): the tip has the look of the base style.
+
+### Layout containers
+
+Frame (52), Pane (53), GroupBox (54), Page (55), ScrollView (56) and SplitView (57) are Controls with element children that do not arrange them: the children lie free in them like in a Group (a Row or Column inside arranges). All six take `ENABLED` (Qt's `enabled`, content greyed out), `AUTO_SIZE` and `SET_STYLE`, and pass their resolved style on to their children in C# like a Group. Defaults are Qt's, except where said.
+
+**Children.** C# sends them as for a Group (`REPARENT (child, host, index)`, index among the element children); `attachChild` / `detachChild` of the type put them into the host, rules of [Navigation](#navigation) (not `inLayout`, `x/y = -anchor`, then Transform; `VISIBLE` and `OPACITY` stay the child's):
+
+- Frame, Pane, GroupBox, Page, ScrollView: into the control's content, a Group frame item (Qt's `contentItem`; ScrollView: the content of its Flickable), so the content's implicit size is the children's Group frame.
+- Page: the children at the `HEADER` and `FOOTER` indices become Qt's `header` and `footer` instead (see below).
+- SplitView: each child in a pane slot `Item` of QtNative, inserted at the index (`insertItem`, `moveItem`, `removeItem`); Qt sizes the slot, the element sits in it at its own size. The slot's implicit size is the child's frame.
+
+**Size.** With `AUTO_SIZE` off `SIZE` is the whole control (padding, title, header and footer included). `AUTO_SIZE` on: Qt's implicit size, i.e. the content's frame plus padding (plus the title of a GroupBox, the header and footer of a Page); ScrollView: the content's frame, so nothing scrolls; SplitView: the panes' implicit sizes in a line along `ORIENTATION`. C# sends `AUTO_SIZE` false by default for all six.
+
+**Padding.** `PADDING` 577 (`f32`, logical pixels) on Frame, Pane, GroupBox, Page and ScrollView: `>= 0` sets Qt's `padding` (all four sides, over the style's `PaddingX`/`PaddingY`), `< 0` resets it to the style's (default -1).
+
+- GroupBox: `TITLE` 725 (`string`, default empty) is Qt's `title` above the frame; empty: no label.
+- Page: `TITLE` 725 is Qt's `title` (the Page itself does not show it). `HEADER` 727 and `FOOTER` 728 (`i32`, default -1) are indices among the element children: that child becomes Qt's `header` (above the content) or `footer` (below it), as wide as the page and as high as its frame; -1 or an index past the children is none; the same index for both makes it the header. C# puts header and footer after the content children and sends both after the `REPARENT`s and `DESTROY`s of the children in the same apply, whenever they changed; QtNative assigns the roles again after every attach, detach and move and on every `SET HEADER` / `SET FOOTER`.
+- ScrollView: the content size is the extent of the children's Group frame from (0, 0) (`contentWidth`/`contentHeight`; a child at a negative position is cut off). `VALUE` (`vec2`, logical pixels, default 0, 0) is the scroll offset (`contentX`, `contentY`), clamped by QtNative to the content; C# sends it after the children, `SET VALUE` never echoes. `EVENT_VALUE` (`vec2`) when the user scrolls (wheel, drag, flick, a scroll bar): the offset at most once per frame while it moves and when it stops, not caused by `SET VALUE`. `HORIZONTAL_SCROLL_BAR` 729 and `VERTICAL_SCROLL_BAR` 730 (`i32` `Qt::ScrollBarPolicy`: 0 as needed = default, 1 always off, 2 always on; else `-7`) are the `policy` of the bar of that axis. `SCROLL_BAR_KIND` 731 (`i32`: 0 Qt's `ScrollBar` = default, 1 `ScrollIndicator`; else `-7`): QtNative puts the kind on both axes; an indicator takes no input, `always off` hides it, `always on` keeps it shown, `as needed` shows it while the content moves.
+- SplitView: `ORIENTATION` 711 (`i32` `Qt::Orientation`, 1 horizontal = default, 2 vertical; else `-7`). `SIZES` 732 (`f32` array, logical pixels, default empty): entry *i* is `SplitView.preferredWidth` (horizontal) or `preferredHeight` of pane *i*; an entry `<= 0`, a missing one and an empty array reset it (the pane's implicit size); extra entries are ignored. Qt's `fillItem` (the last pane) takes the rest. C# sends `SIZES` after the children, when they changed and again when the number of children changed. `EVENT_VALUE` (`f32` array) when the user drags a handle: the size of every pane along `ORIENTATION` in child order, at most once per frame while dragging and at the end, not caused by `SET SIZES`.
+
+The scroll offset and the pane sizes are lengths: C# converts the `VALUE` and `SIZES` it sends from units and the `EVENT_VALUE` of these two types to units with the unit scale of the window (`ElementFeedback.TakeValue` with `lengths`).
 ## SET_STYLE
 
-The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..50) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
+The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..50, 52..57) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
 
 - Without `STYLE_SET_CLEAR` the entries are laid over the table (diff); with it the table is emptied first (full send).
 - An unset (field, state) falls back to (field, `NORMAL`), then to 0 or transparent. The base style values live only in C#.

@@ -111,6 +111,7 @@ target_sources(vlqt PRIVATE
     elements/type_controls.cpp
     elements/type_image.cpp
     elements/type_layout.cpp
+    elements/type_layout_containers.cpp
     elements/type_navigation.cpp
     elements/type_popup.cpp
     elements/type_qml.cpp

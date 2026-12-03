@@ -126,6 +126,21 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.StandardButtons, Protocol.PropertyId.Modal,
             Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
         ],
+        [Protocol.ElementType.Frame] = [Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Pane] = [Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.GroupBox] = [Protocol.PropertyId.Title, Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Page] =
+        [
+            Protocol.PropertyId.Title, Protocol.PropertyId.Header, Protocol.PropertyId.Footer, Protocol.PropertyId.Padding,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.ScrollView] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.HorizontalScrollBar, Protocol.PropertyId.VerticalScrollBar,
+            Protocol.PropertyId.ScrollBarKind, Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.SplitView] =
+            [Protocol.PropertyId.Orientation, Protocol.PropertyId.Sizes, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -190,7 +205,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
         // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
-        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
+        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog Bool, Slider/Dial/ProgressBar F32, RangeSlider/ScrollView Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -211,6 +226,12 @@ public static class ElementTableTest
         [Protocol.PropertyId.ClosePolicy] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Title] = Protocol.ValueType.String,
         [Protocol.PropertyId.StandardButtons] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Header] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Footer] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.HorizontalScrollBar] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.VerticalScrollBar] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ScrollBarKind] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Sizes] = Protocol.ValueType.F32Array,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -252,7 +273,7 @@ public static class ElementTableTest
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.String;
-        if (type == Protocol.ElementType.RangeSlider && prop == Protocol.PropertyId.Value)
+        if ((type == Protocol.ElementType.RangeSlider || type == Protocol.ElementType.ScrollView) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Vec2;
         if ((type == Protocol.ElementType.Slider || type == Protocol.ElementType.Dial || type == Protocol.ElementType.RangeSlider
                 || type == Protocol.ElementType.ProgressBar)

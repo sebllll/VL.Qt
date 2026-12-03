@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 42
+#define VLQT_ABI_VERSION 43
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -219,7 +219,14 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_DIALOG = 50, /* QtQuick.Controls Dialog centered in the window: children are the content, VALUE bool open,
                                     * EVENT_VALUE bool on a close by Qt, EVENT_DIALOG per button click and per close */
     /* Input handler again at 51: a protocol object attached to an element by REPARENT, like 32..40. */
-    VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51 /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
+    VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51, /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
+    /* Layout containers 52..57: hosts with element children that lie free in them like in a Group (protocol.md "Layout containers"). */
+    VLQT_ELEMENT_TYPE_FRAME = 52,       /* QtQuick.Controls Frame: children are the content, PADDING */
+    VLQT_ELEMENT_TYPE_PANE = 53,        /* QtQuick.Controls Pane: children are the content, PADDING */
+    VLQT_ELEMENT_TYPE_GROUP_BOX = 54,   /* QtQuick.Controls GroupBox: children are the content, TITLE, PADDING */
+    VLQT_ELEMENT_TYPE_PAGE = 55,        /* QtQuick.Controls Page: children are the content, the header and the footer (HEADER, FOOTER), TITLE, PADDING */
+    VLQT_ELEMENT_TYPE_SCROLL_VIEW = 56, /* QtQuick.Controls ScrollView: children are the content, VALUE vec2 scroll position, EVENT_VALUE vec2 on a scroll */
+    VLQT_ELEMENT_TYPE_SPLIT_VIEW = 57   /* QtQuick.Controls SplitView: children are the panes, SIZES, EVENT_VALUE f32 array on a handle drag */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -258,7 +265,7 @@ enum vlqt_property {
     VLQT_PROPERTY_SMOOTH = 546,
     VLQT_PROPERTY_IMAGE = 547, /* u64 image resource id, 0 = no image */
     VLQT_PROPERTY_SPACING = 576,
-    VLQT_PROPERTY_PADDING = 577,
+    VLQT_PROPERTY_PADDING = 577, /* f32, Row, Column, Grid, Flow (default 0); Frame, Pane, GroupBox, Page, ScrollView: < 0 = the style's (default -1) */
     VLQT_PROPERTY_CHILD_ALIGNMENT = 578,
     VLQT_PROPERTY_COLUMNS = 579,        /* i32, Grid: column count, <= 0 = from ROWS and the child count (default 3) */
     VLQT_PROPERTY_ROWS = 580,           /* i32, Grid: row count, <= 0 = from COLUMNS and the child count (default 0) */
@@ -273,14 +280,15 @@ enum vlqt_property {
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
     /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; CheckBox/Switch, Drawer bool;
-     * Slider, Dial, ProgressBar f32; RangeSlider vec2; TextField, TextArea string), no EVENT_VALUE echo */
+     * Slider, Dial, ProgressBar f32; RangeSlider vec2; ScrollView vec2 scroll position in logical pixels; TextField, TextArea string),
+     * no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
     VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0) */
     VLQT_PROPERTY_MAXIMUM = 708, /* SpinBox i32 (default INT32_MAX), Slider, Dial, RangeSlider, ProgressBar (to) f32 (default 1) */
     /* SpinBox i32 step of +/-, arrow keys and wheel (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous) */
     VLQT_PROPERTY_STEP = 709,
     VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField, TextArea: not readOnly (default true) */
-    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider, SwipeView: 1 horizontal (default), 2 vertical */
+    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider, SwipeView, SplitView: 1 horizontal (default), 2 vertical */
     VLQT_PROPERTY_PLACEHOLDER = 712, /* string, TextField, TextArea placeholderText shown while empty (default empty) */
     VLQT_PROPERTY_DELAY = 713, /* f32 seconds, DelayButton: hold time until activation (default 0.3) */
     /* bool, TextArea: wrap at word boundaries or anywhere (default true); Dial: wrap past Max (default false); Tumbler (default true) */
@@ -299,9 +307,18 @@ enum vlqt_property {
     VLQT_PROPERTY_MODAL = 723,
     /* i32 QQuickPopup::ClosePolicy, Popup and Dialog: 0x10 CloseOnEscape | 0x01 CloseOnPressOutside (default 0x11), 0 = only VALUE closes */
     VLQT_PROPERTY_CLOSE_POLICY = 724,
-    VLQT_PROPERTY_TITLE = 725, /* string, Dialog: title in the header, empty = no header (default empty) */
+    VLQT_PROPERTY_TITLE = 725, /* string, Dialog, GroupBox, Page: title in the header, empty = no header (default empty) */
     /* i32 QPlatformDialogHelper::StandardButtons, Dialog: the buttons of the footer (default Ok | Cancel = 0x00400400), 0 = no footer */
     VLQT_PROPERTY_STANDARD_BUTTONS = 726,
+    VLQT_PROPERTY_HEADER = 727, /* i32, Page: index of the header among the element children, -1 = none (default -1) */
+    VLQT_PROPERTY_FOOTER = 728, /* i32, Page: index of the footer among the element children, -1 = none (default -1) */
+    /* i32 Qt::ScrollBarPolicy, ScrollView, per axis: 0 as needed (default), 1 always off, 2 always on */
+    VLQT_PROPERTY_HORIZONTAL_SCROLL_BAR = 729,
+    VLQT_PROPERTY_VERTICAL_SCROLL_BAR = 730,
+    VLQT_PROPERTY_SCROLL_BAR_KIND = 731, /* i32, ScrollView: 0 ScrollBar (default), 1 ScrollIndicator */
+    /* f32 array, SplitView: preferred size of each pane in child order along ORIENTATION (logical pixels); a missing entry or one <= 0 =
+     * Qt's (implicit size, the last pane fills); empty = Qt's distribution (default) */
+    VLQT_PROPERTY_SIZES = 732,
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -498,7 +515,7 @@ enum vlqt_event {
     VLQT_EVENT_DRAG = 14, /* 2 x f32 translation (parent space) */
     VLQT_EVENT_TOUCH_POINTS = 15, /* u32 count + count x (u32 id, f32 x, f32 y, f32 pressure, f32 w, f32 h) */
     VLQT_EVENT_PINCH = 16, /* 6 x f32 scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space) */
-    VLQT_EVENT_VALUE = 17, /* u16 valueType (I32, F32, BOOL, STRING or VEC2), u16 0, value like SET */
+    VLQT_EVENT_VALUE = 17, /* u16 valueType (I32, F32, BOOL, STRING, VEC2 or F32_ARRAY), u16 0, value like SET */
     VLQT_EVENT_QML_PROPERTY = 18, /* u16 nameLen, u16 valueType, name, padding to 4, value like SET (the types of SET_QML_PROPERTIES) */
     VLQT_EVENT_QML_SIGNAL = 19,   /* u16 nameLen, u16 argCount, name, padding to 4, argCount x (u16 valueType, u16 0, value, padding to 4) */
     VLQT_EVENT_LINK_HOVERED = 20, /* UTF-8 address of the link under the mouse (no terminator), empty = no link; on change */
