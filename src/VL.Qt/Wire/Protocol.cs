@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 38;
+        public const int AbiVersion = 39;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -202,6 +202,8 @@ namespace VL.Qt.Wire
             /// <summary>QtQuick.Controls DelayButton, not checkable: <see cref="EventId.Click"/> on activation,
             /// <see cref="EventId.Value"/> (f32) with the progress 0..1.</summary>
             public const ushort DelayButton = 22;
+            /// <summary>QtQuick.Controls TextArea (multi-line) in a ScrollView: <see cref="EventId.Value"/> (string).</summary>
+            public const ushort TextArea = 23;
             /// <summary>Own item with .qsb shaders, uniforms by name through <see cref="Op.SetUniforms"/>.</summary>
             public const ushort Shader = 24;
             /// <summary>Loads a user .qml file; properties by name through <see cref="Op.SetQmlProperties"/>, events
@@ -212,6 +214,16 @@ namespace VL.Qt.Wire
             /// <summary>Own item owning a text document (Html), drawn by Qt's text node: the <see cref="Text"/> properties and
             /// <see cref="PropertyId.TextFormat"/>.</summary>
             public const ushort RichText = 27;
+            /// <summary>QtQuick.Controls ComboBox, not editable: model from <see cref="PropertyId.Items"/>,
+            /// <see cref="EventId.Value"/> (i32 index) on activated.</summary>
+            public const ushort ComboBox = 28;
+            /// <summary>QtQuick.Controls Dial: <see cref="EventId.Value"/> (f32) on moved.</summary>
+            public const ushort Dial = 29;
+            /// <summary>QtQuick.Controls RangeSlider: <see cref="EventId.Value"/> (vec2: first, second) on moved of either handle.</summary>
+            public const ushort RangeSlider = 30;
+            /// <summary>QtQuick.Controls Tumbler: model from <see cref="PropertyId.Items"/>, <see cref="EventId.Value"/>
+            /// (i32 index) on a user move.</summary>
+            public const ushort Tumbler = 31;
             /// <summary>
             /// Input handlers from 32: protocol objects attached to an element by REPARENT (index ignored).
             /// </summary>
@@ -296,22 +308,33 @@ namespace VL.Qt.Wire
             public const ushort AudioTap = 677;
             public const ushort Enabled = 704;
             public const ushort AutoRepeat = 705;
-            /// <summary>Value of a value input in the element's value type (SpinBox i32, CheckBox/Switch bool, Slider f32, TextField string).</summary>
+            /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler i32; CheckBox/Switch bool;
+            /// Slider, Dial f32; RangeSlider vec2; TextField, TextArea string).</summary>
             public const ushort Value = 706;
-            /// <summary>SpinBox i32 (default int.MinValue), Slider f32 (default 0).</summary>
+            /// <summary>SpinBox i32 (default int.MinValue), Slider, Dial, RangeSlider f32 (default 0).</summary>
             public const ushort Minimum = 707;
-            /// <summary>SpinBox i32 (default int.MaxValue), Slider f32 (default 1).</summary>
+            /// <summary>SpinBox i32 (default int.MaxValue), Slider, Dial, RangeSlider f32 (default 1).</summary>
             public const ushort Maximum = 708;
-            /// <summary>SpinBox i32 (default 1), Slider f32 (default 0 = continuous).</summary>
+            /// <summary>SpinBox i32 (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous).</summary>
             public const ushort Step = 709;
-            /// <summary>bool, SpinBox: the value can be typed; TextField: not read-only (default true).</summary>
+            /// <summary>bool, SpinBox: the value can be typed; TextField, TextArea: not read-only (default true).</summary>
             public const ushort Editable = 710;
-            /// <summary>i32 Qt::Orientation, Slider: 1 horizontal (default), 2 vertical.</summary>
+            /// <summary>i32 Qt::Orientation, Slider, RangeSlider: 1 horizontal (default), 2 vertical.</summary>
             public const ushort Orientation = 711;
-            /// <summary>string, TextField placeholder text shown while empty (default empty).</summary>
+            /// <summary>string, TextField, TextArea placeholder text shown while empty (default empty).</summary>
             public const ushort Placeholder = 712;
             /// <summary>f32 seconds, DelayButton: hold time until activation (default 0.3).</summary>
             public const ushort Delay = 713;
+            /// <summary>bool, TextArea: wrap at word boundaries or anywhere (default true); Dial: wrap past Max (default false);
+            /// Tumbler: wrap (default true).</summary>
+            public const ushort Wrap = 714;
+            /// <summary>i32 Dial input mode: 0 circular (default), 1 horizontal, 2 vertical.</summary>
+            public const ushort InputMode = 715;
+            /// <summary><see cref="ValueType.List"/> of <see cref="ValueType.String"/>, ComboBox and Tumbler model (default empty);
+            /// the current index follows as <see cref="Value"/>.</summary>
+            public const ushort Items = 716;
+            /// <summary>i32 &gt;= 1, Tumbler (default 5).</summary>
+            public const ushort VisibleItemCount = 717;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -575,7 +598,8 @@ namespace VL.Qt.Wire
             public const ushort TouchPoints = 15;
             /// <summary>6 x f32 scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space); Pinch handler.</summary>
             public const ushort Pinch = 16;
-            /// <summary>User change of a value input: u16 value type (<see cref="ValueType"/>), u16 0, value encoded like SET.</summary>
+            /// <summary>User change of a value input: u16 value type (<see cref="ValueType"/>: I32, F32, Bool, String or Vec2), u16 0,
+            /// value encoded like SET.</summary>
             public const ushort Value = 17;
             /// <summary>A root property that QML changed: u16 name length, u16 value type, name, padding to 4, value like SET (the types of
             /// <see cref="Op.SetQmlProperties"/>, <see cref="ValueType.List"/> included).</summary>

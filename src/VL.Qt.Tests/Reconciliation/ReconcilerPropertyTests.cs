@@ -87,7 +87,8 @@ namespace VL.Qt.Tests.Reconciliation
         public void DefaultElements_SendNoSets_ExceptTextFontSize()
         {
             Frame(G(new Rectangle(), new Image(), new Row(), new Column(), new Shader(), new Text(), new Grid(), new Flow(),
-                new Button(), new RoundButton(), new ToolButton(), new RadioButton(), new DelayButton()));
+                new Button(), new RoundButton(), new ToolButton(), new RadioButton(), new DelayButton(),
+                new TextArea(), new ComboBox(), new Dial(), new RangeSlider(), new Tumbler()));
             Assert.That(_sink.OfOp("SET"), Is.EqualTo(new[] { $"SET 7 FontSize f32(12)" }));
         }
 

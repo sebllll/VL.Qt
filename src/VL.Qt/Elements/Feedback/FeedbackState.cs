@@ -112,9 +112,12 @@ namespace VL.Qt.Elements
 
         /// <summary>
         /// Pending user value for <see cref="Protocol.ValueType.I32"/>, <see cref="Protocol.ValueType.F32"/> and <see
-        /// cref="Protocol.ValueType.Bool"/> (the bits of the value).
+        /// cref="Protocol.ValueType.Bool"/> (the bits of the value); the bits of x for <see cref="Protocol.ValueType.Vec2"/>.
         /// </summary>
         internal int PendingValue { get; set; }
+
+        /// <summary>The bits of y of a pending <see cref="Protocol.ValueType.Vec2"/> (RangeSlider).</summary>
+        internal int PendingValueY { get; set; }
 
         /// <summary>Pending user value for <see cref="Protocol.ValueType.String"/>.</summary>
         internal string? PendingString { get; set; }

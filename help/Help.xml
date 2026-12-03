@@ -51,6 +51,9 @@
 		<VLDocument link="Qt\HowTo Use a Slider.vl" tags="" />
 		<VLDocument link="Qt\HowTo Use a TextField.vl" tags="text textfield" />
 		<VLDocument link="Qt\HowTo Use a SpinBox.vl" tags="numberbox" />
+		<VLDocument link="Qt\HowTo Set values with Dial and RangeSlider.vl" tags="dial knob rangeslider range" />
+		<VLDocument link="Qt\HowTo Choose from a list with ComboBox and Tumbler.vl" tags="combobox dropdown tumbler wheel list" />
+		<VLDocument link="Qt\HowTo Enter several lines with TextArea.vl" tags="textarea multiline text" />
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />

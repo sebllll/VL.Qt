@@ -7,6 +7,8 @@ using VL.Qt;
 using VL.Qt.Interop;
 using VL.Qt.Wire;
 using static Pixels;
+using Rec = WidgetRec;
+using Rig = WidgetRig;
 
 // RadioButton, RoundButton, ToolButton and DelayButton: raw protocol against QtNative with the base style, like
 // ButtonTest. Created and drawn (pixels of the grab), clicks as EVENT_CLICK, the radio does not toggle itself (the checked
@@ -33,30 +35,6 @@ public static class ButtonWidgetsTest
     [Test, Category("delay-button")]
     public static void DelayButton() => Scenario.Run(RunDelay);
 
-    private readonly record struct Rec(ushort Event, uint Handle, byte[] Payload)
-    {
-        public float F(int i) => BinaryPrimitives.ReadSingleLittleEndian(Payload.AsSpan(4 * i));
-        // EVENT_VALUE: u16 type tag, then the value (f32 at offset 4).
-        public float F32 => BinaryPrimitives.ReadSingleLittleEndian(Payload.AsSpan(4));
-        public uint U32 => BinaryPrimitives.ReadUInt32LittleEndian(Payload);
-    }
-
-    private static List<Rec> Parse(ReadOnlySpan<byte> b)
-    {
-        var list = new List<Rec>();
-        int off = 0;
-        while (off + 12 <= b.Length)
-        {
-            ushort ev = BinaryPrimitives.ReadUInt16LittleEndian(b.Slice(off));
-            int len = (int)BinaryPrimitives.ReadUInt32LittleEndian(b.Slice(off + 4));
-            if (len < 4 || off + 8 + len > b.Length)
-                break;
-            list.Add(new Rec(ev, BinaryPrimitives.ReadUInt32LittleEndian(b.Slice(off + 8)), b.Slice(off + 12, len - 4).ToArray()));
-            off += (8 + len + 3) & ~3;
-        }
-        return list;
-    }
-
     private static uint Clicks(List<Rec> recs, uint handle)
     {
         uint c = 0;
@@ -70,76 +48,6 @@ public static class ButtonWidgetsTest
     private static bool IsRgb(Color c, uint rgb) => Near(c, (int)(rgb >> 16) & 0xFF, (int)(rgb >> 8) & 0xFF, (int)rgb & 0xFF);
 
     private static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
-
-    /// <summary>Window, command writer and the apply/poll/mouse helpers every scenario of the file uses.</summary>
-    private sealed class Rig
-    {
-        private readonly Scenario _s;
-        private readonly byte[] _buf = new byte[1 << 16];
-        public readonly SceneHandle W;
-        public readonly CommandWriter Cmd = new();
-
-        public Rig(Scenario s, string title)
-        {
-            _s = s;
-            W = NativeCalls.CreateWindow(800, 600, title);
-            s.Check(W != SceneHandle.Null, "window_create");
-            Native.vlqt_window_show(W);
-            Cmd.Clear();
-            Cmd.ClearColor(Bg / 255f, Bg / 255f, Bg / 255f, 1);
-        }
-
-        public void Apply(string what)
-        {
-            var rc = Native.Apply(W, Cmd.EndFrame());
-            _s.Check(rc == 0, $"{what} ({rc}) {(rc != 0 ? Native.LastError() : "")}");
-            Cmd.Clear();
-        }
-
-        /// <summary>Creates a widget of <paramref name="type"/> with the base style, fixed bounds and a handle.</summary>
-        public void Widget(uint id, ushort type, uint handle, float x, float y, float w, float h, string text, uint order)
-        {
-            Cmd.Create(id, type);
-            VL.Qt.Styles.BaseStyle.Write(Cmd, id); // like the Reconciler
-            Cmd.SetBool(id, Protocol.PropertyId.AutoSize, false);
-            Cmd.SetPlace(id, x, y, w, h);
-            Cmd.SetString(id, Protocol.PropertyId.Text, text);
-            Cmd.Reparent(id, 0, order);
-            Cmd.Bind(id, handle);
-        }
-
-        /// <summary>One pump and the events since the last poll.</summary>
-        public List<Rec> Frame(int frames = 1)
-        {
-            _s.Pump(frames);
-            int n = NativeCalls.Poll(W, _buf);
-            _s.Check(n >= 0, $"poll ({n})");
-            return Parse(_buf.AsSpan(0, Math.Max(n, 0)));
-        }
-
-        public void Mouse(int type, float x, float y)
-            => _s.Check(NativeTest.vlqt_test_send_mouse(W, type, x, y) == 0, $"test_send_mouse {type}");
-
-        public void Away()
-        {
-            Mouse(TestProtocol.Mouse.Move, 790, 590);
-            _s.Pump(3);
-            Frame();
-        }
-
-        public void Click(float x, float y)
-        {
-            Mouse(TestProtocol.Mouse.Move, x, y);
-            Mouse(TestProtocol.Mouse.Press, x, y);
-            Mouse(TestProtocol.Mouse.Release, x, y);
-        }
-
-        public void Finish()
-        {
-            Native.vlqt_scene_destroy(W);
-            _s.Pump(1);
-        }
-    }
 
     private static void RunRadio(Scenario s)
     {

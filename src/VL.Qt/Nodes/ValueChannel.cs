@@ -9,7 +9,7 @@ using VL.Qt.Elements;
 namespace VL.Qt.Nodes
 {
     /// <summary>
-    /// Value of a value input element (SpinBox, CheckBox, Switch, Slider, TextField) and its optional channel pin,
+    /// Value of a value input element (SpinBox, CheckBox, Switch, Slider, TextField and the like) and its optional channel pin,
     /// in the spirit of VL.ImGui's <c>ChannelWidget&lt;T&gt;</c>. Pull, no subscription: <see cref="Update"/> reads
     /// <c>channel.Value</c> once per frame. The channel is the truth of the widget.
     /// <list type="bullet">
@@ -26,7 +26,8 @@ namespace VL.Qt.Nodes
     /// </list>
     /// Main thread only. No allocation per frame (the attributes of a channel are read once per change).
     /// </summary>
-    /// <typeparam name="T">Value type of the element: int, float, bool or string (see <see cref="ElementFeedback.TakeValue{T}"/>).</typeparam>
+    /// <typeparam name="T">Value type of the element: int, float, bool, string or Vector2 (see <see cref="ElementFeedback.TakeValue{T}"/>);
+    /// <see cref="Clamped"/>, <see cref="Min"/> and <see cref="Max"/> only for comparable types.</typeparam>
     internal sealed class ValueChannel<T>
     {
         private IChannel<T>? _channel;

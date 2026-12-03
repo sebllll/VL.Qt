@@ -1,9 +1,12 @@
 #include "elements/element_types.h"
 #include "elements/geometry.h"
 
+#include <QtCore/QMetaObject>
 #include <QtCore/QVariant>
 #include <QtQml/QJSValue>
 #include <QtQuick/QQuickItem>
+
+#include <algorithm>
 
 namespace vlqt {
 
@@ -67,10 +70,11 @@ std::vector<PropDef> delayButtonProps()
 }
 
 // ---------------------------------------------------------------------------------------------
-// Value inputs (SpinBox; CheckBox, Switch, Slider, TextField; DelayButton: its progress, every change). Generic
+// Value inputs (SpinBox; CheckBox, Switch, Slider, TextField; DelayButton: its progress, every change; the input widgets
+// further down). Generic
 // user-value channel: the element's QML (qml/elements/*Element.qml) declares
 //   property int vlqtUserCount   user changes since the last poll (reset to 0 by Elements::takeUserValue)
-//   property <T> vlqtUserValue   value of the last user change, T = int | real | bool | string (= EVENT_VALUE value type)
+//   property <T> vlqtUserValue   value of the last user change, T = int | real | bool | string | vector2d (= EVENT_VALUE value type)
 // and sets both in the handler of the control's user-only signal (SpinBox valueModified, CheckBox/Switch toggled,
 // Slider moved, TextField editingFinished with changed text). SET VALUE from C# never fires these signals (no echo), and the value is
 // captured when the signal fires: a later SET VALUE with a stale value cannot hide it from the poll. The poll sends
@@ -162,6 +166,116 @@ std::vector<PropDef> textFieldProps()
     };
 }
 
+// The input widgets TextArea, ComboBox, Dial, RangeSlider and Tumbler (protocol.md "Input widgets").
+//
+// TextArea: a ScrollView with the TextArea inside (qml/elements/TextAreaElement.qml): the text scrolls inside SIZE (scroll
+// bars on overflow), AUTO_SIZE on gives width and height from the text (the width capped, see the QML). Same commit rule
+// and no-echo bookkeeping as TextField (vlqtCommitted), but on focus loss only: Enter starts a new line. WRAP = wrap at
+// word boundaries or anywhere (TextEdit.Wrap), false = NoWrap (the text scrolls sideways).
+//
+// ComboBox, Tumbler: the model is ITEMS (SET with a LIST of STRING, decoded by Scene::opSet into Value::strings), the
+// current index is VALUE (i32, -1 = nothing). Qt resets the index when the model changes, so C# resends VALUE after every
+// ITEMS and QtNative does not try to keep it. ComboBox is not editable and reports `activated` (a choice in the popup,
+// the current entry included); Tumbler reports a change of currentIndex made by the user (see TumblerElement.qml). Tumbler
+// WRAP and VISIBLE_ITEM_COUNT are set by the element at creation (wrap true, 5 rows): Qt's own defaults depend on the
+// number of items and are 3 rows.
+//
+// Dial: like Slider (f32 VALUE, MINIMUM, MAXIMUM, STEP), `moved` is the user signal; WRAP past the maximum (Qt default
+// false), INPUT_MODE = QQuickDial::InputMode (0 circular, 1 horizontal, 2 vertical).
+//
+// RangeSlider: VALUE is vec2 (first, second), set with Qt's setValues (ordered first, the order of the two does not matter;
+// Qt clamps them to the bounds); the user value is the pair after a `moved` of either handle (EVENT_VALUE vec2, a QML vector2d).
+
+constexpr const char* kTextAreaQml = "qrc:/vlqt/qml/elements/TextAreaElement.qml";
+constexpr const char* kComboBoxQml = "qrc:/vlqt/qml/elements/ComboBoxElement.qml";
+constexpr const char* kDialQml = "qrc:/vlqt/qml/elements/DialElement.qml";
+constexpr const char* kRangeSliderQml = "qrc:/vlqt/qml/elements/RangeSliderElement.qml";
+constexpr const char* kTumblerQml = "qrc:/vlqt/qml/elements/TumblerElement.qml";
+
+// SET ITEMS: the model of ComboBox and Tumbler as a string list.
+bool setItems(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    return writeQml(n.item, rp, v.strings, err);
+}
+
+bool setVisibleItemCount(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    if (v.i < 1) {
+        err = "visible item count must be at least 1";
+        return false;
+    }
+    return writeQml(n.item, rp, int(v.i), err);
+}
+
+// SET VALUE of RangeSlider: both values at once (QQuickRangeSlider::setValues, no QML property). Qt does not swap a pair with
+// first > second (both handles end at the smaller one), so the pair is ordered here: the order of the two does not matter.
+bool setRangeSliderValues(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    const qreal first = std::min(v.f[0], v.f[1]);
+    const qreal second = std::max(v.f[0], v.f[1]);
+    if (!QMetaObject::invokeMethod(n.item, "setValues", Q_ARG(qreal, first), Q_ARG(qreal, second))) {
+        err = "RangeSlider.setValues failed";
+        return false;
+    }
+    return true;
+}
+
+std::vector<PropDef> textAreaProps()
+{
+    return {
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_STRING, setTextFieldValue, "text"},
+        {VLQT_PROPERTY_PLACEHOLDER, VLQT_VALUE_TYPE_STRING, setQmlString, "placeholderText"},
+        {VLQT_PROPERTY_EDITABLE, VLQT_VALUE_TYPE_BOOL, setQmlBoolNot, "readOnly"},
+        {VLQT_PROPERTY_WRAP, VLQT_VALUE_TYPE_BOOL, setQmlBool, "wrap"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
+std::vector<PropDef> comboBoxProps()
+{
+    return {
+        {VLQT_PROPERTY_ITEMS, VLQT_VALUE_TYPE_LIST, setItems, "model"},
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, setQmlInt, "currentIndex"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
+std::vector<PropDef> tumblerProps()
+{
+    return {
+        {VLQT_PROPERTY_ITEMS, VLQT_VALUE_TYPE_LIST, setItems, "model"},
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, setQmlInt, "currentIndex"},
+        {VLQT_PROPERTY_VISIBLE_ITEM_COUNT, VLQT_VALUE_TYPE_I32, setVisibleItemCount, "visibleItemCount"},
+        {VLQT_PROPERTY_WRAP, VLQT_VALUE_TYPE_BOOL, setQmlBool, "wrap"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
+std::vector<PropDef> dialProps()
+{
+    return {
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_F32, setQmlReal, "value"},
+        {VLQT_PROPERTY_MINIMUM, VLQT_VALUE_TYPE_F32, setQmlReal, "from"},
+        {VLQT_PROPERTY_MAXIMUM, VLQT_VALUE_TYPE_F32, setQmlReal, "to"},
+        {VLQT_PROPERTY_STEP, VLQT_VALUE_TYPE_F32, setQmlReal, "stepSize"},
+        {VLQT_PROPERTY_WRAP, VLQT_VALUE_TYPE_BOOL, setQmlBool, "wrap"},
+        {VLQT_PROPERTY_INPUT_MODE, VLQT_VALUE_TYPE_I32, setQmlEnum<0, 1, 2>, "inputMode"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
+std::vector<PropDef> rangeSliderProps()
+{
+    return {
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_VEC2, setRangeSliderValues, nullptr},
+        {VLQT_PROPERTY_MINIMUM, VLQT_VALUE_TYPE_F32, setQmlReal, "from"},
+        {VLQT_PROPERTY_MAXIMUM, VLQT_VALUE_TYPE_F32, setQmlReal, "to"},
+        {VLQT_PROPERTY_STEP, VLQT_VALUE_TYPE_F32, setQmlReal, "stepSize"},
+        {VLQT_PROPERTY_ORIENTATION, VLQT_VALUE_TYPE_I32, setQmlEnum<Qt::Horizontal, Qt::Vertical>, "orientation"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
 // What the Controls share: the implicit size (text + style padding) and SET_STYLE.
 TypeDef control(quint16 id, const char* name, const char* qml, std::vector<PropDef> props)
 {
@@ -221,6 +335,31 @@ TypeDef sliderType()
 TypeDef textFieldType()
 {
     return control(VLQT_ELEMENT_TYPE_TEXT_FIELD, "TEXT_FIELD", kTextFieldQml, textFieldProps());
+}
+
+TypeDef textAreaType()
+{
+    return control(VLQT_ELEMENT_TYPE_TEXT_AREA, "TEXT_AREA", kTextAreaQml, textAreaProps());
+}
+
+TypeDef comboBoxType()
+{
+    return control(VLQT_ELEMENT_TYPE_COMBO_BOX, "COMBO_BOX", kComboBoxQml, comboBoxProps());
+}
+
+TypeDef dialType()
+{
+    return control(VLQT_ELEMENT_TYPE_DIAL, "DIAL", kDialQml, dialProps());
+}
+
+TypeDef rangeSliderType()
+{
+    return control(VLQT_ELEMENT_TYPE_RANGE_SLIDER, "RANGE_SLIDER", kRangeSliderQml, rangeSliderProps());
+}
+
+TypeDef tumblerType()
+{
+    return control(VLQT_ELEMENT_TYPE_TUMBLER, "TUMBLER", kTumblerQml, tumblerProps());
 }
 
 // Esc: back to the last set or committed value, without a user signal (see "Value inputs" above). The focus loss that

@@ -18,7 +18,8 @@
         /// RadioButton, DelayButton, CheckBox, Switch.</summary>
         internal const string WidgetButtons = "Qt.Widgets.Button";
 
-        /// <summary>Controls for status/debug panels (like ImGui) that take a value: Slider, TextField, SpinBox.</summary>
+        /// <summary>Controls for status/debug panels (like ImGui) that take a value: Slider, RangeSlider, Dial, TextField, TextArea,
+        /// SpinBox, ComboBox, Tumbler.</summary>
         internal const string WidgetInputs = "Qt.Widgets.Input";
 
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>

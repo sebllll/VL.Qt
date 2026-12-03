@@ -9,6 +9,7 @@
 #include <QtCore/QByteArray>
 #include <QtCore/QMetaProperty>
 #include <QtCore/QString>
+#include <QtCore/QStringList>
 #include <QtCore/QtTypes>
 #include <QtCore/QVariant>
 #include <QtGui/QColor>
@@ -43,6 +44,7 @@ struct Value {
     quint64 u = 0;             // u64 (resource id)
     QByteArray utf8;           // string (raw UTF-8, not copied: fromRawData)
     QObject* ref = nullptr;    // ref (resolved id; id 0 = nullptr, i.e. "no reference")
+    QStringList strings;       // list of string (SET ITEMS only; copied)
     // f32 array and path: views into the command buffer, not copied. The floats are 4-byte aligned within the buffer,
     // but the buffer itself has no guaranteed alignment: read them with std::memcpy, never through a float*.
     const unsigned char* floats = nullptr; // f32 array: floatCount x f32
@@ -153,6 +155,11 @@ TypeDef checkBoxType();   // type_controls.cpp
 TypeDef switchType();     // type_controls.cpp
 TypeDef sliderType();     // type_controls.cpp
 TypeDef textFieldType();  // type_controls.cpp
+TypeDef textAreaType();   // type_controls.cpp
+TypeDef comboBoxType();   // type_controls.cpp
+TypeDef dialType();       // type_controls.cpp
+TypeDef rangeSliderType(); // type_controls.cpp
+TypeDef tumblerType();    // type_controls.cpp
 TypeDef shaderType();     // type_shader.cpp
 TypeDef qmlType();        // type_qml.cpp
 TypeDef shapeType();      // type_shape.cpp

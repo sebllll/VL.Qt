@@ -60,8 +60,8 @@
  *         u8 address V, 4 reserved bytes),
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
- *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, and uniform arrays in SET_UNIFORMS and SHADER links
- *         only): u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
+ *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links, and
+ *         SET ITEMS with elemType STRING only): u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
  *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
  *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
  *         encoded like its value type, without padding between the elements (BOOL: count x u8); a STRING element is u32 len
@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 38
+#define VLQT_ABI_VERSION 39
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -183,10 +183,15 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_ROUND_BUTTON = 20, /* QtQuick.Controls RoundButton: EVENT_CLICK like BUTTON */
     VLQT_ELEMENT_TYPE_TOOL_BUTTON = 21, /* QtQuick.Controls ToolButton (flat): EVENT_CLICK like BUTTON */
     VLQT_ELEMENT_TYPE_DELAY_BUTTON = 22, /* QtQuick.Controls DelayButton, not checkable: EVENT_CLICK on activation, EVENT_VALUE f32 progress */
+    VLQT_ELEMENT_TYPE_TEXT_AREA = 23, /* QtQuick.Controls TextArea (multi-line) in a ScrollView: EVENT_VALUE string */
     VLQT_ELEMENT_TYPE_SHADER = 24, /* own item with .qsb shaders and uniforms by name */
     VLQT_ELEMENT_TYPE_QML = 25, /* loads a user .qml file, properties by name through SET_QML_PROPERTIES */
     VLQT_ELEMENT_TYPE_SHAPE = 26, /* QtQuick.Shapes Shape with one ShapePath: polyline, polygon or path, fill and stroke */
     VLQT_ELEMENT_TYPE_RICH_TEXT = 27, /* own item owning a QTextDocument (Html), drawn by QSGTextNode; the Text properties + TEXT_FORMAT */
+    VLQT_ELEMENT_TYPE_COMBO_BOX = 28, /* QtQuick.Controls ComboBox, not editable: model from ITEMS, EVENT_VALUE i32 index on activated */
+    VLQT_ELEMENT_TYPE_DIAL = 29, /* QtQuick.Controls Dial: EVENT_VALUE f32 on moved */
+    VLQT_ELEMENT_TYPE_RANGE_SLIDER = 30, /* QtQuick.Controls RangeSlider: EVENT_VALUE vec2 (first, second) on moved of either handle */
+    VLQT_ELEMENT_TYPE_TUMBLER = 31, /* QtQuick.Controls Tumbler: model from ITEMS, EVENT_VALUE i32 index on a user move */
     /* Input handlers from 32: protocol objects attached to an element by REPARENT. */
     VLQT_ELEMENT_TYPE_HOVER_HANDLER = 32, /* Qt Quick HoverHandler: EVENT_HOVER (positions: Point handler) */
     VLQT_ELEMENT_TYPE_TAP_HANDLER = 33,   /* TapHandler (ReleaseWithinBounds): EVENT_PRESS, EVENT_CLICK, EVENT_TAP_COUNT, EVENT_LONG_PRESS */
@@ -249,15 +254,22 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    VLQT_PROPERTY_VALUE = 706,   /* value of a value input (SpinBox i32, CheckBox/Switch bool, Slider f32, TextField string), no EVENT_VALUE echo */
-    VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider f32 (default 0) */
-    VLQT_PROPERTY_MAXIMUM = 708, /* SpinBox i32 (default INT32_MAX), Slider f32 (default 1) */
-    /* SpinBox i32 step of +/-, arrow keys and wheel (default 1), Slider f32 (default 0 = continuous) */
+    /* value of a value input (SpinBox, ComboBox, Tumbler i32; CheckBox/Switch bool; Slider, Dial f32; RangeSlider vec2;
+     * TextField, TextArea string), no EVENT_VALUE echo */
+    VLQT_PROPERTY_VALUE = 706,
+    VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider, Dial, RangeSlider f32 (default 0) */
+    VLQT_PROPERTY_MAXIMUM = 708, /* SpinBox i32 (default INT32_MAX), Slider, Dial, RangeSlider f32 (default 1) */
+    /* SpinBox i32 step of +/-, arrow keys and wheel (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous) */
     VLQT_PROPERTY_STEP = 709,
-    VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField: not readOnly (default true) */
-    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider: 1 horizontal (default), 2 vertical */
-    VLQT_PROPERTY_PLACEHOLDER = 712, /* string, TextField placeholderText shown while empty (default empty) */
+    VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField, TextArea: not readOnly (default true) */
+    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider: 1 horizontal (default), 2 vertical */
+    VLQT_PROPERTY_PLACEHOLDER = 712, /* string, TextField, TextArea placeholderText shown while empty (default empty) */
     VLQT_PROPERTY_DELAY = 713, /* f32 seconds, DelayButton: hold time until activation (default 0.3) */
+    /* bool, TextArea: wrap at word boundaries or anywhere (default true); Dial: wrap past Max (default false); Tumbler (default true) */
+    VLQT_PROPERTY_WRAP = 714,
+    VLQT_PROPERTY_INPUT_MODE = 715, /* i32 Dial.InputMode: 0 circular (default), 1 horizontal, 2 vertical */
+    VLQT_PROPERTY_ITEMS = 716, /* LIST of STRING, ComboBox + Tumbler model (default empty); the current index follows as VALUE */
+    VLQT_PROPERTY_VISIBLE_ITEM_COUNT = 717, /* i32 >= 1, Tumbler (default 5) */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -451,7 +463,7 @@ enum vlqt_event {
     VLQT_EVENT_DRAG = 14, /* 2 x f32 translation (parent space) */
     VLQT_EVENT_TOUCH_POINTS = 15, /* u32 count + count x (u32 id, f32 x, f32 y, f32 pressure, f32 w, f32 h) */
     VLQT_EVENT_PINCH = 16, /* 6 x f32 scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space) */
-    VLQT_EVENT_VALUE = 17, /* u16 valueType (I32, F32, BOOL or STRING), u16 0, value like SET */
+    VLQT_EVENT_VALUE = 17, /* u16 valueType (I32, F32, BOOL, STRING or VEC2), u16 0, value like SET */
     VLQT_EVENT_QML_PROPERTY = 18, /* u16 nameLen, u16 valueType, name, padding to 4, value like SET (the types of SET_QML_PROPERTIES) */
     VLQT_EVENT_QML_SIGNAL = 19,   /* u16 nameLen, u16 argCount, name, padding to 4, argCount x (u16 valueType, u16 0, value, padding to 4) */
     VLQT_EVENT_LINK_HOVERED = 20, /* UTF-8 address of the link under the mouse (no terminator), empty = no link; on change */
