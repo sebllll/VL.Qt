@@ -36,6 +36,17 @@ void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize&
 // platform_linux.cpp). Windows: nothing, the swap chain presents.
 void endFramesLikePresent(QQuickWindow& window);
 
+// True if, of the windows with VSync, only one may wait for the refresh in a pump (app/render_gate.h). Linux: Qt's xcb
+// platform with OpenGL, where each window's swap waits a whole refresh, one window after the other, so N VSync windows
+// would run at refresh / N. Windows (D3D11) and Wayland wait for the refresh once for all windows: false.
+bool oneVsyncWaiterPerPump();
+// Sets the swap interval (0 or 1) of the window from its next swap on. Only during a frame of the window (between
+// beforeSynchronizing and the swap). Returns false if not possible (no OpenGL, no GLX swap control; always on Windows).
+bool setSwapInterval(QQuickWindow& window, int interval);
+// The window's swap interval as the driver has it, read during a frame of the window like setSwapInterval; -1 = cannot
+// be read (always on Windows).
+int swapInterval(QQuickWindow& window);
+
 // Identity of a file for a registry: the canonical path, case-folded where the file system ignores case (Windows).
 QString pathKey(const QFileInfo& file);
 

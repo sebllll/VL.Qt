@@ -120,6 +120,14 @@ namespace VL.Qt
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern uint vlqt_test_frames_outside_pump();
         /// <summary>
+        /// The driver's swap interval of the window, read right before its last swap, for the one VSync window per pump of X11:
+        /// 1 = this window waits for the refresh, 0 = it presents without waiting, -1 = not read (VSync off, not X11 with OpenGL
+        /// or no GLX swap control, offscreen scene, no frame since the recording started). The first call starts the recording:
+        /// call it once before the frames to check.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int vlqt_test_window_swap_interval(SceneHandle window);
+        /// <summary>
         /// Makes the shared graphics device lost (<see cref="Wire.TestProtocol.DeviceLost"/>); QtNative rebuilds device,
         /// windows and resources in the next pumps. <see cref="Native.Result.Unsupported"/> = not possible (no shared device, REMOVE
         /// without VLQT_TEST_D3D11ON12=1, HANG, not D3D11), <see cref="Native.Result.BadArgument"/> = unknown mode.
