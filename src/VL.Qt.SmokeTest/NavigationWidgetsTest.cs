@@ -93,7 +93,7 @@ public static class NavigationWidgetsTest
     /// Qt takes the speed of a drag from the wall time between the events (a fast one flings a SwipeView or opens a Drawer from a short drag),
     /// so each move waits a little, like a hand does.
     /// </summary>
-    private static List<Rec> Drag(Rig r, float x0, float y0, float x1, float y1, int steps, int settle = 40)
+    private static List<Rec> Drag(Rig r, float x0, float y0, float x1, float y1, int steps, int settle = 40, int releaseWaitMs = DragStepMs * 10)
     {
         var recs = new List<Rec>();
         r.Mouse(TestProtocol.Mouse.Move, x0, y0);
@@ -107,7 +107,7 @@ public static class NavigationWidgetsTest
         }
         r.Mouse(TestProtocol.Mouse.Release, x1, y1);
         // A Drawer that snaps back closes a moment of wall time after the release, not at once.
-        System.Threading.Thread.Sleep(DragStepMs * 10);
+        System.Threading.Thread.Sleep(releaseWaitMs);
         recs.AddRange(r.Frame(settle));
         return recs;
     }
@@ -564,34 +564,42 @@ public static class NavigationWidgetsTest
             s.Check(IsOrange(Px(a, 400, 300)) && IsBg(Px(a, 100, 300)), "a short edge drag: still closed");
         events.Clear();
 
-        // SET VALUE opens and closes (animated), no echo.
+        // SET VALUE opens and closes (animated), no echo. The Qt Drawer of the short drag is still closing at this moment.
         r.Cmd.SetBool(D, Protocol.PropertyId.Value, true);
         r.Apply("drawer open");
         events.AddRange(r.Frame(40));
         using (var a = Grab())
-        {
-            var open = IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300));
-            if (!open)
-            {
-                // Bug of QtNative: after an edge drag that snapped back, the Qt Drawer stays "visible" at position 0 (the release does not close it,
-                // no closed signal) until the next event, and DrawerElement.qml vlqtSync takes it for open already, so SET VALUE true does nothing.
-                s.Warn($"SET VALUE true right after a short edge drag does not open the drawer ({Px(a, 150, 300)}): vlqtSync sees visible = true at position 0");
-                r.Cmd.SetBool(D, Protocol.PropertyId.Value, false);
-                r.Apply("drawer close (after the short drag)");
-                events.AddRange(r.Frame(40));
-                r.Cmd.SetBool(D, Protocol.PropertyId.Value, true);
-                r.Apply("drawer open again");
-                events.AddRange(r.Frame(40));
-            }
-        }
-        using (var a = Grab())
-            s.Check(IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)), $"SET VALUE true: open ({Px(a, 150, 300)})");
+            s.Check(IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)), $"SET VALUE true right after a short edge drag: open ({Px(a, 150, 300)})");
         r.Cmd.SetBool(D, Protocol.PropertyId.Value, false);
         r.Apply("drawer close");
         events.AddRange(r.Frame(40));
         using (var a = Grab())
             s.Check(IsBg(Px(a, 100, 300)) && IsOrange(Px(a, 400, 300)), "SET VALUE false: closed");
         s.Check(NoValues(events), $"SET VALUE does not echo ({S(events)})");
+        events.Clear();
+
+        // The same with SET VALUE true at once after the release, while the Qt Drawer is still closing: it opens when it has closed.
+        events.AddRange(Drag(r, 3, 300, 40, 300, 10, settle: 1, releaseWaitMs: 0));
+        r.Cmd.SetBool(D, Protocol.PropertyId.Value, true);
+        r.Apply("drawer open at once after the short drag");
+        // The opening starts when the closing has ended, so it takes a little wall time.
+        s.PumpUntil(() => { using var a = Grab(); return IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)); }, 3);
+        events.AddRange(r.Frame(1));
+        using (var a = Grab())
+            s.Check(IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)), $"SET VALUE true at once after a short edge drag: open ({Px(a, 150, 300)})");
+
+        // A drag on the open panel that stays past the half snaps back open: no event, and SET VALUE false closes it.
+        events.AddRange(Drag(r, 190, 300, 150, 300, 10));
+        s.Check(NoValues(events), $"a short drag to close sends nothing ({S(events)})");
+        using (var a = Grab())
+            s.Check(IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)), $"a short drag to close: still open ({Px(a, 150, 300)})");
+        r.Cmd.SetBool(D, Protocol.PropertyId.Value, false);
+        r.Apply("drawer close after the short drag to close");
+        events.AddRange(r.Frame(40));
+        using (var a = Grab())
+            s.Check(IsBg(Px(a, 100, 300)) && IsOrange(Px(a, 400, 300)), "SET VALUE false after a short drag to close: closed");
+        s.Check(NoValues(events), $"neither SET VALUE nor the snapped-back drags echo ({S(events)})");
+        events.Clear();
 
         // Escape closes an open drawer.
         r.Cmd.SetBool(D, Protocol.PropertyId.Value, true);

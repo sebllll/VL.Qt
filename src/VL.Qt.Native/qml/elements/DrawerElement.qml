@@ -4,6 +4,9 @@
 // vlqtOpen is the requested state (SET VALUE or the user), vlqtShown the state C# knows. SET VALUE sets both and opens or closes;
 // a drawer that reaches the other state without that is a user change: an edge drag past half way (Qt opens the popup, aboutToShow,
 // as soon as the drag starts, so a drag that snaps back would report too early), Escape or a press outside (aboutToHide).
+// The Qt Drawer is `visible` until its closing animation has ended, also after aboutToHide: a drag that snaps back is still visible
+// for a moment after the release. vlqtClosing marks that time (aboutToHide to closed); a SET VALUE true in it opens the drawer
+// when it has closed, instead of finding it visible already.
 // Value input: vlqtUserCount / vlqtUserValue (see "Value inputs" in type_controls.cpp). The VlStyle of the element is attached
 // to the panel (style/VLQt/Drawer.qml reads it there).
 import QtQuick
@@ -17,18 +20,21 @@ Item {
   property bool vlqtInteractive: true
   property int vlqtUserCount: 0
   property bool vlqtUserValue: false
+  property bool vlqtClosing: false
   readonly property QtObject vlqtPanel: panel
 
   implicitWidth: panel.width
   implicitHeight: panel.height
 
   function vlqtSync() {
-    if (!panel.parent || panel.visible === vlqtOpen)
+    if (!panel.parent)
       return
-    if (vlqtOpen)
-      panel.open()
-    else
+    if (vlqtOpen) {
+      if (!panel.visible && !vlqtClosing)
+        panel.open()
+    } else if (panel.visible) {
       panel.close()
+    }
   }
   function vlqtSetOpen(open) {
     vlqtOpen = open
@@ -75,6 +81,15 @@ Item {
         host.vlqtUser(false)
       vlqtLast = position
     }
-    onAboutToHide: { if (host.vlqtShown) host.vlqtUser(false) }
+    onAboutToShow: host.vlqtClosing = false
+    onAboutToHide: {
+      host.vlqtClosing = true
+      if (host.vlqtShown)
+        host.vlqtUser(false)
+    }
+    onClosed: {
+      host.vlqtClosing = false
+      host.vlqtSync()
+    }
   }
 }
