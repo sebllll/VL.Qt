@@ -6,3 +6,7 @@ CheckBox 6.0 CheckBox.qml
 Switch 6.0 Switch.qml
 SpinBox 6.0 SpinBox.qml
 TextField 6.0 TextField.qml
+RoundButton 6.0 RoundButton.qml
+ToolButton 6.0 ToolButton.qml
+RadioButton 6.0 RadioButton.qml
+DelayButton 6.0 DelayButton.qml

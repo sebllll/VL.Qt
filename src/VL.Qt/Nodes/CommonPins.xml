@@ -12,7 +12,7 @@
     container Group, Row, Column and their Spectral nodes: the Style pin
     plain     Rectangle, Circle and the shapes: no content size of their own (Measured Size); Rectangle and Circle: Clip
     shape     Line, Polyline, Polygon, Path: their extent comes from the points
-    widget    Button, CheckBox, Switch, Slider (Float), TextField, SpinBox
+    widget    Button, RoundButton, ToolButton, RadioButton, DelayButton, CheckBox, Switch, Slider (Float), TextField, SpinBox
     effect    every effect node (Blur, DropShadow, ColorAdjust, Glow, Blend, …) and the effect nodes of shader files: the Apply pin, <returns>, and the chain rule
               (<para>, taken inside a <summary> with path="docs/set[@name='effect']/para")
     interaction  every interaction node (Hover, Click, Drag, …): <returns>

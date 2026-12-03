@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, CheckBox, Switch, Slider (Float), TextField, SpinBox) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), TextField, SpinBox) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -17,8 +17,8 @@ The nodes live in `Qt.Style`. Build a style by chaining them, each one adds to t
 | `SetColors` | all parts | six colors in one node: Frame, Border, Text, Indicator, Track, Track Fill |
 | `SetFrame` | background of the control | Radius, Border Width, Padding X/Y, Min Width/Height |
 | `SetText` | label | `Style`: a `TextStyle` (see [Text of a widget](#text-of-a-widget)) |
-| `SetIndicator` | slider handle, check mark, switch knob, SpinBox −/+ | Size, Radius, Border Width |
-| `SetTrack` | slider groove, switch track, check box | Thickness, Radius |
+| `SetIndicator` | slider handle, check mark, switch knob, radio dot, SpinBox −/+ | Size, Radius, Border Width |
+| `SetTrack` | slider groove, switch track, check box, radio circle | Thickness, Radius |
 
 Every setter has the pin `States`: the states the values apply to, combinable. `SetColors`, `SetFrame`, `SetText`, `SetIndicator`, `SetTrack` and `Merge` are process nodes: they return the same style while their inputs do not change, so the scene stays untouched.
 
@@ -28,6 +28,17 @@ Every setter has the pin `States`: the states the values apply to, combinable. `
 - **Getters** (`Colors`, `Frame`, `Text`, `Indicator`, `Track`, the single `Radius`, `FontSize`, `Weight`, `Color`, …, and `ResolveState`) return resolved values for one state, also without a connected style (then the base style applies). A setter reads `SetX`, the getter of the same field `X`.
 
 Sizes in a style are DIP (device-independent pixels). Rectangles and Text have no Style pin: they are primitives, their look comes from their own pins.
+
+## Button widgets
+
+The push buttons and the radio button use the same parts as the widgets above, so the same style nodes and presets apply:
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `RoundButton` | round: the radius is half the shorter side (a circle at a square size, a pill at a wide one); `Radius` of the Frame is not used | text |
+| `ToolButton` | flat: fill and border show only while the pointer hovers or presses the button | text |
+| `DelayButton` | background of the button | `Track Fill` is the progress bar inside the frame; it grows while the button is held and runs back after the release; text |
+| `RadioButton` | padding area around the circle and the label | `Track` color fills the circle; `Indicator` sets its size and border and colors the dot (half the circle, shown while checked); text |
 
 ## Text of a widget
 

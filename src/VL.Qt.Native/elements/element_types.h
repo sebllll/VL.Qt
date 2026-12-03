@@ -144,6 +144,10 @@ TypeDef gridType();       // type_layout.cpp
 TypeDef flowType();       // type_layout.cpp
 TypeDef videoType();      // type_video.cpp
 TypeDef buttonType();     // type_controls.cpp
+TypeDef roundButtonType();   // type_controls.cpp
+TypeDef toolButtonType();    // type_controls.cpp
+TypeDef radioButtonType();   // type_controls.cpp
+TypeDef delayButtonType();   // type_controls.cpp
 TypeDef spinBoxType();    // type_controls.cpp
 TypeDef checkBoxType();   // type_controls.cpp
 TypeDef switchType();     // type_controls.cpp

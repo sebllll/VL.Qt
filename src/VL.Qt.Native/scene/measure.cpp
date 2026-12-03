@@ -237,7 +237,7 @@ void collectMeasurements(Scene& scene)
         if (n.type == VLQT_ELEMENT_TYPE_QML)
             static_cast<QmlItem*>(n.item)->clearDropNotice(); // "signals dropped" is shown for one poll
 
-        // Button: clicked signals, always on (Bang output).
+        // Buttons: clicked (DelayButton: activated) signals, always on (Bang output).
         if (const quint32 bc = scene.elements.takeClicks(n))
             scene.events.push(VLQT_EVENT_CLICK, n.feedbackId, &bc, sizeof bc);
 

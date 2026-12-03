@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 37
+#define VLQT_ABI_VERSION 38
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -179,6 +179,10 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_TEXT_FIELD = 15, /* QtQuick.Controls TextField (single line): EVENT_VALUE string */
     VLQT_ELEMENT_TYPE_GRID = 17, /* QtQuick Grid positioner built in C++: columns, rows, flow direction, cell alignment */
     VLQT_ELEMENT_TYPE_FLOW = 18, /* QtQuick Flow positioner built in C++: wraps at its width (or height), line alignment */
+    VLQT_ELEMENT_TYPE_RADIO_BUTTON = 19, /* QtQuick.Controls RadioButton, not autoExclusive: EVENT_CLICK, checked through VALUE bool */
+    VLQT_ELEMENT_TYPE_ROUND_BUTTON = 20, /* QtQuick.Controls RoundButton: EVENT_CLICK like BUTTON */
+    VLQT_ELEMENT_TYPE_TOOL_BUTTON = 21, /* QtQuick.Controls ToolButton (flat): EVENT_CLICK like BUTTON */
+    VLQT_ELEMENT_TYPE_DELAY_BUTTON = 22, /* QtQuick.Controls DelayButton, not checkable: EVENT_CLICK on activation, EVENT_VALUE f32 progress */
     VLQT_ELEMENT_TYPE_SHADER = 24, /* own item with .qsb shaders and uniforms by name */
     VLQT_ELEMENT_TYPE_QML = 25, /* loads a user .qml file, properties by name through SET_QML_PROPERTIES */
     VLQT_ELEMENT_TYPE_SHAPE = 26, /* QtQuick.Shapes Shape with one ShapePath: polyline, polygon or path, fill and stroke */
@@ -253,6 +257,7 @@ enum vlqt_property {
     VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField: not readOnly (default true) */
     VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider: 1 horizontal (default), 2 vertical */
     VLQT_PROPERTY_PLACEHOLDER = 712, /* string, TextField placeholderText shown while empty (default empty) */
+    VLQT_PROPERTY_DELAY = 713, /* f32 seconds, DelayButton: hold time until activation (default 0.3) */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */

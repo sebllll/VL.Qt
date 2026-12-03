@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 37;
+        public const int AbiVersion = 38;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -192,6 +192,16 @@ namespace VL.Qt.Wire
             public const ushort Grid = 17;
             /// <summary>Qt Flow positioner: wraps at its width (or height), line alignment.</summary>
             public const ushort Flow = 18;
+            /// <summary>QtQuick.Controls RadioButton, not auto-exclusive: <see cref="EventId.Click"/>; checked through
+            /// <see cref="PropertyId.Value"/> (bool).</summary>
+            public const ushort RadioButton = 19;
+            /// <summary>QtQuick.Controls RoundButton: <see cref="EventId.Click"/> like <see cref="Button"/>.</summary>
+            public const ushort RoundButton = 20;
+            /// <summary>QtQuick.Controls ToolButton (flat): <see cref="EventId.Click"/> like <see cref="Button"/>.</summary>
+            public const ushort ToolButton = 21;
+            /// <summary>QtQuick.Controls DelayButton, not checkable: <see cref="EventId.Click"/> on activation,
+            /// <see cref="EventId.Value"/> (f32) with the progress 0..1.</summary>
+            public const ushort DelayButton = 22;
             /// <summary>Own item with .qsb shaders, uniforms by name through <see cref="Op.SetUniforms"/>.</summary>
             public const ushort Shader = 24;
             /// <summary>Loads a user .qml file; properties by name through <see cref="Op.SetQmlProperties"/>, events
@@ -300,6 +310,8 @@ namespace VL.Qt.Wire
             public const ushort Orientation = 711;
             /// <summary>string, TextField placeholder text shown while empty (default empty).</summary>
             public const ushort Placeholder = 712;
+            /// <summary>f32 seconds, DelayButton: hold time until activation (default 0.3).</summary>
+            public const ushort Delay = 713;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;

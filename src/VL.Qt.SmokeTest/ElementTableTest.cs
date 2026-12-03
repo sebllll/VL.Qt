@@ -56,6 +56,10 @@ public static class ElementTableTest
             Protocol.PropertyId.PlaybackRate, Protocol.PropertyId.Volume, Protocol.PropertyId.AudioTap,
         ],
         [Protocol.ElementType.Button] = [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoRepeat, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.RoundButton] = [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoRepeat, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.ToolButton] = [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoRepeat, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.RadioButton] = [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.DelayButton] = [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Delay, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.SpinBox] =
         [
             Protocol.PropertyId.Value, Protocol.PropertyId.Minimum, Protocol.PropertyId.Maximum, Protocol.PropertyId.Step, Protocol.PropertyId.Editable,
@@ -132,7 +136,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.AudioTap] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Enabled] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
-        [Protocol.PropertyId.Value] = Protocol.ValueType.I32, // SpinBox; CheckBox/Switch Bool, Slider F32, TextField String
+        [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
+        [Protocol.PropertyId.Value] = Protocol.ValueType.I32, // SpinBox; CheckBox/Switch/RadioButton Bool, Slider F32, TextField String
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Step] = Protocol.ValueType.I32,
@@ -174,7 +179,7 @@ public static class ElementTableTest
             return Protocol.ValueType.Ref;
         if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
             return Protocol.ValueType.Vec2; // column gap, row gap
-        if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch) && prop == Protocol.PropertyId.Value)
+        if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if (type == Protocol.ElementType.TextField && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.String;

@@ -21,7 +21,7 @@ Error codes (`-2` bad length, `-4` unknown object, `-6` unknown property, `-7` b
 
 There is no position property: position comes from `TRANSFORM`. Lengths are logical pixels.
 
-- `SIZE` (vec2): the item's width and height. Rectangle, Text, Image and the like always take it (0 = not drawn, not clickable). Containers, Button, value inputs and a ShaderEffect with an Input take it only with `AUTO_SIZE` off; otherwise the size is implicit.
+- `SIZE` (vec2): the item's width and height. Rectangle, Text, Image and the like always take it (0 = not drawn, not clickable). Containers, the buttons, value inputs and a ShaderEffect with an Input take it only with `AUTO_SIZE` off; otherwise the size is implicit.
 - `ANCHOR` (`i32` `Qt::Alignment`, one of left/right/hcenter and one of top/bottom/vcenter; default `AlignLeft | AlignTop` = `0x21`): the point of the item that lies at the origin of its parent. It is resolved against the item's actual width and height, so it follows every size change.
 - `TRANSFORM` (mat4) is applied around the anchor point: a point `v` in item coordinates lands at `(v - anchor) * M` in parent coordinates (row vectors, like Skia and Stride). Identity with `AlignLeft | AlignTop` puts the top left corner at the parent origin; `AlignCenter` puts the item's centre there.
 - Children of a Row or Column: the layout owns x and y; `ANCHOR` is only the pivot of `TRANSFORM` (`v -> layoutPos + anchor + (v - anchor) * M`), so the item stays in its cell.
@@ -52,7 +52,7 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: Button (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -118,7 +118,7 @@ Records of the poll buffer, per record 4-byte aligned. Positions are item-local 
 | `MEASURED` | size `(w, h)` of the element, logical pixels |
 | `SCENE_BOUNDS` | `(x, y, w, h)` in root coordinates, logical pixels |
 | `HOVER`, `PRESS` | `u8` 0/1 on change |
-| `CLICK` | `u32`: Tap handler: taps since the last poll; Button: clicked signals |
+| `CLICK` | `u32`: Tap handler: taps since the last poll; Button, RoundButton, ToolButton, RadioButton: clicked signals; DelayButton: activations |
 | `POINTER` | `(x, y)` while a Point handler is active |
 | `MEDIA` | `(position, duration)` in seconds, Video only, 0 until loaded |
 | `WINDOW_GEOMETRY` | 28 bytes: `f32 x, y` (outer top left; the client position in fullscreen), `f32 w, h` (window size), `u32` flags (`vlqt_window_state`), `f32` client x, y (top left of the client area). `WindowPlacement` also reads the 20-byte form, with client = outer position |
@@ -160,9 +160,16 @@ SpinBox (`i32`), CheckBox and Switch (`bool`), Slider (`f32`) and TextField (`st
 
 `SET VALUE`, `MINIMUM` and `MAXIMUM` never echo, also not when Qt clamps the value. The payload is the value the user produced, captured when the signal fires, so a `SET VALUE` applied between the user change and the poll does not hide it. Several user changes between two polls give one `EVENT_VALUE` with the last one. A new `feedbackId` drops a change that was not polled.
 
+### Buttons
+
+Button (10), RoundButton (20) and ToolButton (21) take `TEXT`, `ENABLED`, `AUTO_REPEAT` and `AUTO_SIZE` and send `EVENT_CLICK` for Qt's `clicked`.
+
+- RadioButton (19) is not `autoExclusive`, and a click does not toggle it: it sends `EVENT_CLICK`, and the checked state comes only from `SET VALUE` (`bool`). The group is a channel in the patch, so radios of one group can sit under different parents. It takes `TEXT`, `ENABLED`, `VALUE` and `AUTO_SIZE`.
+- DelayButton (22) is not `checkable`: it activates once per hold and sends `EVENT_CLICK` on `activated`, and `EVENT_VALUE` (`f32`, 0..1) when `progress` changes (several changes between two polls give the last one). `DELAY` (`f32`, seconds, default 0.3; negative is `-7`) is Qt's `delay` in milliseconds. It takes `TEXT`, `ENABLED`, `DELAY` and `AUTO_SIZE`.
+
 ## SET_STYLE
 
-The resolved style of a widget, on Controls types (10..15) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
+The resolved style of a widget, on Controls types (10..15, 19..22) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
 
 - Without `STYLE_SET_CLEAR` the entries are laid over the table (diff); with it the table is emptied first (full send).
 - An unset (field, state) falls back to (field, `NORMAL`), then to 0 or transparent. The base style values live only in C#.

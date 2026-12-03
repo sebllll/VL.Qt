@@ -32,6 +32,10 @@ namespace VL.Qt.Reconciliation
         private static readonly Flow s_flow = new();
         private static readonly Video s_video = new();
         private static readonly Button s_button = new();
+        private static readonly RoundButton s_roundButton = new();
+        private static readonly ToolButton s_toolButton = new();
+        private static readonly RadioButton s_radioButton = new();
+        private static readonly DelayButton s_delayButton = new();
         private static readonly SpinBox s_spinBox = new();
         private static readonly CheckBox s_checkBox = new();
         private static readonly Switch s_switch = new();
@@ -52,6 +56,10 @@ namespace VL.Qt.Reconciliation
             ElementType.Flow => s_flow,
             ElementType.Video => s_video,
             ElementType.Button => s_button,
+            ElementType.RoundButton => s_roundButton,
+            ElementType.ToolButton => s_toolButton,
+            ElementType.RadioButton => s_radioButton,
+            ElementType.DelayButton => s_delayButton,
             ElementType.SpinBox => s_spinBox,
             ElementType.CheckBox => s_checkBox,
             ElementType.Switch => s_switch,
@@ -95,9 +103,17 @@ namespace VL.Qt.Reconciliation
                 case ElementType.Text or ElementType.RichText: DiffText(id, created, (Text)prev, (Text)next); break;
                 case ElementType.Image: DiffImage(id, (Image)prev, (Image)next); break;
                 case ElementType.Video: DiffVideo(id, (Video)prev, (Video)next); break;
-                case ElementType.Button:
-                    DiffAutoSize(id, ((Button)prev).AutoSize, ((Button)next).AutoSize);
-                    DiffButton(id, (Button)prev, (Button)next);
+                case ElementType.Button or ElementType.RoundButton or ElementType.ToolButton:
+                    DiffAutoSize(id, ((ButtonBase)prev).AutoSize, ((ButtonBase)next).AutoSize);
+                    DiffButton(id, (ButtonBase)prev, (ButtonBase)next);
+                    break;
+                case ElementType.RadioButton:
+                    DiffAutoSize(id, ((RadioButton)prev).AutoSize, ((RadioButton)next).AutoSize);
+                    DiffRadioButton(id, (RadioButton)prev, (RadioButton)next);
+                    break;
+                case ElementType.DelayButton:
+                    DiffAutoSize(id, ((DelayButton)prev).AutoSize, ((DelayButton)next).AutoSize);
+                    DiffDelayButton(id, (DelayButton)prev, (DelayButton)next);
                     break;
                 case ElementType.SpinBox:
                     DiffAutoSize(id, ((SpinBox)prev).AutoSize, ((SpinBox)next).AutoSize);
@@ -363,14 +379,35 @@ namespace VL.Qt.Reconciliation
                 _sink.SetI32(id, P.RenderType, (int)n.RenderType);
         }
 
-        private void DiffButton(uint id, Button p, Button n)
+        /// <summary>Button, RoundButton and ToolButton.</summary>
+        private void DiffButton(uint id, ButtonBase p, ButtonBase n)
         {
-            if (!string.Equals(p.Text, n.Text))
-                _sink.SetString(id, P.Text, n.Text.AsSpan());
-            if (p.Enabled != n.Enabled)
-                _sink.SetBool(id, P.Enabled, n.Enabled);
+            DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
             if (p.AutoRepeat != n.AutoRepeat)
                 _sink.SetBool(id, P.AutoRepeat, n.AutoRepeat);
+        }
+
+        /// <summary>RadioButton: the checked state the node decided goes out as VALUE; QtNative does not toggle it on a click.</summary>
+        private void DiffRadioButton(uint id, RadioButton p, RadioButton n)
+        {
+            DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
+            if (p.Checked != n.Checked)
+                _sink.SetBool(id, P.Value, n.Checked);
+        }
+
+        private void DiffDelayButton(uint id, DelayButton p, DelayButton n)
+        {
+            DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
+            if (p.Delay != n.Delay)
+                _sink.SetF32(id, P.Delay, n.Delay);
+        }
+
+        private void DiffTextEnabled(uint id, string pText, string nText, bool pEnabled, bool nEnabled)
+        {
+            if (!string.Equals(pText, nText))
+                _sink.SetString(id, P.Text, nText.AsSpan());
+            if (pEnabled != nEnabled)
+                _sink.SetBool(id, P.Enabled, nEnabled);
         }
 
         /// <summary>
