@@ -256,7 +256,9 @@ int Scene::opSet(WireReader& r, std::string& err)
         err = "unknown value type " + std::to_string(v.type);
         return ApplyBadValue;
     }
-    if (v.type == VLQT_VALUE_TYPE_LIST || v.type == VLQT_VALUE_TYPE_DATE_TIME || v.type == VLQT_VALUE_TYPE_FONT) {
+    // LIST goes into SET only for ITEMS (STRING elements); the other QML values only into SET_QML_PROPERTIES.
+    const bool items = v.type == VLQT_VALUE_TYPE_LIST && prop == VLQT_PROPERTY_ITEMS;
+    if ((v.type == VLQT_VALUE_TYPE_LIST && !items) || v.type == VLQT_VALUE_TYPE_DATE_TIME || v.type == VLQT_VALUE_TYPE_FONT) {
         err = "value type " + std::to_string(v.type) + " (a QML value) only goes into SET_QML_PROPERTIES";
         return ApplyBadValue;
     }
@@ -264,7 +266,14 @@ int Scene::opSet(WireReader& r, std::string& err)
     // shorter than its fixed part reads the counts as 0 and fails the comparison below.
     WireReader counts = r;
     qint64 expected = fixed;
-    if (v.type == VLQT_VALUE_TYPE_STRING) {
+    if (items) {
+        if (const int rc = readListLength(counts, expected, err); rc != VLQT_OK)
+            return rc;
+        if (counts.peek<quint16>() != VLQT_VALUE_TYPE_STRING) {
+            err = "ITEMS takes a list of string, element type " + std::to_string(counts.peek<quint16>());
+            return ApplyBadValue;
+        }
+    } else if (v.type == VLQT_VALUE_TYPE_STRING) {
         expected = 4 + qint64(counts.peek<quint32>());
     } else if (v.type == VLQT_VALUE_TYPE_F32_ARRAY) {
         expected = 4 + 4 * qint64(counts.peek<quint32>());
@@ -309,6 +318,10 @@ int Scene::opSet(WireReader& r, std::string& err)
         v.utf8 = QByteArray::fromRawData(reinterpret_cast<const char*>(r.bytes(n)), qsizetype(n));
         break;
     }
+    case VLQT_VALUE_TYPE_LIST: // ITEMS, checked above
+        for (const QVariant& item : listFromWire(r).toList())
+            v.strings.push_back(item.toString());
+        break;
     case VLQT_VALUE_TYPE_F32_ARRAY:
         v.floatCount = r.u32();
         v.floats = r.cursor();

@@ -74,6 +74,27 @@ public static class ElementTableTest
         ],
         [Protocol.ElementType.TextField] =
             [Protocol.PropertyId.Value, Protocol.PropertyId.Placeholder, Protocol.PropertyId.Editable, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.TextArea] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Placeholder, Protocol.PropertyId.Editable, Protocol.PropertyId.Wrap,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.ComboBox] = [Protocol.PropertyId.Items, Protocol.PropertyId.Value, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Dial] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Minimum, Protocol.PropertyId.Maximum, Protocol.PropertyId.Step, Protocol.PropertyId.Wrap,
+            Protocol.PropertyId.InputMode, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.RangeSlider] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Minimum, Protocol.PropertyId.Maximum, Protocol.PropertyId.Step, Protocol.PropertyId.Orientation,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.Tumbler] =
+        [
+            Protocol.PropertyId.Items, Protocol.PropertyId.Value, Protocol.PropertyId.VisibleItemCount, Protocol.PropertyId.Wrap,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -137,13 +158,18 @@ public static class ElementTableTest
         [Protocol.PropertyId.Enabled] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
-        [Protocol.PropertyId.Value] = Protocol.ValueType.I32, // SpinBox; CheckBox/Switch/RadioButton Bool, Slider F32, TextField String
+        // SpinBox, ComboBox, Tumbler; CheckBox/Switch/RadioButton Bool, Slider/Dial F32, RangeSlider Vec2, TextField/TextArea String
+        [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Step] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Editable] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Orientation] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Placeholder] = Protocol.ValueType.String,
+        [Protocol.PropertyId.Wrap] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.InputMode] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Items] = Protocol.ValueType.List,
+        [Protocol.PropertyId.VisibleItemCount] = Protocol.ValueType.I32,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -181,9 +207,11 @@ public static class ElementTableTest
             return Protocol.ValueType.Vec2; // column gap, row gap
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
-        if (type == Protocol.ElementType.TextField && prop == Protocol.PropertyId.Value)
+        if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.String;
-        if (type == Protocol.ElementType.Slider
+        if (type == Protocol.ElementType.RangeSlider && prop == Protocol.PropertyId.Value)
+            return Protocol.ValueType.Vec2;
+        if ((type == Protocol.ElementType.Slider || type == Protocol.ElementType.Dial || type == Protocol.ElementType.RangeSlider)
             && (prop == Protocol.PropertyId.Value || prop == Protocol.PropertyId.Minimum || prop == Protocol.PropertyId.Maximum || prop == Protocol.PropertyId.Step))
             return Protocol.ValueType.F32;
         return s_valueType[prop];
@@ -272,6 +300,7 @@ public static class ElementTableTest
                     case Protocol.PropertyId.VerticalAlignment: I(0x20); break; // AlignTop
                     case Protocol.PropertyId.ChildAlignment: I(type == Protocol.ElementType.Row ? 0x20 : 0x1); break;
                     case Protocol.PropertyId.Orientation: I(1); break;
+                    case Protocol.PropertyId.VisibleItemCount: I(5); break;
                     case Protocol.PropertyId.Maximum: I(10); break;
                     case Protocol.PropertyId.Value: case Protocol.PropertyId.Step: I(1); break;
                     default: I(0); break; // enums: first value
@@ -292,6 +321,17 @@ public static class ElementTableTest
                 b.AddRange(utf8);
                 break;
             case Protocol.ValueType.F32Array: I(4); F(0, 0, 10, 10); break;
+            case Protocol.ValueType.List: // ITEMS: LIST of STRING, "a" and "b" (u32 length + UTF-8, padded to 4)
+                b.AddRange(BitConverter.GetBytes(Protocol.ValueType.String));
+                b.AddRange(new byte[2]);
+                I(2);
+                foreach (var item in new[] { "a", "b" })
+                {
+                    I(1);
+                    b.AddRange(Encoding.UTF8.GetBytes(item));
+                    b.AddRange(new byte[3]);
+                }
+                break;
             case Protocol.ValueType.Path:
                 I(2, 2);
                 b.AddRange(new byte[] { Protocol.Verb.Move, Protocol.Verb.Line, 0, 0 });

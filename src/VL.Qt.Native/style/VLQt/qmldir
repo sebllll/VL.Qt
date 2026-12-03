@@ -10,3 +10,7 @@ RoundButton 6.0 RoundButton.qml
 ToolButton 6.0 ToolButton.qml
 RadioButton 6.0 RadioButton.qml
 DelayButton 6.0 DelayButton.qml
+ComboBox 6.0 ComboBox.qml
+Dial 6.0 Dial.qml
+RangeSlider 6.0 RangeSlider.qml
+Tumbler 6.0 Tumbler.qml

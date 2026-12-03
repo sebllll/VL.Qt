@@ -238,7 +238,11 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/RoundButton.qml
         style/VLQt/ToolButton.qml
         style/VLQt/RadioButton.qml
-        style/VLQt/DelayButton.qml)
+        style/VLQt/DelayButton.qml
+        style/VLQt/ComboBox.qml
+        style/VLQt/Dial.qml
+        style/VLQt/RangeSlider.qml
+        style/VLQt/Tumbler.qml)
 # Built-in QML: the QML of the element types (qml/elements), the effect chain stages (qml/effects), the input handlers
 # (qml/handlers) and the perf overlay (qml/perf), loaded as qrc:/vlqt/qml/<folder>/<File>.qml (TypeDef::qmlUrl, effects/effect_chain.cpp,
 # scene/handlers.cpp, diagnostics/perf_monitor.cpp). Files of elements and handlers end in "Element": a file Button.qml with
@@ -248,6 +252,11 @@ qt_add_resources(vlqt "vlqt_qml"
     PREFIX "/vlqt"
     FILES
         qml/elements/ButtonElement.qml
+        qml/elements/ComboBoxElement.qml
+        qml/elements/DialElement.qml
+        qml/elements/RangeSliderElement.qml
+        qml/elements/TextAreaElement.qml
+        qml/elements/TumblerElement.qml
         qml/elements/DelayButtonElement.qml
         qml/elements/RadioButtonElement.qml
         qml/elements/RoundButtonElement.qml
