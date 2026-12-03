@@ -10,8 +10,20 @@ T.TabBar {
 
     VlStyle.state: VlStyle.stateOf(control.enabled, false, false, false)
 
+    // Qt shares the bar's width equally among the tabs but sizes the bar to the sum of their implicit widths, so the widest label
+    // would be elided: AUTO_SIZE needs count x widest tab. The binding reads itemAt(i).implicitWidth, so it follows every tab.
+    readonly property real vlqtTabsWidth: {
+        let widest = 0
+        for (let i = 0; i < control.count; ++i) {
+            const tab = control.itemAt(i)
+            if (tab)
+                widest = Math.max(widest, tab.implicitWidth)
+        }
+        return widest * control.count + control.spacing * Math.max(0, control.count - 1)
+    }
+
     implicitWidth: Math.max(VlStyle.frame.minWidth, implicitBackgroundWidth + leftInset + rightInset,
-                            implicitContentWidth + leftPadding + rightPadding)
+                            vlqtTabsWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(VlStyle.frame.minHeight, implicitBackgroundHeight + topInset + bottomInset,
                              implicitContentHeight + topPadding + bottomPadding)
 
