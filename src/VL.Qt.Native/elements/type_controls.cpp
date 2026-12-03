@@ -71,7 +71,7 @@ std::vector<PropDef> delayButtonProps()
 
 // ---------------------------------------------------------------------------------------------
 // Value inputs (SpinBox; CheckBox, Switch, Slider, TextField; DelayButton: its progress, every change; the input widgets
-// further down). Generic
+// further down; PageIndicator: a tap on a dot). Generic
 // user-value channel: the element's QML (qml/elements/*Element.qml) declares
 //   property int vlqtUserCount   user changes since the last poll (reset to 0 by Elements::takeUserValue)
 //   property <T> vlqtUserValue   value of the last user change, T = int | real | bool | string | vector2d (= EVENT_VALUE value type)
@@ -191,6 +191,9 @@ constexpr const char* kComboBoxQml = "qrc:/vlqt/qml/elements/ComboBoxElement.qml
 constexpr const char* kDialQml = "qrc:/vlqt/qml/elements/DialElement.qml";
 constexpr const char* kRangeSliderQml = "qrc:/vlqt/qml/elements/RangeSliderElement.qml";
 constexpr const char* kTumblerQml = "qrc:/vlqt/qml/elements/TumblerElement.qml";
+constexpr const char* kProgressBarQml = "qrc:/vlqt/qml/elements/ProgressBarElement.qml";
+constexpr const char* kBusyIndicatorQml = "qrc:/vlqt/qml/elements/BusyIndicatorElement.qml";
+constexpr const char* kPageIndicatorQml = "qrc:/vlqt/qml/elements/PageIndicatorElement.qml";
 
 // SET ITEMS: the model of ComboBox and Tumbler as a string list.
 bool setItems(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
@@ -272,6 +275,55 @@ std::vector<PropDef> rangeSliderProps()
         {VLQT_PROPERTY_MAXIMUM, VLQT_VALUE_TYPE_F32, setQmlReal, "to"},
         {VLQT_PROPERTY_STEP, VLQT_VALUE_TYPE_F32, setQmlReal, "stepSize"},
         {VLQT_PROPERTY_ORIENTATION, VLQT_VALUE_TYPE_I32, setQmlEnum<Qt::Horizontal, Qt::Vertical>, "orientation"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
+// The indicators ProgressBar, BusyIndicator and PageIndicator (protocol.md "Indicators").
+//
+// ProgressBar and BusyIndicator only display: no events, no vlqtUser* channel. ProgressBar VALUE, MINIMUM (from) and MAXIMUM
+// (to) are f32 like Slider's, INDETERMINATE swaps the fill for a moving segment. BusyIndicator RUNNING off hides it; the item
+// keeps its size.
+//
+// PageIndicator: COUNT dots, VALUE the current one (i32 currentIndex, -1 = none). Qt's `interactive` is not used (it moves
+// currentIndex without a signal): INTERACTIVE sets vlqtInteractive and the element handles the tap on a dot itself
+// (PageIndicatorElement.qml), reporting its index as the user value. COUNT, VALUE and INTERACTIVE never echo.
+
+// SET COUNT of PageIndicator: the number of dots, not negative.
+bool setPageCount(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    if (v.i < 0) {
+        err = "page count must not be negative";
+        return false;
+    }
+    return writeQml(n.item, rp, int(v.i), err);
+}
+
+std::vector<PropDef> progressBarProps()
+{
+    return {
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_F32, setQmlReal, "value"},
+        {VLQT_PROPERTY_MINIMUM, VLQT_VALUE_TYPE_F32, setQmlReal, "from"},
+        {VLQT_PROPERTY_MAXIMUM, VLQT_VALUE_TYPE_F32, setQmlReal, "to"},
+        {VLQT_PROPERTY_INDETERMINATE, VLQT_VALUE_TYPE_BOOL, setQmlBool, "indeterminate"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
+std::vector<PropDef> busyIndicatorProps()
+{
+    return {
+        {VLQT_PROPERTY_RUNNING, VLQT_VALUE_TYPE_BOOL, setQmlBool, "running"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+    };
+}
+
+std::vector<PropDef> pageIndicatorProps()
+{
+    return {
+        {VLQT_PROPERTY_COUNT, VLQT_VALUE_TYPE_I32, setPageCount, "count"},
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, setQmlInt, "currentIndex"},
+        {VLQT_PROPERTY_INTERACTIVE, VLQT_VALUE_TYPE_BOOL, setQmlBool, "vlqtInteractive"},
         {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
     };
 }
@@ -360,6 +412,21 @@ TypeDef rangeSliderType()
 TypeDef tumblerType()
 {
     return control(VLQT_ELEMENT_TYPE_TUMBLER, "TUMBLER", kTumblerQml, tumblerProps());
+}
+
+TypeDef progressBarType()
+{
+    return control(VLQT_ELEMENT_TYPE_PROGRESS_BAR, "PROGRESS_BAR", kProgressBarQml, progressBarProps());
+}
+
+TypeDef busyIndicatorType()
+{
+    return control(VLQT_ELEMENT_TYPE_BUSY_INDICATOR, "BUSY_INDICATOR", kBusyIndicatorQml, busyIndicatorProps());
+}
+
+TypeDef pageIndicatorType()
+{
+    return control(VLQT_ELEMENT_TYPE_PAGE_INDICATOR, "PAGE_INDICATOR", kPageIndicatorQml, pageIndicatorProps());
 }
 
 // Esc: back to the last set or committed value, without a user signal (see "Value inputs" above). The focus loss that
