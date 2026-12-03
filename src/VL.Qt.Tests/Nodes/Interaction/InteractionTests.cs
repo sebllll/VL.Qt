@@ -283,7 +283,9 @@ namespace VL.Qt.Tests.Nodes.Interaction
                 var names = t.GetMethod("Update")!.GetParameters().Select(p => p.Name).ToList();
                 Assert.That(names, Does.Contain("interaction"), t.Name);
                 Assert.That(names, Does.Not.Contain("isHovered").And.Not.Contain("isPressed").And.Not.Contain("pointerPosition"), t.Name);
-                Assert.That(names.Contains("onClick"), Is.EqualTo(t == typeof(ButtonNode)), t.Name + ": On Click only at the Button");
+                Assert.That(names.Contains("onClick"), Is.EqualTo(t == typeof(ButtonNode) || t == typeof(RoundButtonNode) || t == typeof(ToolButtonNode)),
+                    t.Name + ": On Click only at the Button, RoundButton and ToolButton");
+                Assert.That(names.Contains("onActivated"), Is.EqualTo(t == typeof(DelayButtonNode)), t.Name + ": On Activated only at the DelayButton");
             }
         }
 
