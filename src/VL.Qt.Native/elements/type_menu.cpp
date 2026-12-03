@@ -2,9 +2,11 @@
 #include "elements/elements.h"
 #include "elements/geometry.h"
 
+#include <QtCore/QMetaObject>
 #include <QtCore/QVariant>
 #include <QtQuick/QQuickItem>
 
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <vector>
@@ -17,7 +19,8 @@ namespace vlqt {
 // tree but hands to the host type (TypeDef::attachChild / detachChild). The QML of the host (qml/elements/MenuElement.qml,
 // MenuBarElement.qml) has the functions that do the Qt part (insertItem, insertMenu, moveItem, takeItem, takeMenu); where a child sits in
 // Qt's menu is looked up there, so QtNative keeps no list of its own. What is different from the overlay hosts (Popup, Dialog): the
-// children are not in a Group frame item but in Qt's menu, which lays them out; a MenuItem or MenuSeparator is an item of the menu
+// children are not in a Group frame item but in Qt's menu, which lays them out (its width is the widest item's: updateItemsWidth);
+// a MenuItem or MenuSeparator is an item of the menu
 // (insertItem), a Menu a submenu (insertMenu), and a Menu in a MenuBar one of its menus.
 //
 // A Menu is an empty host item at its place in the tree (no size, so a Row, Column or Group frame gives it no space, as the Popup's) with
@@ -51,6 +54,33 @@ void setRole(ElementEntry& menu, int role, ElementEntry* host)
         callQml(menu.item, "vlqtSetBar", QVariant::fromValue<QObject*>(host->item));
 }
 
+QObject* panelOf(QQuickItem* host) { return host->property("vlqtPanel").value<QObject*>(); }
+
+QQuickItem* itemAt(QObject* panel, int index)
+{
+    QQuickItem* item = nullptr;
+    QMetaObject::invokeMethod(panel, "itemAt", Q_RETURN_ARG(QQuickItem*, item), Q_ARG(int, index));
+    return item;
+}
+
+// Qt's menu takes its width from the background only: the widest item is written to the menu's lqtItemsWidth (style/VLQt/Menu.qml binds
+// to it). Called when items come and go and when the implicit width of one changes (watchWidth); never per frame.
+void updateItemsWidth(QQuickItem* host)
+{
+    QObject* panel = panelOf(host);
+    const int count = panel->property("count").toInt();
+    qreal width = 0;
+    for (int i = 0; i < count; ++i)
+        if (const QQuickItem* item = itemAt(panel, i))
+            width = std::max(width, item->implicitWidth());
+    panel->setProperty("vlqtItemsWidth", width);
+}
+
+void watchWidth(QQuickItem* host, QQuickItem* item)
+{
+    QObject::connect(item, &QQuickItem::implicitWidthChanged, host, [host] { updateItemsWidth(host); });
+}
+
 // Puts the child into the host's Qt menu at `index` (a child already in it moves there).
 void attachMenuChild(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index)
 {
@@ -69,13 +99,26 @@ void attachMenuChild(Elements& els, ElementEntry& host, ElementEntry& child, qui
         els.placeAfterReparent(child);
     }
     callQml(host.item, menu ? "vlqtInsertMenu" : "vlqtInsertItem", int(index), qtObjectOf(child));
-}
+    if (host.type != VLQT_ELEMENT_TYPE_MENU)
+        return;
+    // A submenu's entry is an item of Qt's own; its width follows the title.
+    QQuickItem* watched = child.item;
+    if (menu) {
+        QObject* panel = panelOf(host.item);
+        watched = itemAt(panel, std::min(int(index), panel->property("count").toInt() - 1));
+    }
+    if (watched)
+        watchWidth(host.item, watched);
+    updateItemsWidth(host.item);}
 
 void detachMenuChild(Elements&, ElementEntry& host, ElementEntry& child)
 {
     const bool menu = child.type == VLQT_ELEMENT_TYPE_MENU;
+    if (host.type == VLQT_ELEMENT_TYPE_MENU && !menu)
+        QObject::disconnect(child.item, &QQuickItem::implicitWidthChanged, host.item, nullptr);
     callQml(host.item, menu ? "vlqtTakeMenu" : "vlqtTakeItem", qtObjectOf(child));
-    child.item->setParentItem(nullptr);
+    if (host.type == VLQT_ELEMENT_TYPE_MENU)
+        updateItemsWidth(host.item);    child.item->setParentItem(nullptr);
     if (menu)
         setRole(child, 0, nullptr);
 }

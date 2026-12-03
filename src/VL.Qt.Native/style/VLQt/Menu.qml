@@ -11,21 +11,12 @@ T.Menu {
     VlStyle.state: VlStyle.stateOf(control.enabled, false, false, false)
 
     implicitWidth: Math.max(VlStyle.frame.minWidth, implicitBackgroundWidth + leftInset + rightInset,
-                            itemsWidth() + leftPadding + rightPadding)
+                            vlqtItemsWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(VlStyle.frame.minHeight, implicitBackgroundHeight + topInset + bottomInset,
                              implicitContentHeight + topPadding + bottomPadding)
 
-    // Qt's menu takes its width from the background only: the width of the widest item is read here (a binding on it follows the count and
-    // the implicit width of every item).
-    function itemsWidth() {
-        let w = 0
-        for (let i = 0; i < count; ++i) {
-            const item = itemAt(i)
-            if (item)
-                w = Math.max(w, item.implicitWidth)
-        }
-        return w
-    }
+    // The width of the widest item, written by QtNative (elements/type_menu.cpp): Qt's menu takes its width from the background only.
+    property real vlqtItemsWidth: 0
 
     padding: 0
     leftPadding: VlStyle.frame.paddingX
