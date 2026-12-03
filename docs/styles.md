@@ -70,8 +70,8 @@ The push buttons and the radio button use the same parts as the widgets above, s
 |---|---|---|
 | `TabBar` | background behind the tabs | `Track` is the line under the tabs (its `Thickness`) |
 | `TabButton` | background of the tab; `Checked` is the current tab | text; `Indicator` is the mark under the current tab (its `Size` is the height, colors only while checked) |
-| `SwipeView` | background behind the pages (transparent in the base style) | none |
-| `StackView` | background behind the pages (transparent in the base style) | none |
+| `SwipeView` | background and border behind the pages (opaque in the base style) | none |
+| `StackView` | background and border behind the pages (opaque in the base style) | none |
 | `Drawer` | the panel (`Radius` rounds the corners away from the edge) | `Track` colors the dimming of the window while modal; `Border` is the line along the open side |
 
 ## Popup
@@ -90,11 +90,11 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | Widget | Frame | Other parts |
 |---|---|---|
 | `Frame` | background and border | none |
-| `Pane` | background (no border in the base style) | none |
+| `Pane` | background (a Pane draws no border, `Border` and `Border Width` have no effect) | none |
 | `GroupBox` | background and border below the title; the title uses the text style of the widget | none |
 | `Page` | background behind header, content and footer | none |
-| `ScrollView` | background behind the content (transparent in the base style) | `Track` and `Indicator` are the groove and the handle of the scroll bars or the indicators |
-| `SplitView` | background behind the panes (transparent in the base style) | `Indicator` is the handle between two panes; `Pressed` while it is dragged |
+| `ScrollView` | background and border behind the content (opaque like the others in the base style) | `Track` and `Indicator` are the groove and the handle of the scroll bars or the indicators |
+| `SplitView` | background and border behind the panes (opaque in the base style) | `Indicator` is the handle between two panes; `Pressed` while it is dragged |
 
 ## Text of a widget
 
