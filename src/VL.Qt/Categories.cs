@@ -31,6 +31,12 @@
         /// <summary>Panels over the window and tips: Popup, Dialog and their Spectral variants, ToolTip.</summary>
         internal const string WidgetPopup = "Qt.Widgets.Popup";
 
+        /// <summary>Menus: Menu, MenuItem, MenuBar and their Spectral variants.</summary>
+        internal const string WidgetMenu = "Qt.Widgets.Menu";
+
+        /// <summary>Lines between widgets: ToolSeparator, MenuSeparator.</summary>
+        internal const string WidgetSeparator = "Qt.Widgets.Separator";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

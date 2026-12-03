@@ -6,8 +6,8 @@ namespace VL.Qt.Elements
     /// <summary>
     /// An element that holds child elements: <see cref="Group"/>, <see cref="Row"/>, <see cref="Column"/>, <see cref="Grid"/> and
     /// <see cref="Flow"/>, and the navigation widgets <see cref="TabBar"/>, <see cref="SwipeView"/>, <see cref="StackView"/> and
-    /// <see cref="Drawer"/>, and the popup widgets <see cref="Popup"/> and <see cref="Dialog"/>, whose children QtNative attaches per type
-    /// (tabs, pages, content).
+    /// <see cref="Drawer"/>, the popup widgets <see cref="Popup"/> and <see cref="Dialog"/>, and the menu widgets <see cref="Menu"/> and
+    /// <see cref="MenuBar"/>, whose children QtNative attaches per type (tabs, pages, content, items, menus).
     /// </summary>
     internal abstract class Container : Element
     {

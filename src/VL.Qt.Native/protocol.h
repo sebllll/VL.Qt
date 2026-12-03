@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 42
+#define VLQT_ABI_VERSION 44
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -219,7 +219,15 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_DIALOG = 50, /* QtQuick.Controls Dialog centered in the window: children are the content, VALUE bool open,
                                     * EVENT_VALUE bool on a close by Qt, EVENT_DIALOG per button click and per close */
     /* Input handler again at 51: a protocol object attached to an element by REPARENT, like 32..40. */
-    VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51 /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
+    VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51, /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
+    /* 52..57 are taken by the layout containers. */
+    /* Menu widgets 58..62 (protocol.md "Menu"). */
+    VLQT_ELEMENT_TYPE_MENU = 58,           /* QtQuick.Controls Menu: a host like the Popup (or a submenu of a Menu, a menu of a MenuBar);
+                                            * children are its items, VALUE bool open, EVENT_VALUE bool on an open or close by Qt */
+    VLQT_ELEMENT_TYPE_MENU_ITEM = 59,      /* QtQuick.Controls MenuItem in a Menu: EVENT_CLICK per trigger, EVENT_VALUE bool on a toggle by the user */
+    VLQT_ELEMENT_TYPE_MENU_BAR = 60,       /* QtQuick.Controls MenuBar in the layout: children are its Menus, no events */
+    VLQT_ELEMENT_TYPE_MENU_SEPARATOR = 61, /* QtQuick.Controls MenuSeparator in a Menu: display only */
+    VLQT_ELEMENT_TYPE_TOOL_SEPARATOR = 62  /* QtQuick.Controls ToolSeparator in the layout: display only */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -272,7 +280,8 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; CheckBox/Switch, Drawer bool;
+    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32;
+     * CheckBox/Switch, Drawer, Popup, Dialog, Menu (open), MenuItem (checked) bool;
      * Slider, Dial, ProgressBar f32; RangeSlider vec2; TextField, TextArea string), no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
     VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0) */
@@ -280,7 +289,8 @@ enum vlqt_property {
     /* SpinBox i32 step of +/-, arrow keys and wheel (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous) */
     VLQT_PROPERTY_STEP = 709,
     VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField, TextArea: not readOnly (default true) */
-    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider, SwipeView: 1 horizontal (default), 2 vertical */
+    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider, SwipeView: 1 horizontal (default), 2 vertical;
+                                      * ToolSeparator: default 2 vertical */
     VLQT_PROPERTY_PLACEHOLDER = 712, /* string, TextField, TextArea placeholderText shown while empty (default empty) */
     VLQT_PROPERTY_DELAY = 713, /* f32 seconds, DelayButton: hold time until activation (default 0.3) */
     /* bool, TextArea: wrap at word boundaries or anywhere (default true); Dial: wrap past Max (default false); Tumbler (default true) */
@@ -299,9 +309,13 @@ enum vlqt_property {
     VLQT_PROPERTY_MODAL = 723,
     /* i32 QQuickPopup::ClosePolicy, Popup and Dialog: 0x10 CloseOnEscape | 0x01 CloseOnPressOutside (default 0x11), 0 = only VALUE closes */
     VLQT_PROPERTY_CLOSE_POLICY = 724,
-    VLQT_PROPERTY_TITLE = 725, /* string, Dialog: title in the header, empty = no header (default empty) */
+    /* string, Dialog: title in the header, empty = no header (default empty); Menu: its entry in a MenuBar or a Menu (default empty) */
+    VLQT_PROPERTY_TITLE = 725,
     /* i32 QPlatformDialogHelper::StandardButtons, Dialog: the buttons of the footer (default Ok | Cancel = 0x00400400), 0 = no footer */
     VLQT_PROPERTY_STANDARD_BUTTONS = 726,
+    /* 727..735 are taken by the layout containers. */
+    VLQT_PROPERTY_CHECKABLE = 736, /* bool, MenuItem: a trigger toggles VALUE (bool checked) (default false) */
+    /* 737..745 are reserved for the menu widgets */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
