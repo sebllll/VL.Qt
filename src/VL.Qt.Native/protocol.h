@@ -172,7 +172,7 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_COLUMN = 7,
     VLQT_ELEMENT_TYPE_VIDEO = 9,
     VLQT_ELEMENT_TYPE_BUTTON = 10, /* QtQuick.Controls Button (style Basic) */
-    VLQT_ELEMENT_TYPE_SPIN_BOX = 11, /* QtQuick.Controls SpinBox (style Basic): Input (Int), EVENT_VALUE i32 */
+    VLQT_ELEMENT_TYPE_SPIN_BOX = 11, /* QtQuick.Controls SpinBox (style Basic): node SpinBox, EVENT_VALUE i32 */
     VLQT_ELEMENT_TYPE_CHECK_BOX = 12, /* QtQuick.Controls CheckBox: node CheckBox, EVENT_VALUE bool */
     VLQT_ELEMENT_TYPE_SWITCH = 13,    /* QtQuick.Controls Switch: node Switch, EVENT_VALUE bool */
     VLQT_ELEMENT_TYPE_SLIDER = 14,    /* QtQuick.Controls Slider: EVENT_VALUE f32 */
