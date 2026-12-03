@@ -71,6 +71,11 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_PROGRESS_BAR, progressBarType()},
         {VLQT_ELEMENT_TYPE_BUSY_INDICATOR, busyIndicatorType()},
         {VLQT_ELEMENT_TYPE_PAGE_INDICATOR, pageIndicatorType()},
+        {VLQT_ELEMENT_TYPE_TAB_BAR, tabBarType()},
+        {VLQT_ELEMENT_TYPE_TAB_BUTTON, tabButtonType()},
+        {VLQT_ELEMENT_TYPE_SWIPE_VIEW, swipeViewType()},
+        {VLQT_ELEMENT_TYPE_STACK_VIEW, stackViewType()},
+        {VLQT_ELEMENT_TYPE_DRAWER, drawerType()},
         {VLQT_ELEMENT_TYPE_SHADER, shaderType()},
         {VLQT_ELEMENT_TYPE_QML, qmlType()},
         {VLQT_ELEMENT_TYPE_SHAPE, shapeType()},
@@ -86,6 +91,16 @@ const TypeDef* findType(quint16 type)
     const auto& t = typeTable();
     auto it = t.find(type);
     return it != t.end() ? &it->second : nullptr;
+}
+
+QObject* styleOwnerOf(const ElementEntry& n)
+{
+    return n.def->styleOwner ? n.def->styleOwner(n) : static_cast<QObject*>(n.item);
+}
+
+QQuickItem* inputItemOf(const ElementEntry& n)
+{
+    return n.def->inputItem ? n.def->inputItem(n) : n.item;
 }
 
 bool writeQml(QQuickItem* item, const ResolvedProp& rp, const QVariant& v, std::string& err)

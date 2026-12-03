@@ -401,7 +401,7 @@ namespace {
  * to 4 bytes), protocol.h "Style") on the Controls element item. payload starts at the id; its length is checked
  * against the minimum by the op table. The whole command is checked before the table is touched, so a bad entry
  * leaves the style as it was: pass 0 checks every entry, pass 1 writes the table. */
-int applyStyleEntries(QQuickItem* item, WireReader payload, std::string& err)
+int applyStyleEntries(QObject* item, WireReader payload, std::string& err)
 {
     WireReader head = payload;
     head.u32(); // id, the caller has looked it up
@@ -486,7 +486,7 @@ int Scene::opSetStyle(WireReader& r, std::string& err)
         err = "type " + std::to_string(type) + " has no style (Controls elements only)";
         return ApplyUnknownProperty;
     }
-    return applyStyleEntries(entry->item, r, err);
+    return applyStyleEntries(styleOwnerOf(*entry), r, err);
 }
 
 int Scene::opSetClear(WireReader& r, std::string&)
@@ -585,7 +585,7 @@ int Scene::opSetTextStyles(WireReader& r, std::string& err)
         applyTextStylesToRichText(*entry);
         return ApplyOk;
     }
-    auto* style = qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(entry->item, true));
+    auto* style = qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(styleOwnerOf(*entry), true));
     if (!style) {
         err = "VlStyle attached object unavailable (type not registered)";
         return ApplyInvalid;

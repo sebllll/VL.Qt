@@ -17,3 +17,8 @@ Tumbler 6.0 Tumbler.qml
 ProgressBar 6.0 ProgressBar.qml
 BusyIndicator 6.0 BusyIndicator.qml
 PageIndicator 6.0 PageIndicator.qml
+TabBar 6.0 TabBar.qml
+TabButton 6.0 TabButton.qml
+SwipeView 6.0 SwipeView.qml
+StackView 6.0 StackView.qml
+Drawer 6.0 Drawer.qml

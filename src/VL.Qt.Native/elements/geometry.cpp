@@ -16,6 +16,10 @@ namespace vlqt {
 // Types without the autoSize trait (Rectangle, Text, Image) always take SIZE, also 0 (not drawn, not clickable).
 void applySize(ElementEntry& n)
 {
+    if (n.def->applySize) {
+        n.def->applySize(n);
+        return;
+    }
     if (n.def->applyAutoSize)
         n.def->applyAutoSize(n.item, n.autoSize);
     if (isAutoSized(n) && n.def->applyImplicitSize) {
