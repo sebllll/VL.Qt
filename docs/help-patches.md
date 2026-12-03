@@ -62,11 +62,16 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Enter several lines with TextArea` — multi-line text with Wrap, Editable and Placeholder; the text counts when the area loses focus
 - `HowTo Show progress with ProgressBar and BusyIndicator` — a bar with Value, From and To, the indeterminate busy animation, and a spinner with Running; display only
 - `HowTo Show pages with PageIndicator` — dots for Count pages, the index as Channel and Value, Interactive for clicks, Has Changed, Enabled
+- `HowTo Navigate Pages with TabBar and SwipeView` — tabs (TabButton) and swipeable pages on one Current Index channel, Interactive, Orientation, Value and Has Changed
+- `HowTo Step through Pages with StackView` — pages pushed and popped by the index, driven by Next and Back buttons and a CounterClamp
+- `HowTo Open a Drawer` — a side panel on an Open channel shared with a CheckBox, Edge, Modal and Interactive
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state
 - `HowTo Style Control Parts` — indicator and track of CheckBox/Switch/Slider, Merge with a preset
 - `HowTo Style Widgets with a Group` — one style for everything inside a Group, overrides per widget
 - `HowTo Read and Set Style Values` — the single setters and getters of Frame, Indicator, Track and Text (Advanced), and the nodes that read a whole part
 - `HowTo Patch a Stylable Widget` — own widget (XY slider) via IStylable that follows the surrounding style
+
+The navigation widgets (`Qt.Widgets.Navigation`: TabBar with TabButton, SwipeView, StackView, Drawer) hold the pages or the content as element inputs, like a Group. Their state is a channel pin: `Current Index` (TabBar, SwipeView, StackView) or `Open` (Drawer). An IOBox on the pin is the start value; the same channel on two widgets keeps them in step, and when the user changes it (a tab click, a swipe, an edge drag, Escape) the channel follows, so the other widgets on it follow too. `Value` is the clamped index (the open state of a Drawer) and `Has Changed` is true for one frame after a change by the user. StackView has no `Has Changed`, because only the patch moves it.
 
 See [Styles](styles.md).
 

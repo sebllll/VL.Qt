@@ -56,6 +56,9 @@
 		<VLDocument link="Qt\HowTo Enter several lines with TextArea.vl" tags="textarea multiline text" />
 		<VLDocument link="Qt\HowTo Show progress with ProgressBar and BusyIndicator.vl" tags="progress progressbar busy spinner loading wait indicator" />
 		<VLDocument link="Qt\HowTo Show pages with PageIndicator.vl" tags="pageindicator pages dots pager slideshow indicator" />
+		<VLDocument link="Qt\HowTo Navigate Pages with TabBar and SwipeView.vl" tags="tabbar tabbutton tabs swipeview pages swipe carousel navigation" />
+		<VLDocument link="Qt\HowTo Step through Pages with StackView.vl" tags="stackview stack pages push pop wizard navigation" />
+		<VLDocument link="Qt\HowTo Open a Drawer.vl" tags="drawer side panel menu sheet overlay navigation" />
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />
