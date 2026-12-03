@@ -65,6 +65,9 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Navigate Pages with TabBar and SwipeView` — tabs (TabButton) and swipeable pages on one Current Index channel, Interactive, Orientation, Value and Has Changed
 - `HowTo Step through Pages with StackView` — pages pushed and popped by the index, driven by Next and Back buttons and a CounterClamp
 - `HowTo Open a Drawer` — a side panel on an Open channel shared with a CheckBox, Edge, Modal and Interactive
+- `HowTo Show a ToolTip` — a hint on a Button and a Rectangle through the Interaction pin: Text, Delay, Timeout, and Visible as a channel shared with a pad
+- `HowTo Open a Popup` — a panel that opens below a CheckBox on a shared Open channel; Escape or a click outside closes it, a modal popup that only the patch closes, Has Changed
+- `HowTo Ask with a Dialog` — Ok and Cancel (and Save, Discard, Cancel) with Title and content; Result, Clicked Button and Has Changed show the answer
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state
 - `HowTo Style Control Parts` — indicator and track of CheckBox/Switch/Slider, Merge with a preset
 - `HowTo Style Widgets with a Group` — one style for everything inside a Group, overrides per widget
@@ -72,6 +75,8 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Patch a Stylable Widget` — own widget (XY slider) via IStylable that follows the surrounding style
 
 The navigation widgets (`Qt.Widgets.Navigation`: TabBar with TabButton, SwipeView, StackView, Drawer) hold the pages or the content as element inputs, like a Group. Their state is a channel pin: `Current Index` (TabBar, SwipeView, StackView) or `Open` (Drawer). An IOBox on the pin is the start value; the same channel on two widgets keeps them in step, and when the user changes it (a tab click, a swipe, an edge drag, Escape) the channel follows, so the other widgets on it follow too. `Value` is the clamped index (the open state of a Drawer) and `Has Changed` is true for one frame after a change by the user. StackView has no `Has Changed`, because only the patch moves it.
+
+The popup widgets (`Qt.Widgets.Popup`: Popup, Dialog, ToolTip) are drawn over the whole window, above the scene. `Popup` and `Dialog` hold their content as element inputs, like a Group, and have an `Open` channel that works like the Drawer's: an IOBox is the start value, a close by the user (Escape or a click outside as the `Close Policy` says, a button of a Dialog) writes false into it, and `Value` and `Has Changed` report it. A `Popup` stands in the scene like any element and opens at its place (`Transform` and `Anchor` as in a Group), modeless by default. A `Dialog` is centered in the window and modal by default; its `Standard Buttons` are a set (Ok and Cancel by default), the optional channels `Result` (Accepted or Rejected) and `Clicked Button` receive every click, and the outputs of the same names hold the last one. Ok, Save, Yes, Retry and Ignore close it as Accepted; Cancel, Close, No, Abort, Escape and a click outside as Rejected; Apply, Reset, Discard and Help leave it open. `ToolTip` is an interaction node, not an element: it is connected to the `Interaction` pin of any element, shows its `Text` after `Delay` seconds of hover, hides after `Timeout` seconds (0: when the pointer leaves) and has an optional `Visible` channel that shows and hides it from the patch.
 
 See [Styles](styles.md).
 
