@@ -631,19 +631,6 @@ public static class LayoutContainersTest
         return runs;
     }
 
-    /// <summary>
-    /// A check of the contract that QtNative does not keep yet: the panes without a preferred size are 0 wide in place of the frame of their
-    /// child (vlqtSetPreferred sets -1, which Qt's SplitView takes as a size; SplitViewElement.qml). Warns until that is fixed.
-    /// </summary>
-    // TODO: Turn KnownBug into Check once a pane without a SIZES entry takes the frame of its child.
-    private static void KnownBug(Scenario s, bool ok, string what)
-    {
-        if (ok)
-            s.Check(true, what);
-        else
-            s.Warn($"known bug: {what}");
-    }
-
     private static void RunSplitView(Scenario s)
     {
         const uint View = 1, Tall = 2, HView = 101, HTall = 102;
@@ -681,7 +668,7 @@ public static class LayoutContainersTest
             => handles.Count == expected.Length && handles.Zip(expected).All(p => Math.Abs(p.First - p.Second) <= 1);
 
         // Without SIZES every pane has the implicit size of its child, the last one takes the rest.
-        KnownBug(s, At(Horizontal("implicit"), SpX + 50, SpX + 50 + HandleW + 50), "SplitView: without SIZES the panes are as wide as their children (50), the last takes the rest");
+        s.Check(At(Horizontal("implicit"), SpX + 50, SpX + 50 + HandleW + 50), "SplitView: without SIZES the panes are as wide as their children (50), the last takes the rest");
 
         // SIZES: pane i along ORIENTATION, the last pane takes the rest.
         r.Cmd.SetF32Array(View, Protocol.PropertyId.Sizes, new float[] { 120, 100 });
@@ -734,10 +721,10 @@ public static class LayoutContainersTest
         // An entry <= 0 and an empty array give the pane its implicit size back.
         r.Cmd.SetF32Array(View, Protocol.PropertyId.Sizes, new float[] { 0, 100 });
         r.Apply("sizes 0 100");
-        KnownBug(s, At(Horizontal("sizes 0, 100"), SpX + 50, SpX + 50 + HandleW + 100), "an entry 0 is the implicit size of the pane (50)");
+        s.Check(At(Horizontal("sizes 0, 100"), SpX + 50, SpX + 50 + HandleW + 100), "an entry 0 is the implicit size of the pane (50)");
         r.Cmd.SetF32Array(View, Protocol.PropertyId.Sizes, new float[0]);
         r.Apply("sizes empty");
-        KnownBug(s, At(Horizontal("sizes empty"), SpX + 50, SpX + 50 + HandleW + 50), "an empty SIZES: the implicit sizes again");
+        s.Check(At(Horizontal("sizes empty"), SpX + 50, SpX + 50 + HandleW + 50), "an empty SIZES: the implicit sizes again");
 
         // The vertical view: a drag on a handle sends the heights.
         r.Cmd.SetF32Array(Tall, Protocol.PropertyId.Sizes, new float[] { 100, 80 });
