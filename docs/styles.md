@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, Toggle, Slider (Float), Input (String), Input (Int)) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, CheckBox, Switch, Slider (Float), TextField, SpinBox) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -33,7 +33,7 @@ Sizes in a style are DIP (device-independent pixels). Rectangles and Text have n
 
 The text of a widget (label, input text) is described by the same type as the text of the `Text` element: `TextStyle` (category `Qt.Text`, see [Text](text.md#style)). `SetText` takes one `TextStyle` in its `Style` pin and lays its set fields over the style at `Input` for every state in `States`; a field you do not set stays inherited.
 
-- **Fields.** Besides `Font Family`, `Font Size`, `Weight` and `Color`, a widget now also takes `Italic`, `Line Height`, `Letter Spacing`, `Underline`, `Strikeout`, `Variable Axes` and `Features`: a `Button` with an animated `wght` or tabular numbers in an `Input (Int)` need no other node.
+- **Fields.** Besides `Font Family`, `Font Size`, `Weight` and `Color`, a widget now also takes `Italic`, `Line Height`, `Letter Spacing`, `Underline`, `Strikeout`, `Variable Axes` and `Features`: a `Button` with an animated `wght` or tabular numbers in a `SpinBox` need no other node.
 - **Per state.** Each state has its own `TextStyle`. Fields a state does not set come from Normal, field by field, so a Hovered style with only a `Color` keeps the family and size of Normal. Merged styles (`Merge`, a Group over a widget) follow the same rule as every other field: set fields of the stronger style win.
 - **DIP.** `Font Size` and `Letter Spacing` are DIP on a widget, not units of the scene as on `Text`: `12` is 12 DIP.
 - **Reading.** `Text` returns the whole `TextStyle` of one state, resolved against the base style; `FontFamily`, `FontSize`, `Weight` and `Color` read one field.

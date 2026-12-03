@@ -3,7 +3,7 @@
 namespace VL.Qt.Elements
 {
     /// <summary>
-    /// Switch without text (QtQuick.Controls Switch, style Basic). The Toggle node with look Switch.
+    /// Switch without text (QtQuick.Controls Switch, style Basic). The Switch node.
     /// User changes come from Qt's <c>toggled</c> as EVENT_VALUE (bool) into <see cref="Element.Feedback"/>; SET VALUE is never echoed.
     /// </summary>
     internal sealed class Switch : Element

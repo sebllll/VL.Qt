@@ -43,7 +43,7 @@ public static partial class QtTextureTest
         private readonly RectangleNode _rectA = new(new NodeLog().Errors), _rectP = new(new NodeLog().Errors), _rectB = new(new NodeLog().Errors), _rectC = new(new NodeLog().Errors);
         private readonly GroupNode _group = new(new NodeLog().Errors);
         private readonly SliderNode _slider = new(new NodeLog().Errors);
-        private readonly InputStringNode _text = new(new NodeLog().Errors);
+        private readonly TextFieldNode _text = new(new NodeLog().Errors);
         private readonly HoverNode _hover = new(new NodeLog().Errors);
         private readonly ClickNode _clickA = new(new NodeLog().Errors), _clickMouse = new(new NodeLog().Errors), _clickTouch = new(new NodeLog().Errors), _clickPen = new(new NodeLog().Errors);
         private readonly WheelNode _wheel = new(new NodeLog().Errors);

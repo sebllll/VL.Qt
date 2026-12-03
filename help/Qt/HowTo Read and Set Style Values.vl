@@ -233,10 +233,12 @@
             <Pin Id="F2wMgM27wMUV7Eua6W3dV8" Name="Output" Kind="OutputPin" />
           </Node>
           <Node Bounds="100,870,65,19" Id="GxIa7BBn9qWERzCfc3OMBE">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Button" />
             </p:NodeReference>
@@ -465,7 +467,7 @@
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="GdDKWnuHYvyJpSOsUfuGjd" Bounds="520,250,340,34" ShowValueBox="true" isIOBox="true" Value="2  Indicator: the knob of the Toggle.">
+          <Pad Id="GdDKWnuHYvyJpSOsUfuGjd" Bounds="520,250,340,34" ShowValueBox="true" isIOBox="true" Value="2  Indicator: the knob of the Switch.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -585,12 +587,14 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="520,630,65,19" Id="FjIq6zj3PMnUanYI532lCD">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+              <Choice Kind="ProcessAppFlag" Name="CheckBox" />
             </p:NodeReference>
             <Pin Id="FrMtmhVRGaFI3RFT6Ephp1" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="Gp6ILdF3XVQABdCE1ePwAw" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -598,7 +602,6 @@
             <Pin Id="FzWCb5D67TlKdtp6gTe2a5" Name="Transform" Kind="InputPin" />
             <Pin Id="GeZyv9htG6mH3BXuMPl8us" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="Gp2nUXUtAEZDwUCUEDiQHd" Name="Channel" Kind="InputPin" />
-            <Pin Id="GY7Miq89CuWHZ0Bi4VTQjc" Name="Look" Kind="InputPin" IsHidden="true" />
             <Pin Id="Fl07SwBU6i1EaqsfAuZ4lD" Name="Enabled" Kind="InputPin" IsHidden="true" />
             <Pin Id="GwftibwRaiEMksFfoUlDVL" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="GrkQsbOtafNRuoK74nvZfD" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -839,10 +842,12 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="940,630,65,19" Id="Ful9E7KrVkKSa3rxZxW3gS">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Slider (Float)" />
             </p:NodeReference>

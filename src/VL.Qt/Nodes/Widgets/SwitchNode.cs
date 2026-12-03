@@ -12,65 +12,59 @@ using VL.Qt.Styles;
 namespace VL.Qt.Nodes
 {
     /// <summary>
-    /// Single-line text input. The text counts on Enter or focus loss, and only if it changed. It goes into Channel
-    /// (author "Qt") and to Value; Has Changed reports a change by the user. A null string counts as empty.
-    /// Connect to Renderer [Qt] or a Group.
+    /// Switch without text: a sliding on/off switch. A click or Space flips the value. The value goes into Channel
+    /// (author "Qt") and to Value; Has Changed reports a change by the user. Connect to Renderer [Qt] or a Group.
     /// </summary>
-    /// <remarks>QtQuick.Controls TextField, style Basic.</remarks>
-    [ProcessNode(Name = "Input (String)", Category = Categories.Widgets, Tags = "text, textfield")]
-    public sealed class InputStringNode : IDisposable
+    /// <remarks>QtQuick.Controls Switch, style Basic.</remarks>
+    [ProcessNode(Name = "Switch", Category = Categories.WidgetButtons)]
+    public sealed class SwitchNode : IDisposable
     {
-        internal readonly record struct Props(string Value, string Placeholder, bool Editable, bool Enabled, bool AutoSize, Style? Style);
+        internal readonly record struct Props(bool Value, bool Enabled, bool AutoSize, Style? Style);
 
-        private readonly ElementNodeCore<TextField, Props> _node;
-        private readonly ValueChannel<string> _value = new(string.Empty);
+        private readonly ElementNodeCore<Switch, Props> _node;
+        private readonly ValueChannel<bool> _value = new(false);
 
-        public InputStringNode(NodeContext nodeContext)
-            => _node = new ElementNodeCore<TextField, Props>(nodeContext, s_create);
+        public SwitchNode(NodeContext nodeContext)
+            => _node = new ElementNodeCore<Switch, Props>(nodeContext, s_create);
 
-        internal InputStringNode(NodeErrors messages)
-            => _node = new ElementNodeCore<TextField, Props>(messages, s_create);
+        internal SwitchNode(NodeErrors messages)
+            => _node = new ElementNodeCore<Switch, Props>(messages, s_create);
 
-        private static readonly Func<CommonInputs, Props, FeedbackSlot, TextField> s_create = static (c, p, slot) => new TextField(c, slot)
+        private static readonly Func<CommonInputs, Props, FeedbackSlot, Switch> s_create = static (c, p, slot) => new Switch(c, slot)
             {
                 Style = p.Style,
                 AutoSize = p.AutoSize,
                 Value = p.Value,
-                Placeholder = p.Placeholder,
-                Editable = p.Editable,
                 Enabled = p.Enabled,
             };
 
-        internal ElementNodeCore<TextField, Props> Core => _node;
+        internal ElementNodeCore<Switch, Props> Core => _node;
 
         /// <include file="../CommonPins.xml" path="docs/set[@name='autosize']/param[@name='size']"/>
-        /// <param name="autoSize">On: Size is ignored and the implicit size of the style applies. Off: Size counts.</param>
+        /// <param name="autoSize">On: Size is ignored and the implicit size of the style applies (about 0.68 x 0.4). Off: Size counts and
+        /// the widget is centered in it.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='transform']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='anchor']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='widget']/param[@name='channel']"/>
-        /// <param name="placeholder">Text shown while the field is empty.</param>
-        /// <param name="editable">False makes the field read-only (the text can still be selected).</param>
-        /// <param name="enabled">False greys the field out; it then takes no input.</param>
+        /// <param name="enabled">False greys the widget out; it then takes no input.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='widget']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='clip']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='widget']/param[@name='interaction']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='effect']"/>
         /// <param name="style">Look of the widget. Unset fields come from the enclosing Group's style, else from the base style.</param>
-        /// <param name="value">The text shown (never null). Works without a channel too.</param>
-        /// <param name="hasChanged">True for one frame when the user changed the text since the last frame.</param>
+        /// <param name="value">The state shown. Works without a channel too.</param>
+        /// <param name="hasChanged">True for one frame when the user changed the state since the last frame.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='measuredSize']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='sceneBounds']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/returns"/>
         [return: Pin(Name = "Output")]
         public IElement Update(
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(true)] bool autoSize,
-            [Pin(Visibility = PinVisibility.Optional), DefaultValue("2, 0.4")] Vector2 size,
+            [Pin(Visibility = PinVisibility.Optional), DefaultValue("0.68, 0.4")] Vector2 size,
             Matrix transform,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(typeof(RectangleAnchor), nameof(RectangleAnchor.TopLeft))] RectangleAnchor anchor,
-            [DefaultValue(null)] IChannel<string>? channel,
-            [DefaultValue("")] string? placeholder,
-            [Pin(Visibility = PinVisibility.Optional), DefaultValue(true)] bool editable,
+            [DefaultValue(null)] IChannel<bool>? channel,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(true)] bool enabled,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(1f)] float opacity,
             [Pin(Visibility = PinVisibility.Optional)] bool clip,
@@ -78,16 +72,16 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional)] Interaction? interaction,
             [Pin(Visibility = PinVisibility.Optional)] Effect? effect,
             [Pin(Visibility = PinVisibility.Optional)] Style? style,
-            out string value,
+            out bool value,
             out bool hasChanged,
             [Pin(Visibility = PinVisibility.Optional)] out Vector2 measuredSize,
             [Pin(Visibility = PinVisibility.Optional)] out RectangleF sceneBounds)
         {
-            value = _value.Update(channel, _node.Feedback) ?? string.Empty;
+            value = _value.Update(channel, _node.Feedback);
             hasChanged = _value.Bang;
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, clip, debug, interaction, effect),
-                new Props(value, placeholder ?? string.Empty, editable, enabled, autoSize, style),
+                new Props(value, enabled, autoSize, style),
                 out measuredSize, out sceneBounds);
         }
 

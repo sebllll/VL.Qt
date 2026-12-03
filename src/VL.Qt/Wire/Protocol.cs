@@ -177,11 +177,11 @@ namespace VL.Qt.Wire
             public const ushort Column = 7;
             public const ushort Video = 9;
             public const ushort Button = 10;
-            /// <summary>QtQuick.Controls SpinBox (Input (Int)): EVENT_VALUE i32 on user changes.</summary>
+            /// <summary>QtQuick.Controls SpinBox (SpinBox): EVENT_VALUE i32 on user changes.</summary>
             public const ushort SpinBox = 11;
-            /// <summary>QtQuick.Controls CheckBox (Toggle, look Checkbox): EVENT_VALUE bool on user changes.</summary>
+            /// <summary>QtQuick.Controls CheckBox: EVENT_VALUE bool on user changes.</summary>
             public const ushort CheckBox = 12;
-            /// <summary>QtQuick.Controls Switch (Toggle, look Switch): EVENT_VALUE bool on user changes.</summary>
+            /// <summary>QtQuick.Controls Switch: EVENT_VALUE bool on user changes.</summary>
             public const ushort Switch = 13;
             /// <summary>QtQuick.Controls Slider: EVENT_VALUE f32 on user changes.</summary>
             public const ushort Slider = 14;

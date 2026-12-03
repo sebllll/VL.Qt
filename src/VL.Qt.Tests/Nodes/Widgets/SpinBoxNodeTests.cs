@@ -17,11 +17,11 @@ using P = VL.Qt.Wire.Protocol.PropertyId;
 
 namespace VL.Qt.Tests.Nodes.Widgets
 {
-    /// <summary>Input (Int) node: description, property diff, the value channel (pull, user wins, clamp) and EVENT_VALUE.</summary>
-    public class InputIntNodeTests
+    /// <summary>SpinBox node: description, property diff, the value channel (pull, user wins, clamp) and EVENT_VALUE.</summary>
+    public class SpinBoxNodeTests
     {
         private static readonly Vector2 DefaultSize = new(1.4f, 0.4f);
-        private InputIntNode _node = null!;
+        private SpinBoxNode _node = null!;
         private FeedbackRouter _registry = null!;
         private uint _handle;
         private RecordingSink _sink = null!;
@@ -30,7 +30,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
         [SetUp]
         public void SetUp()
         {
-            _node = new InputIntNode(new RecordingMessages().Errors);
+            _node = new SpinBoxNode(new RecordingMessages().Errors);
             _registry = new FeedbackRouter();
             _handle = _registry.Acquire(new FeedbackSlot(_node.Core.Feedback, 0));
             _sink = new RecordingSink();
@@ -233,7 +233,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
             for (int i = 0; i < 100; i++) { Update(ch); Update(); }
             Assert.That(Allocations.Fewest(() => Update(ch)), Is.EqualTo(0), "connected");
 
-            var unconnected = new InputIntNode(new RecordingMessages().Errors);
+            var unconnected = new SpinBoxNode(new RecordingMessages().Errors);
             for (int i = 0; i < 100; i++) unconnected.Update(true, DefaultSize, default, RectangleAnchor.Center, null, default, default, 1, true, true, 1, false, false, null, null, null, out _, out _, out _, out _);
             Assert.That(Allocations.Fewest(() => unconnected.Update(true, DefaultSize, default, RectangleAnchor.Center, null, default, default, 1, true, true, 1, false, false, null, null, null, out _, out _, out _, out _)), Is.EqualTo(0), "unconnected (null)");
             unconnected.Dispose();

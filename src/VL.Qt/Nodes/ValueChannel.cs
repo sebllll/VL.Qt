@@ -9,7 +9,7 @@ using VL.Qt.Elements;
 namespace VL.Qt.Nodes
 {
     /// <summary>
-    /// Value of a value input element (Input (Int); Toggle, Slider, TextInput) and its optional channel pin,
+    /// Value of a value input element (SpinBox, CheckBox, Switch, Slider, TextField) and its optional channel pin,
     /// in the spirit of VL.ImGui's <c>ChannelWidget&lt;T&gt;</c>. Pull, no subscription: <see cref="Update"/> reads
     /// <c>channel.Value</c> once per frame. The channel is the truth of the widget.
     /// <list type="bullet">

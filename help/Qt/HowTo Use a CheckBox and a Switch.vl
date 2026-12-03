@@ -17,12 +17,14 @@
       <Patch Id="tDvgXsKCo7OoE7e9HHyhOp">
         <Canvas Id="kZqacZcNmKfn9LVqNWugEW" CanvasType="Group">
           <Node Bounds="100,335,65,19" Id="mewEXnWk1adgpDLVxY9xKo">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+              <Choice Kind="ProcessAppFlag" Name="CheckBox" />
             </p:NodeReference>
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="BfSILH7QiaFu8fTvZlTjjI" Name="Node Context" Kind="InputPin" IsHidden="true" />
@@ -34,7 +36,6 @@
             <Pin Id="46J3gKu7dkln3rhywRle0n" Name="Output" Kind="OutputPin" />
             <Pin Id="vPBx2svWmIIVvepTTvvXhc" Name="Value" Kind="OutputPin" />
             <Pin Id="EYKdE3En7FkflojuEql5ep" Name="Has Changed" Kind="OutputPin" />
-            <Pin Id="OH9QtczurAWNVlg9831hVZ" Name="Look" Kind="InputPin" IsHidden="true" />
             <Pin Id="PsyK9qgCpwVNgnxLmPOCcv" Name="Enabled" Kind="InputPin" IsHidden="true" />
             <Pin Id="PJKfZEz7gdvMlxD0mrTr4w" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="RMllpKGDpYJPKQ2CMebGHV" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -79,12 +80,14 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="502,340,65,19" Id="ILOhdKOgnnAZe3vumi6y6W">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+              <Choice Kind="ProcessAppFlag" Name="Switch" />
             </p:NodeReference>
             <Pin Id="mbaBtFkrgoMx1iWLfpvYHI" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="pjnzEf9zlAMaPUsj1W8Eay" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -92,7 +95,6 @@
             <Pin Id="CIizOAy8PsjLCA4fgrKYgD" Name="Transform" Kind="InputPin" IsHidden="true" />
             <Pin Id="NQ4xDP1lSB5PdRgU7Uy3Ey" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="D131Wsmd7BhPgl4R9PEpLr" Name="Channel" Kind="InputPin" IsHidden="true" />
-            <Pin Id="yY1FfVWJvHjT5ODPqwiMFM" Name="Look" Kind="InputPin" DefaultValue="Switch" />
             <Pin Id="x2ojsHT7mNZga2NCqqFv37" Name="Output" Kind="OutputPin" />
             <Pin Id="tgAFYHM5xh39LTJLPDJ09P" Name="Value" Kind="OutputPin" />
             <Pin Id="M5P75WzaizAPsmtaoz5ljt" Name="Enabled" Kind="InputPin" IsHidden="true" />
@@ -112,10 +114,12 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="100,752,165,19" Id="cYl7glWsliSb0Fc6BBKyHd">
-            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Column" />
             </p:NodeReference>
@@ -158,13 +162,13 @@
             <Pin Id="Pqc90l1XCLkP3MR8O1l7px" Name="Space" Kind="InputPin" IsHidden="true" />
             <Pin Id="DHRRZooRiIRMK3dTn7fBeL" Name="Clear Color" Kind="InputPin" IsHidden="true" />
             <Pin Id="SfWbs33ktTDQcGaBirEyuo" Name="Enabled" Kind="InputPin" IsHidden="true" />
-            <Pin Id="AWIukKrBh6XD4nil8Jm49D" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a Toggle" />
+            <Pin Id="AWIukKrBh6XD4nil8Jm49D" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a CheckBox and a Switch" />
             <Pin Id="SUQmAXVPIqGPDspWIEPaJv" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="InH8faoiZ1lLqKwDIOdCIx" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="LJJBqJZfpNMNCMNcBaHysl" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="JkBKB7q45r9OzFjY7ut1Bh" Name="Window" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="yrqawNtQYi7P6fxX6fL1Rr" Bounds="85,16,440,52" ShowValueBox="true" isIOBox="true" Value="How To Use a Toggle">
+          <Pad Id="yrqawNtQYi7P6fxX6fL1Rr" Bounds="85,16,440,52" ShowValueBox="true" isIOBox="true" Value="How To Use a CheckBox and a Switch">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -173,7 +177,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="e6ZNsoG4nAVjOBJ2KGkgAr" Bounds="85,85,520,94" ShowValueBox="true" isIOBox="true" Value="Toggle [Qt]&#xD;&#xA;- Channel: binds the state, the user writes back (IOBox true = start value)&#xD;&#xA;- Value: current state&#xD;&#xA;- Has Changed: true for one frame when the user flipped it&#xD;&#xA;- Look: Checkbox (default) or Switch">
+          <Pad Id="e6ZNsoG4nAVjOBJ2KGkgAr" Bounds="85,85,520,94" ShowValueBox="true" isIOBox="true" Value="CheckBox, Switch [Qt]&#xD;&#xA;- Two looks of the same control: CheckBox (a box with a check mark) and Switch (a lane with a knob)&#xD;&#xA;- Channel: binds the state, the user writes back (IOBox true = start value)&#xD;&#xA;- Value: current state&#xD;&#xA;- Has Changed: true for one frame when the user flipped it">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -182,7 +186,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="J9IBOYBZK3ydysbeadZGeS" Bounds="85,910,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- A plain value or an IOBox on Channel is the start value and sets the state from the patch. The state survives a Look change.&#xD;&#xA;- A Counter counts the flips (Has Changed).&#xD;&#xA;- Labels are not part of the toggle: wrap it in a Labeled element (here a Column stacks the Labeled toggles).">
+          <Pad Id="J9IBOYBZK3ydysbeadZGeS" Bounds="85,910,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- A plain value or an IOBox on Channel is the start value and sets the state from the patch. Both nodes read and write the same Channel.&#xD;&#xA;- A Counter counts the flips (Has Changed).&#xD;&#xA;- Labels are not part of the CheckBox or Switch: wrap it in a Labeled element (here a Column stacks the Labeled nodes).">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -238,7 +242,7 @@
             <Pin Id="7b9KqZFK4vfKbPL1k7Zs1S" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="GyAdama9XlDNystDNSaeO1" Name="Effect" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="fwODn9O4c8BKgr4d5RvLAd" Comment="Text" Bounds="524,619,240,19" ShowValueBox="true" isIOBox="true" Value="Look = Switch">
+          <Pad Id="fwODn9O4c8BKgr4d5RvLAd" Comment="Text" Bounds="524,619,240,19" ShowValueBox="true" isIOBox="true" Value="Switch">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

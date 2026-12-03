@@ -25,7 +25,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="fJBd0Kh8oOOL8dKLzdocJ2" Bounds="85,85,520,94" ShowValueBox="true" isIOBox="true" Value="Control parts of a Style, shown at Slider and Toggle&#xD;&#xA;- Indicator: Slider handle, Switch knob, Checkbox check mark&#xD;&#xA;- Track: Slider groove, Switch lane; Track Fill is its filled part&#xD;&#xA;- SetColors: colors of these parts; SetIndicator, SetTrack: size and radius&#xD;&#xA;- Not per control type: separate Groups, or Style at the widget">
+          <Pad Id="fJBd0Kh8oOOL8dKLzdocJ2" Bounds="85,85,520,94" ShowValueBox="true" isIOBox="true" Value="Control parts of a Style, shown at Slider, CheckBox and Switch&#xD;&#xA;- Indicator: Slider handle, Switch knob, Checkbox check mark&#xD;&#xA;- Track: Slider groove, Switch lane; Track Fill is its filled part&#xD;&#xA;- SetColors: colors of these parts; SetIndicator, SetTrack: size and radius&#xD;&#xA;- Not per control type: separate Groups, or Style at the widget">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="isAjIhKtJ0RlgLKOmxgJTe" Bounds="85,1227,830,134" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Track Fill is the value of a Slider, or the on-state of a Switch.&#xD;&#xA;- There is no Style per control type: to style Sliders and Toggles differently, put them in separate Groups (or set Style at the widget).&#xD;&#xA;- Merge (Qt.Style) lays Input 2 over Input field by field and state by state, so a preset can be the base for a few overrides.&#xD;&#xA;- The outer Group has no Style of its own; each inner Group brings its own.">
+          <Pad Id="isAjIhKtJ0RlgLKOmxgJTe" Bounds="85,1227,830,134" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Track Fill is the value of a Slider, or the on-state of a Switch.&#xD;&#xA;- There is no Style per control type: to style Sliders and Switches differently, put them in separate Groups (or set Style at the widget).&#xD;&#xA;- Merge (Qt.Style) lays Input 2 over Input field by field and state by state, so a preset can be the base for a few overrides.&#xD;&#xA;- The outer Group has no Style of its own; each inner Group brings its own.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -128,10 +128,12 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="100,510,105,19" Id="yeE6RsXcNOPmeMjvqPVStN">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Slider (Float)" />
             </p:NodeReference>
@@ -159,10 +161,12 @@
             <Pin Id="Uy1xvCkgafrfwA94hJ9Wny" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Node Bounds="160,610,105,19" Id="wX0t0ZBfdTEmxI6CmuxV5E">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Slider (Float)" />
             </p:NodeReference>
@@ -224,7 +228,7 @@
             <Pin Id="2sNVbYAbBHXgwETdIKnT30" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="fK0skBaHmsWWdawFgFSY0l" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="MPcwLuHj31CQJVukDCSXqL" Bounds="583,300,380,62" ShowValueBox="true" isIOBox="true" Value="2  Toggle: one style for both Looks&#xD;&#xA;- Switch: Track is the lane, Track Fill the on-color&#xD;&#xA;- Checkbox: Indicator Size sets the box size">
+          <Pad Id="MPcwLuHj31CQJVukDCSXqL" Bounds="583,300,380,62" ShowValueBox="true" isIOBox="true" Value="2  Switch and CheckBox: one style for both&#xD;&#xA;- Switch: Track is the lane, Track Fill the on-color&#xD;&#xA;- Checkbox: Indicator Size sets the box size">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -307,12 +311,14 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="583,490,65,19" Id="Knq7XrBg8CXL0M9iq1cvml">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+              <Choice Kind="ProcessAppFlag" Name="Switch" />
             </p:NodeReference>
             <Pin Id="yfbdcJx3TDF8265e3MOz7h" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="T9fquKoPf96QGzlC2kx9pU" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -320,7 +326,6 @@
             <Pin Id="EdgjuWa8mRVtLLCWPgEuxq" Name="Transform" Kind="InputPin" />
             <Pin Id="yhxEykCpZj6R5aDT6mZck7" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="1oe7N3x4ViXC9g77y1bOeC" Name="Channel" Kind="InputPin" />
-            <Pin Id="vu0oEhOxjvoVdlTCJ4jC3j" Name="Look" Kind="InputPin" DefaultValue="Switch" />
             <Pin Id="rAApjbrK1svZkqFguD5Ehj" Name="Enabled" Kind="InputPin" IsHidden="true" />
             <Pin Id="GdO5YQ7nJE1shqWmxBqp7p" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="18HslxBc6AnrKli1lHXoTl" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -335,12 +340,14 @@
             <Pin Id="4iILo3ojQKDVzk80b8OySA" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Node Bounds="643,630,65,19" Id="M1MHcz8dXxvzp1vTB1KZ6u">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+              <Choice Kind="ProcessAppFlag" Name="CheckBox" />
             </p:NodeReference>
             <Pin Id="0z2JduHj9R7wp3BQOaxgHl" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="euBmGQboiAzX7DOcZ44cc3" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -348,7 +355,6 @@
             <Pin Id="shtwPkhdM996G5rfDLI7jC" Name="Transform" Kind="InputPin" />
             <Pin Id="hGi4s6AKsrpVfVIs1DNSKo" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="PymJTxD5JtNEE0tbpvomGI" Name="Channel" Kind="InputPin" />
-            <Pin Id="yLza7wk38puJuFrs4nsdXb" Name="Look" Kind="InputPin" DefaultValue="Checkbox" />
             <Pin Id="kJeM3wCQdHy1CwVWgHo9RV" Name="Enabled" Kind="InputPin" IsHidden="true" />
             <Pin Id="7jAvQwiRmNN2r01HgV2V7W" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="jA2Yr3NMhy2CSDsUwswzHJ" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -495,10 +501,12 @@
             <Pin Id="loRIjOVIGhHw1F96ewn294" Name="Output" Kind="OutputPin" />
           </Node>
           <Node Bounds="1066,490,105,19" Id="yWy4AZj5OapMG7qSNUyp0m">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Slider (Float)" />
             </p:NodeReference>
@@ -526,12 +534,14 @@
             <Pin Id="RBj3d7Sick1CsWo3LZuTJU" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Node Bounds="1126,630,125,19" Id="jt6quJ1nj8ZQozcuyjPsoP">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+              <Choice Kind="ProcessAppFlag" Name="Switch" />
             </p:NodeReference>
             <Pin Id="ISfmDjUlBvRzhc1whQ7nP8" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="HHesFwbWYF476fmFr3tMLI" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -539,7 +549,6 @@
             <Pin Id="m8jQtdlvwCEpvVxlhY1tZe" Name="Transform" Kind="InputPin" />
             <Pin Id="UJDgVJhYkMzDcccGLgAPSi" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="AK1wexUQUkxkQ8fva1P31E" Name="Channel" Kind="InputPin" />
-            <Pin Id="tjqgg4phjFrIIhuDpkKIcG" Name="Look" Kind="InputPin" DefaultValue="Switch" />
             <Pin Id="qx8mszJni6pU3IGp4gag8d" Name="Enabled" Kind="InputPin" IsHidden="true" />
             <Pin Id="FYYSKnSVofWkj1qbBzNHhs" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="cnNXSl0tvfZWDL6lau87AY" Name="Clip" Kind="InputPin" IsHidden="true" />

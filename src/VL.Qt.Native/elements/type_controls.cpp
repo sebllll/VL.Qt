@@ -56,7 +56,7 @@ std::vector<PropDef> spinBoxProps()
     };
 }
 
-// Toggle: one vvvv node, two looks = two types, CheckBox and Switch. No text (labels are separate Text
+// CheckBox and Switch: two vvvv nodes, two types with the same properties. No text (labels are separate Text
 // elements): spacing 0, so the implicit size is the indicator + style padding (style VLQt: INDICATOR_SIZE + padding, Switch lane 2 x size) and the
 // indicator is centred in a larger SIZE. toggled = user only (click, Space); SET VALUE (checked) never fires it.
 // Tristate and dragging the Switch handle are not exposed; a drag that flips the Switch also sends toggled.

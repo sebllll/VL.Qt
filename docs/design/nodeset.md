@@ -28,11 +28,11 @@ A Qt feature becomes a node when all of these hold:
 | Text, fonts | `Text` with font, wrap, elide, autofit, `measuredSize`; `LoadFont` | typography is a use case; measuring comes back as pins |
 | Image, video | `Image`, `Video` with `QtImage` handles, loader and converter nodes | resources need one route with a state ([images.md](../images.md)) |
 | Shapes (paths, lines, curves) | `Line`, `Polyline`, `Polygon`, `Path`, the `Qt.Paths` chain, Bezier and spline nodes | needed for drawing; [paths.md](paths.md) |
-| Positioners and layouts | `Row`, `Column`, their `Spectral` variants | alignment is computed in QtNative |
+| Positioners and layouts | `Row`, `Column`, their `Spectral` variants (`Qt.Elements.Layout`) | alignment is computed in QtNative |
 | Grid, Flow | not yet | gap that patches hit, see [#445](https://github.com/sebllll/VL.Qt/issues/445) |
 | Repeater, ListView, GridView, models | none | a spread of elements is the model; virtualised views would hide which elements exist |
 | Anchors between items | none | references between elements are hard to express as dataflow |
-| Controls: Button, Switch, Slider, TextField, SpinBox | `Button`, `Toggle`, `Slider (Float)`, `Input (String)`, `Input (Int)`, `Style` pin, `Set …` nodes | the widgets of media and kiosk UIs ([styles.md](styles.md)) |
+| Controls: Button, Switch, Slider, TextField, SpinBox | `Button`, `CheckBox`, `Switch`, `Slider (Float)`, `TextField`, `SpinBox` (`Qt.Widgets.Button` and `Qt.Widgets.Input`), `Style` pin, `Set …` nodes | the widgets of media and kiosk UIs ([styles.md](styles.md)) |
 | Controls: ComboBox, RadioButton, ProgressBar, TextArea, Dial | not yet | added one by one when a patch needs them, see [#446](https://github.com/sebllll/VL.Qt/issues/446); until then `IStylable` or user QML |
 | Dialogs, popups, menus, tab bars, scroll views | none | they bring their own windows or navigation state |
 | Pointer, hover, tap, drag, pinch, wheel, touch handlers | `Interaction` chain: `Click`, `Hover`, `Drag`, `Pinch`, `Wheel`, `Point`, `TouchPoints` | the patch needs the values; [input.md](input.md) |

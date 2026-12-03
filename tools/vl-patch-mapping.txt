@@ -207,3 +207,26 @@ TEXT-STYLE | removed | Qt.Style.Text | SetColor       | use SetText with a TextS
 TEXT-STYLE | removed | Qt.Style.Text | SetFontFamily  | use SetText with a TextStyle
 TEXT-STYLE | removed | Qt.Style.Text | SetFontSize    | use SetText with a TextStyle
 TEXT-STYLE | removed | Qt.Style.Text | SetFontWeight  | use SetText with a TextStyle
+
+# 519 (#446): Qt's names and categories for the widgets and layout containers. Toggle splits into CheckBox and Switch: the
+# patcher picked the look with the pin Look (Checkbox, Switch), now each is a node. Toggle -> CheckBox is the rename, because
+# Checkbox was the default look; a patch that set Look to Switch needs the node Switch by hand (a pin value is not a rename),
+# and the pin Look and the type ToggleLook (Qt.Elements) are gone with no replacement. The scope of a category row names the
+# node as it is called before the step. Widgets live in Qt.Widgets.Button (click or toggle) and Qt.Widgets.Input (a value);
+# Row, Column, Grid, Flow and their Spectral variants in Qt.Elements.Layout, Group, Group (Spectral) and Labeled stay in Qt.Elements.
+519 | node     | Qt.Widgets  | Toggle           | CheckBox
+519 | node     | Qt.Widgets  | Input (String)   | TextField
+519 | node     | Qt.Widgets  | Input (Int)      | SpinBox
+519 | category | Button           | Qt.Widgets | Qt.Widgets.Button
+519 | category | Toggle           | Qt.Widgets | Qt.Widgets.Button
+519 | category | Slider (Float)   | Qt.Widgets | Qt.Widgets.Input
+519 | category | Input (String)   | Qt.Widgets | Qt.Widgets.Input
+519 | category | Input (Int)      | Qt.Widgets | Qt.Widgets.Input
+519 | category | Row              | Qt.Elements | Qt.Elements.Layout
+519 | category | Row (Spectral)   | Qt.Elements | Qt.Elements.Layout
+519 | category | Column           | Qt.Elements | Qt.Elements.Layout
+519 | category | Column (Spectral)| Qt.Elements | Qt.Elements.Layout
+519 | category | Grid             | Qt.Elements | Qt.Elements.Layout
+519 | category | Grid (Spectral)  | Qt.Elements | Qt.Elements.Layout
+519 | category | Flow             | Qt.Elements | Qt.Elements.Layout
+519 | category | Flow (Spectral)  | Qt.Elements | Qt.Elements.Layout
