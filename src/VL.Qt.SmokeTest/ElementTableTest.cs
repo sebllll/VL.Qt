@@ -103,6 +103,19 @@ public static class ElementTableTest
         [Protocol.ElementType.BusyIndicator] = [Protocol.PropertyId.Running, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.PageIndicator] =
             [Protocol.PropertyId.Count, Protocol.PropertyId.Value, Protocol.PropertyId.Interactive, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.TabBar] = [Protocol.PropertyId.Value, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.TabButton] = [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.SwipeView] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Interactive, Protocol.PropertyId.Orientation, Protocol.PropertyId.Enabled,
+            Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.StackView] = [Protocol.PropertyId.Value, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Drawer] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Edge, Protocol.PropertyId.Modal, Protocol.PropertyId.Interactive,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -166,7 +179,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.Enabled] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
-        // SpinBox, ComboBox, Tumbler, PageIndicator; CheckBox/Switch/RadioButton Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
+        // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
+        // CheckBox/Switch/RadioButton/Drawer Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -182,6 +196,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.Running] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Count] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Interactive] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.Edge] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Modal] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -217,7 +233,8 @@ public static class ElementTableTest
             return Protocol.ValueType.Ref;
         if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
             return Protocol.ValueType.Vec2; // column gap, row gap
-        if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton) && prop == Protocol.PropertyId.Value)
+        if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
+                || type == Protocol.ElementType.Drawer) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.String;
@@ -239,6 +256,10 @@ public static class ElementTableTest
     /// <summary>Element table: every property of every element type resolves and takes a valid value.</summary>
     [Test, Category("element-table")]
     public static void ElementTable() => Scenario.Run(Run);
+
+    /// <summary>Navigation hosts with children: attach, move, detach, destroy of a child and of the host, RESET, no Qt warning.</summary>
+    [Test, Category("navigation-children")]
+    public static void NavigationChildren() => Scenario.Run(RunNavigationChildren);
 
     private static void Run(Scenario s)
     {
@@ -295,6 +316,84 @@ public static class ElementTableTest
         }
     }
 
+    // The hosts TabBar, SwipeView, StackView and Drawer take their children through TypeDef::attachChild / detachChild: every
+    // structural command a Reconciler sends (REPARENT with an index, a move within the host, REPARENT elsewhere, DESTROY of a
+    // child or of the host, RESET) has to apply, and Qt must not complain (a QML error or a warning of the elements).
+    private static void RunNavigationChildren(Scenario s)
+    {
+        var w = NativeCalls.CreateWindow(400, 300, "VL.Qt navigation children test");
+        s.Check(w != SceneHandle.Null, "navigation-children: window_create");
+        if (w == SceneHandle.Null)
+            return;
+        try
+        {
+            Native.vlqt_window_show(w);
+            var buf = new Buf();
+            const uint host = 1, group = 9;
+            foreach (var (hostType, childType, valueIsBool) in new (ushort, ushort, bool)[]
+            {
+                (Protocol.ElementType.TabBar, Protocol.ElementType.TabButton, false),
+                (Protocol.ElementType.SwipeView, Protocol.ElementType.Rectangle, false),
+                (Protocol.ElementType.StackView, Protocol.ElementType.Rectangle, false),
+                (Protocol.ElementType.Drawer, Protocol.ElementType.Rectangle, true),
+            })
+            {
+                var name = hostType.ToString();
+                var logStart = QtHost.LogLength;
+                void Apply(string what)
+                {
+                    var rc = Native.Apply(w, buf.Span);
+                    s.Check(rc == 0, $"navigation-children: {name} {what} ({rc}) {(rc != 0 ? Native.LastError() : "")}");
+                    buf.Clear();
+                    s.Pump(3);
+                }
+                void SetValue(uint id, int index, bool open) => buf.Set(id, Protocol.PropertyId.Value,
+                    valueIsBool ? Protocol.ValueType.Bool : Protocol.ValueType.I32,
+                    valueIsBool ? new[] { open ? (byte)1 : (byte)0 } : BitConverter.GetBytes(index));
+
+                // Host with three children, VALUE set after them (the order of the Reconciler), another VALUE, a new child in front.
+                buf.Create(host, hostType).Reparent(host, 0, 0).Create(group, Protocol.ElementType.Group).Reparent(group, 0, 1);
+                for (uint i = 0; i < 3; i++)
+                    buf.Create(10 + i, childType).Reparent(10 + i, host, i);
+                SetValue(host, 1, true);
+                Apply("create with three children");
+                SetValue(host, 2, false);
+                Apply("VALUE 2");
+                buf.Create(20, childType).Reparent(20, host, 0);
+                SetValue(host, 2, true);
+                Apply("child in front");
+                // Move within the host (also to the end and past it), out to a Group and back, the index beyond the end.
+                buf.Reparent(20, host, 3).Reparent(11, host, 0).Reparent(12, host, 99);
+                Apply("moves within the host");
+                buf.Reparent(10, group, 0);
+                Apply("child to a Group");
+                buf.Reparent(10, host, 1);
+                Apply("child back");
+                // Destroy a child that is on the stack / current / not, then the host with the rest.
+                buf.Destroy(11).Destroy(20);
+                SetValue(host, 0, false);
+                Apply("destroy children");
+                buf.Destroy(host);
+                Apply("destroy the host with its children");
+                s.Check(true, "navigation-children: " + name + " ok");
+
+                // The same again, ended by RESET.
+                buf.Create(host, hostType).Reparent(host, 0, 0);
+                for (uint i = 0; i < 2; i++)
+                    buf.Create(30 + i, childType).Reparent(30 + i, host, i);
+                SetValue(host, 1, true);
+                Apply("create again");
+                buf.Reset();
+                Apply("RESET");
+                var bad = QtHost.LogSince(logStart).Split('\n').Where(l => l.Contains("vlqt.elements") || l.Contains("qml:") || l.Contains("TypeError")).ToList();
+                s.Check(bad.Count == 0, $"navigation-children: {name} no QML or elements warning ({string.Join(" | ", bad)})");
+            }
+        }
+        finally
+        {
+            Native.vlqt_scene_destroy(w);
+        }
+    }
     // A valid value of the property's value type; properties with a narrower range than their type get their own.
     private static byte[] ValueFor(ushort type, ushort prop, ushort vt)
     {
@@ -315,6 +414,7 @@ public static class ElementTableTest
                     case Protocol.PropertyId.Orientation: I(1); break;
                     case Protocol.PropertyId.VisibleItemCount: I(5); break;
                     case Protocol.PropertyId.Count: I(3); break;
+                    case Protocol.PropertyId.Edge: I(2); break; // Qt::LeftEdge
                     case Protocol.PropertyId.Maximum: I(10); break;
                     case Protocol.PropertyId.Value: case Protocol.PropertyId.Step: I(1); break;
                     default: I(0); break; // enums: first value
@@ -383,5 +483,6 @@ public static class ElementTableTest
         public Buf Destroy(uint id) => Cmd(Protocol.Op.Destroy, U32(id));
         public Buf Reparent(uint id, uint parent, uint index) => Cmd(Protocol.Op.Reparent, U32(id), U32(parent), U32(index));
         public Buf Set(uint id, ushort prop, ushort vt, byte[] value) => Cmd(Protocol.Op.Set, U32(id), U16(prop), U16(vt), value);
+        public Buf Reset() => Cmd(Protocol.Op.Reset);
     }
 }

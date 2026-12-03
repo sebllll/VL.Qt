@@ -52,7 +52,7 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)) |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)) |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -151,7 +151,7 @@ Per handler:
 
 ### Value inputs
 
-SpinBox, ComboBox, Tumbler and PageIndicator (`i32`), CheckBox and Switch (`bool`), Slider and Dial (`f32`), RangeSlider (`vec2`), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
+SpinBox, ComboBox, Tumbler, PageIndicator, TabBar and SwipeView (`i32`), CheckBox, Switch and Drawer (`bool`), Slider and Dial (`f32`), RangeSlider (`vec2`), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
 
 - SpinBox: `valueModified` (plus/minus, arrow keys, wheel at once; typed text on Enter or focus loss).
 - CheckBox, Switch: `toggled` (click, Space).
@@ -160,6 +160,7 @@ SpinBox, ComboBox, Tumbler and PageIndicator (`i32`), CheckBox and Switch (`bool
 - TextArea: focus loss (Enter starts a new line), only if the text differs from the last set or committed one.
 - Dial: `moved`. RangeSlider: `moved` of either handle, the payload is both values `(first, second)`.
 - PageIndicator: a click on a dot (Qt's `interactive`), only while `INTERACTIVE` is on.
+- TabBar, SwipeView, Drawer: see [Navigation](#navigation).
 - ComboBox: `activated` (a choice from the popup, also of the current entry). Tumbler: a change of `currentIndex` while the user moves the wheel (drag, flick, wheel, keys).
 
 `SET VALUE`, `MINIMUM` and `MAXIMUM` never echo, also not when Qt clamps the value. The payload is the value the user produced, captured when the signal fires, so a `SET VALUE` applied between the user change and the poll does not hide it. Several user changes between two polls give one `EVENT_VALUE` with the last one. A new `feedbackId` drops a change that was not polled.
@@ -191,9 +192,30 @@ ProgressBar (41), BusyIndicator (42) and PageIndicator (43) take `ENABLED` and `
 - BusyIndicator: display only, no events. `RUNNING` (`bool`, default true; off hides it, the item keeps its size).
 - PageIndicator: `COUNT` (`i32`, default 0; negative is `-7`), `VALUE` (`i32` `currentIndex`, default 0; C# sends it after every `COUNT` and clamps it to the dots, -1 only without dots), `INTERACTIVE` (`bool`, default false like Qt). While interactive, a click on a dot sends `EVENT_VALUE` (`i32`) as above; `SET VALUE` is never echoed.
 
+### Navigation
+
+TabBar (44), SwipeView (46), StackView (47) and Drawer (48) are widgets with element children; TabButton (45) is a tab of a TabBar. All five take `ENABLED` and `AUTO_SIZE` and `SET_STYLE`; the four hosts pass their resolved style on to their children in C# like a Group.
+
+**Children.** C# sends the children as for a Group: `CREATE`, `SET`s, `REPARENT (child, host, index)` with the index among the element children, `DESTROY`. QtNative does not put them into `childItems` of the host as `Scene::reparent` does today, but hands them to the host type:
+
+- Native hook for the type file: `TypeDef::attachChild(Elements&, ElementEntry& host, ElementEntry& child, quint32 index)` and `TypeDef::detachChild(Elements&, ElementEntry& host, ElementEntry& child)`. `Scene::reparent` calls `attachChild` of the parent's type, when it has one, in place of `setParentItem` and the sibling stacking, with the index counted as today (elements only, clamped); `detachChild` runs before a child leaves the host (`REPARENT` elsewhere, `DESTROY` of the child or of the host, `RESET`). A `REPARENT` within the same host with another index moves the child (`moveItem`).
+- The pages of SwipeView and StackView and the content of the Drawer are not `inLayout`: each is placed in its slot like in a Group (`x/y = -anchor`, then Transform); `VISIBLE` (Enabled pin) and `OPACITY` stay the child's. The tabs of a TabBar are `inLayout`: Qt places them.
+- TabBar: the child item itself is the tab, `insertItem(index, item)` / `removeItem` of Qt's `Container`. Any element is accepted (Qt counts every item of a TabBar as a tab); TabButton is the one meant for it.
+- SwipeView: QtNative wraps each child in a plain page slot `Item` and inserts the slot (`insertItem`); Qt sizes the slot to the view, the element sits in it at its own size. The view clips its pages (neighbours do not show).
+- StackView: the same page slots, kept by QtNative in child order. Only slots 0..`VALUE` are on Qt's stack; the others are parked hidden under the view. The view does not clip its pages itself: the `CLIP` pin does. A child added, removed or moved at or below the top re-sets the stack to slots 0..`VALUE` without transition (`StackView.Immediate`).
+- Drawer: the element's item is an empty host item at its place in the tree (no size, not counted in a Group frame or auto size, no hit area); it owns a QML `Drawer` whose parent is the window's content item, so it covers the whole window above the scene (Qt's `Overlay`, like the ComboBox popup). The children go into the drawer's `contentItem` like into a Group. `DESTROY` of the host closes and deletes the drawer.
+
+**Index and open state.** `VALUE` is the current index of TabBar, SwipeView and StackView (`i32`) and the open state of the Drawer (`bool`). C# sends `VALUE` of the three index types after the `REPARENT`s and `DESTROY`s of their children in the same apply, and again whenever the number of children changed, clamped to 0..children-1 (-1 only without children); QtNative clamps again (a placeholder child is no item) and applies it after its own attach and detach. QtNative keeps the last `SET VALUE` and uses it again when Qt moves `currentIndex` itself on an insert or remove.
+
+- TabBar: `VALUE` sets `currentIndex`. `EVENT_VALUE` (`i32`) when the user makes another tab current (click, keys): `currentIndexChanged` not caused by `SET VALUE` nor by an attach or detach.
+- SwipeView: `VALUE` sets `currentIndex` (animated like Qt's `setCurrentIndex`). `EVENT_VALUE` (`i32`) when a swipe ends on another page, under the same guard. `INTERACTIVE` (`bool`, default true) is Qt's `interactive`; `ORIENTATION` (`i32` `Qt::Orientation`, 1 horizontal default, 2 vertical, else `-7`). `AUTO_SIZE` on: the implicit size is the largest page frame.
+- StackView: no events. `VALUE` = depth - 1: higher than the current top pushes the slots up to it in one `push` (one push transition, to the new top); lower pops to that slot (`pop(item)`, one pop transition); -1 clears the stack. `AUTO_SIZE` on: the implicit size is the top page frame.
+- Drawer: `VALUE` true opens (`open()`), false closes (`close()`), both animated. `EVENT_VALUE` (`bool`) when the user opens or closes it (edge drag, Escape, a press outside): `aboutToShow` / `aboutToHide` not caused by `SET VALUE`; a drag that snaps back sends nothing and leaves the drawer closed (or open, for a drag to close), also for a `SET VALUE` right after it: a `true` during the closing animation opens the drawer once it has closed. `EDGE` (`i32` `Qt::Edge`: 1 top, 2 left = default, 4 right, 8 bottom; else `-7`). `MODAL` (`bool`, default true; the dimming follows it, Qt's `dim` default). `INTERACTIVE` (`bool`, default true): Qt's `interactive` and `closePolicy` `CloseOnEscape | CloseOnPressOutside`; off: `NoAutoClose`. `SIZE`: the width counts for left and right, the height for top and bottom, the other side is the window's; `AUTO_SIZE` on: the content's frame across the edge. `OPACITY` applies to the drawer, and input handlers attached to the host (`REPARENT` of a handler) go to the drawer's panel; Transform, Anchor, Clip and Effect do not apply (C# sends the defaults). The geometry report of the element is the drawer's size.
+- TabButton: `TEXT`, `ENABLED`, `AUTO_SIZE` like a Button; no events of its own (no `AUTO_REPEAT`, it is `-6`). With the TabBar's `AUTO_SIZE` off, Qt shares the bar's width among the tabs.
+
 ## SET_STYLE
 
-The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..43) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
+The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..48) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
 
 - Without `STYLE_SET_CLEAR` the entries are laid over the table (diff); with it the table is emptied first (full send).
 - An unset (field, state) falls back to (field, `NORMAL`), then to 0 or transparent. The base style values live only in C#.

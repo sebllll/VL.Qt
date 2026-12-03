@@ -25,6 +25,9 @@
         /// <summary>Controls for status/debug panels (like ImGui) that show a state: ProgressBar, BusyIndicator, PageIndicator.</summary>
         internal const string WidgetIndicators = "Qt.Widgets.Indicator";
 
+        /// <summary>Controls that switch between pages or panels: TabBar, TabButton, SwipeView, StackView, Drawer and their Spectral variants.</summary>
+        internal const string WidgetNavigation = "Qt.Widgets.Navigation";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

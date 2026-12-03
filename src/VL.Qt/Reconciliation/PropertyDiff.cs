@@ -49,6 +49,11 @@ namespace VL.Qt.Reconciliation
         private static readonly ProgressBar s_progressBar = new();
         private static readonly BusyIndicator s_busyIndicator = new();
         private static readonly PageIndicator s_pageIndicator = new();
+        private static readonly TabBar s_tabBar = new();
+        private static readonly TabButton s_tabButton = new();
+        private static readonly SwipeView s_swipeView = new();
+        private static readonly StackView s_stackView = new();
+        private static readonly Drawer s_drawer = new();
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
@@ -81,6 +86,11 @@ namespace VL.Qt.Reconciliation
             ElementType.ProgressBar => s_progressBar,
             ElementType.BusyIndicator => s_busyIndicator,
             ElementType.PageIndicator => s_pageIndicator,
+            ElementType.TabBar => s_tabBar,
+            ElementType.TabButton => s_tabButton,
+            ElementType.SwipeView => s_swipeView,
+            ElementType.StackView => s_stackView,
+            ElementType.Drawer => s_drawer,
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
@@ -182,6 +192,27 @@ namespace VL.Qt.Reconciliation
                 case ElementType.PageIndicator:
                     DiffAutoSize(id, ((PageIndicator)prev).AutoSize, ((PageIndicator)next).AutoSize);
                     DiffPageIndicator(id, (PageIndicator)prev, (PageIndicator)next);
+                    break;
+                case ElementType.TabBar:
+                    DiffAutoSize(id, ((TabBar)prev).AutoSize, ((TabBar)next).AutoSize);
+                    DiffEnabled(id, ((TabBar)prev).Enabled, ((TabBar)next).Enabled);
+                    break;
+                case ElementType.TabButton:
+                    var ptb = (TabButton)prev; var ntb = (TabButton)next;
+                    DiffAutoSize(id, ptb.AutoSize, ntb.AutoSize);
+                    DiffTextEnabled(id, ptb.Text, ntb.Text, ptb.Enabled, ntb.Enabled);
+                    break;
+                case ElementType.SwipeView:
+                    DiffAutoSize(id, ((SwipeView)prev).AutoSize, ((SwipeView)next).AutoSize);
+                    DiffSwipeView(id, (SwipeView)prev, (SwipeView)next);
+                    break;
+                case ElementType.StackView:
+                    DiffAutoSize(id, ((StackView)prev).AutoSize, ((StackView)next).AutoSize);
+                    DiffEnabled(id, ((StackView)prev).Enabled, ((StackView)next).Enabled);
+                    break;
+                case ElementType.Drawer:
+                    DiffAutoSize(id, ((Drawer)prev).AutoSize, ((Drawer)next).AutoSize);
+                    DiffDrawer(id, (Drawer)prev, (Drawer)next);
                     break;
                 case ElementType.Row:
                     var pr = (Row)prev; var nr = (Row)next;
@@ -611,6 +642,61 @@ namespace VL.Qt.Reconciliation
                 _sink.SetBool(id, P.Interactive, n.Interactive);
             if (p.Enabled != n.Enabled)
                 _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        private void DiffEnabled(uint id, bool p, bool n)
+        {
+            if (p != n)
+                _sink.SetBool(id, P.Enabled, n);
+        }
+
+        private void DiffSwipeView(uint id, SwipeView p, SwipeView n)
+        {
+            if (p.Interactive != n.Interactive)
+                _sink.SetBool(id, P.Interactive, n.Interactive);
+            if (p.Orientation != n.Orientation)
+                _sink.SetI32(id, P.Orientation, (int)n.Orientation);
+            DiffEnabled(id, p.Enabled, n.Enabled);
+        }
+
+        /// <summary>Drawer: EDGE and MODAL before VALUE, so an open in the same frame slides in from the new edge.</summary>
+        private void DiffDrawer(uint id, Drawer p, Drawer n)
+        {
+            if (p.Edge != n.Edge)
+                _sink.SetI32(id, P.Edge, (int)n.Edge);
+            if (p.Modal != n.Modal)
+                _sink.SetBool(id, P.Modal, n.Modal);
+            if (p.Interactive != n.Interactive)
+                _sink.SetBool(id, P.Interactive, n.Interactive);
+            DiffEnabled(id, p.Enabled, n.Enabled);
+            if (p.Open != n.Open)
+                _sink.SetBool(id, P.Value, n.Open);
+        }
+
+        /// <summary>
+        /// TabBar, SwipeView, StackView: VALUE (the current index) once their children are reconciled, so it always refers to
+        /// the tabs or pages QtNative holds: when the index changed and again when the number of children changed. Called by
+        /// the reconciler after the children (<see cref="Write"/> runs before them); other types send nothing.
+        /// </summary>
+        public void WriteIndex(uint id, Element? previous, Element next)
+        {
+            if (!TryGetIndex(next, out int index))
+                return;
+            var prev = previous ?? DefaultOf(next.Type);
+            TryGetIndex(prev, out int old);
+            if (index != old || prev.ChildItems.Length != next.ChildItems.Length)
+                _sink.SetI32(id, P.Value, index);
+        }
+
+        private static bool TryGetIndex(Element element, out int index)
+        {
+            switch (element)
+            {
+                case TabBar t: index = t.Index; return true;
+                case SwipeView s: index = s.Index; return true;
+                case StackView s: index = s.Index; return true;
+                default: index = 0; return false;
+            }
         }
 
         /// <summary>Sends ITEMS if the entries differ; returns true if it did.</summary>

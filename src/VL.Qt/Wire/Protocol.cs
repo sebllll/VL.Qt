@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 40;
+        public const int AbiVersion = 41;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -253,6 +253,21 @@ namespace VL.Qt.Wire
             /// <summary>QtQuick.Controls PageIndicator: <see cref="EventId.Value"/> (i32 index) on a click, only while
             /// <see cref="PropertyId.Interactive"/>.</summary>
             public const ushort PageIndicator = 43;
+            // Navigation widgets 44..48: widgets with element children, attached by QtNative per type.
+            /// <summary>QtQuick.Controls TabBar: the children are the tabs; <see cref="PropertyId.Value"/> i32 current index,
+            /// <see cref="EventId.Value"/> (i32) on a user change.</summary>
+            public const ushort TabBar = 44;
+            /// <summary>QtQuick.Controls TabButton: a tab of a TabBar, no events of its own.</summary>
+            public const ushort TabButton = 45;
+            /// <summary>QtQuick.Controls SwipeView: the children are the pages; <see cref="PropertyId.Value"/> i32 current index,
+            /// <see cref="EventId.Value"/> (i32) on a swipe.</summary>
+            public const ushort SwipeView = 46;
+            /// <summary>QtQuick.Controls StackView: the children are the pages; <see cref="PropertyId.Value"/> i32 = depth - 1
+            /// (push/pop), no events.</summary>
+            public const ushort StackView = 47;
+            /// <summary>QtQuick.Controls Drawer, a popup in the window overlay: the children are the content;
+            /// <see cref="PropertyId.Value"/> bool open, <see cref="EventId.Value"/> (bool) on a user open/close.</summary>
+            public const ushort Drawer = 48;
         }
 
         /// <summary>
@@ -316,8 +331,9 @@ namespace VL.Qt.Wire
             public const ushort AudioTap = 677;
             public const ushort Enabled = 704;
             public const ushort AutoRepeat = 705;
-            /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler, PageIndicator i32;
-            /// CheckBox/Switch bool; Slider, Dial, ProgressBar f32; RangeSlider vec2; TextField, TextArea string).</summary>
+            /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar,
+            /// SwipeView, StackView i32; CheckBox/Switch, Drawer bool; Slider, Dial, ProgressBar f32; RangeSlider vec2;
+            /// TextField, TextArea string).</summary>
             public const ushort Value = 706;
             /// <summary>SpinBox i32 (default int.MinValue), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0).</summary>
             public const ushort Minimum = 707;
@@ -327,7 +343,7 @@ namespace VL.Qt.Wire
             public const ushort Step = 709;
             /// <summary>bool, SpinBox: the value can be typed; TextField, TextArea: not read-only (default true).</summary>
             public const ushort Editable = 710;
-            /// <summary>i32 Qt::Orientation, Slider, RangeSlider: 1 horizontal (default), 2 vertical.</summary>
+            /// <summary>i32 Qt::Orientation, Slider, RangeSlider, SwipeView: 1 horizontal (default), 2 vertical.</summary>
             public const ushort Orientation = 711;
             /// <summary>string, TextField, TextArea placeholder text shown while empty (default empty).</summary>
             public const ushort Placeholder = 712;
@@ -349,8 +365,13 @@ namespace VL.Qt.Wire
             public const ushort Running = 719;
             /// <summary>i32 &gt;= 0, PageIndicator: number of pages (default 0).</summary>
             public const ushort Count = 720;
-            /// <summary>bool, PageIndicator: a click on a dot sends <see cref="EventId.Value"/> (default false).</summary>
+            /// <summary>bool, PageIndicator: a click on a dot sends <see cref="EventId.Value"/> (default false); SwipeView:
+            /// swiping (default true); Drawer: edge drag and close on Escape or a press outside (default true).</summary>
             public const ushort Interactive = 721;
+            /// <summary>i32 Qt::Edge, Drawer: 1 top, 2 left (default), 4 right, 8 bottom.</summary>
+            public const ushort Edge = 722;
+            /// <summary>bool, Drawer: dims the window and blocks input below it (default true).</summary>
+            public const ushort Modal = 723;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;

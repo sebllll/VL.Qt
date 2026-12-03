@@ -123,6 +123,8 @@ private:
     /* root under window's content item, size follow, window-geometry watch (constructor, moveToWindow). */
     void attachRoot();
     void destroySubtree(QQuickItem* item);
+    /* The element leaves the host it is attached to (TypeDef::detachChild); no-op for an element without a host. */
+    void leaveHost(ElementEntry& child);
     /* The type's beforeDestroy hook (Video: stops the player, releases the audio tap) before the item is deleted. */
     void beforeDestroy(ElementEntry& node);
     void destroyHandlersOf(ElementEntry& node);

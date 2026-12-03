@@ -199,7 +199,7 @@ void raisePassiveHandlers(Scene& scene, const ElementEntry& owner, quint32 excep
         QObject* obj = it->second.objects.object;
         // QQuickPointerHandler::parent (setParentItem): remove from the item, add again in front of the list.
         if (!obj->setProperty("parent", QVariant::fromValue<QQuickItem*>(nullptr))
-            || !obj->setProperty("parent", QVariant::fromValue(owner.item)))
+            || !obj->setProperty("parent", QVariant::fromValue(inputItemOf(owner))))
             qCWarning(lcEvents, "passive handler %u could not be re-attached to its item", unsigned(id));
     }
 }
@@ -505,7 +505,7 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
             + " is not one";
         return ApplyInvalid;
     }
-    QObject* obj = scene.handlers.createHandler(handler.type, owner.item);
+    QObject* obj = scene.handlers.createHandler(handler.type, inputItemOf(owner));
     if (!obj) {
         err = "input handler of type " + std::to_string(handler.type) + " could not be created (see log)";
         return ApplyInvalid;
@@ -525,7 +525,7 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
         qt.tap = tap;
     }
     if (handler.type == VLQT_ELEMENT_TYPE_LINK_HANDLER) {
-        auto* link = new LinkState(obj, owner.item);
+        auto* link = new LinkState(obj, inputItemOf(owner));
         QObject::connect(obj, SIGNAL(pressedChanged()), link, SLOT(onPressedChanged()));
         QObject::connect(obj, SIGNAL(tapped(QEventPoint, Qt::MouseButton)), link, SLOT(onTapped()));
         qt.link = link;
@@ -551,7 +551,7 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
         if (config.maximumPointCount)
             applyPointCount(obj, VLQT_PROPERTY_MAXIMUM_POINT_COUNT, *config.maximumPointCount);
         // Internal point counter: keeps the gesture running while the finger count changes (PinchState, scene/touch_handler.h).
-        auto* tracker = new TouchPointsHandler(owner.item);
+        auto* tracker = new TouchPointsHandler(inputItemOf(owner));
         tracker->setOcclusion(false);
         if (config.acceptedDevices)
             applyAccepted(tracker, VLQT_PROPERTY_ACCEPTED_DEVICES, *config.acceptedDevices);
@@ -567,7 +567,7 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
     }
     qt.object = obj;
     handler.owner = parentId;
-    syncPointHover(scene, handler, owner.item);
+    syncPointHover(scene, handler, inputItemOf(owner));
     if (!isPassiveHandler(handler.type))
         raisePassiveHandlers(scene, owner, handlerId);
     owner.handlers.push_back(handlerId);
@@ -659,7 +659,7 @@ int setHandler(Scene& scene, HandlerEntry& handler, quint16 prop, const Value& v
         applyAccepted(qt.pinchTracker, prop, v.i);
     auto oit = scene.nodes.find(handler.owner);
     if (oit != scene.nodes.end())
-        syncPointHover(scene, handler, oit->second.item);
+        syncPointHover(scene, handler, inputItemOf(oit->second));
     return ApplyOk;
 }
 

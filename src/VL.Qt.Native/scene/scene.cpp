@@ -176,6 +176,17 @@ void Scene::beforeDestroy(ElementEntry& node)
         node.def->beforeDestroy(node.item);
 }
 
+void Scene::leaveHost(ElementEntry& child)
+{
+    QQuickItem* hostItem = std::exchange(child.navHost, nullptr);
+    const auto hit = ids.find(hostItem);
+    if (hit == ids.end())
+        return;
+    ElementEntry& host = nodes[hit->second];
+    if (host.def->detachChild)
+        host.def->detachChild(elements, host, child);
+}
+
 void Scene::destroySubtree(QQuickItem* item)
 {
     const auto children = item->childItems();
@@ -184,6 +195,17 @@ void Scene::destroySubtree(QQuickItem* item)
             destroySubtree(c);
     auto it = ids.find(item);
     ElementEntry& node = nodes[it->second];
+    // The elements a host (TabBar, SwipeView, StackView, Drawer) keeps are not its child items: found by their host.
+    if (node.def->attachChild) {
+        std::vector<QQuickItem*> hosted;
+        for (const auto& kv : nodes)
+            if (kv.second.navHost == item)
+                hosted.push_back(kv.second.item);
+        for (QQuickItem* c : hosted)
+            destroySubtree(c);
+    }
+    if (node.navHost)
+        leaveHost(node); // before the item goes: the host drops its slot and its entry for it
     destroyHandlersOf(node); // before the item goes: handler QML objects, ids free again
     beforeDestroy(node);
     // Effect chain off first (layer, its root and stages; the masks of its links are detached and parked); a
@@ -331,11 +353,32 @@ int Scene::reparent(quint32 id, quint32 parentId, quint32 index, std::string& er
                 err = "element " + std::to_string(id) + " is the texture of a chain link of " + std::to_string(hostId);
                 return ApplyInvalid;
             }
-    for (QQuickItem* a = parent; a; a = a->parentItem())
+    // Up the tree; an element attached to a host (Drawer content lives in the window's overlay, not below the host) goes
+    // on through its host.
+    for (QQuickItem* a = parent; a;) {
         if (a == item) {
             err = "parent " + std::to_string(parentId) + " is inside the subtree of " + std::to_string(id);
             return ApplyInvalid;
         }
+        const auto ait = ids.find(a);
+        a = ait != ids.end() && nodes[ait->second].navHost ? nodes[ait->second].navHost : a->parentItem();
+    }
+    // Elements of a host (TabBar, SwipeView, StackView, Drawer): the host's type places the child (TypeDef::attachChild),
+    // also to move it within the host. An element leaves the host it sits in first.
+    ElementEntry& entry = it->second;
+    const TypeDef* hostDef = parentId != VLQT_ROOT_ID ? nodes[parentId].def : nullptr;
+    const bool hosted = hostDef && hostDef->attachChild;
+    if (entry.navHost && !(hosted && entry.navHost == parent))
+        leaveHost(entry);
+    if (hosted) {
+        hostDef->attachChild(elements, nodes[parentId], entry, index);
+        entry.maskHidden = false;
+        item->setVisible(entry.enabled);
+        if (entry.chainTexture)
+            elements.releaseTextureLayer(item);
+        entry.chainTexture = false;
+        return ApplyOk;
+    }
     if (item->parentItem() != parent) {
         item->setParentItem(parent); // appended as last child
         // Free parent: x/y = -anchor; Row/Column: its layout owns x/y and lays out the new child itself.

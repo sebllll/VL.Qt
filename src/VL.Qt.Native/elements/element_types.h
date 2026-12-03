@@ -94,14 +94,28 @@ struct TypeDef {
     QQuickItem* (*make)() = nullptr; // C++ item instead of QML (Rectangle, Text, Image, Shape); qmlUrl is ignored then
     AutoSize autoSize = AutoSize::None;
     bool layout = false;     // Row/Column/Grid/Flow: a Qt positioner that owns x/y of its children (TransformState::inLayout)
-    bool container = false;  // Group, Row, Column, Grid, Flow: its children are elements that the debug overlay measures
+    bool container = false;  // Group, Row, Column, Grid, Flow, TabBar, SwipeView, StackView, Drawer: its children are elements that the debug overlay measures
     bool styled = false;     // Controls: takes SET_STYLE
     void (*applyAutoSize)(QQuickItem* item, bool on) = nullptr; // the type's own part of applySize: kind of bounds (Group, QML)
     void (*applyImplicitSize)(ElementEntry& n) = nullptr;       // Flow: sets width and height itself while auto-sized (applySize)
     void (*beforeDestroy)(QQuickItem* item) = nullptr;          // Video: stop the player, release the audio tap; called by the Scene
+    void (*applySize)(ElementEntry& n) = nullptr;               // replaces the generic SIZE / AUTO_SIZE handling (Drawer: the size goes to the panel)
+    // Hosts that place their children themselves (TabBar, SwipeView, StackView, Drawer; type_navigation.cpp): Scene::reparent
+    // calls attachChild in place of setParentItem and the sibling stacking (a child already attached to the host is moved to
+    // `index`), detachChild before a child leaves the host (REPARENT elsewhere, DESTROY of the child or the host, RESET).
+    void (*attachChild)(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index) = nullptr;
+    void (*detachChild)(Elements& els, ElementEntry& host, ElementEntry& child) = nullptr;
+    // The object that carries the VlStyle of the element and the item its input handlers attach to, when that is not the item
+    // itself (Drawer: the panel in the window's overlay). nullptr = the item.
+    QObject* (*styleOwner)(const ElementEntry& n) = nullptr;
+    QQuickItem* (*inputItem)(const ElementEntry& n) = nullptr;
 };
 
 const TypeDef* findType(quint16 type);
+
+/* Where the VlStyle of the element is attached and which item its input handlers go to: the item, or what the type names. */
+QObject* styleOwnerOf(const ElementEntry& n);
+QQuickItem* inputItemOf(const ElementEntry& n);
 
 /* Helpers for setters. */
 bool writeQml(QQuickItem* item, const ResolvedProp& rp, const QVariant& v, std::string& err);
@@ -163,6 +177,11 @@ TypeDef tumblerType();    // type_controls.cpp
 TypeDef progressBarType(); // type_controls.cpp
 TypeDef busyIndicatorType(); // type_controls.cpp
 TypeDef pageIndicatorType(); // type_controls.cpp
+TypeDef tabBarType();     // type_navigation.cpp
+TypeDef tabButtonType();  // type_navigation.cpp
+TypeDef swipeViewType();  // type_navigation.cpp
+TypeDef stackViewType();  // type_navigation.cpp
+TypeDef drawerType();     // type_navigation.cpp
 TypeDef shaderType();     // type_shader.cpp
 TypeDef qmlType();        // type_qml.cpp
 TypeDef shapeType();      // type_shape.cpp
