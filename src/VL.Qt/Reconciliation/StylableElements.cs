@@ -17,6 +17,7 @@ namespace VL.Qt.Reconciliation
         public static bool ResolvesStyle(Element element) => element is Container || IsWidget(element);
 
         /// <summary>Widgets (Qt Quick Controls): the resolved style is sent to QtNative as SET_STYLE.</summary>
-        public static bool IsWidget(Element element) => element is Button or SpinBox or CheckBox or Switch or Slider or TextField;
+        public static bool IsWidget(Element element) => element is ButtonBase or RadioButton or DelayButton or SpinBox or CheckBox or Switch or Slider
+            or TextField;
     }
 }

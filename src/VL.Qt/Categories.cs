@@ -14,7 +14,8 @@
         /// <summary>Layout containers: Row, Column, Grid, Flow and their Spectral variants.</summary>
         internal const string Layout = "Qt.Elements.Layout";
 
-        /// <summary>Controls for status/debug panels (like ImGui) that are clicked or toggled: Button, CheckBox, Switch.</summary>
+        /// <summary>Controls for status/debug panels (like ImGui) that are clicked or toggled: Button, RoundButton, ToolButton,
+        /// RadioButton, DelayButton, CheckBox, Switch.</summary>
         internal const string WidgetButtons = "Qt.Widgets.Button";
 
         /// <summary>Controls for status/debug panels (like ImGui) that take a value: Slider, TextField, SpinBox.</summary>
