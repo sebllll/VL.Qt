@@ -17,7 +17,8 @@ namespace VL.Qt.Tests.Reconciliation
 
         // Every other concrete element class passes the inherited style on. A new element class goes into one of the three lists.
         private static readonly Type[] s_passThrough =
-            { typeof(Rectangle), typeof(Text), typeof(Image), typeof(Video), typeof(Shader), typeof(QmlElement), typeof(Shape), typeof(StylableElement) };
+            { typeof(Rectangle), typeof(Text), typeof(Image), typeof(Video), typeof(Shader), typeof(QmlElement), typeof(Shape), typeof(StylableElement),
+              typeof(FileDialog), typeof(FolderDialog), typeof(ColorDialog), typeof(FontDialog), typeof(MessageDialog) };
 
         private static Element Create(Type type) => type == typeof(StylableElement)
             ? new StylableElement(new NoStylable())

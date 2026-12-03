@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 42;
+        public const int AbiVersion = 45;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -278,6 +278,19 @@ namespace VL.Qt.Wire
             /// <summary>Input handler (like 32..40): QtQuick.Controls ToolTip at the item, shown on hover; <see cref="EventId.Value"/>
             /// (bool visible) on change.</summary>
             public const ushort ToolTipHandler = 51;
+            // System dialogs 63..67 (QtQuick.Dialogs, native where the platform has one): hosts without a size, no children;
+            // PropertyId.Value bool open, EventId.Value (bool false) on a close by the user, EventId.Dialog once per close,
+            // EventId.DialogSelection before an accepting close.
+            /// <summary>FileDialog: selection list of local paths.</summary>
+            public const ushort FileDialog = 63;
+            /// <summary>FolderDialog: selection list of one local path.</summary>
+            public const ushort FolderDialog = 64;
+            /// <summary>ColorDialog: selection color.</summary>
+            public const ushort ColorDialog = 65;
+            /// <summary>FontDialog: selection font.</summary>
+            public const ushort FontDialog = 66;
+            /// <summary>MessageDialog: no selection, the clicked button in <see cref="EventId.Dialog"/>.</summary>
+            public const ushort MessageDialog = 67;
         }
 
         /// <summary>
@@ -385,11 +398,29 @@ namespace VL.Qt.Wire
             /// <summary>i32 Qt Popup closePolicy, Popup and Dialog: 0x10 close on Escape | 0x01 close on a press outside
             /// (default 0x11), 0 = only <see cref="Value"/> closes.</summary>
             public const ushort ClosePolicy = 724;
-            /// <summary>string, Dialog: title in the header, empty = no header (default empty).</summary>
+            /// <summary>string, Dialog: title in the header, empty = no header (default empty); system dialogs: window title,
+            /// empty = the platform's.</summary>
             public const ushort Title = 725;
             /// <summary>i32 Qt standard buttons (<see cref="Elements.DialogButton"/> values), Dialog: the buttons of the footer
-            /// (default Ok | Cancel), 0 = no footer.</summary>
+            /// (default Ok | Cancel), 0 = no footer; MessageDialog: its buttons (default Ok).</summary>
             public const ushort StandardButtons = 726;
+            // System dialogs 746..755; they also take Title, StandardButtons, Text, Color (start color) and the font properties
+            // (start font). 753..755 are reserved.
+            /// <summary>i32, FileDialog: 0 open one file (default), 1 open several files, 2 save.</summary>
+            public const ushort FileMode = 746;
+            /// <summary><see cref="ValueType.List"/> of <see cref="ValueType.String"/>, FileDialog: name filters like
+            /// "Images (*.png *.jpg)", the first is selected (default empty = all files).</summary>
+            public const ushort NameFilters = 747;
+            /// <summary>string, FileDialog and FolderDialog: local path of the start folder, empty = the platform's (default).</summary>
+            public const ushort CurrentFolder = 748;
+            /// <summary>string, FileDialog: local path or file name selected at the start (save: the suggested name).</summary>
+            public const ushort SelectedFile = 749;
+            /// <summary>bool, ColorDialog: alpha can be edited (default false).</summary>
+            public const ushort ShowAlpha = 750;
+            /// <summary>string, MessageDialog: text below <see cref="Text"/> (default empty).</summary>
+            public const ushort InformativeText = 751;
+            /// <summary>string, MessageDialog: text behind a details button (default empty = no button).</summary>
+            public const ushort DetailedText = 752;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -674,8 +705,14 @@ namespace VL.Qt.Wire
             /// <summary>u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change; Key handler.</summary>
             public const ushort Focus = 23;
             /// <summary>u32 button (Qt standard button, 0 = none: Escape or a press outside), u32 result (<see cref="DialogResult"/>);
-            /// Dialog: one record per button click and per close by Qt.</summary>
+            /// Dialog: one record per button click and per close by Qt; system dialogs: one record per close (MessageDialog: the
+            /// clicked button, the others 0).</summary>
             public const ushort Dialog = 24;
+            // 25 is reserved.
+            /// <summary>u16 value type, u16 0, the value as in <see cref="Op.SetQmlProperties"/>; system dialogs: what the user picked,
+            /// once per accepting close, before its <see cref="Dialog"/> record. FileDialog, FolderDialog: list of strings (local
+            /// paths); ColorDialog: color; FontDialog: font.</summary>
+            public const ushort DialogSelection = 26;
         }
 
         /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>

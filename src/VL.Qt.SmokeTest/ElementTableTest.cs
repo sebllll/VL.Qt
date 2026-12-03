@@ -126,6 +126,24 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.StandardButtons, Protocol.PropertyId.Modal,
             Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
         ],
+        [Protocol.ElementType.FileDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.FileMode, Protocol.PropertyId.NameFilters,
+            Protocol.PropertyId.CurrentFolder, Protocol.PropertyId.SelectedFile,
+        ],
+        [Protocol.ElementType.FolderDialog] = [Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.CurrentFolder],
+        [Protocol.ElementType.ColorDialog] =
+            [Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Color, Protocol.PropertyId.ShowAlpha],
+        [Protocol.ElementType.FontDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.FontFamily, Protocol.PropertyId.FontSize,
+            Protocol.PropertyId.FontWeight, Protocol.PropertyId.FontItalic,
+        ],
+        [Protocol.ElementType.MessageDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Text, Protocol.PropertyId.InformativeText,
+            Protocol.PropertyId.DetailedText, Protocol.PropertyId.StandardButtons,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -190,7 +208,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
         // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
-        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
+        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog/system dialogs Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -211,6 +229,13 @@ public static class ElementTableTest
         [Protocol.PropertyId.ClosePolicy] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Title] = Protocol.ValueType.String,
         [Protocol.PropertyId.StandardButtons] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.FileMode] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.NameFilters] = Protocol.ValueType.List,
+        [Protocol.PropertyId.CurrentFolder] = Protocol.ValueType.String,
+        [Protocol.PropertyId.SelectedFile] = Protocol.ValueType.String,
+        [Protocol.PropertyId.ShowAlpha] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.InformativeText] = Protocol.ValueType.String,
+        [Protocol.PropertyId.DetailedText] = Protocol.ValueType.String,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -247,7 +272,8 @@ public static class ElementTableTest
         if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
             return Protocol.ValueType.Vec2; // column gap, row gap
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
-                || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog)
+                || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog
+                || type is >= Protocol.ElementType.FileDialog and <= Protocol.ElementType.MessageDialog)
             && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)

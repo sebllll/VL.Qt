@@ -83,6 +83,10 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `Popup` | the panel | `Track` colors the dimming of the window while modal |
 | `Dialog` | the panel; the title uses the text style of the widget | `Track` colors the dimming of the window while modal; the buttons of the bar are drawn like `Button` |
 
+## System dialogs
+
+`FileDialog`, `FolderDialog`, `ColorDialog`, `FontDialog` and `MessageDialog` (`Qt.Widgets.Dialogs`) have no Style pin: where the system has its own dialog (on Windows the file, folder and message dialogs), it has the look of the system. Where it has none, Qt's own dialog appears in the window in the base style VLQt; a Group's style does not reach it.
+
 ## Text of a widget
 
 The text of a widget (label, input text) is described by the same type as the text of the `Text` element: `TextStyle` (category `Qt.Text`, see [Text](text.md#style)). `SetText` takes one `TextStyle` in its `Style` pin and lays its set fields over the style at `Input` for every state in `States`; a field you do not set stays inherited.

@@ -52,7 +52,7 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)) |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), 746..752 (753..755 reserved) on the system dialogs ([System dialogs](#system-dialogs)) |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only. The ToolTip handler also takes `TEXT`, `DELAY` and `VALUE` ([Popup](#popup)) |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -136,7 +136,8 @@ Records of the poll buffer, per record 4-byte aligned. Positions are item-local 
 | `KEY` | `i32` key (`Qt::Key`), `u32` modifiers (`Qt::KeyboardModifiers`), `u32` flags (`vlqt_key_record`: release, auto-repeat); one record per key event since the last poll, in order |
 | `FOCUS` | `u8` 0/1 on change: the item or an item inside it has the keyboard focus, and its window or scene has the focus |
 | `VALUE` | `u16 valueType`, `u16 0`, value like `SET` |
-| `DIALOG` | `u32` button (Qt's `StandardButton`, 0 = none), `u32` result (`vlqt_dialog_result`: 0 none, 1 accepted, 2 rejected); Dialog only, one record per button click and per close by Qt, in order ([Popup](#popup)) |
+| `DIALOG` | `u32` button (Qt's `StandardButton`, 0 = none), `u32` result (`vlqt_dialog_result`: 0 none, 1 accepted, 2 rejected); Dialog: one record per button click and per close by Qt, in order ([Popup](#popup)); system dialogs: one record per close ([System dialogs](#system-dialogs)) |
+| `DIALOG_SELECTION` | `u16` value type, `u16` 0, value as in `SET_QML_PROPERTIES`; system dialogs: what the user picked, once per accepting close, before its `DIALOG` record ([System dialogs](#system-dialogs)) |
 | `QML_PROPERTY`, `QML_SIGNAL` | see [QmlElement](#qmlelement) |
 
 Per handler:
@@ -250,6 +251,31 @@ Popup (49) and Dialog (50) are hosts like the Drawer: widgets with element child
 - Showing: the hover starts → after `DELAY` the tip opens; the hover ends → it closes; `TIMEOUT` > 0 closes it after that time. `SET VALUE` true opens it at once (no delay, also without hover), false closes it; the hover rules go on as before. A `TEXT` change of an open tip updates the text.
 - `EVENT_VALUE` (`bool`) when the tip shows or hides, not caused by `SET VALUE`; several changes between two polls give the last state. A new `feedbackId` sends the current state again, as for `HOVER`.
 - No `SET_STYLE` (no Style pin yet): the tip has the look of the base style.
+
+### System dialogs
+
+FileDialog (63), FolderDialog (64), ColorDialog (65), FontDialog (66) and MessageDialog (67) are the dialogs of Qt Quick Dialogs (`QtQuick.Dialogs`, module `Qt6::QuickDialogs2`). Qt shows the platform's own dialog where its platform theme has one (`QPlatformTheme::usePlatformNativeDialog`): on Windows FileDialog, FolderDialog and MessageDialog, on macOS all five, on Linux only with a platform theme plugin (not deployed). Otherwise Qt shows its own Qt Quick implementation in the window's overlay, drawn in the VLQt style. C# sends no `SET_STYLE`: a native dialog has the system's look.
+
+**Host.** The element's item is an empty host item like the Dialog's (no size, not counted in a Group frame or auto size, no hit area, no children: `REPARENT` of a child is `-6`). It owns the QML dialog, whose `parentWindow` is the window of the host, so a native dialog is modal to it (Qt's default modality `Qt::WindowModal`) and the fallback is drawn in it. In a scene without a window (`QtTexture`) the native dialog has no owner; the fallback is drawn into the scene. `TRANSFORM`, `ANCHOR`, `SIZE`, `OPACITY`, `CLIP`, `DEBUG` and the effect do not apply (C# sends the defaults); no `EVENT_MEASURED` other than 0×0. `DESTROY` and `RESET` close an open dialog (`close()`) without events.
+
+**Threading.** QtNative calls only `open()` and `close()`, never `exec()`: the QML dialog stays non-blocking for the Qt thread. On Windows Qt runs a native modal dialog in a thread of its own (`QWindowsDialogThread`), so the render loop goes on while it is open; check that a native dialog never blocks the frame (SmokeTest).
+
+**Open state.** As for the Dialog: `VALUE` (`bool`, default false) opens and closes it; `SET VALUE` never echoes. When the user closes the dialog (`accepted` or `rejected`), QtNative sends, in this order: `EVENT_DIALOG_SELECTION` (accepted only, not for MessageDialog), one `EVENT_DIALOG` record, `EVENT_VALUE` false. `SET VALUE` false closes it without events. A `SET` while the dialog is open applies to the next open where the platform cannot change an open dialog.
+
+- `TITLE` 725 (`string`, default empty): Qt's `title`; empty leaves the platform's title.
+- `EVENT_DIALOG`: button 0 except at the MessageDialog; result 1 accepted (`accepted()`), 2 rejected (`rejected()`: Cancel, Escape, closing the window of the dialog).
+- `EVENT_DIALOG_SELECTION` 26: `u16` value type, `u16` 0, the value encoded as in `SET_QML_PROPERTIES` ([Values](#values)); one record per accepting close, before its `EVENT_DIALOG`.
+
+**FileDialog (63).** `FILE_MODE` 746 (`i32` Qt's `fileMode`: 0 `OpenFile` default, 1 `OpenFiles`, 2 `SaveFile`; another value is `-7`), `NAME_FILTERS` 747 (`LIST` of `STRING`, Qt's `nameFilters`, default empty = all files; the first is the selected filter), `CURRENT_FOLDER` 748 (`string` local path, Qt's `currentFolder` as a file URL, empty = Qt's default), `SELECTED_FILE` 749 (`string` local path or bare file name, Qt's `selectedFile`; in `SaveFile` a bare name is the suggested name in `CURRENT_FOLDER`; empty = none). Selection: `LIST` of `STRING`, the local paths of `selectedFiles` (one entry except in `OpenFiles`).
+
+**FolderDialog (64).** `CURRENT_FOLDER` 748 as above. Selection: `LIST` of `STRING` with one entry, the local path of `selectedFolder`.
+
+**ColorDialog (65).** `COLOR` 256 (`color`, Qt's `selectedColor` at the next open, default opaque white), `SHOW_ALPHA` 750 (`bool`, the option `ColorDialog.ShowAlphaChannel`, default false). Selection: `COLOR` (straight RGBA, as in QML values), Qt's `selectedColor`.
+
+**FontDialog (66).** The start font as at Text: `FONT_FAMILY` 513 (empty = the app's default family), `FONT_SIZE` 514 (`f32` pixel size; C# sends it on create and on a rescale), `FONT_WEIGHT` 515, `FONT_ITALIC` 516; QtNative sets them into Qt's `selectedFont` before an open. Selection: `FONT` value (pixel size, weight, italic, family) of Qt's `selectedFont`; a font that has only a point size is converted with the window's logical DPI. C# turns the pixel size into units as for QML values.
+
+**MessageDialog (67).** `TEXT` 512 (`string`), `INFORMATIVE_TEXT` 751 (`string`), `DETAILED_TEXT` 752 (`string`, empty = no details button), `STANDARD_BUTTONS` 726 (`i32` Qt's `buttons`, the values of the Dialog above, default **`Ok`** 0x400, QtNative sets it on create; `0` is `-7`). A click sends `EVENT_DIALOG` with the button (`buttonClicked(button, role)`) and the result of its role as at the Dialog (`AcceptRole`, `YesRole` 1; `RejectRole`, `NoRole` 2); a close without a button (Escape, the window's close button) sends button 0, result 2. Every close sends `EVENT_VALUE` false. No selection.
+
 ## SET_STYLE
 
 The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..50) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).

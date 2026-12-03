@@ -55,6 +55,10 @@ VL.Qt | VL.Qt.Elements.DrawerEdge | member Top = 1
 VL.Qt | VL.Qt.Elements.DrawerEdge | type enum
 VL.Qt | VL.Qt.Elements.Effect | property Previous | VL.Qt.Elements.Effect { get }
 VL.Qt | VL.Qt.Elements.Effect | type abstract class
+VL.Qt | VL.Qt.Elements.FileDialogMode | member Open = 0
+VL.Qt | VL.Qt.Elements.FileDialogMode | member OpenMultiple = 1
+VL.Qt | VL.Qt.Elements.FileDialogMode | member Save = 2
+VL.Qt | VL.Qt.Elements.FileDialogMode | type enum
 VL.Qt | VL.Qt.Elements.FillMode | member Crop = 2
 VL.Qt | VL.Qt.Elements.FillMode | member Fit = 1
 VL.Qt | VL.Qt.Elements.FillMode | member Stretch = 0
@@ -1312,6 +1316,24 @@ VL.Qt | VL.Qt.Nodes.ColorAdjustNode | method Update | pin Input | in VL.Qt.Eleme
 VL.Qt | VL.Qt.Nodes.ColorAdjustNode | method Update | pin Output | out VL.Qt.Elements.Effect | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.ColorAdjustNode | method Update | pin Saturation | in float | (saturation)
 VL.Qt | VL.Qt.Nodes.ColorAdjustNode | type sealed class
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | attr ProcessNode(Name = "ColorDialog", Category = "Qt.Widgets.Dialogs", Tags = "color picker, choose color, rgba, system dialog")
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | ctor | new
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | order Open, Title, Color, Show Alpha, Value, Selected Color, Result, Has Changed, Output
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Color | in Stride.Core.Mathematics.Color4 = 1, 1, 1, 1 | (color)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Open | in VL.Lib.Reactive.IChannel<bool> = null | (open)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Result | out VL.Qt.Elements.DialogResult | (result)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Selected Color | out Stride.Core.Mathematics.Color4 | (selectedColor)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Show Alpha | in bool | (showAlpha)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Title | in string = "" | (title)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | method Update | pin Value | out bool | (value)
+VL.Qt | VL.Qt.Nodes.ColorDialogNode | type sealed class
 VL.Qt | VL.Qt.Nodes.ColorizeNode | attr ProcessNode(Name = "Colorize", Category = "Qt.Effects")
 VL.Qt | VL.Qt.Nodes.ColorizeNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ColorizeNode | method Update | VL.Qt.Elements.Effect
@@ -1664,6 +1686,27 @@ VL.Qt | VL.Qt.Nodes.ElementTooltipPreviewNode | method Update | pin Element | in
 VL.Qt | VL.Qt.Nodes.ElementTooltipPreviewNode | method Update | pin Image | out VL.Lib.Basics.Imaging.IImage | Pin(Name = "Image") | (return)
 VL.Qt | VL.Qt.Nodes.ElementTooltipPreviewNode | method Update | pin Text | out string | (text)
 VL.Qt | VL.Qt.Nodes.ElementTooltipPreviewNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FileDialogNode | attr ProcessNode(Name = "FileDialog", Category = "Qt.Widgets.Dialogs", Tags = "open file, save file, browse, file picker, path, system dialog")
+VL.Qt | VL.Qt.Nodes.FileDialogNode | ctor | new
+VL.Qt | VL.Qt.Nodes.FileDialogNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FileDialogNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | order Open, Title, File Mode, Name Filters, Current Folder, Selected File, Value, Path, Paths, Result, Has Changed, Output
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Current Folder | in VL.Lib.IO.Path | (currentFolder)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin File Mode | in VL.Qt.Elements.FileDialogMode = Open | (fileMode)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Name Filters | in VL.Lib.Collections.Spread<string> | (nameFilters)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Open | in VL.Lib.Reactive.IChannel<bool> = null | (open)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Path | out VL.Lib.IO.Path | (path)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Paths | out VL.Lib.Collections.Spread<VL.Lib.IO.Path> | Pin(Visibility = PinVisibility.Optional) | (paths)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Result | out VL.Qt.Elements.DialogResult | (result)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Selected File | in VL.Lib.IO.Path | Pin(Visibility = PinVisibility.Optional) | (selectedFile)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Title | in string = "" | (title)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | method Update | pin Value | out bool | (value)
+VL.Qt | VL.Qt.Nodes.FileDialogNode | type sealed class
 VL.Qt | VL.Qt.Nodes.FileWriterElementNode | attr ProcessNode(Name = "FileWriter (Element)", Category = "Qt.Images")
 VL.Qt | VL.Qt.Nodes.FileWriterElementNode | ctor | new
 VL.Qt | VL.Qt.Nodes.FileWriterElementNode | ctor | order Node Context
@@ -1753,6 +1796,23 @@ VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Style | in VL.Qt.Styl
 VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | Pin(Visibility = PinVisibility.Optional) | (transform)
 VL.Qt | VL.Qt.Nodes.FlowSpectralNode | method Update | pin Vertical Alignment | in VL.Qt.Elements.VerticalAlignment = Top | Pin(Visibility = PinVisibility.Optional) | (verticalAlignment)
 VL.Qt | VL.Qt.Nodes.FlowSpectralNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | attr ProcessNode(Name = "FolderDialog", Category = "Qt.Widgets.Dialogs", Tags = "directory, browse, folder picker, path, system dialog")
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | ctor | new
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | order Open, Title, Current Folder, Value, Path, Result, Has Changed, Output
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Current Folder | in VL.Lib.IO.Path | (currentFolder)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Open | in VL.Lib.Reactive.IChannel<bool> = null | (open)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Path | out VL.Lib.IO.Path | (path)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Result | out VL.Qt.Elements.DialogResult | (result)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Title | in string = "" | (title)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | method Update | pin Value | out bool | (value)
+VL.Qt | VL.Qt.Nodes.FolderDialogNode | type sealed class
 VL.Qt | VL.Qt.Nodes.FontAxisNode | attr ProcessNode(Name = "FontAxis", Category = "Qt.Text")
 VL.Qt | VL.Qt.Nodes.FontAxisNode | ctor | new
 VL.Qt | VL.Qt.Nodes.FontAxisNode | ctor | order Node Context
@@ -1765,6 +1825,23 @@ VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | pin Output | out VL.Qt.Elemen
 VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | pin Tag | in string = "wght" | (tag)
 VL.Qt | VL.Qt.Nodes.FontAxisNode | method Update | pin Value | in float | (value)
 VL.Qt | VL.Qt.Nodes.FontAxisNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FontDialogNode | attr ProcessNode(Name = "FontDialog", Category = "Qt.Widgets.Dialogs", Tags = "font picker, typeface, choose font, system dialog")
+VL.Qt | VL.Qt.Nodes.FontDialogNode | ctor | new
+VL.Qt | VL.Qt.Nodes.FontDialogNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FontDialogNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | order Open, Title, Font, Value, Selected Font, Result, Has Changed, Output
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Font | in VL.Qt.Elements.Font | (font)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Open | in VL.Lib.Reactive.IChannel<bool> = null | (open)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Result | out VL.Qt.Elements.DialogResult | (result)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Selected Font | out VL.Qt.Elements.Font | (selectedFont)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Title | in string = "" | (title)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | method Update | pin Value | out bool | (value)
+VL.Qt | VL.Qt.Nodes.FontDialogNode | type sealed class
 VL.Qt | VL.Qt.Nodes.FontFeatureNode | attr ProcessNode(Name = "FontFeature", Category = "Qt.Text")
 VL.Qt | VL.Qt.Nodes.FontFeatureNode | ctor | new
 VL.Qt | VL.Qt.Nodes.FontFeatureNode | ctor | order Node Context
@@ -2146,6 +2223,28 @@ VL.Qt | VL.Qt.Nodes.MergeNode | method Update | pin Input 2 | in VL.Qt.Styles.St
 VL.Qt | VL.Qt.Nodes.MergeNode | method Update | pin Input | in VL.Qt.Styles.Style | (input)
 VL.Qt | VL.Qt.Nodes.MergeNode | method Update | pin Output | out VL.Qt.Styles.Style | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.MergeNode | type sealed class
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | attr ProcessNode(Name = "MessageDialog", Category = "Qt.Widgets.Dialogs", Tags = "message box, alert, confirm, ok cancel, yes no, system dialog")
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | ctor | new
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | order Open, Title, Text, Informative Text, Detailed Text, Standard Buttons, Result, Clicked Button, Value, Result, Clicked Button, Has Changed, Output
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Clicked Button | in VL.Lib.Reactive.IChannel<VL.Qt.Elements.DialogButton> = null | Pin(Name = "Clicked Button", Visibility = PinVisibility.Optional) | (onClickedButton)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Clicked Button | out VL.Qt.Elements.DialogButton | (clickedButton)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Detailed Text | in string = "" | Pin(Visibility = PinVisibility.Optional) | (detailedText)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Informative Text | in string = "" | (informativeText)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Open | in VL.Lib.Reactive.IChannel<bool> = null | (open)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Result | in VL.Lib.Reactive.IChannel<VL.Qt.Elements.DialogResult> = null | Pin(Name = "Result", Visibility = PinVisibility.Optional) | (onResult)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Result | out VL.Qt.Elements.DialogResult | (result)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Standard Buttons | in VL.Qt.Elements.DialogButton = Ok | (standardButtons)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Text | in string = "" | (text)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Title | in string = "" | (title)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | method Update | pin Value | out bool | (value)
+VL.Qt | VL.Qt.Nodes.MessageDialogNode | type sealed class
 VL.Qt | VL.Qt.Nodes.MoveToNode | attr ProcessNode(Name = "MoveTo", Category = "Qt.Paths")
 VL.Qt | VL.Qt.Nodes.MoveToNode | ctor | new
 VL.Qt | VL.Qt.Nodes.MoveToNode | method Update | VL.Qt.Paths.QtPath
