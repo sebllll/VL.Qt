@@ -23,6 +23,11 @@ VL.Qt | VL.Qt.Elements.DragAxis | member Both = 0
 VL.Qt | VL.Qt.Elements.DragAxis | member Horizontal = 1
 VL.Qt | VL.Qt.Elements.DragAxis | member Vertical = 2
 VL.Qt | VL.Qt.Elements.DragAxis | type enum
+VL.Qt | VL.Qt.Elements.DrawerEdge | member Bottom = 8
+VL.Qt | VL.Qt.Elements.DrawerEdge | member Left = 2
+VL.Qt | VL.Qt.Elements.DrawerEdge | member Right = 4
+VL.Qt | VL.Qt.Elements.DrawerEdge | member Top = 1
+VL.Qt | VL.Qt.Elements.DrawerEdge | type enum
 VL.Qt | VL.Qt.Elements.Effect | property Previous | VL.Qt.Elements.Effect { get }
 VL.Qt | VL.Qt.Elements.Effect | type abstract class
 VL.Qt | VL.Qt.Elements.FillMode | member Crop = 2
@@ -663,6 +668,9 @@ VL.Qt | VL.Qt.Elements.ShapeJoin | type enum
 VL.Qt | VL.Qt.Elements.SliderOrientation | member Horizontal = 1
 VL.Qt | VL.Qt.Elements.SliderOrientation | member Vertical = 2
 VL.Qt | VL.Qt.Elements.SliderOrientation | type enum
+VL.Qt | VL.Qt.Elements.SwipeOrientation | member Horizontal = 1
+VL.Qt | VL.Qt.Elements.SwipeOrientation | member Vertical = 2
+VL.Qt | VL.Qt.Elements.SwipeOrientation | type enum
 VL.Qt | VL.Qt.Elements.TextAutofit | member Fit = 3
 VL.Qt | VL.Qt.Elements.TextAutofit | member Fixed = 0
 VL.Qt | VL.Qt.Elements.TextAutofit | member HorizontalFit = 1
@@ -1498,6 +1506,54 @@ VL.Qt | VL.Qt.Nodes.DragNode | method Update | pin Moves Element | in bool = tru
 VL.Qt | VL.Qt.Nodes.DragNode | method Update | pin Output | out VL.Qt.Elements.Interaction | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.DragNode | method Update | pin Translation | in VL.Lib.Reactive.IChannel<Stride.Core.Mathematics.Vector2> = null | (translation)
 VL.Qt | VL.Qt.Nodes.DragNode | type sealed class
+VL.Qt | VL.Qt.Nodes.DrawerNode | attr ProcessNode(Name = "Drawer", Category = "Qt.Widgets.Navigation", Tags = "side panel, menu, sheet, popup, overlay, navigation")
+VL.Qt | VL.Qt.Nodes.DrawerNode | ctor | new
+VL.Qt | VL.Qt.Nodes.DrawerNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.DrawerNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.DrawerNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | order Input, Auto Size, Size, Open, Edge, Interactive, Modal, Enabled, Opacity, Interaction, Style, Value, Has Changed, Measured Size, Output
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Edge | in VL.Qt.Elements.DrawerEdge = Left | (edge)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Input | in VL.Lib.Collections.Spread<VL.Qt.Elements.IElement> | Pin(Name = "Input", PinGroupKind = PinGroupKind.Collection, PinGroupDefaultCount = 2) | (children)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Interactive | in bool = true | Pin(Visibility = PinVisibility.Optional) | (interactive)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Modal | in bool = true | Pin(Visibility = PinVisibility.Optional) | (modal)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Open | in VL.Lib.Reactive.IChannel<bool> = null | (open)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 3, 3 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.DrawerNode | method Update | pin Value | out bool | (value)
+VL.Qt | VL.Qt.Nodes.DrawerNode | type sealed class
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | attr ProcessNode(Name = "Drawer (Spectral)", Category = "Qt.Widgets.Navigation", Tags = "side panel, menu, sheet, popup, overlay, navigation")
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | ctor | new
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | order Input, Auto Size, Size, Open, Edge, Interactive, Modal, Enabled, Opacity, Interaction, Style, Value, Has Changed, Measured Size, Output
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Edge | in VL.Qt.Elements.DrawerEdge = Left | (edge)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Input | in System.Collections.Generic.IEnumerable<VL.Qt.Elements.IElement> | (input)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Interactive | in bool = true | Pin(Visibility = PinVisibility.Optional) | (interactive)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Modal | in bool = true | Pin(Visibility = PinVisibility.Optional) | (modal)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Open | in VL.Lib.Reactive.IChannel<bool> = null | (open)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 3, 3 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | method Update | pin Value | out bool | (value)
+VL.Qt | VL.Qt.Nodes.DrawerSpectralNode | type sealed class
 VL.Qt | VL.Qt.Nodes.DropShadowNode | attr ProcessNode(Name = "DropShadow", Category = "Qt.Effects")
 VL.Qt | VL.Qt.Nodes.DropShadowNode | ctor | new
 VL.Qt | VL.Qt.Nodes.DropShadowNode | method Update | VL.Qt.Elements.Effect
@@ -2689,6 +2745,116 @@ VL.Qt | VL.Qt.Nodes.SplineCatmullRomNode | method Update | pin Output | out VL.Q
 VL.Qt | VL.Qt.Nodes.SplineCatmullRomNode | method Update | pin Points | in VL.Lib.Collections.Spread<Stride.Core.Mathematics.Vector2> | (points)
 VL.Qt | VL.Qt.Nodes.SplineCatmullRomNode | method Update | pin Tension | in float | (tension)
 VL.Qt | VL.Qt.Nodes.SplineCatmullRomNode | type sealed class
+VL.Qt | VL.Qt.Nodes.StackViewNode | attr ProcessNode(Name = "StackView", Category = "Qt.Widgets.Navigation", Tags = "pages, stack, push, pop, navigation, wizard")
+VL.Qt | VL.Qt.Nodes.StackViewNode | ctor | new
+VL.Qt | VL.Qt.Nodes.StackViewNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.StackViewNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.StackViewNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Current Index, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Value, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Auto Size | in bool = false | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Input | in VL.Lib.Collections.Spread<VL.Qt.Elements.IElement> | Pin(Name = "Input", PinGroupKind = PinGroupKind.Collection, PinGroupDefaultCount = 2) | (children)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 3 | (size)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.StackViewNode | method Update | pin Value | out int | (value)
+VL.Qt | VL.Qt.Nodes.StackViewNode | type sealed class
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | attr ProcessNode(Name = "StackView (Spectral)", Category = "Qt.Widgets.Navigation", Tags = "pages, stack, push, pop, navigation, wizard")
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | ctor | new
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Current Index, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Value, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Auto Size | in bool = false | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Input | in System.Collections.Generic.IEnumerable<VL.Qt.Elements.IElement> | (input)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 3 | (size)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Value | out int | (value)
+VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | type sealed class
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | attr ProcessNode(Name = "SwipeView", Category = "Qt.Widgets.Navigation", Tags = "pages, swipe, carousel, slideshow, navigation")
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | ctor | new
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Current Index, Interactive, Orientation, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Value, Has Changed, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Auto Size | in bool = false | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Input | in VL.Lib.Collections.Spread<VL.Qt.Elements.IElement> | Pin(Name = "Input", PinGroupKind = PinGroupKind.Collection, PinGroupDefaultCount = 2) | (children)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Interactive | in bool = true | (interactive)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Orientation | in VL.Qt.Elements.SwipeOrientation = Horizontal | Pin(Visibility = PinVisibility.Optional) | (orientation)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 3 | (size)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | method Update | pin Value | out int | (value)
+VL.Qt | VL.Qt.Nodes.SwipeViewNode | type sealed class
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | attr ProcessNode(Name = "SwipeView (Spectral)", Category = "Qt.Widgets.Navigation", Tags = "pages, swipe, carousel, slideshow, navigation")
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | ctor | new
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Current Index, Interactive, Orientation, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Value, Has Changed, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Auto Size | in bool = false | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Input | in System.Collections.Generic.IEnumerable<VL.Qt.Elements.IElement> | (input)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Interactive | in bool = true | (interactive)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Orientation | in VL.Qt.Elements.SwipeOrientation = Horizontal | Pin(Visibility = PinVisibility.Optional) | (orientation)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 3 | (size)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Value | out int | (value)
+VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | type sealed class
 VL.Qt | VL.Qt.Nodes.SwitchNode | attr ProcessNode(Name = "Switch", Category = "Qt.Widgets.Button")
 VL.Qt | VL.Qt.Nodes.SwitchNode | ctor | new
 VL.Qt | VL.Qt.Nodes.SwitchNode | ctor | order Node Context
@@ -2715,6 +2881,84 @@ VL.Qt | VL.Qt.Nodes.SwitchNode | method Update | pin Style | in VL.Qt.Styles.Sty
 VL.Qt | VL.Qt.Nodes.SwitchNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.SwitchNode | method Update | pin Value | out bool | (value)
 VL.Qt | VL.Qt.Nodes.SwitchNode | type sealed class
+VL.Qt | VL.Qt.Nodes.TabBarNode | attr ProcessNode(Name = "TabBar", Category = "Qt.Widgets.Navigation", Tags = "tabs, navigation, pages")
+VL.Qt | VL.Qt.Nodes.TabBarNode | ctor | new
+VL.Qt | VL.Qt.Nodes.TabBarNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.TabBarNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.TabBarNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Current Index, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Value, Has Changed, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Input | in VL.Lib.Collections.Spread<VL.Qt.Elements.IElement> | Pin(Name = "Input", PinGroupKind = PinGroupKind.Collection, PinGroupDefaultCount = 2) | (children)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 0.4 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.TabBarNode | method Update | pin Value | out int | (value)
+VL.Qt | VL.Qt.Nodes.TabBarNode | type sealed class
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | attr ProcessNode(Name = "TabBar (Spectral)", Category = "Qt.Widgets.Navigation", Tags = "tabs, navigation, pages")
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | ctor | new
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | order Input, Auto Size, Size, Transform, Anchor, Current Index, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Value, Has Changed, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Input | in System.Collections.Generic.IEnumerable<VL.Qt.Elements.IElement> | (input)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 0.4 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | method Update | pin Value | out int | (value)
+VL.Qt | VL.Qt.Nodes.TabBarSpectralNode | type sealed class
+VL.Qt | VL.Qt.Nodes.TabButtonNode | attr ProcessNode(Name = "TabButton", Category = "Qt.Widgets.Navigation", Tags = "tab")
+VL.Qt | VL.Qt.Nodes.TabButtonNode | ctor | new
+VL.Qt | VL.Qt.Nodes.TabButtonNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.TabButtonNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | order Auto Size, Size, Transform, Anchor, Text, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 0.4 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Text | in string = "Tab" | (text)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | Pin(Visibility = PinVisibility.Optional) | (transform)
+VL.Qt | VL.Qt.Nodes.TabButtonNode | type sealed class
 VL.Qt | VL.Qt.Nodes.TextAreaNode | attr ProcessNode(Name = "TextArea", Category = "Qt.Widgets.Input", Tags = "text, multiline, textedit, editor")
 VL.Qt | VL.Qt.Nodes.TextAreaNode | ctor | new
 VL.Qt | VL.Qt.Nodes.TextAreaNode | ctor | order Node Context
