@@ -246,7 +246,15 @@ namespace VL.Qt.Wire
             BinaryPrimitives.WriteUInt64LittleEndian(BeginSet(id, prop, Protocol.ValueType.U64, 8), value);
         }
 
-        /// <summary>ivec2, e.g. <see cref="Protocol.PropertyId.MeshResolution"/>.</summary>
+        /// <summary>LIST of STRING (<see cref="WriteStrings"/>), e.g. <see cref="Protocol.PropertyId.Items"/>.</summary>
+        public void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values)
+        {
+            CheckListCount(values.Length);
+            var p = BeginSet(id, prop, Protocol.ValueType.List, Protocol.ListValueHeaderSize + StringsSize(values));
+            WriteStrings(ListValue(p, Protocol.ValueType.String, values.Length), values);
+        }
+
+        /// <summary>vec2, e.g. <see cref="Protocol.PropertyId.Size"/>.</summary>
         public void SetVec2(uint id, ushort prop, float x, float y)
         {
             var p = BeginSet(id, prop, Protocol.ValueType.Vec2, 8);
@@ -560,21 +568,7 @@ namespace VL.Qt.Wire
 
         /// <summary>list of string: each u32 byte length + UTF-8, zero padded to 4 (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListString(ReadOnlySpan<char> name, ReadOnlySpan<string> values)
-        {
-            int size = 0;
-            foreach (var s in values)
-                size += Align(4 + Encoding.UTF8.GetByteCount(s ?? string.Empty));
-            var p = QmlPropertyList(name, Protocol.ValueType.String, values.Length, size);
-            int offset = 0;
-            foreach (var s in values)
-            {
-                var text = (s ?? string.Empty).AsSpan();
-                int byteCount = Encoding.UTF8.GetByteCount(text);
-                WriteU32(p.Slice(offset), (uint)byteCount);
-                Encoding.UTF8.GetBytes(text, p.Slice(offset + 4));
-                offset += Align(4 + byteCount);
-            }
-        }
+            => WriteStrings(QmlPropertyList(name, Protocol.ValueType.String, values.Length, StringsSize(values)), values);
 
         /// <summary>list of dates, i64 each (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListDateTime(ReadOnlySpan<char> name, ReadOnlySpan<long> values)
@@ -599,6 +593,29 @@ namespace VL.Qt.Wire
             WriteU16(value, elementType);
             WriteU32(value.Slice(4), (uint)count);
             return value.Slice(Protocol.ListValueHeaderSize);
+        }
+
+        /// <summary>Byte size of the STRING elements of a list: each u32 byte length + UTF-8, zero padded to 4; null = empty.</summary>
+        private static int StringsSize(ReadOnlySpan<string> values)
+        {
+            int size = 0;
+            foreach (var s in values)
+                size += Align(4 + Encoding.UTF8.GetByteCount(s ?? string.Empty));
+            return size;
+        }
+
+        /// <summary>Writes the STRING elements measured by <see cref="StringsSize"/>; the padding is already zero.</summary>
+        private static void WriteStrings(Span<byte> p, ReadOnlySpan<string> values)
+        {
+            int offset = 0;
+            foreach (var s in values)
+            {
+                var text = (s ?? string.Empty).AsSpan();
+                int byteCount = Encoding.UTF8.GetByteCount(text);
+                WriteU32(p.Slice(offset), (uint)byteCount);
+                Encoding.UTF8.GetBytes(text, p.Slice(offset + 4));
+                offset += Align(4 + byteCount);
+            }
         }
 
         private static void CheckListCount(int count)

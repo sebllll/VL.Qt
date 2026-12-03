@@ -47,6 +47,9 @@ namespace VL.Qt.Wire
         /// <summary>u64, e.g. an image resource id (<see cref="Protocol.PropertyId.Image"/>), 0 = none.</summary>
         void SetU64(uint id, ushort prop, ulong value);
 
+        /// <summary>LIST of STRING (<see cref="Protocol.ValueType.List"/>), e.g. <see cref="Protocol.PropertyId.Items"/>; null = empty.</summary>
+        void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values);
+
         /// <summary>vec2 (2 x f32), e.g. <see cref="Protocol.PropertyId.Size"/>.</summary>
         void SetVec2(uint id, ushort prop, float x, float y);
 

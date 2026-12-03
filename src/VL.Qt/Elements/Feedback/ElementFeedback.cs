@@ -71,7 +71,7 @@ namespace VL.Qt.Elements
         /// <summary>
         /// Value input: takes the last user change (EVENT_VALUE) since the last call, and resets it. Returns
         /// false if there is none or its value type does not match <typeparamref name="T"/> (int = i32, float = f32,
-        /// bool, string); a mismatching change is dropped. Call once per Update. No allocation.
+        /// bool, string, Vector2 = vec2); a mismatching change is dropped. Call once per Update. No allocation.
         /// </summary>
         public bool TakeValue<T>(out T value, int index = 0)
         {
@@ -98,6 +98,10 @@ namespace VL.Qt.Elements
                 case Protocol.ValueType.String when typeof(T) == typeof(string):
                     str ??= string.Empty;
                     value = Unsafe.As<string, T>(ref str);
+                    return true;
+                case Protocol.ValueType.Vec2 when typeof(T) == typeof(Vector2):
+                    var v = new Vector2(BitConverter.Int32BitsToSingle(bits), BitConverter.Int32BitsToSingle(s.PendingValueY));
+                    value = Unsafe.As<Vector2, T>(ref v);
                     return true;
                 default:
                     return false;

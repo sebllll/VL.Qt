@@ -229,6 +229,7 @@ namespace VL.Qt.Reconciliation
             ushort type = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(payload);
             var v = payload.Slice(4);
             int bits = 0;
+            int bitsY = 0;
             string? str = null;
             switch (type)
             {
@@ -247,6 +248,11 @@ namespace VL.Qt.Reconciliation
                     if (n > (uint)(v.Length - 4)) return false;
                     str = Encoding.UTF8.GetString(v.Slice(4, (int)n));
                     break;
+                case Protocol.ValueType.Vec2:
+                    if (v.Length < 8) return false;
+                    bits = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(v);
+                    bitsY = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(v.Slice(4));
+                    break;
                 default:
                     return false;
             }
@@ -254,6 +260,7 @@ namespace VL.Qt.Reconciliation
             s.HasPendingValue = true;
             s.PendingValueType = type;
             s.PendingValue = bits;
+            s.PendingValueY = bitsY;
             s.PendingString = str;
             return true;
         }

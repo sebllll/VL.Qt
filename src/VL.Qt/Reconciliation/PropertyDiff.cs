@@ -41,6 +41,11 @@ namespace VL.Qt.Reconciliation
         private static readonly Switch s_switch = new();
         private static readonly Slider s_slider = new();
         private static readonly TextField s_textField = new();
+        private static readonly TextArea s_textArea = new();
+        private static readonly ComboBox s_comboBox = new();
+        private static readonly Dial s_dial = new();
+        private static readonly RangeSlider s_rangeSlider = new();
+        private static readonly Tumbler s_tumbler = new();
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
@@ -65,6 +70,11 @@ namespace VL.Qt.Reconciliation
             ElementType.Switch => s_switch,
             ElementType.Slider => s_slider,
             ElementType.TextField => s_textField,
+            ElementType.TextArea => s_textArea,
+            ElementType.ComboBox => s_comboBox,
+            ElementType.Dial => s_dial,
+            ElementType.RangeSlider => s_rangeSlider,
+            ElementType.Tumbler => s_tumbler,
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
@@ -134,6 +144,26 @@ namespace VL.Qt.Reconciliation
                 case ElementType.TextField:
                     DiffAutoSize(id, ((TextField)prev).AutoSize, ((TextField)next).AutoSize);
                     DiffTextField(id, (TextField)prev, (TextField)next);
+                    break;
+                case ElementType.TextArea:
+                    DiffAutoSize(id, ((TextArea)prev).AutoSize, ((TextArea)next).AutoSize);
+                    DiffTextArea(id, (TextArea)prev, (TextArea)next);
+                    break;
+                case ElementType.ComboBox:
+                    DiffAutoSize(id, ((ComboBox)prev).AutoSize, ((ComboBox)next).AutoSize);
+                    DiffComboBox(id, (ComboBox)prev, (ComboBox)next);
+                    break;
+                case ElementType.Dial:
+                    DiffAutoSize(id, ((Dial)prev).AutoSize, ((Dial)next).AutoSize);
+                    DiffDial(id, (Dial)prev, (Dial)next);
+                    break;
+                case ElementType.RangeSlider:
+                    DiffAutoSize(id, ((RangeSlider)prev).AutoSize, ((RangeSlider)next).AutoSize);
+                    DiffRangeSlider(id, (RangeSlider)prev, (RangeSlider)next);
+                    break;
+                case ElementType.Tumbler:
+                    DiffAutoSize(id, ((Tumbler)prev).AutoSize, ((Tumbler)next).AutoSize);
+                    DiffTumbler(id, (Tumbler)prev, (Tumbler)next);
                     break;
                 case ElementType.Row:
                     var pr = (Row)prev; var nr = (Row)next;
@@ -452,23 +482,105 @@ namespace VL.Qt.Reconciliation
         /// <summary>Slider: Minimum/Maximum before Value and Value again after a bound change, like <see cref="DiffSpinBox"/>.</summary>
         private void DiffSlider(uint id, Slider p, Slider n)
         {
-            bool bounds = false;
-            if (p.Minimum != n.Minimum)
-            {
-                _sink.SetF32(id, P.Minimum, n.Minimum);
-                bounds = true;
-            }
-            if (p.Maximum != n.Maximum)
-            {
-                _sink.SetF32(id, P.Maximum, n.Maximum);
-                bounds = true;
-            }
-            if (bounds || p.Value != n.Value)
+            if (DiffBounds(id, p.Minimum, n.Minimum, p.Maximum, n.Maximum) || p.Value != n.Value)
                 _sink.SetF32(id, P.Value, n.Value);
             if (p.Step != n.Step)
                 _sink.SetF32(id, P.Step, n.Step);
             if (p.Orientation != n.Orientation)
                 _sink.SetI32(id, P.Orientation, (int)n.Orientation);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        /// <summary>Dial: like <see cref="DiffSlider"/>.</summary>
+        private void DiffDial(uint id, Dial p, Dial n)
+        {
+            if (DiffBounds(id, p.Minimum, n.Minimum, p.Maximum, n.Maximum) || p.Value != n.Value)
+                _sink.SetF32(id, P.Value, n.Value);
+            if (p.Step != n.Step)
+                _sink.SetF32(id, P.Step, n.Step);
+            if (p.Wrap != n.Wrap)
+                _sink.SetBool(id, P.Wrap, n.Wrap);
+            if (p.InputMode != n.InputMode)
+                _sink.SetI32(id, P.InputMode, (int)n.InputMode);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        /// <summary>RangeSlider: like <see cref="DiffSlider"/>; VALUE is the vec2 (From, To), so both handles move in one SET.</summary>
+        private void DiffRangeSlider(uint id, RangeSlider p, RangeSlider n)
+        {
+            if (DiffBounds(id, p.Minimum, n.Minimum, p.Maximum, n.Maximum) || p.Value != n.Value)
+                _sink.SetVec2(id, P.Value, n.Value.X, n.Value.Y);
+            if (p.Step != n.Step)
+                _sink.SetF32(id, P.Step, n.Step);
+            if (p.Orientation != n.Orientation)
+                _sink.SetI32(id, P.Orientation, (int)n.Orientation);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        /// <summary>Sends changed f32 bounds, Minimum first; returns true if one changed, so the caller resends VALUE.</summary>
+        private bool DiffBounds(uint id, float pMinimum, float nMinimum, float pMaximum, float nMaximum)
+        {
+            bool bounds = false;
+            if (pMinimum != nMinimum)
+            {
+                _sink.SetF32(id, P.Minimum, nMinimum);
+                bounds = true;
+            }
+            if (pMaximum != nMaximum)
+            {
+                _sink.SetF32(id, P.Maximum, nMaximum);
+                bounds = true;
+            }
+            return bounds;
+        }
+
+        /// <summary>
+        /// ComboBox: ITEMS before VALUE, and VALUE again after ITEMS, because Qt resets the current index when the model
+        /// changes. The items are compared by content, so a new spread with the same entries sends nothing.
+        /// </summary>
+        private void DiffComboBox(uint id, ComboBox p, ComboBox n)
+        {
+            if (DiffItems(id, p.Items, n.Items) || p.Index != n.Index)
+                _sink.SetI32(id, P.Value, n.Index);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        /// <summary>Tumbler: like <see cref="DiffComboBox"/>.</summary>
+        private void DiffTumbler(uint id, Tumbler p, Tumbler n)
+        {
+            if (DiffItems(id, p.Items, n.Items) || p.Index != n.Index)
+                _sink.SetI32(id, P.Value, n.Index);
+            if (p.VisibleItemCount != n.VisibleItemCount)
+                _sink.SetI32(id, P.VisibleItemCount, n.VisibleItemCount);
+            if (p.Wrap != n.Wrap)
+                _sink.SetBool(id, P.Wrap, n.Wrap);
+            if (p.Enabled != n.Enabled)
+                _sink.SetBool(id, P.Enabled, n.Enabled);
+        }
+
+        /// <summary>Sends ITEMS if the entries differ; returns true if it did.</summary>
+        private bool DiffItems(uint id, Spread<string> p, Spread<string> n)
+        {
+            if (ReferenceEquals(p, n) || p.AsSpan().SequenceEqual(n.AsSpan()))
+                return false;
+            _sink.SetStringList(id, P.Items, n.AsSpan());
+            return true;
+        }
+
+        private void DiffTextArea(uint id, TextArea p, TextArea n)
+        {
+            if (!string.Equals(p.Value, n.Value))
+                _sink.SetString(id, P.Value, n.Value);
+            if (!string.Equals(p.Placeholder, n.Placeholder))
+                _sink.SetString(id, P.Placeholder, n.Placeholder);
+            if (p.Wrap != n.Wrap)
+                _sink.SetBool(id, P.Wrap, n.Wrap);
+            if (p.Editable != n.Editable)
+                _sink.SetBool(id, P.Editable, n.Editable);
             if (p.Enabled != n.Enabled)
                 _sink.SetBool(id, P.Enabled, n.Enabled);
         }
