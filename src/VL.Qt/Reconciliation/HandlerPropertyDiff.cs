@@ -93,6 +93,20 @@ namespace VL.Qt.Reconciliation
                         sink.SetBool(id, Protocol.PropertyId.TakeFocus, key.TakeFocus);
                     break;
                 }
+                case ToolTipInteraction tip:
+                {
+                    var p = prev as ToolTipInteraction;
+                    if (tip.Text != (p?.Text ?? string.Empty))
+                        sink.SetString(id, Protocol.PropertyId.Text, tip.Text);
+                    if (tip.Delay != (p?.Delay ?? ToolTipInteraction.DefaultDelay))
+                        sink.SetF32(id, Protocol.PropertyId.Delay, tip.Delay);
+                    if (tip.Timeout != (p?.Timeout ?? 0f))
+                        sink.SetF32(id, Protocol.PropertyId.Timeout, tip.Timeout);
+                    // VALUE after TEXT, so a tip shown in the same frame has its text.
+                    if (tip.Visible != (p?.Visible ?? false))
+                        sink.SetBool(id, Protocol.PropertyId.Value, tip.Visible);
+                    break;
+                }
                 // HoverInteraction and LinkInteraction have no properties: QtNative defaults are all they have.
             }
         }

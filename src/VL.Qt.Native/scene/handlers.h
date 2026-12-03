@@ -1,4 +1,4 @@
-/* scene/handlers.h - input handlers of a scene (Hover, Tap, Point, Wheel, Drag, Touch Points, Pinch, Link, Key): the protocol
+/* scene/handlers.h - input handlers of a scene (Hover, Tap, Point, Wheel, Drag, Touch Points, Pinch, Link, Key, ToolTip): the protocol
  * objects (HandlerEntry: CREATE reserves the id, REPARENT creates the QML handler at the element item, BIND routes its
  * events to a feedback id, DESTROY removes it) and the collectors that turn their state into events at each poll.
  * Without an input handler an item is transparent for input. GUI thread. Measured values of bound items and the window
@@ -132,6 +132,10 @@ struct HandlerConfig {
     std::optional<qint32> maximumPointCount; // VLQT_PROPERTY_MAXIMUM_POINT_COUNT (Pinch), Qt default (2) while unset
     bool focusOnPress = true;    // VLQT_PROPERTY_FOCUS_ON_PRESS (Key)
     bool takeFocus = false;      // VLQT_PROPERTY_TAKE_FOCUS (Key): the last value; false -> true takes the focus
+    QString text;                // VLQT_PROPERTY_TEXT (ToolTip)
+    int delayMs = 500;           // VLQT_PROPERTY_DELAY (ToolTip), milliseconds
+    int timeoutMs = 0;           // VLQT_PROPERTY_TIMEOUT (ToolTip), milliseconds, 0 = until the hover ends
+    bool open = false;           // VLQT_PROPERTY_VALUE (ToolTip): the last value; false -> true shows the tip at the REPARENT
 };
 
 /* The Qt side of an input handler, from the REPARENT on; all null before. HandlerObjects owns object, hover and
@@ -174,6 +178,7 @@ struct HandlerSent {
     float pinch[6] = {};         // last EVENT_PINCH
     quint32 gestures = 0;        // PinchState::gestures at the last EVENT_PINCH
     bool focus = false;          // EVENT_FOCUS 1
+    bool tip = false;            // EVENT_VALUE true (ToolTip): the tip is shown, or SET VALUE true was the last
 };
 
 /* Input handler object: CREATE reserves the id, REPARENT attaches the QML handler to an element item. */
@@ -187,7 +192,7 @@ struct HandlerEntry {
 };
 
 /* The cached QML component of each input handler type (Handlers::comps); Touch Points has none. */
-enum class HandlerComponent { Hover, Tap, Point, Wheel, Drag, Pinch, Link, Count };
+enum class HandlerComponent { Hover, Tap, Point, Wheel, Drag, Pinch, Link, ToolTip, Count };
 
 /* Per window (engine): QML components of the handler types, created on first use, and their properties. */
 class Handlers
@@ -204,6 +209,8 @@ public:
     bool isHovered(const QObject* hover) const { return props.hovered.read(hover).toBool(); }
     bool isPressed(const QObject* tap) const { return props.pressed.read(tap).toBool(); }
     bool isActive(const QObject* handler) const { return props.active.read(handler).toBool(); }
+    /* ToolTip handler: the tip is shown (QML vlqtVisible, from Qt's aboutToShow to aboutToHide). */
+    bool isTipVisible(const QObject* tip) const { return props.tipVisible.read(tip).toBool(); }
     /* Creates a HoverHandler at item with acceptedDevices = devices; nullptr on failure (logged). */
     QObject* createHover(QQuickItem* item, qint32 devices);
     /* point.position of a single point handler (QQuickHandlerPoint gadget), local to the item. */
@@ -221,7 +228,7 @@ private:
     QQmlComponent* comps[size_t(HandlerComponent::Count)] = {};
     QQmlComponent*& component(HandlerComponent c) { return comps[size_t(c)]; }
     struct {
-        QMetaProperty hovered, pressed, active, point, wheelDelta; // resolved on the first creation of each type
+        QMetaProperty hovered, pressed, active, point, wheelDelta, tipVisible; // resolved on the first creation of each type
         QMetaProperty position;                                   // on the point gadget, resolved on first read
     } props;
 };

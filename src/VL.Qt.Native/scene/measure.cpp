@@ -162,6 +162,8 @@ void bindNode(Scene& scene, ElementEntry& node, quint32 handle)
         scene.elements.takeClicks(node); // Button clicks not yet polled belonged to the old sink
         QVariant dropped;
         scene.elements.takeUserValue(node, dropped); // same for a user change of a value input
+        QVariantList droppedRecords;
+        scene.elements.takeDialogRecords(node, droppedRecords); // and for the clicks of a dialog
     }
     node.feedbackId = handle;
 }
@@ -250,6 +252,13 @@ void collectMeasurements(Scene& scene)
 
         // Value inputs: the value of the last user change, captured at the signal (protocol.h EVENT_VALUE).
         QVariant uv;
+        // Dialog: the button clicks and closes in order (EVENT_DIALOG), before the EVENT_VALUE of the close they caused.
+        QVariantList records;
+        if (scene.elements.takeDialogRecords(n, records))
+            for (qsizetype i = 0; i + 1 < records.size(); i += 2) {
+                const quint32 rec[2] = {records[i].toUInt(), records[i + 1].toUInt()};
+                scene.events.push(VLQT_EVENT_DIALOG, n.feedbackId, rec, sizeof rec);
+            }
         if (scene.elements.takeUserValue(n, uv))
             pushValue(scene, n.feedbackId, uv);
     }

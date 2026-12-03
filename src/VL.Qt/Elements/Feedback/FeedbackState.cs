@@ -99,6 +99,10 @@ namespace VL.Qt.Elements
         /// <summary>Key handler: key records not yet taken by <see cref="ElementFeedback.TakeKeys"/>, in order of arrival; null if none ever came.</summary>
         internal List<KeyRecord>? PendingKeys { get; set; }
 
+        /// <summary>Dialog: button clicks and closes not yet taken by <see cref="ElementFeedback.TakeDialogRecords"/>, in order of
+        /// arrival; null if none ever came.</summary>
+        internal List<DialogRecord>? PendingDialogRecords { get; set; }
+
         // --- Value input (router writes, the node takes it) ---
 
         /// <summary>

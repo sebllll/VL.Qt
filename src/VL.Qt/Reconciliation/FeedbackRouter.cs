@@ -397,6 +397,10 @@ namespace VL.Qt.Reconciliation
                     }
                     fs.IsFocused = fs.FocusCount > 0;
                     return true;
+                case Protocol.EventId.Dialog:
+                    if (len < 8) return false;
+                    feedback.AddDialogRecord(index, new DialogRecord((DialogButton)r.ReadU32(0), (DialogResult)r.ReadU32(4)));
+                    return true;
                 case Protocol.EventId.Error:
                     // Sent only on change (allocation is fine); empty = cleared.
                     feedback[index].Error = len == 0 ? null : Encoding.UTF8.GetString(r.Payload);

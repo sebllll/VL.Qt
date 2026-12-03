@@ -195,11 +195,14 @@ public:
     /* BUTTON, ROUND_BUTTON, TOOL_BUTTON, RADIO_BUTTON: clicked signals since the last call (DELAY_BUTTON: activated); QML
      * property vlqtClicks, reset to 0; 0 for other types. */
     quint32 takeClicks(const ElementEntry& node);
-    /* Value inputs (SPIN_BOX; more; DELAY_BUTTON: progress; the input widgets; PageIndicator, TabBar, SwipeView, Drawer): true + the value
+    /* Value inputs (SPIN_BOX; more; DELAY_BUTTON: progress; the input widgets; PageIndicator, TabBar, SwipeView, Drawer, Popup, Dialog): true + the value
      * of the last user change (QML vlqtUserValue: int, real, bool, string or vector2d) if there was one since the last call (QML vlqtUserCount,
      * reset to 0); false otherwise and for other types. See "Value inputs" in type_controls.cpp. */
     bool takeUserValue(const ElementEntry& node, QVariant& out);
-    /* The type has state the poll reads every frame (vlqtPosition/vlqtDuration, vlqtError, vlqtClicks, vlqtUserCount);
+    /* DIALOG: the records since the last call (button, result; QML vlqtDialogCount / vlqtTakeDialog), in order, as flat pairs; false if
+     * none and for other types. See elements/type_popup.cpp. */
+    bool takeDialogRecords(const ElementEntry& node, QVariantList& out);
+    /* The type has state the poll reads every frame (vlqtPosition/vlqtDuration, vlqtError, vlqtClicks, vlqtUserCount, vlqtDialogCount);
      * resolved once the first item of the type exists (Elements::create). */
     bool pollsState(quint16 type) const;
 
@@ -223,6 +226,7 @@ private:
         QMetaProperty clicks;                            // vlqtClicks (int, buttons); invalid if the type has none
         QMetaProperty userCount;                         // vlqtUserCount (int, value inputs); invalid if none
         QMetaProperty userValue;                         // vlqtUserValue (value inputs); invalid if none
+        QMetaProperty dialogCount;                       // vlqtDialogCount (int, Dialog); invalid if none
     };
     void resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first);
     /* Attaches the Matrix4x4 to item.transform once (node.xf must exist) and writes the current matrix. */

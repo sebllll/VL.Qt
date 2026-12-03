@@ -40,6 +40,8 @@ namespace VL.Qt.Elements
         SwipeView = Protocol.ElementType.SwipeView,
         StackView = Protocol.ElementType.StackView,
         Drawer = Protocol.ElementType.Drawer,
+        Popup = Protocol.ElementType.Popup,
+        Dialog = Protocol.ElementType.Dialog,
         Shader = Protocol.ElementType.Shader,
         Qml = Protocol.ElementType.Qml,
         Shape = Protocol.ElementType.Shape,

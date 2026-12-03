@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer, Popup, Dialog) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -73,6 +73,15 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `SwipeView` | background behind the pages (transparent in the base style) | none |
 | `StackView` | background behind the pages (transparent in the base style) | none |
 | `Drawer` | the panel (`Radius` rounds the corners away from the edge) | `Track` colors the dimming of the window while modal; `Border` is the line along the open side |
+
+## Popup
+
+`Popup` and `Dialog` use the same parts. Like a Group they pass their resolved style on to their content; the buttons of a Dialog take it like any Button. `ToolTip` has no Style pin: the tip has the look of the base style.
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `Popup` | the panel | `Track` colors the dimming of the window while modal |
+| `Dialog` | the panel; the title uses the text style of the widget | `Track` colors the dimming of the window while modal; the buttons of the bar are drawn like `Button` |
 
 ## Text of a widget
 

@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 41;
+        public const int AbiVersion = 42;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -268,6 +268,16 @@ namespace VL.Qt.Wire
             /// <summary>QtQuick.Controls Drawer, a popup in the window overlay: the children are the content;
             /// <see cref="PropertyId.Value"/> bool open, <see cref="EventId.Value"/> (bool) on a user open/close.</summary>
             public const ushort Drawer = 48;
+            // Popup widgets 49..50: hosts like the Drawer, drawn in the window overlay.
+            /// <summary>QtQuick.Controls Popup at the place of its item: the children are the content; <see cref="PropertyId.Value"/>
+            /// bool open, <see cref="EventId.Value"/> (bool) on a close by Qt.</summary>
+            public const ushort Popup = 49;
+            /// <summary>QtQuick.Controls Dialog centered in the window: the children are the content; <see cref="PropertyId.Value"/>
+            /// bool open, <see cref="EventId.Value"/> (bool) on a close by Qt, <see cref="EventId.Dialog"/> per button click and close.</summary>
+            public const ushort Dialog = 50;
+            /// <summary>Input handler (like 32..40): QtQuick.Controls ToolTip at the item, shown on hover; <see cref="EventId.Value"/>
+            /// (bool visible) on change.</summary>
+            public const ushort ToolTipHandler = 51;
         }
 
         /// <summary>
@@ -370,8 +380,16 @@ namespace VL.Qt.Wire
             public const ushort Interactive = 721;
             /// <summary>i32 Qt::Edge, Drawer: 1 top, 2 left (default), 4 right, 8 bottom.</summary>
             public const ushort Edge = 722;
-            /// <summary>bool, Drawer: dims the window and blocks input below it (default true).</summary>
+            /// <summary>bool, dims the window and blocks input below it: Drawer and Dialog (default true), Popup (default false).</summary>
             public const ushort Modal = 723;
+            /// <summary>i32 Qt Popup closePolicy, Popup and Dialog: 0x10 close on Escape | 0x01 close on a press outside
+            /// (default 0x11), 0 = only <see cref="Value"/> closes.</summary>
+            public const ushort ClosePolicy = 724;
+            /// <summary>string, Dialog: title in the header, empty = no header (default empty).</summary>
+            public const ushort Title = 725;
+            /// <summary>i32 Qt standard buttons (<see cref="Elements.DialogButton"/> values), Dialog: the buttons of the footer
+            /// (default Ok | Cancel), 0 = no footer.</summary>
+            public const ushort StandardButtons = 726;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -393,6 +411,9 @@ namespace VL.Qt.Wire
             public const ushort FocusOnPress = 777;
             /// <summary>bool, Key handler: the change from false to true gives the item the keyboard focus (default false).</summary>
             public const ushort TakeFocus = 778;
+            /// <summary>f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends). The ToolTip
+            /// handler also takes <see cref="Text"/>, <see cref="Delay"/> (default 0.5) and <see cref="Value"/> (bool visible).</summary>
+            public const ushort Timeout = 779;
             /// <summary>u64 shader resource id (<see cref="ResourceKind.Shader"/>, stage fragment), 0 = none.</summary>
             public const ushort FragmentShader = 896;
             /// <summary>u64 shader resource id (stage vertex), 0 = Qt's default vertex shader.</summary>
@@ -652,6 +673,20 @@ namespace VL.Qt.Wire
             public const ushort Key = 22;
             /// <summary>u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change; Key handler.</summary>
             public const ushort Focus = 23;
+            /// <summary>u32 button (Qt standard button, 0 = none: Escape or a press outside), u32 result (<see cref="DialogResult"/>);
+            /// Dialog: one record per button click and per close by Qt.</summary>
+            public const ushort Dialog = 24;
+        }
+
+        /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>
+        internal static class DialogResult
+        {
+            /// <summary>The dialog stays open (Apply, Reset, Help, Discard).</summary>
+            public const uint None = 0;
+            /// <summary>Closed by a button of the accept or yes role (Ok, Save, Yes, Retry, Ignore).</summary>
+            public const uint Accepted = 1;
+            /// <summary>Closed by a button of the reject or no role (Cancel, Close, No, Abort), Escape or a press outside.</summary>
+            public const uint Rejected = 2;
         }
 
         /// <summary>Flags of an <see cref="EventId.Key"/> record (u32 bit mask); a press without flags is the first press of a key.</summary>

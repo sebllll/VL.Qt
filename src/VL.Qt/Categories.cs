@@ -28,6 +28,9 @@
         /// <summary>Controls that switch between pages or panels: TabBar, TabButton, SwipeView, StackView, Drawer and their Spectral variants.</summary>
         internal const string WidgetNavigation = "Qt.Widgets.Navigation";
 
+        /// <summary>Panels over the window and tips: Popup, Dialog and their Spectral variants, ToolTip.</summary>
+        internal const string WidgetPopup = "Qt.Widgets.Popup";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

@@ -125,7 +125,8 @@ bool Elements::pollsState(quint16 type) const
     if (it == types.end())
         return false;
     const TypeCache& c = it->second;
-    return (c.position.isValid() && c.duration.isValid()) || c.error.isValid() || c.clicks.isValid() || (c.userCount.isValid() && c.userValue.isValid());
+    return (c.position.isValid() && c.duration.isValid()) || c.error.isValid() || c.clicks.isValid() || (c.userCount.isValid() && c.userValue.isValid())
+        || c.dialogCount.isValid();
 }
 
 bool Elements::takeUserValue(const ElementEntry& node, QVariant& out)
@@ -139,6 +140,17 @@ bool Elements::takeUserValue(const ElementEntry& node, QVariant& out)
     c.userCount.write(node.item, 0);
     out = c.userValue.read(node.item);
     return true;
+}
+
+bool Elements::takeDialogRecords(const ElementEntry& node, QVariantList& out)
+{
+    const auto it = types.find(node.type);
+    if (it == types.end() || !it->second.dialogCount.isValid() || it->second.dialogCount.read(node.item).toInt() <= 0)
+        return false;
+    QVariant records;
+    QMetaObject::invokeMethod(node.item, "vlqtTakeDialog", Q_RETURN_ARG(QVariant, records));
+    out = records.toList();
+    return !out.isEmpty();
 }
 
 void Elements::resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first)
@@ -159,6 +171,8 @@ void Elements::resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first)
         cache.userCount = mo->property(iu);
     if (const int iv = mo->indexOfProperty("vlqtUserValue"); iv >= 0)
         cache.userValue = mo->property(iv);
+    if (const int id = mo->indexOfProperty("vlqtDialogCount"); id >= 0)
+        cache.dialogCount = mo->property(id);
     for (const PropDef& p : type.props) {
         if (!p.qmlName)
             continue;

@@ -76,6 +76,8 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_SWIPE_VIEW, swipeViewType()},
         {VLQT_ELEMENT_TYPE_STACK_VIEW, stackViewType()},
         {VLQT_ELEMENT_TYPE_DRAWER, drawerType()},
+        {VLQT_ELEMENT_TYPE_POPUP, popupType()},
+        {VLQT_ELEMENT_TYPE_DIALOG, dialogType()},
         {VLQT_ELEMENT_TYPE_SHADER, shaderType()},
         {VLQT_ELEMENT_TYPE_QML, qmlType()},
         {VLQT_ELEMENT_TYPE_SHAPE, shapeType()},
