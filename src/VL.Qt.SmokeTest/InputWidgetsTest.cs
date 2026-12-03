@@ -584,6 +584,21 @@ public static class InputWidgetsTest
             && Math.Abs(evt[^1].Second - 50) < 0.001f && Math.Abs(evt[^1].First - 20) < 0.001f,
             $"STEP 10: the second handle lands on 50, the first stays 20 ({S(evt)})");
 
+        // Dragging between the handles moves the whole range: both values shift by the same snapped step, the distance
+        // stays, the range stops at the bounds. The pair is (20, 50) here, the middle at 35.
+        evt = DragX(X(35), X(35) + 20 * 2.7f, "range 20..50 shifted by +20");
+        s.Check(evt.Count > 0 && evt.TrueForAll(e => e.ValueType == Protocol.ValueType.Vec2 && Math.Abs(e.Second - e.First - 30) < 0.001f)
+            && Math.Abs(evt[^1].First - 40) < 0.001f && Math.Abs(evt[^1].Second - 70) < 0.001f,
+            $"range drag: (20, 50) -> (40, 70), distance 30 and step 10 kept ({S(evt)})");
+        evt = DragX(X(55), X(55) + 200, "range to the right bound");
+        s.Check(evt.Count > 0 && evt.TrueForAll(e => Math.Abs(e.Second - e.First - 30) < 0.001f)
+            && Math.Abs(evt[^1].First - 70) < 0.001f && Math.Abs(evt[^1].Second - 100) < 0.001f,
+            $"range drag past the right bound stops at (70, 100), not squeezed ({S(evt)})");
+        evt = DragX(X(85), X(85) - 270, "range to the left bound");
+        s.Check(evt.Count > 0 && evt.TrueForAll(e => Math.Abs(e.Second - e.First - 30) < 0.001f)
+            && Math.Abs(evt[^1].First) < 0.001f && Math.Abs(evt[^1].Second - 30) < 0.001f,
+            $"range drag past the left bound stops at (0, 30) ({S(evt)})");
+
         // Vertical: the low handle is at the bottom; dragging it up raises the first value.
         var all = new List<Rec>();
         r.Mouse(TestProtocol.Mouse.Move, 520, Y(20));
@@ -597,6 +612,21 @@ public static class InputWidgetsTest
         all.AddRange(Values(r.Frame(), HV));
         s.Check(all.Count > 0 && Math.Abs(all[^1].First - 50) < 4 && Math.Abs(all[^1].Second - 80) < 0.01f,
             $"vertical: dragging the lower handle up to the middle -> first ~50, second 80 ({S(all)})");
+
+        // Vertical range drag: the pair is (50, 80), the middle at 65; dragging up raises both values.
+        all = new List<Rec>();
+        r.Mouse(TestProtocol.Mouse.Move, 520, Y(65));
+        r.Mouse(TestProtocol.Mouse.Press, 520, Y(65));
+        for (int i = 1; i <= 8; i++)
+        {
+            r.Mouse(TestProtocol.Mouse.Move, 520, Y(65) - (Y(65) - Y(75)) * i / 8);
+            all.AddRange(Values(r.Frame(), HV));
+        }
+        r.Mouse(TestProtocol.Mouse.Release, 520, Y(75));
+        all.AddRange(Values(r.Frame(), HV));
+        s.Check(all.Count > 0 && Math.Abs(all[^1].First - 60) < 4 && Math.Abs(all[^1].Second - 90) < 4
+            && Math.Abs(all[^1].Second - all[^1].First - 30) < 0.01f,
+            $"vertical: dragging the range up by 10 -> ~(60, 90), distance 30 ({S(all)})");
 
         r.Cmd.SetBool(R, Protocol.PropertyId.Enabled, false);
         r.Apply("range disabled");

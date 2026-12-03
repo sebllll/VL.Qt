@@ -161,7 +161,7 @@ SpinBox, ComboBox, Tumbler, PageIndicator, TabBar and SwipeView (`i32`), CheckBo
 - Slider: `moved` (press, drag at every step, arrow keys, wheel).
 - TextField: Enter or focus loss, only if the text differs from the last set or committed one.
 - TextArea: focus loss (Enter starts a new line), only if the text differs from the last set or committed one.
-- Dial: `moved`. RangeSlider: `moved` of either handle, the payload is both values `(first, second)`.
+- Dial: `moved`. RangeSlider: `moved` of either handle, the payload is both values `(first, second)`. Dragging the part between the handles moves the whole range (distance kept, stops at `MINIMUM`/`MAXIMUM`, shift snapped to `STEP`); Qt's `moved` does not fire for it, so the element sends the same event itself (`RangeSliderElement.qml`).
 - PageIndicator: a click on a dot (Qt's `interactive`), only while `INTERACTIVE` is on.
 - TabBar, SwipeView, Drawer: see [Navigation](#navigation). Popup, Dialog: see [Popup](#popup).
 - ComboBox: `activated` (a choice from the popup, also of the current entry). Tumbler: a change of `currentIndex` while the user moves the wheel (drag, flick, wheel, keys).
