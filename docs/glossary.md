@@ -17,7 +17,7 @@ A few rules explain the choice of words. Where a user reads a word, vvvv's meani
 | **element** | the immutable description of one thing to show; what the element pins carry |
 | **element tree** | the elements linked to one renderer in one frame |
 | **container** | an element with children: Group, Row, Column |
-| **widget** | an element the user operates: Button, Toggle, Slider, Input |
+| **widget** | an element the user operates: Button, CheckBox, Switch, Slider, TextField, SpinBox |
 | **stylable widget** | a widget patched by the user, an implementation of `IStylable` |
 | **node** | a vvvv node, nothing else; in C++ the word belongs to Qt's scene-graph nodes (`QSGNode`) |
 | **element node** | a vvvv node that outputs an element |

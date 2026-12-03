@@ -30,7 +30,7 @@ flowchart LR
 
 Every element node has two optional outputs: `Measured Size` (the size the element takes with `Auto Size`, mainly for text) and `Scene Bounds` (position and size in the scene). Both are state values. Pointer state and events are not outputs of the element; they belong to the Interaction nodes.
 
-The input widgets carry a two-way value: `Slider`, `Toggle`, `InputInt` and `InputString` have the optional input `Channel` and the outputs `Value` and `Has Changed`. A change by the user arrives as one value event. `ValueChannel` takes it once per `Update`, writes it into the channel (author "Qt") and shows it at `Value`, with `Has Changed` true for that frame. A change in the patch goes the other way as a normal SET of the description; if both happen in one frame, the user's change wins. `Button` reports a click at the channel `On Click` and at `Bang` and needs no Interaction node.
+The input widgets carry a two-way value: `Slider`, `CheckBox`, `Switch`, `SpinBox` and `TextField` have the optional input `Channel` and the outputs `Value` and `Has Changed`. A change by the user arrives as one value event. `ValueChannel` takes it once per `Update`, writes it into the channel (author "Qt") and shows it at `Value`, with `Has Changed` true for that frame. A change in the patch goes the other way as a normal SET of the description; if both happen in one frame, the user's change wins. `Button` reports a click at the channel `On Click` and at `Bang` and needs no Interaction node.
 
 ### Interaction nodes
 

@@ -2,6 +2,17 @@
 
 VL.Qt follows [Semantic Versioning](https://semver.org). The guarantees below hold from version 1.0.0 on. Before 1.0.0 a minor release may break: nodes, pins and categories may be renamed or removed without an `Obsolete` phase, and the help patches change with the break.
 
+## Renamed before 1.0
+
+Breaking changes made before 1.0.0 are listed here with the step number of `tools/vl-patch-mapping.txt`; `tools/vl-patch-migrate.py` moves saved patches over (see [Help patches](contributing/help-patches.md)).
+
+| Step | Before | Now |
+|---|---|---|
+| 519 | `Toggle` | `CheckBox`. The look `Switch` is the new node `Switch`; the pin `Look` and the type `ToggleLook` are gone, so a patch that set `Look` to `Switch` needs the node `Switch` by hand |
+| 519 | `Input (String)`, `Input (Int)` | `TextField`, `SpinBox` |
+| 519 | `Button`, `Toggle`, `Slider (Float)`, `Input (String)`, `Input (Int)` in `Qt.Widgets` | `Button`, `CheckBox`, `Switch` in `Qt.Widgets.Button`; `Slider (Float)`, `TextField`, `SpinBox` in `Qt.Widgets.Input` |
+| 519 | `Row`, `Column`, `Grid`, `Flow` and their Spectral variants in `Qt.Elements` | `Qt.Elements.Layout` (`Group`, `Group (Spectral)` and `Labeled` stay in `Qt.Elements`) |
+
 ## What counts as the API
 
 The API is what a saved vvvv patch uses: the nodes and types VL.Qt shows in the node browser, their names and categories, their pins (name, type, default) and what they draw. A version number tells you whether your patches still open and look the same after an update.
