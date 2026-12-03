@@ -192,9 +192,10 @@ public:
     /* Error text of the item (QML property vlqtError of the type: the Video player failed, ...) and of its effect
      * chain, joined; empty if there is no error or the type has no error state. */
     QString readError(const ElementEntry& node) const;
-    /* BUTTON: clicked signals since the last call (QML property vlqtClicks, reset to 0); 0 for other types. */
+    /* BUTTON, ROUND_BUTTON, TOOL_BUTTON, RADIO_BUTTON: clicked signals since the last call (DELAY_BUTTON: activated); QML
+     * property vlqtClicks, reset to 0; 0 for other types. */
     quint32 takeClicks(const ElementEntry& node);
-    /* Value inputs (SPIN_BOX; more): true + the value of the last user change (QML vlqtUserValue: int, real,
+    /* Value inputs (SPIN_BOX; more; DELAY_BUTTON: progress): true + the value of the last user change (QML vlqtUserValue: int, real,
      * bool or string) if there was one since the last call (QML vlqtUserCount, reset to 0); false otherwise and for
      * other types. See "Value inputs" in type_controls.cpp. */
     bool takeUserValue(const ElementEntry& node, QVariant& out);
@@ -219,7 +220,7 @@ private:
         std::unordered_set<quint16> warned;              // unknown property ids already logged
         QMetaProperty position, duration;                // vlqtPosition/vlqtDuration (qint64 ms, Video); invalid if none
         QMetaProperty error;                             // vlqtError (string); invalid if the type has none
-        QMetaProperty clicks;                            // vlqtClicks (int, Button); invalid if the type has none
+        QMetaProperty clicks;                            // vlqtClicks (int, buttons); invalid if the type has none
         QMetaProperty userCount;                         // vlqtUserCount (int, value inputs); invalid if none
         QMetaProperty userValue;                         // vlqtUserValue (value inputs); invalid if none
     };

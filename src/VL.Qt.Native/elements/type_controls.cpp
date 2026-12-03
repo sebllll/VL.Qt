@@ -27,9 +27,48 @@ std::vector<PropDef> buttonProps()
     };
 }
 
+// RoundButton and ToolButton: the same properties and clicks as Button, only the style differs (style/VLQt/RoundButton.qml,
+// ToolButton.qml).
+constexpr const char* kRoundButtonQml = "qrc:/vlqt/qml/elements/RoundButtonElement.qml";
+constexpr const char* kToolButtonQml = "qrc:/vlqt/qml/elements/ToolButtonElement.qml";
+
+// RadioButton: not autoExclusive and not checkable by the user. A click is only EVENT_CLICK (vlqtClicks like Button); the
+// checked state comes from SET VALUE (bool), the group is decided in C# (a Value channel in the patch).
+
+constexpr const char* kRadioButtonQml = "qrc:/vlqt/qml/elements/RadioButtonElement.qml";
+
+std::vector<PropDef> radioButtonProps()
+{
+    return {
+        {VLQT_PROPERTY_TEXT, VLQT_VALUE_TYPE_STRING, setQmlString, "text"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_BOOL, setQmlBool, "checked"},
+    };
+}
+
+// DelayButton: not checkable. activated (the hold reached progress 1) = EVENT_CLICK, once per hold; progress goes out
+// as EVENT_VALUE f32 0..1 through the user-value channel (see "Value inputs" below), also while it runs back after the
+// release. DELAY is seconds, Qt's delay is milliseconds (Qt default 300 = 0.3 s).
+
+constexpr const char* kDelayButtonQml = "qrc:/vlqt/qml/elements/DelayButtonElement.qml";
+
+bool setDelayButtonDelay(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    return writeQml(n.item, rp, qRound(qreal(v.f[0]) * 1000.0), err);
+}
+
+std::vector<PropDef> delayButtonProps()
+{
+    return {
+        {VLQT_PROPERTY_TEXT, VLQT_VALUE_TYPE_STRING, setQmlString, "text"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+        {VLQT_PROPERTY_DELAY, VLQT_VALUE_TYPE_F32, setDelayButtonDelay, "delay"},
+    };
+}
+
 // ---------------------------------------------------------------------------------------------
-// Value inputs (SpinBox; CheckBox, Switch, Slider, TextField). Generic user-value channel: the element's
-// QML (qml/elements/*Element.qml) declares
+// Value inputs (SpinBox; CheckBox, Switch, Slider, TextField; DelayButton: its progress, every change). Generic
+// user-value channel: the element's QML (qml/elements/*Element.qml) declares
 //   property int vlqtUserCount   user changes since the last poll (reset to 0 by Elements::takeUserValue)
 //   property <T> vlqtUserValue   value of the last user change, T = int | real | bool | string (= EVENT_VALUE value type)
 // and sets both in the handler of the control's user-only signal (SpinBox valueModified, CheckBox/Switch toggled,
@@ -137,6 +176,26 @@ TypeDef control(quint16 id, const char* name, const char* qml, std::vector<PropD
 TypeDef buttonType()
 {
     return control(VLQT_ELEMENT_TYPE_BUTTON, "BUTTON", kButtonQml, buttonProps());
+}
+
+TypeDef roundButtonType()
+{
+    return control(VLQT_ELEMENT_TYPE_ROUND_BUTTON, "ROUND_BUTTON", kRoundButtonQml, buttonProps());
+}
+
+TypeDef toolButtonType()
+{
+    return control(VLQT_ELEMENT_TYPE_TOOL_BUTTON, "TOOL_BUTTON", kToolButtonQml, buttonProps());
+}
+
+TypeDef radioButtonType()
+{
+    return control(VLQT_ELEMENT_TYPE_RADIO_BUTTON, "RADIO_BUTTON", kRadioButtonQml, radioButtonProps());
+}
+
+TypeDef delayButtonType()
+{
+    return control(VLQT_ELEMENT_TYPE_DELAY_BUTTON, "DELAY_BUTTON", kDelayButtonQml, delayButtonProps());
 }
 
 TypeDef spinBoxType()
