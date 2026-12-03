@@ -90,7 +90,7 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | Widget | Frame | Other parts |
 |---|---|---|
 | `Menu` | the panel | text: the entry of a submenu |
-| `MenuItem` | background of the item; `Hovered` is the highlighted item | text; `Indicator` is the check mark of a checkable item and the arrow of a submenu entry |
+| `MenuItem` | background of the item (its border shows only while the item is highlighted); `Hovered` is the highlighted item | text; `Indicator` is the check mark of a checkable item and the arrow of a submenu entry |
 | `MenuBar` | background behind the entries | text: the entries; `Track Fill` is the entry of the open menu |
 | `MenuSeparator` | none | `Track` is the line (its `Thickness`) |
 | `ToolSeparator` | none | `Track` is the line (its `Thickness`) |

@@ -111,6 +111,7 @@ target_sources(vlqt PRIVATE
     elements/type_controls.cpp
     elements/type_image.cpp
     elements/type_layout.cpp
+    elements/type_menu.cpp
     elements/type_navigation.cpp
     elements/type_popup.cpp
     elements/type_qml.cpp
@@ -255,7 +256,13 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/Drawer.qml
         style/VLQt/Popup.qml
         style/VLQt/Dialog.qml
-        style/VLQt/DialogButtonBox.qml)
+        style/VLQt/DialogButtonBox.qml
+        style/VLQt/Menu.qml
+        style/VLQt/MenuItem.qml
+        style/VLQt/MenuBar.qml
+        style/VLQt/MenuBarItem.qml
+        style/VLQt/MenuSeparator.qml
+        style/VLQt/ToolSeparator.qml)
 # Built-in QML: the QML of the element types (qml/elements), the effect chain stages (qml/effects), the input handlers
 # (qml/handlers) and the perf overlay (qml/perf), loaded as qrc:/vlqt/qml/<folder>/<File>.qml (TypeDef::qmlUrl, effects/effect_chain.cpp,
 # scene/handlers.cpp, diagnostics/perf_monitor.cpp). Files of elements and handlers end in "Element": a file Button.qml with
@@ -279,6 +286,11 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/StackViewElement.qml
         qml/elements/DrawerElement.qml
         qml/elements/PopupElement.qml
+        qml/elements/MenuElement.qml
+        qml/elements/MenuItemElement.qml
+        qml/elements/MenuBarElement.qml
+        qml/elements/MenuSeparatorElement.qml
+        qml/elements/ToolSeparatorElement.qml
         qml/elements/DialogElement.qml
         qml/elements/DelayButtonElement.qml
         qml/elements/RadioButtonElement.qml
