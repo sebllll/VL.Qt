@@ -1143,6 +1143,30 @@ VL.Qt | VL.Qt.Nodes.BlurNode | method Update | pin Output | out VL.Qt.Elements.E
 VL.Qt | VL.Qt.Nodes.BlurNode | method Update | pin Padding | in Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (padding)
 VL.Qt | VL.Qt.Nodes.BlurNode | method Update | pin Radius Multiplier | in float | Pin(Visibility = PinVisibility.Optional) | (radiusMultiplier)
 VL.Qt | VL.Qt.Nodes.BlurNode | type sealed class
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | attr ProcessNode(Name = "BusyIndicator", Category = "Qt.Widgets.Indicator", Tags = "spinner, loading, wait, activity")
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | ctor | new
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | order Auto Size, Size, Transform, Anchor, Running, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Running | in bool = true | (running)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 0.64, 0.64 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.BusyIndicatorNode | type sealed class
 VL.Qt | VL.Qt.Nodes.ButtonNode | attr ProcessNode(Name = "Button", Category = "Qt.Widgets.Button")
 VL.Qt | VL.Qt.Nodes.ButtonNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ButtonNode | ctor | order Node Context
@@ -1999,6 +2023,34 @@ VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | method Update | pin Input | in VL.Qt.Pa
 VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | method Update | pin Output | out VL.Qt.Paths.QtPath | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | method Update | pin Point | in Stride.Core.Mathematics.Vector2 | (point)
 VL.Qt | VL.Qt.Nodes.MoveToRelativeNode | type sealed class
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | attr ProcessNode(Name = "PageIndicator", Category = "Qt.Widgets.Indicator", Tags = "pages, dots, pager, slideshow")
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | ctor | new
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | order Auto Size, Size, Transform, Anchor, Count, Channel, Interactive, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Value, Has Changed, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Channel | in VL.Lib.Reactive.IChannel<int> = null | (channel)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Count | in int = 3 | (count)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Has Changed | out bool | (hasChanged)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Interactive | in bool = false | (interactive)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 1, 0.28 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Value | out int | (value)
+VL.Qt | VL.Qt.Nodes.PageIndicatorNode | type sealed class
 VL.Qt | VL.Qt.Nodes.ParagraphNode | attr ProcessNode(Name = "Paragraph", Category = "Qt.Text")
 VL.Qt | VL.Qt.Nodes.ParagraphNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ParagraphNode | ctor | order Node Context
@@ -2137,6 +2189,33 @@ VL.Qt | VL.Qt.Nodes.PolylineNode | method Update | pin Trim End | in float = 1 |
 VL.Qt | VL.Qt.Nodes.PolylineNode | method Update | pin Trim Offset | in float | Pin(Visibility = PinVisibility.Optional) | (trimOffset)
 VL.Qt | VL.Qt.Nodes.PolylineNode | method Update | pin Trim Start | in float | Pin(Visibility = PinVisibility.Optional) | (trimStart)
 VL.Qt | VL.Qt.Nodes.PolylineNode | type sealed class
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | attr ProcessNode(Name = "ProgressBar", Category = "Qt.Widgets.Indicator", Tags = "progress, loading, percent, bar")
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | ctor | new
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Dispose | void
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | order Auto Size, Size, Transform, Anchor, Value, From, To, Indeterminate, Enabled, Opacity, Clip, Debug, Interaction, Effect, Style, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Auto Size | in bool = true | Pin(Visibility = PinVisibility.Optional) | (autoSize)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Clip | in bool | Pin(Visibility = PinVisibility.Optional) | (clip)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Enabled | in bool = true | Pin(Visibility = PinVisibility.Optional) | (enabled)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin From | in float = 0 | (from)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Indeterminate | in bool = false | Pin(Visibility = PinVisibility.Optional) | (indeterminate)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 2, 0.12 | Pin(Visibility = PinVisibility.Optional) | (size)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin To | in float = 1 | (to)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | method Update | pin Value | in float | (value)
+VL.Qt | VL.Qt.Nodes.ProgressBarNode | type sealed class
 VL.Qt | VL.Qt.Nodes.QmlElementNode | attr ProcessNode(Name = "QmlElement", Category = "Qt.Elements.Qml")
 VL.Qt | VL.Qt.Nodes.QmlElementNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.QmlElementNode | ctor | new
