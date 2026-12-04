@@ -181,6 +181,10 @@ TypeDef buttonType();     // type_controls.cpp
 TypeDef roundButtonType();   // type_controls.cpp
 TypeDef toolButtonType();    // type_controls.cpp
 TypeDef radioButtonType();   // type_controls.cpp
+TypeDef itemDelegateType();   // type_controls.cpp
+TypeDef checkDelegateType();  // type_controls.cpp
+TypeDef radioDelegateType();  // type_controls.cpp
+TypeDef switchDelegateType(); // type_controls.cpp
 TypeDef delayButtonType();   // type_controls.cpp
 TypeDef spinBoxType();    // type_controls.cpp
 TypeDef checkBoxType();   // type_controls.cpp

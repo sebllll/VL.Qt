@@ -44,6 +44,9 @@
         /// <summary>Item views that build only the visible rows of a long list: ListView (spike).</summary>
         internal const string WidgetViews = "Qt.Widgets.View";
 
+        /// <summary>Rows with text, icon and indicator for lists and alone: ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate.</summary>
+        internal const string WidgetDelegates = "Qt.Widgets.Delegate";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

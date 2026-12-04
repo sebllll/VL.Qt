@@ -77,6 +77,10 @@ namespace VL.Qt.Reconciliation
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
         private static readonly ListView s_listView = new();
+        private static readonly ItemDelegate s_itemDelegate = new();
+        private static readonly CheckDelegate s_checkDelegate = new();
+        private static readonly RadioDelegate s_radioDelegate = new();
+        private static readonly SwitchDelegate s_switchDelegate = new();
 
         private static Element DefaultOf(ElementType type) => type switch
         {
@@ -133,6 +137,10 @@ namespace VL.Qt.Reconciliation
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
             ElementType.ListView => s_listView,
+            ElementType.ItemDelegate => s_itemDelegate,
+            ElementType.CheckDelegate => s_checkDelegate,
+            ElementType.RadioDelegate => s_radioDelegate,
+            ElementType.SwitchDelegate => s_switchDelegate,
             _ => s_group,
         };
 
@@ -349,6 +357,9 @@ namespace VL.Qt.Reconciliation
                     break;
                 case ElementType.Shape: DiffShape(id, (Shape)prev, (Shape)next); break;
                 case ElementType.ListView: DiffListView(id, created, (ListView)prev, (ListView)next); break;
+                case ElementType.ItemDelegate or ElementType.CheckDelegate or ElementType.RadioDelegate or ElementType.SwitchDelegate:
+                    DiffDelegate(id, (DelegateBase)prev, (DelegateBase)next);
+                    break;
                 case ElementType.Qml:
                     DiffAutoSize(id, ((QmlElement)prev).AutoSize, ((QmlElement)next).AutoSize);
                     DiffQml(id, (QmlElement)prev, (QmlElement)next);
@@ -584,6 +595,40 @@ namespace VL.Qt.Reconciliation
             DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
             if (p.Checked != n.Checked)
                 _sink.SetBool(id, P.Value, n.Checked);
+        }
+
+        /// <summary>
+        /// ItemDelegate, CheckDelegate, RadioDelegate and SwitchDelegate: the same properties as the buttons plus the icon (the id of its
+        /// QtImage, 0 = none, as at <see cref="DiffImage"/>), HIGHLIGHTED and the checked state. The value is only sent after a change (see
+        /// <see cref="DiffToggle"/>); the one of Radio is the state the node decided.
+        /// </summary>
+        private void DiffDelegate(uint id, DelegateBase p, DelegateBase n)
+        {
+            DiffAutoSize(id, p.AutoSize, n.AutoSize);
+            DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
+            ulong pi = p.Icon?.Id ?? 0, ni = n.Icon?.Id ?? 0;
+            if (pi != ni)
+                _sink.SetU64(id, P.Image, ni);
+            if (p.Highlighted != n.Highlighted)
+                _sink.SetBool(id, P.Highlighted, n.Highlighted);
+            switch (n)
+            {
+                case CheckDelegate c:
+                    DiffDelegateValue(id, ((CheckDelegate)p).Value, c.Value);
+                    break;
+                case SwitchDelegate s:
+                    DiffDelegateValue(id, ((SwitchDelegate)p).Value, s.Value);
+                    break;
+                case RadioDelegate r:
+                    DiffDelegateValue(id, ((RadioDelegate)p).Checked, r.Checked);
+                    break;
+            }
+        }
+
+        private void DiffDelegateValue(uint id, bool previous, bool next)
+        {
+            if (previous != next)
+                _sink.SetBool(id, P.Value, next);
         }
 
         private void DiffDelayButton(uint id, DelayButton p, DelayButton n)

@@ -69,6 +69,7 @@
 		<VLDocument link="Qt\HowTo Ask with a Dialog.vl" tags="dialog modal message box confirm ok cancel alert popup" />
 		<VLDocument link="Qt\HowTo Build a Menu Bar.vl" tags="menubar menu menuitem menuseparator submenu checkable file menu" />
 		<VLDocument link="Qt\HowTo Open a Menu.vl" tags="menu popup context open close policy overlay" />
+		<VLDocument link="Qt\HowTo Use Delegate Widgets.vl" tags="delegate itemdelegate checkdelegate radiodelegate switchdelegate row list item highlighted icon" />
 		<VLDocument link="Qt\HowTo Separate Tools with a ToolSeparator.vl" tags="toolseparator separator divider line toolbar row column" />
 		<VLDocument link="Qt\HowTo Open and Save Files.vl" tags="file dialog open save browse folder directory picker path system dialog" />
 		<VLDocument link="Qt\HowTo Pick a Color and a Font.vl" tags="color picker font picker choose colour typeface system dialog" />

@@ -244,7 +244,13 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_FONT_DIALOG = 66,    /* FontDialog: TITLE, FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, FONT_ITALIC (start); selection FONT */
     VLQT_ELEMENT_TYPE_MESSAGE_DIALOG = 67, /* MessageDialog: TITLE, TEXT, INFORMATIVE_TEXT, DETAILED_TEXT, STANDARD_BUTTONS; no selection */
     /* Item views 68..72 (docs/design/item-views.md; spike): the children are the contents of the delegate slots, child i in slot i. */
-    VLQT_ELEMENT_TYPE_LIST_VIEW = 68 /* QtQuick ListView with reused delegates: MODEL_EDITS, SLOT_ROWS, ROW_HEIGHT; EVENT_VIEW_SLOT */
+    VLQT_ELEMENT_TYPE_LIST_VIEW = 68, /* QtQuick ListView with reused delegates: MODEL_EDITS, SLOT_ROWS, ROW_HEIGHT; EVENT_VIEW_SLOT */
+    /* 69..73 are reserved for the other item views (GridView, TreeView, TableView, the two header views). */
+    /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge; 78 SwipeDelegate follows. */
+    VLQT_ELEMENT_TYPE_ITEM_DELEGATE = 74,   /* QtQuick.Controls ItemDelegate: EVENT_CLICK like BUTTON */
+    VLQT_ELEMENT_TYPE_CHECK_DELEGATE = 75,  /* QtQuick.Controls CheckDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
+    VLQT_ELEMENT_TYPE_RADIO_DELEGATE = 76,  /* QtQuick.Controls RadioDelegate, not autoExclusive: EVENT_CLICK, checked through VALUE bool like RADIO_BUTTON */
+    VLQT_ELEMENT_TYPE_SWITCH_DELEGATE = 77  /* QtQuick.Controls SwitchDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -375,6 +381,9 @@ enum vlqt_property {
     /* ToolTip handler: TEXT (string, default empty), DELAY (f32 seconds until it shows on hover, default 0.5), VALUE (bool, shows or
      * hides it, default false) and TIMEOUT. */
     VLQT_PROPERTY_TIMEOUT = 779,          /* f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends) */
+    /* Delegate widgets 780..789 (ITEM_DELEGATE 74 .. SWITCH_DELEGATE 77); they also take TEXT, ENABLED, IMAGE (the icon, 0 = none) and VALUE. */
+    VLQT_PROPERTY_HIGHLIGHTED = 780,      /* bool, delegates: the current row, its frame tinted with the TrackFill color (default false) */
+    /* 781..789 reserved for the delegate widgets */
     /* 832 ... 855: keys of MULTI links, vlqt_multi_effect_key below; not settable by SET */
     /* 896.. ShaderEffect (it also takes SOURCE and AUTO_SIZE) */
     VLQT_PROPERTY_FRAGMENT_SHADER = 896,  /* u64 shader resource id (stage FRAGMENT), 0 = none */

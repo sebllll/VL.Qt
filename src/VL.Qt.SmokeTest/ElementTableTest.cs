@@ -173,6 +173,14 @@ public static class ElementTableTest
             Protocol.PropertyId.DetailedText, Protocol.PropertyId.StandardButtons,
         ],
         [Protocol.ElementType.ListView] = [Protocol.PropertyId.ModelEdits, Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight],
+        [Protocol.ElementType.ItemDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.CheckDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.RadioDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.SwitchDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -297,6 +305,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.ModelEdits] = Protocol.ValueType.F32Array,
         [Protocol.PropertyId.SlotRows] = Protocol.ValueType.F32Array,
         [Protocol.PropertyId.RowHeight] = Protocol.ValueType.F32,
+        [Protocol.PropertyId.Highlighted] = Protocol.ValueType.Bool,
     };
 
     // Not element table properties: input handler properties (only on handler objects) and the keys of the effect chain
@@ -314,6 +323,7 @@ public static class ElementTableTest
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
                 || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog
                 || type == Protocol.ElementType.Menu || type == Protocol.ElementType.MenuItem
+                || type is >= Protocol.ElementType.CheckDelegate and <= Protocol.ElementType.SwitchDelegate
                 || type is >= Protocol.ElementType.FileDialog and <= Protocol.ElementType.MessageDialog)
             && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;

@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer, Popup, Dialog, Menu, MenuItem, MenuBar, MenuSeparator, ToolSeparator) and the layout containers (Frame, Pane, GroupBox, Page, ScrollView, SplitView) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer, Popup, Dialog, Menu, MenuItem, MenuBar, MenuSeparator, ToolSeparator, ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate) and the layout containers (Frame, Pane, GroupBox, Page, ScrollView, SplitView) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -107,6 +107,19 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `MenuBar` | background behind the entries | text: the entries; `Track Fill` is the entry of the open menu |
 | `MenuSeparator` | none | `Track` is the line (its `Thickness`) |
 | `ToolSeparator` | none | `Track` is the line (its `Thickness`) |
+
+## Delegates
+
+`ItemDelegate`, `CheckDelegate`, `RadioDelegate` and `SwitchDelegate` (`Qt.Widgets.Delegate`) are rows with a text, an optional icon and, for the last three, an indicator at the right. They use the same parts as the widgets above, so the same style nodes and presets apply. A delegate has no Style of its own besides the pin: inside an item view it takes the style of the view.
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `ItemDelegate` | the row; its border and fill follow the state | text; the icon sits left of it |
+| `CheckDelegate` | the row | `Track` colors the box (as at `CheckBox`), `Indicator` the check mark and the box's size, radius and border; text |
+| `RadioDelegate` | the row | `Track` fills the circle, `Indicator` sets its size and border and colors the dot (shown while checked); text |
+| `SwitchDelegate` | the row | `Track` is the lane (`Track Fill` while on), `Indicator` the knob; text |
+
+`Highlighted` (the current row of a list) tints the frame with the `Track Fill` color at 40 % opacity inside the border; to change the highlight, set `Track Fill`. The icon is a square 1.5 times the text size.
 
 ## System dialogs
 

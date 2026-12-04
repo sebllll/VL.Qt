@@ -36,3 +36,9 @@ MenuBar 6.0 MenuBar.qml
 MenuBarItem 6.0 MenuBarItem.qml
 MenuSeparator 6.0 MenuSeparator.qml
 ToolSeparator 6.0 ToolSeparator.qml
+DelegateContent 6.0 DelegateContent.qml
+DelegateBackground 6.0 DelegateBackground.qml
+ItemDelegate 6.0 ItemDelegate.qml
+CheckDelegate 6.0 CheckDelegate.qml
+RadioDelegate 6.0 RadioDelegate.qml
+SwitchDelegate 6.0 SwitchDelegate.qml
