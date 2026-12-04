@@ -62,6 +62,9 @@
 		<VLDocument link="Qt\HowTo Show a ToolTip.vl" tags="tooltip hint help text hover popup" />
 		<VLDocument link="Qt\HowTo Open a Popup.vl" tags="popup popover overlay panel flyout menu" />
 		<VLDocument link="Qt\HowTo Ask with a Dialog.vl" tags="dialog modal message box confirm ok cancel alert popup" />
+		<VLDocument link="Qt\HowTo Open and Save Files.vl" tags="file dialog open save browse folder directory picker path system dialog" />
+		<VLDocument link="Qt\HowTo Pick a Color and a Font.vl" tags="color picker font picker choose colour typeface system dialog" />
+		<VLDocument link="Qt\HowTo Show a Message Box.vl" tags="message box alert confirm yes no ok system dialog" />
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />
