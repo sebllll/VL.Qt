@@ -16,8 +16,9 @@ namespace VL.Qt.Nodes
 {
     /// <summary>
     /// Panel at the place where it is connected in the scene, drawn over everything else and kept inside the window. Transform
-    /// and Anchor place it like a Group. Open shows and hides it; Escape or a click outside closes it (Close Policy): the new state
-    /// goes into Open (author "Qt") and to Value, and Has Changed reports it. Connect to Renderer [Qt] or a Group.
+    /// and Anchor place it like a Group; it takes no space in a Row or Column. Open shows and hides it; Escape or a
+    /// click outside closes it (Close Policy): the new state goes into Open (author "Qt") and to Value, and Has Changed
+    /// reports it. Connect to Renderer [Qt] or a Group.
     /// Takes all children as one Spread input (for ForEach regions) instead of a pin group.
     /// </summary>
     /// <remarks>QtQuick.Controls Popup, style Basic, shown in the window overlay.</remarks>

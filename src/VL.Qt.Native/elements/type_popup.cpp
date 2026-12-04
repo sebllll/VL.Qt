@@ -15,9 +15,11 @@ namespace vlqt {
 // Both are hosts like the Drawer (type_navigation.cpp: the overlay functions): the element's item stays in the tree, the QML of the type
 // (qml/elements/PopupElement.qml, DialogElement.qml) has a QML popup under the window's content item whose contentItem is a Group frame item
 // that the children go into. What is different from the Drawer:
-//   Popup   the host item is at the place of the element and has the size of the popup (SIZE and AUTO_SIZE apply to the popup and the host).
-//           The popup stands at the host's top left in the window and follows it.
-//   Dialog  the host item is empty (as the Drawer's); the dialog is centered in the window. SIZE and AUTO_SIZE apply to the dialog.
+//   Popup   the popup stands with its anchor point (ANCHOR, resolved against the popup's size) at the host's origin in the window and
+//           follows it.
+//   Dialog  the dialog is centered in the window.
+// The host item is empty in both (as the Drawer's): no size, so it takes no space in a Row, Column or Group frame. SIZE and AUTO_SIZE apply
+// to the popup.
 // SET VALUE opens and closes through the element's QML and never echoes; EVENT_VALUE (false) and EVENT_DIALOG come from the QML as user
 // changes (value input, see "Value inputs" in type_controls.cpp, and Elements::takeDialogRecords).
 
@@ -57,25 +59,17 @@ bool setStandardButtons(Elements&, ElementEntry& n, const ResolvedProp& rp, cons
     return writeQml(n.item, rp, v.i, err);
 }
 
-// The size of the popup (and of its host item: the popup's size, or the implicit size of the item while AUTO_SIZE is on).
-void applyPopupSize(ElementEntry& n)
+// The size of the popup or dialog; the host item keeps none.
+void applyPanelSize(ElementEntry& n)
 {
     overlayContent(n);
-    if (isAutoSized(n)) {
-        n.item->resetWidth();
-        n.item->resetHeight();
-    } else {
-        n.item->setWidth(n.size[0]);
-        n.item->setHeight(n.size[1]);
-    }
     callQml(n.item, "vlqtApplySize", n.size[0], n.size[1], isAutoSized(n));
 }
 
-// The dialog's size; the host item keeps none.
-void applyDialogSize(ElementEntry& n)
+// ANCHOR of a Popup: the host has no size to resolve it against, so the popup places itself by it.
+void applyPopupAnchor(ElementEntry& n)
 {
-    overlayContent(n);
-    callQml(n.item, "vlqtApplySize", n.size[0], n.size[1], isAutoSized(n));
+    callQml(n.item, "vlqtSetAnchor", n.xf->fx, n.xf->fy);
 }
 
 std::vector<PropDef> popupProps()
@@ -119,12 +113,14 @@ TypeDef overlayHost(quint16 id, const char* name, const char* qml, std::vector<P
 
 TypeDef popupType()
 {
-    return overlayHost(VLQT_ELEMENT_TYPE_POPUP, "POPUP", kPopupQml, popupProps(), applyPopupSize);
+    TypeDef t = overlayHost(VLQT_ELEMENT_TYPE_POPUP, "POPUP", kPopupQml, popupProps(), applyPanelSize);
+    t.applyAnchor = applyPopupAnchor;
+    return t;
 }
 
 TypeDef dialogType()
 {
-    return overlayHost(VLQT_ELEMENT_TYPE_DIALOG, "DIALOG", kDialogQml, dialogProps(), applyDialogSize);
+    return overlayHost(VLQT_ELEMENT_TYPE_DIALOG, "DIALOG", kDialogQml, dialogProps(), applyPanelSize);
 }
 
 } // namespace vlqt

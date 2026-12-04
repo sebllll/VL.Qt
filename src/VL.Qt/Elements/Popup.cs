@@ -4,7 +4,8 @@ namespace VL.Qt.Elements
 {
     /// <summary>
     /// Panel at the place of its element in the tree, drawn over everything else in the window overlay and kept inside the
-    /// window by Qt (QtQuick.Controls Popup, style Basic). Transform and Anchor place it like a Group; the children are its content.
+    /// window by Qt (QtQuick.Controls Popup, style Basic). Transform and Anchor place it like a Group; it takes no space in a Row, Column or
+    /// Group frame. The children are its content.
     /// A close by Qt (Escape, a press outside) comes as EVENT_VALUE (bool false) into <see cref="Element.Feedback"/>; SET VALUE is
     /// never echoed.
     /// </summary>
