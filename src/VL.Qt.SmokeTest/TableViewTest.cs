@@ -2,7 +2,10 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using Color = System.Drawing.Color;
+#if WINDOWS
+// On Linux, Bitmap is the stand-in of PngImage.cs in the global namespace.
 using Bitmap = System.Drawing.Bitmap;
+#endif
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
