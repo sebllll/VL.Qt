@@ -755,8 +755,49 @@ public static class LayoutContainersTest
         s.Check(At(Horizontal("one pane less"), SpX + 120), "a pane destroyed: two panes, one handle");
         s.Check(NoValues(events), $"moving and removing panes sends nothing ({S(events)})");
 
+        // Drawing order: pane i + 1 is drawn over pane i, also after an insert and a move. The first child (150 wide) is wider than its
+        // slot (60) and reaches into the next panes.
+        const int ZX = 50, ZY = 450, ZH = 60;
+        const uint Z = 4, HZ = 104;
+        Host(r, Protocol.ElementType.SplitView, Z, HZ, ZX, ZY, 300, ZH, 3);
+        Rect(r, 41, Z, 0, Red, 0, 0, 150, ZH);
+        Rect(r, 42, Z, 1, Blue, 0, 0, 60, ZH);
+        r.Cmd.SetF32Array(Z, Protocol.PropertyId.Sizes, new float[] { 60 });
+        r.Apply("draw order create");
+        string Over3(params int[] dx)
+        {
+            using var a = Grab(s, r, "layout-split-view.png");
+            return string.Join("", dx.Select(d => Kind(Px(a, ZX + d, ZY + ZH / 2))));
+        }
+        int Kind(Color c)
+        {
+            for (int i = 0; i < Colors.Length; i++)
+                if (Is(c, i))
+                    return i;
+            return IsHandle(c) ? 8 : 9;
+        }
+        // Red 0, green 1, blue 2 at x 90 (over the second pane's child) and 140 (further right); 8 = handle, 9 = something else.
+        var z = Over3(90, 140);
+        s.Check(z == "20", $"draw order: the second pane (blue) is over the first one (red), red shows beyond it: {z} (blue, red = 20)");
+        {
+            using var a = Grab(s, r, "layout-split-view.png");
+            s.Info($"draw order: at the handle (x {ZX + 62}) there is {Kind(Px(a, ZX + 62, ZY + ZH / 2))} (8 = handle, 0 = red)");
+        }
+
+        Rect(r, 43, Z, 1, Green, 0, 0, 60, ZH); // inserted between
+        r.Apply("draw order insert");
+        z = Over3(90, 140);
+        s.Check(z == "12", $"draw order after an insert: green (second) over red, blue (third) over red beyond it: {z} (green, blue = 12)");
+
+        r.Cmd.Reparent(42, Z, 0); // blue moves to the front
+        r.Cmd.SetF32Array(Z, Protocol.PropertyId.Sizes, new float[] { 60, 60 });
+        r.Apply("draw order move");
+        z = Over3(30, 90, 140);
+        s.Check(z == "201", $"draw order after a move: blue, red, green panes, green (last) over red: {z} (blue, red, green = 201)");
+
         r.Cmd.Destroy(View);
         r.Cmd.Destroy(Tall);
+        r.Cmd.Destroy(Z);
         r.Apply("split views destroy");
         r.Finish();
     }

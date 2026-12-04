@@ -28,7 +28,8 @@ namespace vlqt {
 //   ScrollView              the Group frame item is a child of the Flickable's content; its extent (GroupItem::extentChanged) is the
 //                           content size (vlqtSetContent). The QML (qml/elements/ScrollViewElement.qml) clamps and reports the offset.
 //   SplitView               each child sits in a pane slot (made by the QML, inserted with insertItem); the slot's implicit size is the
-//                           child's frame, SIZES are the preferred sizes of the slots.
+//                           child's frame, SIZES are the preferred sizes of the slots; the z of a slot is its index
+//                           (a later pane over an earlier one).
 // Like in a Group a child is not inLayout (x/y = -anchor, then Transform). User changes (scroll offset, pane sizes) reach the poll through
 // the user-value channel of the QML (vlqtUserCount / vlqtUserValue, see "Value inputs" in type_controls.cpp); SET VALUE and SET SIZES
 // never echo.
@@ -258,6 +259,16 @@ void applySizes(ElementEntry& host)
     }
 }
 
+// A later pane is drawn over an earlier one (an element wider than its slot reaches into the next pane): the z of a slot is its index. Qt's
+// own stacking follows insertItem / moveItem in no order we rely on, so every attach, move and detach sets it again.
+void stackPanes(ElementEntry& host)
+{
+    const LayoutState& s = layoutState(host);
+    for (size_t i = 0; i < s.children.size(); ++i)
+        if (QQuickItem* slot = s.children[i].item ? s.children[i].item->parentItem() : nullptr)
+            slot->setZ(qreal(i));
+}
+
 // Wraps the child's item in a pane slot (made by the QML, which owns it); the slot's implicit size is the child's frame.
 QQuickItem* makeSlot(Elements& els, ElementEntry& host, ElementEntry& child)
 {
@@ -288,6 +299,7 @@ void attachPane(Elements& els, ElementEntry& host, ElementEntry& child, quint32 
         QQuickItem* slot = makeSlot(els, host, child);
         callQml(host.item, "vlqtInsert", to, object(slot));
     }
+    stackPanes(host);
     applySizes(host);
 }
 
@@ -302,6 +314,7 @@ void detachPane(Elements&, ElementEntry& host, ElementEntry& child)
     callQml(host.item, "vlqtTake", pos);
     child.item->setParentItem(nullptr);
     slot->deleteLater();
+    stackPanes(host);
     applySizes(host);
 }
 

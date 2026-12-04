@@ -259,7 +259,7 @@ Frame (52), Pane (53), GroupBox (54), Page (55), ScrollView (56) and SplitView (
 
 - Frame, Pane, GroupBox, Page, ScrollView: into the control's content, a Group frame item (Qt's `contentItem`; ScrollView: the content of its Flickable), so the content's implicit size is the children's Group frame.
 - Page: the children at the `HEADER` and `FOOTER` indices become Qt's `header` and `footer` instead (see below).
-- SplitView: each child in a pane slot `Item` of QtNative, inserted at the index (`insertItem`, `moveItem`, `removeItem`); Qt sizes the slot, the element sits in it at its own size. The slot's implicit size is the child's frame.
+- SplitView: each child in a pane slot `Item` of QtNative, inserted at the index (`insertItem`, `moveItem`, `removeItem`); Qt sizes the slot, the element sits in it at its own size. The slot's implicit size is the child's frame. The pane order is the drawing order: QtNative sets the `z` of each slot to its index after every insert, move and removal, so pane *i* + 1 is drawn over pane *i* (an element wider than its slot reaches over a neighbour only where that one has nothing).
 
 **Size.** With `AUTO_SIZE` off `SIZE` is the whole control (padding, title, header and footer included). `AUTO_SIZE` on: Qt's implicit size, i.e. the content's frame plus padding (plus the title of a GroupBox, the header and footer of a Page); ScrollView: the content's frame, so nothing scrolls; SplitView: the panes' implicit sizes in a line along `ORIENTATION`. C# sends `AUTO_SIZE` false by default for all six.
 
