@@ -93,6 +93,18 @@
     },
     {
       "patch": "Qt/HowTo Show a Table with TableView.vl",
+      "id": "pdSY4owWbwGjxGUQNWPMOy",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Table with TableView.vl",
+      "id": "2RUed19UBqGgiZpupPPlWz",
+      "rule": "iobox-offset",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Table with TableView.vl",
       "id": "MFFEo3wUKnqQLusWOiRyuA",
       "rule": "stretched-node",
       "reason": ""
