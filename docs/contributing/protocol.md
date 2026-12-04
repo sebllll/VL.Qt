@@ -91,6 +91,7 @@ Defaults that QtNative sets, where they differ from Qt's: `MINIMUM` of a SpinBox
 - `MAT4` is row-major like Stride; QtNative transposes it for uniforms.
 - A path is valid only when `pointCount` equals the points its verbs take. Verbs: `Move` 1 point, `Line` 1, `Quad` 2 (control, end), `Cubic` 3 (control 1, control 2, end), `Close` 0. See [design/paths.md](../design/paths.md).
 - `U64` is a resource id (`IMAGE`, shader ids, audio tap) or, in a uniform, an image resource.
+- `LIST` goes into `SET` only for `ITEMS` and `NAME_FILTERS` (`STRING` elements) and `SLOT_ROWS` (`I32` elements); another element type is `-7`.
 
 ## Input handlers
 
@@ -328,7 +329,13 @@ FileDialog (63), FolderDialog (64), ColorDialog (65), FontDialog (66) and Messag
 
 ### Item views
 
-Types 68..72 are the item views (spike, [design note](../design/item-views.md)). ListView (68) is a QtQuick ListView with reused delegates; its element children are the contents of the delegate slots, child i in slot i. `MODEL_EDITS` 756 (`f32_array` of (op, at, count) triples in order: op 0 reset to count rows, 1 insert, 2 remove; integers as f32, exact up to 2^24 rows), `SLOT_ROWS` 757 (`f32_array`, per slot the row its child was built for, -1 = none; a slot shows its child only while it shows that row), `ROW_HEIGHT` 758 (`f32` > 0, logical pixels, default 40); 759..767 are reserved. A slot that shows another row sends `EVENT_VIEW_SLOT` 27, at most one record per slot and poll.
+Types 68..73 are the item views ([design note](../design/item-views.md)). ListView (68) is a QtQuick ListView with reused delegates; its element children are the contents of the delegate slots, child i in slot i, and its rows hold no data.
+
+- **Row model.** `SET_MODEL` (op 21): `u32 id`, `u32 editCount`, then per edit `u32 kind` (`vlqt_model_edit`), `i32 a`, `i32 b`, `i32 c` (unused fields 0). The edits apply in order, each to the rows the edits before it left: `RESET` 1 (a = row count; Qt drops every delegate and the scroll position), `INSERT` 2 (a = at, b = count), `REMOVE` 3 (a = at, b = count), `MOVE` 4 (a = from, b = the index of the first moved row after the move, c = count). Insert, remove and move keep the scroll position and the delegates of the other rows. An edit that does not fit the rows (or an unknown kind) stops the command there with `-7`, the edits before it stay; a payload of another length than `editCount` edits is `-2`; another element type is `-6`. C# writes the edits from a bounded diff of the items (`ListModelDiff`): common head and tail, Myers between them up to an edit distance of 64, a changed item at the same place is no edit, one removed and one inserted run of the same items is a move; above the distance a reset, or nothing if the count stayed.
+- **Slots.** `SLOT_ROWS` 757 (`LIST` of `I32`): per slot the row its child was built for, -1 = none; a slot shows its child only while it shows that row. C# sends it after the children of the frame. A slot that shows another row sends `EVENT_VIEW_SLOT` 27, at most one record per slot and poll.
+- **Row height.** `ROW_HEIGHT` 758 (`f32` >= 0, logical pixels, default 40). 0: each slot reaches down to the bottom of its content's bounds (the content's translation is a margin above it), at least 1 px; a slot whose content is not built for its row takes the last measured height. QtNative measures after `SLOT_ROWS` and at every poll.
+- **Geometry.** Scrolling moves the Flickable's content item, not the slot contents: QtNative marks the view for the geometry poll on every `contentX`/`contentY` change and every move of a delegate, so the `SCENE_BOUNDS` of the rows follow.
+- 756 and 759..767 are reserved for the item views.
 
 ## SET_STYLE
 

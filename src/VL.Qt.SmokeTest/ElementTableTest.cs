@@ -172,7 +172,7 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Text, Protocol.PropertyId.InformativeText,
             Protocol.PropertyId.DetailedText, Protocol.PropertyId.StandardButtons,
         ],
-        [Protocol.ElementType.ListView] = [Protocol.PropertyId.ModelEdits, Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight],
+        [Protocol.ElementType.ListView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -294,8 +294,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.ShapeTrimEnd] = Protocol.ValueType.F32,
         [Protocol.PropertyId.ShapeTrimOffset] = Protocol.ValueType.F32,
         [Protocol.PropertyId.ShapeFillRule] = Protocol.ValueType.I32,
-        [Protocol.PropertyId.ModelEdits] = Protocol.ValueType.F32Array,
-        [Protocol.PropertyId.SlotRows] = Protocol.ValueType.F32Array,
+        [Protocol.PropertyId.SlotRows] = Protocol.ValueType.List,
         [Protocol.PropertyId.RowHeight] = Protocol.ValueType.F32,
     };
 
@@ -589,8 +588,12 @@ public static class ElementTableTest
                 I(utf8.Length);
                 b.AddRange(utf8);
                 break;
-            case Protocol.ValueType.F32Array when prop == Protocol.PropertyId.ModelEdits: I(3); F(0, 0, 10); break; // reset to 10 rows
             case Protocol.ValueType.F32Array: I(4); F(0, 0, 10, 10); break;
+            case Protocol.ValueType.List when prop == Protocol.PropertyId.SlotRows: // LIST of I32: slot 0 built for row 0
+                b.AddRange(BitConverter.GetBytes(Protocol.ValueType.I32));
+                b.AddRange(new byte[2]);
+                I(1, 0);
+                break;
             case Protocol.ValueType.List: // ITEMS: LIST of STRING, "a" and "b" (u32 length + UTF-8, padded to 4)
                 b.AddRange(BitConverter.GetBytes(Protocol.ValueType.String));
                 b.AddRange(new byte[2]);

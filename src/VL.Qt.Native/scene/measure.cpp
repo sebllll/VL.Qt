@@ -280,6 +280,9 @@ void collectMeasurements(Scene& scene)
             collectQml(scene, n); // QML root changes and signals
         if (n.type >= VLQT_ELEMENT_TYPE_FILE_DIALOG && n.type <= VLQT_ELEMENT_TYPE_MESSAGE_DIALOG)
             pollSystemDialog(n); // a close that waits for the dialog window
+        ListViewModel* listView = listViewModel(n, false);
+        if (listView)
+            listView->updateHeights(); // Row Height 0: a content that changed its size since SLOT_ROWS
         if (n.feedbackId == 0)
             continue;
         SentState& s = n.sent;
@@ -324,7 +327,7 @@ void collectMeasurements(Scene& scene)
         // ListView: the delegate slots that show another row (EVENT_VIEW_SLOT, elements/type_views.cpp). One buffer for all
         // polls (they run on the Qt thread): no allocation per poll.
         static std::vector<qint32> slotRecords;
-        if (ListViewModel* lv = listViewModel(n, false); lv && lv->takeRecords(slotRecords))
+        if (listView && listView->takeRecords(slotRecords))
             for (size_t i = 0; i + 1 < slotRecords.size(); i += 2)
                 scene.events.push(VLQT_EVENT_VIEW_SLOT, n.feedbackId, &slotRecords[i], 2 * sizeof(qint32));
     }

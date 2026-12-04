@@ -47,6 +47,10 @@ namespace VL.Qt.Wire
         public const byte TextStyleUnset = 0;
         /// <summary>First slot of SET_TEXT_STYLES for the styles of runs (SET_RICH_TEXT); 1..12 are the roles.</summary>
         public const ushort TextStyleFirstSpanSlot = 13;
+        /// <summary>SET_MODEL: u32 id, u32 editCount in front of the edits.</summary>
+        public const int SetModelFieldsSize = 8;
+        /// <summary>Edit of SET_MODEL: u32 kind (<see cref="ModelEdit"/>), i32 a, i32 b, i32 c.</summary>
+        public const int ModelEditSize = 16;
         /// <summary>SET_RICH_TEXT: u32 id, u32 runCount in front of the runs.</summary>
         public const int RichTextFieldsSize = 8;
         /// <summary>Run of SET_RICH_TEXT: u16 kind, u16 slot, u16 role, u16 0 in front of text and link.</summary>
@@ -102,6 +106,11 @@ namespace VL.Qt.Wire
             /// u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4).
             /// </summary>
             public const ushort SetRichText = 20;
+            /// <summary>
+            /// Edits of the row model of an item view: u32 id, u32 editCount, edits (u32 <see cref="ModelEdit"/> kind, i32 a, i32 b,
+            /// i32 c), each on the rows the edits before it left.
+            /// </summary>
+            public const ushort SetModel = 21;
         }
 
         /// <summary>Value types of SET (u16).</summary>
@@ -321,8 +330,8 @@ namespace VL.Qt.Wire
             public const ushort FontDialog = 66;
             /// <summary>MessageDialog: no selection, the clicked button in <see cref="EventId.Dialog"/>.</summary>
             public const ushort MessageDialog = 67;
-            /// <summary>Item view (spike, docs/design/item-views.md): QtQuick ListView with reused delegates; the children are the
-            /// contents of the delegate slots, child i in slot i. <see cref="PropertyId.ModelEdits"/>, <see cref="PropertyId.SlotRows"/>,
+            /// <summary>Item view (docs/design/item-views.md): QtQuick ListView with reused delegates; the children are the
+            /// contents of the delegate slots, child i in slot i. <see cref="Op.SetModel"/>, <see cref="PropertyId.SlotRows"/>,
             /// <see cref="PropertyId.RowHeight"/>; <see cref="EventId.ViewSlot"/>.</summary>
             public const ushort ListView = 68;
         }
@@ -473,14 +482,11 @@ namespace VL.Qt.Wire
             public const ushort InformativeText = 751;
             /// <summary>string, MessageDialog: text behind a details button (default empty = no button).</summary>
             public const ushort DetailedText = 752;
-            // Item views 756..767.
-            /// <summary>f32_array of (op, at, count) triples, ListView: edits of the row model in order (op 0 reset to count rows,
-            /// 1 insert, 2 remove); integers as f32, exact up to 2^24 rows. Spike: the final form is a command of its own.</summary>
-            public const ushort ModelEdits = 756;
-            /// <summary>f32_array, ListView: per slot the row its child was built for (-1 = none); a slot shows its child only while
-            /// it shows that row.</summary>
+            // Item views 756..767; 756 is free (the row model goes as SET_MODEL).
+            /// <summary>LIST of I32, ListView: per slot the row its child was built for (-1 = none); a slot shows its child only
+            /// while it shows that row.</summary>
             public const ushort SlotRows = 757;
-            /// <summary>f32 &gt; 0, ListView: height of every row, logical pixels (default 40).</summary>
+            /// <summary>f32 &gt;= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content.</summary>
             public const ushort RowHeight = 758;
             // 759..767 are reserved for the item views.
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
@@ -691,6 +697,19 @@ namespace VL.Qt.Wire
             public const ushort Strikeout = 9;
             public const ushort VariableAxes = 10;
             public const ushort Features = 11;
+        }
+
+        /// <summary>Kinds of a SET_MODEL edit (u32).</summary>
+        internal static class ModelEdit
+        {
+            /// <summary>a = row count.</summary>
+            public const uint Reset = 1;
+            /// <summary>a = at, b = count &gt; 0.</summary>
+            public const uint Insert = 2;
+            /// <summary>a = at, b = count &gt; 0.</summary>
+            public const uint Remove = 3;
+            /// <summary>a = from, b = to (index of the first moved row after the move, != from), c = count &gt; 0.</summary>
+            public const uint Move = 4;
         }
 
         /// <summary>Kinds of a SET_RICH_TEXT run (u16).</summary>

@@ -120,6 +120,7 @@ private:
     int opSetQmlProperties(WireReader& payload, std::string& err); // QmlElement
     int opSetTextStyles(WireReader& payload, std::string& err); // Text, elements/text_style.h
     int opSetRichText(WireReader& payload, std::string& err); // Rich Text runs, elements/rich_text_item.h
+    int opSetModel(WireReader& payload, std::string& err); // row model of an item view, elements/type_views.h
     /* root under window's content item, size follow, window-geometry watch (constructor, moveToWindow). */
     void attachRoot();
     void destroySubtree(QQuickItem* item);

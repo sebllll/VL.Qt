@@ -1,6 +1,6 @@
 # Item views
 
-**Status: decided (2026-12-04); the delegate region is carried by a spike, the implementation is in progress.** The design below is decided in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
+**Status: decided (2026-12-04); the delegate region is carried by a spike, the ListView model and protocol are built, the rest of the implementation is in progress.** The design below is decided in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
 
 ## Context
 
@@ -38,7 +38,7 @@ sequenceDiagram
 ### Model
 
 - **Data stays in C#.** The model in QtNative carries no roles: the patched delegate reads the row value inside the region, so a `Spread<T>` of any type works (records, strings, `QtImage` handles), and nothing per row crosses the wire except what the visible delegates draw. Changed row content costs nothing in the model; it only changes the elements of the slot that shows it.
-- **Edits instead of resets.** The view node keeps the last spread. Same reference: nothing. Otherwise it compares content (`SpreadEquality.SameContent`, no allocation) and, if the count or an item differs, computes edits: append/truncate at the tail directly, otherwise a bounded diff on item equality (Myers, edit distance capped, for example 64) and a reset above the cap. The edits go as one command `SET_MODEL` (RESET n, INSERT at count, REMOVE at count, MOVE from to count) that QtNative turns into the `begin…/end…` calls, so scroll position, current index, selection and expanded rows survive an insert.
+- **Edits instead of resets.** The view node keeps the last spread. Same reference: nothing. Otherwise it compares content (`SpreadEquality.SameContent`, no allocation) and, if the count or an item differs, computes edits: append/truncate at the tail directly, otherwise a bounded diff on item equality (Myers, edit distance capped at 64) and a reset above the cap, or no edit if the count stayed (rows hold no data). The edits go as one command `SET_MODEL` (RESET n, INSERT at count, REMOVE at count, MOVE from to count) that QtNative turns into the `begin…/end…` calls, so scroll position, current index, selection and expanded rows survive an insert.
 - **Tree as an outline.** A tree is the item spread plus a `Depth` spread (one depth per item, depth-first order), like a table of contents. It is patched from a folder listing or a file without recursion, it diffs like a list, and every item keeps its index in the input spread whether its parent is expanded or not. QtNative builds the parent/child indexes of its `QAbstractItemModel` from the depths. A lazy subtree from a callback is not part of it, see Alternatives.
 - **Tree from VL.CoreLib.** A variant of TreeView (or a helper node in front of it) takes an `IReadOnlyTree<T>` (`VL.Lib.Collections.Trees`: nodes with `Children`) and flattens it depth-first into `Items` + `Depth`, so the view itself has one model path. Cost for the implementation: flatten only when the tree changed, not every frame (one walk and two spreads per change). The root reference alone does not show a change, because `Children` may be a mutable list behind the same reference; the cheapest safe check is a walk that compares each node and its `Children` reference and count with the last flat form, without allocation, and a flatten only on a difference. A tree built immutably (new nodes on every change) can skip the walk when the root reference is the same; whether the node trusts that is decided with the TreeView issue.
 - **Cost per frame.** An unchanged spread costs one reference compare; a new spread with equal content one walk over it; neither allocates. Edits allocate only in frames that change the structure.
@@ -50,7 +50,7 @@ sequenceDiagram
 - **Every slot is evaluated every frame**, as `ForEach` does with its iterations, so a row can animate. The cost scales with the visible rows plus the cache margin, not with the model.
 - **Slot children.** The children of the view element are the slot contents in slot order; new slots are appended, so "children change at the tail only" holds. QtNative creates the slot item itself (a host `Item`; for TreeView a `TreeViewDelegate` whose `contentItem` is the host) and `attachChild` places the content into it.
 - **One frame of latency on new rows.** Qt creates or reuses a slot during layout in the pump; C# learns it at the poll and fills it in the next frame. A slot whose content was built for another row stays hidden until the content for its current row arrives (C# sends the row per slot with the children), so fast scrolling can show an empty row for one frame, never a wrong one. The cache margin hides this for normal scrolling.
-- **Row height.** A delegate's height must be known for Qt's layout. Default: a fixed `Row Height` (uniform rows are also Qt's fast path); with `Row Height` 0 the slot takes the measured size of its content, which arrives one frame after the slot appears and can make rows below it jump once.
+- **Row height.** A delegate's height must be known for Qt's layout. Default: a fixed `Row Height` (uniform rows are also Qt's fast path); with `Row Height` 0 the slot reaches down to the bottom of its content, which is known one frame after the slot appears and can make rows below it jump once.
 
 ### Delegate nodes
 
@@ -117,12 +117,12 @@ The split of #526, each step with the usual interface, QtNative, unit-test, Smok
 
 ## Spike
 
-Branch `feat/526-item-views`. A minimal `ListView` region (category `Qt.Widgets.View`, experimental) end to end; the protocol parts are marked as spike in `protocol.h`.
+Branch `feat/526-item-views`. A minimal `ListView` region (category `Qt.Widgets.View`, experimental) end to end. Its protocol shortcuts are replaced since, see [Built after the spike](#built-after-the-spike).
 
 What was built:
 
 - **C#.** `ListViewNode<T>` implements `IRegion<IListViewDelegate<T>>`; the inlay is `IElement Update(T item, int index)`. A new slot reported by QtNative gets a patch instance from the inlay factory; every frame the node runs the instance of each slot that shows a row and passes the results as the children of the `ListView` element, child i = slot i. Border control points carry values in; a border output gets the value of the last slot that ran. Model edits: the common head and tail of the old and new items stay, the rows between are removed and inserted (a changed item at the same place is no edit). `Slot Count` shows the number of patch instances.
-- **QtNative** (`elements/type_views.cpp`, `qml/elements/ListViewElement.qml`). A `QAbstractListModel` with only a row count; `MODEL_EDITS` becomes `beginInsertRows` / `beginRemoveRows` / reset. The ListView has `reuseItems` on; each delegate takes the lowest free slot number when Qt makes it and reports its row on reuse, pooling and index changes; the poll sends one `EVENT_VIEW_SLOT` (slot, row) per changed slot. The content of slot i sits in a holder inside the delegate that is visible only while the content was built for the row shown (`SLOT_ROWS`); a slot without delegate parks its content. Shortcut of the spike: edits and slot rows travel as `f32_array` (exact up to $2^{24}$ rows) instead of a command and an i32 list.
+- **QtNative** (`elements/type_views.cpp`, `qml/elements/ListViewElement.qml`). A `QAbstractListModel` with only a row count; `MODEL_EDITS` becomes `beginInsertRows` / `beginRemoveRows` / reset. The ListView has `reuseItems` on; each delegate takes the lowest free slot number when Qt makes it and reports its row on reuse, pooling and index changes; the poll sends one `EVENT_VIEW_SLOT` (slot, row) per changed slot. The content of slot i sits in a holder inside the delegate that is visible only while the content was built for the row shown (`SLOT_ROWS`); a slot without delegate parks its content. Shortcut of the spike, replaced since: edits and slot rows travelled as `f32_array` (exact up to $2^{24}$ rows).
 
 What carries (SmokeTest `list-view`, arm64, 800 x 600 window, view 400 px, rows 40 px, C# delegates in place of patched ones):
 
@@ -140,19 +140,30 @@ The allocation comes from the frames in which a slot changes its row: new childr
 
 What does not carry yet:
 
-- **Scene Bounds inside the list do not follow scrolling.** The rows report stale scene bounds (about 6 units down in a 4-unit view): the geometry poll does not see a Flickable moving its content. Interaction is not affected (the clicks land right), measured output is. To fix with the ListView issue, in the geometry measurement.
+- **Scene Bounds inside the list did not follow scrolling** (fixed since): the rows reported stale scene bounds (about 6 units down in a 4-unit view), because the geometry poll did not see a Flickable moving its content. Interaction was not affected.
 - **State belongs to the slot, not to the row.** By construction a CheckBox in a row keeps its state when Qt hands the slot to another row (not tested). This is Qt's reuse model; per-row state has to come from the items (decision 4).
 - **Not checked in the editor.** How vvvv shows the region (inner pins `Item`, `Index`, `Output`, border control points, hot reload of the inlay) is for the manual check of the help patch. The `IRegion<TFactory, TInlay>` with factory inputs exists only from vvvv 8.0-0439 on; the spike uses the parameterless `IRegion<TInlay>` of 8.0-0156.
 - **Latency not measured visually.** A row that comes into view is empty for one frame by construction (holder hidden until its content arrives); no pixel check exists for it yet.
-- Patch instances live until the node is disposed (at most the number of slots); border outputs per row and the bounded diff of the design are not built.
+- Patch instances live until the node is disposed (at most the number of slots); border outputs per row are not built.
 
 Consequences for the decisions:
 
 - 2 (tree input, decided since): edits from a flat spread work, so the outline and the flattened `IReadOnlyTree<T>` need no other model path.
-- 3 (row height, decided since): a fixed `Row Height` works as Qt's fast path; measured heights (0) were not tried.
+- 3 (row height, decided since): a fixed `Row Height` works as Qt's fast path; measured heights (0) are built since.
 - 4 (edits in a row, decided since): widget channels inside the region are per slot and move with reuse, so a change has to go back into the items, as decided (`Item` output into an `Items` channel).
 - 5 (indices): the slot rows are indices into `Items` already; nothing speaks against them.
 - 6, 7, 8: not touched by the spike.
+
+### Built after the spike
+
+The final form of the ListView model and protocol (#526, step 3 without the way back):
+
+- **`SET_MODEL`** (op 21) carries the edits as (kind, a, b, c): `RESET`, `INSERT`, `REMOVE`, `MOVE`; QtNative turns them into `beginResetModel`, `beginInsertRows`, `beginRemoveRows`, `beginMoveRows`. `SLOT_ROWS` is a `LIST` of `I32`. Wire format in [protocol.md](../contributing/protocol.md#item-views).
+- **Bounded diff** (`ListModelDiff`): the same spread costs one reference compare, a new spread with the same items one `SpreadEquality.SameContent` walk, neither allocates. Otherwise the common head and tail stay and Myers finds the edits between them, up to an edit distance of 64. Rows carry no data, so a changed item at the same place is no edit: a run of removed and inserted items between two kept ones keeps the rows it replaces and removes or inserts only the difference. One removed and one inserted run of the same items becomes a `MOVE`. Above the distance the model resets; if the count stayed, nothing is sent, so a list whose items all change every frame (live values) keeps its scroll position.
+- **Row Height 0**: each slot reaches down to the bottom of its content's bounds, the content placed as in a Group (its translation is a margin above it); a slot whose content is not built for its row takes the last measured height, and at least 1 px, so Qt never creates a delegate for every row.
+- **Scene Bounds** of the rows follow scrolling: QtNative marks the view for the geometry poll on every content move of the Flickable and every move of a delegate.
+
+SmokeTest `list-view` checks all of it on the real QtNative: the rows in view one row height apart in their scene bounds after scrolling, the clicked row under the click, an insert, a remove and a move in front of the rows in view keep the same items under the same place, Row Height 0 lays out the 35 px rows of a Button with 5 px margin.
 
 ## Evidence
 

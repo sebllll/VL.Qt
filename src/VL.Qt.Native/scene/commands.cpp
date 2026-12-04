@@ -3,6 +3,7 @@
 #include "effects/shader_item.h"
 #include "elements/group_item.h"
 #include "elements/text_style.h"
+#include "elements/type_views.h"
 #include "user_qml/qml_item.h"
 #include "user_qml/qml_wire.h"
 #include "scene/scene.h"
@@ -111,6 +112,7 @@ const Scene::Op* Scene::findOp(quint16 op)
         {VLQT_OP_SET_QML_PROPERTIES, "SET_QML_PROPERTIES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetQmlProperties},
         {VLQT_OP_SET_TEXT_STYLES, "SET_TEXT_STYLES", true, false, VLQT_LIST_FIELDS_SIZE, true, &Scene::opSetTextStyles},
         {VLQT_OP_SET_RICH_TEXT, "SET_RICH_TEXT", true, false, VLQT_RICH_TEXT_FIELDS_SIZE, true, &Scene::opSetRichText},
+        {VLQT_OP_SET_MODEL, "SET_MODEL", true, false, VLQT_SET_MODEL_FIELDS_SIZE, true, &Scene::opSetModel},
     };
     for (const Op& o : ops)
         if (o.op == op)
@@ -256,8 +258,12 @@ int Scene::opSet(WireReader& r, std::string& err)
         err = "unknown value type " + std::to_string(v.type);
         return ApplyBadValue;
     }
-    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements); the other QML values only into SET_QML_PROPERTIES.
-    const bool items = v.type == VLQT_VALUE_TYPE_LIST && (prop == VLQT_PROPERTY_ITEMS || prop == VLQT_PROPERTY_NAME_FILTERS);
+    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements) and SLOT_ROWS (I32 elements); the other QML values
+    // only into SET_QML_PROPERTIES.
+    const quint16 listElem = prop == VLQT_PROPERTY_ITEMS || prop == VLQT_PROPERTY_NAME_FILTERS ? quint16(VLQT_VALUE_TYPE_STRING)
+        : prop == VLQT_PROPERTY_SLOT_ROWS                                                     ? quint16(VLQT_VALUE_TYPE_I32)
+                                                                                              : quint16(0);
+    const bool items = v.type == VLQT_VALUE_TYPE_LIST && listElem != 0;
     if ((v.type == VLQT_VALUE_TYPE_LIST && !items) || v.type == VLQT_VALUE_TYPE_DATE_TIME || v.type == VLQT_VALUE_TYPE_FONT) {
         err = "value type " + std::to_string(v.type) + " (a QML value) only goes into SET_QML_PROPERTIES";
         return ApplyBadValue;
@@ -269,8 +275,9 @@ int Scene::opSet(WireReader& r, std::string& err)
     if (items) {
         if (const int rc = readListLength(counts, expected, err); rc != VLQT_OK)
             return rc;
-        if (counts.peek<quint16>() != VLQT_VALUE_TYPE_STRING) {
-            err = "ITEMS and NAME_FILTERS take a list of string, element type " + std::to_string(counts.peek<quint16>());
+        if (counts.peek<quint16>() != listElem) {
+            err = "property " + std::to_string(prop) + " takes a list of element type " + std::to_string(listElem) + ", not "
+                + std::to_string(counts.peek<quint16>());
             return ApplyBadValue;
         }
     } else if (v.type == VLQT_VALUE_TYPE_STRING) {
@@ -318,7 +325,14 @@ int Scene::opSet(WireReader& r, std::string& err)
         v.utf8 = QByteArray::fromRawData(reinterpret_cast<const char*>(r.bytes(n)), qsizetype(n));
         break;
     }
-    case VLQT_VALUE_TYPE_LIST: // ITEMS, checked above
+    case VLQT_VALUE_TYPE_LIST: // checked above: STRING (ITEMS, NAME_FILTERS) or I32 (SLOT_ROWS)
+        if (listElem == VLQT_VALUE_TYPE_I32) {
+            r.u16(); // element type
+            r.u16(); // reserved
+            v.intCount = r.u32();
+            v.ints = r.cursor(); // a view, no copy
+            break;
+        }
         for (const QVariant& item : listFromWire(r).toList())
             v.strings.push_back(item.toString());
         break;
@@ -609,6 +623,36 @@ int Scene::opSetRichText(WireReader& r, std::string& err)
         return ApplyUnknownProperty;
     }
     return applyRichTextRuns(*entry, r, count, err);
+}
+
+int Scene::opSetModel(WireReader& r, std::string& err)
+{
+    // The edits of an item view's row model (wire format: protocol.h "SET_MODEL"). The length is checked before any edit
+    // applies; an edit that does not fit the rows stops the command there (the edits before it stay).
+    const quint32 id = r.u32();
+    const quint32 count = r.u32();
+    if (qint64(count) * VLQT_MODEL_EDIT_SIZE != r.remaining()) {
+        err = "SET_MODEL: " + std::to_string(count) + " edits in " + std::to_string(r.remaining()) + " bytes";
+        return ApplyBadLength;
+    }
+    int rc = ApplyOk;
+    ElementEntry* entry = findElement(id, "row model (item views only)", rc, err);
+    if (!entry)
+        return rc;
+    ListViewModel* model = listViewModel(*entry, true);
+    if (!model) {
+        err = "type " + std::to_string(entry->type) + " has no row model (item views only)";
+        return ApplyUnknownProperty;
+    }
+    for (quint32 i = 0; i < count; ++i) {
+        const quint32 kind = r.u32();
+        const qint32 a = r.i32(), b = r.i32(), c = r.i32();
+        if (!model->applyEdit(kind, a, b, c, err)) {
+            err = "SET_MODEL: edit " + std::to_string(i) + ": " + err;
+            return ApplyBadValue;
+        }
+    }
+    return ApplyOk;
 }
 
 int Scene::opSetQmlProperties(WireReader& r, std::string& err)

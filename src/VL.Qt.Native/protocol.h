@@ -49,6 +49,10 @@
  *               TAG_F32_LIST u32 count, count x (u32 tag, f32 value); TAG_U32_LIST u32 count, count x (u32 tag, u32 value);
  *               count at most VLQT_LIST_VALUE_MAX_COUNT, tag = OpenType tag packed big-endian ('w'<<24|'g'<<16|'h'<<8|'t',
  *               QFont::Tag::value()); a later duplicate tag wins. An empty list is a set value (no axes), unlike UNSET.
+ *   SET_MODEL   u32 id, u32 editCount (VLQT_SET_MODEL_FIELDS_SIZE bytes), then editCount edits of VLQT_MODEL_EDIT_SIZE bytes:
+ *               u32 kind (vlqt_model_edit), i32 a, i32 b, i32 c. The edits of an item view's row model in order, each on the
+ *               rows the edits before it left: RESET (a = row count), INSERT (a = at, b = count), REMOVE (a = at, b = count),
+ *               MOVE (a = from, b = to: the first moved row's index after the move, c = count); unused fields 0.
  *   SET_RICH_TEXT u32 id, u32 runCount (VLQT_RICH_TEXT_FIELDS_SIZE bytes), then runCount runs, each 4-byte aligned:
  *               u16 kind (vlqt_rich_text_run), u16 slot, u16 role (0 or vlqt_text_role), u16 0
  *               (VLQT_RICH_TEXT_RUN_HEADER_SIZE bytes), u32 textLen, text (UTF-8), padding to 4, u32 linkLen, link (UTF-8),
@@ -60,8 +64,8 @@
  *         u8 address V, 4 reserved bytes),
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
- *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links, and
- *         SET ITEMS and NAME_FILTERS with elemType STRING only):
+ *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links,
+ *         SET ITEMS and NAME_FILTERS with elemType STRING only, and SET SLOT_ROWS with elemType I32 only):
  *         u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
  *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
  *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
@@ -108,6 +112,8 @@
 #define VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE 8 /* entry of SET_TEXT_STYLES: u16 slot, u16 field, u8 valueType, 3 x u8 0 in front of the value */
 #define VLQT_TEXT_STYLE_UNSET 0 /* valueType of a SET_TEXT_STYLES entry whose field becomes unset; no value follows */
 #define VLQT_TEXT_STYLE_FIRST_SPAN_SLOT 13 /* first slot of SET_TEXT_STYLES for the styles of runs (SET_RICH_TEXT); 1..12 are the roles */
+#define VLQT_SET_MODEL_FIELDS_SIZE 8 /* SET_MODEL: u32 id, u32 editCount in front of the edits */
+#define VLQT_MODEL_EDIT_SIZE 16 /* edit of SET_MODEL: u32 kind, i32 a, i32 b, i32 c */
 #define VLQT_RICH_TEXT_FIELDS_SIZE 8 /* SET_RICH_TEXT: u32 id, u32 runCount in front of the runs */
 #define VLQT_RICH_TEXT_RUN_HEADER_SIZE 8 /* run of SET_RICH_TEXT: u16 kind, u16 slot, u16 role, u16 0 in front of text and link */
 #define VLQT_EFFECT_CHAIN_LINK_HEADER_SIZE 8 /* effect chain link: u16 kind, u16 count, u32 bodyLen in front of the body */
@@ -133,7 +139,8 @@ enum vlqt_op {
     VLQT_OP_SET_EFFECT_CHAIN = 17, /* effect chain of an element */
     VLQT_OP_SET_QML_PROPERTIES = 18, /* properties of a QmlElement's root by name */
     VLQT_OP_SET_TEXT_STYLES = 19, /* style table of a text element: field entries per slot */
-    VLQT_OP_SET_RICH_TEXT = 20 /* run list of a RICH_TEXT element */
+    VLQT_OP_SET_RICH_TEXT = 20, /* run list of a RICH_TEXT element */
+    VLQT_OP_SET_MODEL = 21 /* edits of the row model of an item view */
 };
 
 /* Value types of SET and of the entries of the list commands (u16) */
@@ -243,8 +250,8 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_COLOR_DIALOG = 65,   /* ColorDialog: TITLE, COLOR (start), SHOW_ALPHA; selection COLOR */
     VLQT_ELEMENT_TYPE_FONT_DIALOG = 66,    /* FontDialog: TITLE, FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, FONT_ITALIC (start); selection FONT */
     VLQT_ELEMENT_TYPE_MESSAGE_DIALOG = 67, /* MessageDialog: TITLE, TEXT, INFORMATIVE_TEXT, DETAILED_TEXT, STANDARD_BUTTONS; no selection */
-    /* Item views 68..72 (docs/design/item-views.md; spike): the children are the contents of the delegate slots, child i in slot i. */
-    VLQT_ELEMENT_TYPE_LIST_VIEW = 68 /* QtQuick ListView with reused delegates: MODEL_EDITS, SLOT_ROWS, ROW_HEIGHT; EVENT_VIEW_SLOT */
+    /* Item views 68..73 (docs/design/item-views.md): the children are the contents of the delegate slots, child i in slot i. */
+    VLQT_ELEMENT_TYPE_LIST_VIEW = 68 /* QtQuick ListView with reused delegates: SET_MODEL, SLOT_ROWS, ROW_HEIGHT; EVENT_VIEW_SLOT */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -354,12 +361,11 @@ enum vlqt_property {
     VLQT_PROPERTY_INFORMATIVE_TEXT = 751, /* string, MessageDialog: text below TEXT (default empty) */
     VLQT_PROPERTY_DETAILED_TEXT = 752,    /* string, MessageDialog: text behind a details button (default empty = no button) */
     /* 753..755 reserved for system dialogs */
-    /* Item views 756..767. f32_array of (op, at, count) triples, ListView: edits of the row model in order, op 0 reset to `count`
-     * rows (at 0), 1 insert, 2 remove; integers as f32 (exact up to 2^24 rows). Spike: the final form is a command of its own. */
-    VLQT_PROPERTY_MODEL_EDITS = 756,
-    /* f32_array, ListView: per slot the row its child was built for (-1 = none); a slot shows its child only while it shows that row */
+    /* Item views 756..767; 756 is free (the row model goes as SET_MODEL). LIST of I32, ListView: per slot the row its child was
+     * built for (-1 = none); a slot shows its child only while it shows that row */
     VLQT_PROPERTY_SLOT_ROWS = 757,
-    VLQT_PROPERTY_ROW_HEIGHT = 758, /* f32 > 0, ListView: height of every row, logical pixels (default 40) */
+    /* f32 >= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content */
+    VLQT_PROPERTY_ROW_HEIGHT = 758,
     /* 759..767 reserved for item views */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
@@ -512,6 +518,14 @@ enum vlqt_text_style_field {
     VLQT_TEXT_STYLE_FIELD_STRIKEOUT = 9,      /* bool */
     VLQT_TEXT_STYLE_FIELD_VARIABLE_AXES = 10, /* TAG_F32_LIST */
     VLQT_TEXT_STYLE_FIELD_FEATURES = 11       /* TAG_U32_LIST */
+};
+
+/* Kinds of a SET_MODEL edit (u32). */
+enum vlqt_model_edit {
+    VLQT_MODEL_EDIT_RESET = 1,  /* a = row count */
+    VLQT_MODEL_EDIT_INSERT = 2, /* a = at, b = count > 0 */
+    VLQT_MODEL_EDIT_REMOVE = 3, /* a = at, b = count > 0 */
+    VLQT_MODEL_EDIT_MOVE = 4    /* a = from, b = to (index of the first moved row after the move, != from), c = count > 0 */
 };
 
 /* Kinds of a SET_RICH_TEXT run (u16). */
