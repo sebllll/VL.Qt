@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 43;
+        public const int AbiVersion = 44;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -295,6 +295,19 @@ namespace VL.Qt.Wire
             /// <summary>QtQuick.Controls SplitView: the children are the panes; <see cref="PropertyId.Sizes"/>, <see cref="EventId.Value"/>
             /// (f32 array) on a handle drag.</summary>
             public const ushort SplitView = 57;
+            // Menu widgets 58..62.
+            /// <summary>QtQuick.Controls Menu: a host like the <see cref="Popup"/>, or a submenu of a Menu, or a menu of a MenuBar; the
+            /// children are its items; <see cref="PropertyId.Value"/> bool open, <see cref="EventId.Value"/> (bool) on an open or close by Qt.</summary>
+            public const ushort Menu = 58;
+            /// <summary>QtQuick.Controls MenuItem in a Menu: <see cref="EventId.Click"/> per trigger, <see cref="EventId.Value"/> (bool
+            /// checked) on a toggle by the user.</summary>
+            public const ushort MenuItem = 59;
+            /// <summary>QtQuick.Controls MenuBar in the layout: the children are its Menus; no events.</summary>
+            public const ushort MenuBar = 60;
+            /// <summary>QtQuick.Controls MenuSeparator in a Menu: display only.</summary>
+            public const ushort MenuSeparator = 61;
+            /// <summary>QtQuick.Controls ToolSeparator in the layout: display only.</summary>
+            public const ushort ToolSeparator = 62;
         }
 
         /// <summary>
@@ -360,8 +373,8 @@ namespace VL.Qt.Wire
             public const ushort Enabled = 704;
             public const ushort AutoRepeat = 705;
             /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar,
-            /// SwipeView, StackView i32; CheckBox/Switch, Drawer bool; Slider, Dial, ProgressBar f32; RangeSlider vec2; ScrollView vec2
-            /// scroll position in logical pixels; TextField, TextArea string).</summary>
+            /// SwipeView, StackView i32; CheckBox/Switch, Drawer, Popup, Dialog, Menu (open), MenuItem (checked) bool; Slider, Dial,
+            /// ProgressBar f32; RangeSlider vec2; ScrollView vec2 scroll position in logical pixels; TextField, TextArea string).</summary>
             public const ushort Value = 706;
             /// <summary>SpinBox i32 (default int.MinValue), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0).</summary>
             public const ushort Minimum = 707;
@@ -371,7 +384,8 @@ namespace VL.Qt.Wire
             public const ushort Step = 709;
             /// <summary>bool, SpinBox: the value can be typed; TextField, TextArea: not read-only (default true).</summary>
             public const ushort Editable = 710;
-            /// <summary>i32 Qt::Orientation, Slider, RangeSlider, SwipeView, SplitView: 1 horizontal (default), 2 vertical.</summary>
+            /// <summary>i32 Qt::Orientation, Slider, RangeSlider, SwipeView, SplitView: 1 horizontal (default), 2 vertical; ToolSeparator:
+            /// default 2 vertical.</summary>
             public const ushort Orientation = 711;
             /// <summary>string, TextField, TextArea placeholder text shown while empty (default empty).</summary>
             public const ushort Placeholder = 712;
@@ -403,7 +417,8 @@ namespace VL.Qt.Wire
             /// <summary>i32 Qt Popup closePolicy, Popup and Dialog: 0x10 close on Escape | 0x01 close on a press outside
             /// (default 0x11), 0 = only <see cref="Value"/> closes.</summary>
             public const ushort ClosePolicy = 724;
-            /// <summary>string, Dialog, GroupBox, Page: title in the header, empty = no header (default empty).</summary>
+            /// <summary>string, Dialog, GroupBox, Page: title in the header, empty = no header (default empty); Menu: its entry in a
+            /// MenuBar or a Menu (default empty).</summary>
             public const ushort Title = 725;
             /// <summary>i32 Qt standard buttons (<see cref="Elements.DialogButton"/> values), Dialog: the buttons of the footer
             /// (default Ok | Cancel), 0 = no footer.</summary>
@@ -421,6 +436,9 @@ namespace VL.Qt.Wire
             /// <summary>f32 array, SplitView: preferred size of each pane in child order along <see cref="Orientation"/> (logical pixels);
             /// a missing entry or one &lt;= 0 = Qt's (implicit size, the last pane fills); empty = Qt's distribution (default).</summary>
             public const ushort Sizes = 732;
+            /// <summary>bool, MenuItem: a trigger toggles <see cref="Value"/> (bool checked) (default false).</summary>
+            public const ushort Checkable = 736;
+            // 737..745 are reserved for the menu widgets.
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;

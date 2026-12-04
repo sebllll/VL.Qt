@@ -63,6 +63,11 @@ namespace VL.Qt.Reconciliation
         private static readonly Page s_page = new();
         private static readonly ScrollView s_scrollView = new();
         private static readonly SplitView s_splitView = new();
+        private static readonly Menu s_menu = new();
+        private static readonly MenuItem s_menuItem = new();
+        private static readonly MenuBar s_menuBar = new();
+        private static readonly MenuSeparator s_menuSeparator = new();
+        private static readonly ToolSeparator s_toolSeparator = new();
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
@@ -108,6 +113,11 @@ namespace VL.Qt.Reconciliation
             ElementType.Page => s_page,
             ElementType.ScrollView => s_scrollView,
             ElementType.SplitView => s_splitView,
+            ElementType.Menu => s_menu,
+            ElementType.MenuItem => s_menuItem,
+            ElementType.MenuBar => s_menuBar,
+            ElementType.MenuSeparator => s_menuSeparator,
+            ElementType.ToolSeparator => s_toolSeparator,
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
@@ -277,6 +287,27 @@ namespace VL.Qt.Reconciliation
                     if (psv.Orientation != nsv.Orientation)
                         _sink.SetI32(id, P.Orientation, (int)nsv.Orientation);
                     DiffEnabled(id, psv.Enabled, nsv.Enabled);
+                    break;
+                case ElementType.Menu:
+                    DiffAutoSize(id, ((Menu)prev).AutoSize, ((Menu)next).AutoSize);
+                    DiffMenu(id, (Menu)prev, (Menu)next);
+                    break;
+                case ElementType.MenuItem:
+                    DiffAutoSize(id, ((MenuItem)prev).AutoSize, ((MenuItem)next).AutoSize);
+                    DiffMenuItem(id, (MenuItem)prev, (MenuItem)next);
+                    break;
+                case ElementType.MenuBar:
+                    DiffAutoSize(id, ((MenuBar)prev).AutoSize, ((MenuBar)next).AutoSize);
+                    DiffEnabled(id, ((MenuBar)prev).Enabled, ((MenuBar)next).Enabled);
+                    break;
+                case ElementType.MenuSeparator:
+                    DiffAutoSize(id, ((MenuSeparator)prev).AutoSize, ((MenuSeparator)next).AutoSize);
+                    break;
+                case ElementType.ToolSeparator:
+                    var pts = (ToolSeparator)prev; var nts = (ToolSeparator)next;
+                    DiffAutoSize(id, pts.AutoSize, nts.AutoSize);
+                    if (pts.Orientation != nts.Orientation)
+                        _sink.SetI32(id, P.Orientation, (int)nts.Orientation);
                     break;
                 case ElementType.Row:
                     var pr = (Row)prev; var nr = (Row)next;
@@ -763,6 +794,28 @@ namespace VL.Qt.Reconciliation
             DiffEnabled(id, p.Enabled, n.Enabled);
             if (p.Open != n.Open)
                 _sink.SetBool(id, P.Value, n.Open);
+        }
+
+        /// <summary>Menu: TITLE and CLOSE_POLICY before VALUE, so an open in the same frame already has them.</summary>
+        private void DiffMenu(uint id, Menu p, Menu n)
+        {
+            if (!string.Equals(p.Title, n.Title))
+                _sink.SetString(id, P.Title, n.Title);
+            if (p.ClosePolicy != n.ClosePolicy)
+                _sink.SetI32(id, P.ClosePolicy, ToQtClosePolicy(n.ClosePolicy));
+            DiffEnabled(id, p.Enabled, n.Enabled);
+            if (p.Open != n.Open)
+                _sink.SetBool(id, P.Value, n.Open);
+        }
+
+        /// <summary>MenuItem: CHECKABLE before VALUE, so Qt keeps a checked state set in the same frame.</summary>
+        private void DiffMenuItem(uint id, MenuItem p, MenuItem n)
+        {
+            DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
+            if (p.Checkable != n.Checkable)
+                _sink.SetBool(id, P.Checkable, n.Checkable);
+            if (p.Checked != n.Checked)
+                _sink.SetBool(id, P.Value, n.Checked);
         }
 
         // Qt's Popup.CloseOnEscape and Popup.CloseOnPressOutside.

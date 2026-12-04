@@ -107,6 +107,8 @@ struct TypeDef {
     // `index`), detachChild before a child leaves the host (REPARENT elsewhere, DESTROY of the child or the host, RESET).
     void (*attachChild)(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index) = nullptr;
     void (*detachChild)(Elements& els, ElementEntry& host, ElementEntry& child) = nullptr;
+    // A host that takes only some kinds of children (MenuBar: Menu): checked before the child leaves its old host; false + err = REPARENT is rejected (-8).
+    bool (*acceptsChild)(const ElementEntry& host, const ElementEntry& child, std::string& err) = nullptr;
     // The object that carries the VlStyle of the element and the item its input handlers attach to, when that is not the item
     // itself (Drawer: the panel in the window's overlay). nullptr = the item.
     QObject* (*styleOwner)(const ElementEntry& n) = nullptr;
@@ -144,6 +146,8 @@ bool setQmlReal(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value&
 bool setQmlRect(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err);
 bool setQmlInt(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err);
 bool setQmlString(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err);
+/* CLOSE_POLICY of the Popup, Dialog and Menu: only the bits Qt's closePolicy offers here (type_popup.cpp). */
+bool setClosePolicy(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err);
 
 /* i32 enum property: only the listed Qt values are accepted (others -> ApplyBadValue). */
 template <int... Allowed>
@@ -204,6 +208,11 @@ TypeDef groupBoxType();   // type_layout_containers.cpp
 TypeDef pageType();       // type_layout_containers.cpp
 TypeDef scrollViewType(); // type_layout_containers.cpp
 TypeDef splitViewType();  // type_layout_containers.cpp
+TypeDef menuType();       // type_menu.cpp
+TypeDef menuItemType();   // type_menu.cpp
+TypeDef menuBarType();    // type_menu.cpp
+TypeDef menuSeparatorType(); // type_menu.cpp
+TypeDef toolSeparatorType(); // type_menu.cpp
 TypeDef shaderType();     // type_shader.cpp
 TypeDef qmlType();        // type_qml.cpp
 TypeDef shapeType();      // type_shape.cpp

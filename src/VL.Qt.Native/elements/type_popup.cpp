@@ -41,15 +41,6 @@ bool setOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, st
     return true;
 }
 
-bool setClosePolicy(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
-{
-    if ((v.i & ~closePolicyBits) != 0) {
-        err = "invalid close policy bits " + std::to_string(v.i);
-        return false;
-    }
-    return writeQml(n.item, rp, v.i, err);
-}
-
 bool setStandardButtons(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
 {
     if ((v.i & ~standardButtonBits) != 0) {
@@ -110,6 +101,16 @@ TypeDef overlayHost(quint16 id, const char* name, const char* qml, std::vector<P
 }
 
 } // namespace
+
+// Shared with the Menu (type_menu.cpp): the close policy bits are the same.
+bool setClosePolicy(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    if ((v.i & ~closePolicyBits) != 0) {
+        err = "invalid close policy bits " + std::to_string(v.i);
+        return false;
+    }
+    return writeQml(n.item, rp, v.i, err);
+}
 
 TypeDef popupType()
 {

@@ -66,6 +66,9 @@
 		<VLDocument link="Qt\HowTo Show a ToolTip.vl" tags="tooltip hint help text hover popup" />
 		<VLDocument link="Qt\HowTo Open a Popup.vl" tags="popup popover overlay panel flyout menu" />
 		<VLDocument link="Qt\HowTo Ask with a Dialog.vl" tags="dialog modal message box confirm ok cancel alert popup" />
+		<VLDocument link="Qt\HowTo Build a Menu Bar.vl" tags="menubar menu menuitem menuseparator submenu checkable file menu" />
+		<VLDocument link="Qt\HowTo Open a Menu.vl" tags="menu popup context open close policy overlay" />
+		<VLDocument link="Qt\HowTo Separate Tools with a ToolSeparator.vl" tags="toolseparator separator divider line toolbar row column" />
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />

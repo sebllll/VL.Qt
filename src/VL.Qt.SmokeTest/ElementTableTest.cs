@@ -141,6 +141,19 @@ public static class ElementTableTest
         ],
         [Protocol.ElementType.SplitView] =
             [Protocol.PropertyId.Orientation, Protocol.PropertyId.Sizes, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Menu] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled,
+            Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.MenuItem] =
+        [
+            Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Checkable, Protocol.PropertyId.Value,
+            Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.MenuBar] = [Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.MenuSeparator] = [Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.ToolSeparator] = [Protocol.PropertyId.Orientation, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -205,7 +218,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
         // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
-        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog Bool, Slider/Dial/ProgressBar F32, RangeSlider/ScrollView Vec2, TextField/TextArea String
+        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog/Menu/MenuItem Bool, Slider/Dial/ProgressBar F32, RangeSlider/ScrollView Vec2,
+        // TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -232,6 +246,7 @@ public static class ElementTableTest
         [Protocol.PropertyId.VerticalScrollBar] = Protocol.ValueType.I32,
         [Protocol.PropertyId.ScrollBarKind] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Sizes] = Protocol.ValueType.F32Array,
+        [Protocol.PropertyId.Checkable] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -268,7 +283,8 @@ public static class ElementTableTest
         if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
             return Protocol.ValueType.Vec2; // column gap, row gap
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
-                || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog)
+                || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog
+                || type == Protocol.ElementType.Menu || type == Protocol.ElementType.MenuItem)
             && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)

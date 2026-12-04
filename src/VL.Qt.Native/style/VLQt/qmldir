@@ -30,3 +30,9 @@ Pane 6.0 Pane.qml
 GroupBox 6.0 GroupBox.qml
 Page 6.0 Page.qml
 SplitView 6.0 SplitView.qml
+Menu 6.0 Menu.qml
+MenuItem 6.0 MenuItem.qml
+MenuBar 6.0 MenuBar.qml
+MenuBarItem 6.0 MenuBarItem.qml
+MenuSeparator 6.0 MenuSeparator.qml
+ToolSeparator 6.0 ToolSeparator.qml

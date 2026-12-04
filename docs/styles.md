@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer, Popup, Dialog) and the layout containers (Frame, Pane, GroupBox, Page, ScrollView, SplitView) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer, Popup, Dialog, Menu, MenuItem, MenuBar, MenuSeparator, ToolSeparator) and the layout containers (Frame, Pane, GroupBox, Page, ScrollView, SplitView) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -95,6 +95,18 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `Page` | background behind header, content and footer | none |
 | `ScrollView` | background and border behind the content (opaque like the others in the base style) | `Track` and `Indicator` are the groove and the handle of the scroll bars or the indicators |
 | `SplitView` | background and border behind the panes (opaque in the base style) | `Indicator` is the handle between two panes; `Pressed` while it is dragged |
+
+## Menu and separators
+
+`Menu` and `MenuBar` pass their resolved style on to their items like a Group; a submenu takes the style of its Menu.
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `Menu` | the panel | text: the entry of a submenu |
+| `MenuItem` | background of the item (its border shows only while the item is highlighted); `Hovered` is the highlighted item | text; `Indicator` is the check mark of a checkable item and the arrow of a submenu entry |
+| `MenuBar` | background behind the entries | text: the entries; `Track Fill` is the entry of the open menu |
+| `MenuSeparator` | none | `Track` is the line (its `Thickness`) |
+| `ToolSeparator` | none | `Track` is the line (its `Thickness`) |
 
 ## Text of a widget
 
