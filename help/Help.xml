@@ -32,6 +32,10 @@
 		<VLDocument link="Qt\HowTo Layout with Grid and Flow.vl" tags="grid flow wrap tags gallery" />
 		<VLDocument link="Qt\HowTo Layout a Spread with Grid and Flow (Spectral).vl" tags="spread foreach gallery keypad tag cloud" />
 		<VLDocument link="Qt\HowTo Label an Element.vl" tags="" />
+		<VLDocument link="Qt\HowTo Frame Content.vl" tags="frame pane groupbox panel border container padding title" />
+		<VLDocument link="Qt\HowTo Build a Page.vl" tags="page header footer toolbar content container" />
+		<VLDocument link="Qt\HowTo Scroll Content.vl" tags="scrollview scroll scrollbar flickable viewport offset" />
+		<VLDocument link="Qt\HowTo Split an Area.vl" tags="splitview split pane handle resize divider" />
 	</Topic>
 	<Topic title="Interaction">
 		<VLDocument link="Qt\HowTo React to Hover and Click.vl" tags="mouse" />

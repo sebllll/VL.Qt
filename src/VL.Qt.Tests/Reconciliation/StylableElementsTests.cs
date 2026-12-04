@@ -13,6 +13,7 @@ namespace VL.Qt.Tests.Reconciliation
             typeof(ProgressBar), typeof(BusyIndicator), typeof(PageIndicator),
             typeof(TabBar), typeof(TabButton), typeof(SwipeView), typeof(StackView), typeof(Drawer),
             typeof(Popup), typeof(Dialog),
+            typeof(Frame), typeof(Pane), typeof(GroupBox), typeof(Page), typeof(ScrollView), typeof(SplitView),
             typeof(Menu), typeof(MenuItem), typeof(MenuBar), typeof(MenuSeparator), typeof(ToolSeparator) };
         private static readonly Type[] s_resolveOnly = { typeof(Group), typeof(Row), typeof(Column), typeof(Grid), typeof(Flow) };
 

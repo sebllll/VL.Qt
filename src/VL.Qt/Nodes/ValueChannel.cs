@@ -26,7 +26,8 @@ namespace VL.Qt.Nodes
     /// </list>
     /// Main thread only. No allocation per frame (the attributes of a channel are read once per change).
     /// </summary>
-    /// <typeparam name="T">Value type of the element: int, float, bool, string or Vector2 (see <see cref="ElementFeedback.TakeValue{T}"/>);
+    /// <typeparam name="T">Value type of the element: int, float, bool, string, Vector2 or Spread&lt;float&gt;
+    /// (see <see cref="ElementFeedback.TakeValue{T}"/>);
     /// <see cref="Clamped"/>, <see cref="Min"/> and <see cref="Max"/> only for comparable types.</typeparam>
     internal sealed class ValueChannel<T>
     {
@@ -36,11 +37,15 @@ namespace VL.Qt.Nodes
         private Spread<Attribute>? _lastAttributes;
         private Optional<T> _attributeMin;
         private Optional<T> _attributeMax;
+        private readonly bool _lengths;
 
         /// <param name="initial">Value while no channel was seen yet (unconnected pin).</param>
-        public ValueChannel(T initial)
+        /// <param name="lengths">True if the value is a length (ScrollView position, SplitView sizes): Qt reports it in logical
+        /// pixels and the feedback converts it to units.</param>
+        public ValueChannel(T initial, bool lengths = false)
         {
             _value = initial;
+            _lengths = lengths;
         }
 
         /// <summary>The value of the channel (the own value while unconnected), not clamped.</summary>
@@ -65,7 +70,7 @@ namespace VL.Qt.Nodes
                 _attributeMax = default;
             }
 
-            if (feedback.TakeValue<T>(out var user, index))
+            if (feedback.TakeValue<T>(out var user, index, _lengths))
             {
                 // the user wins over a patch change of the same frame: written first, read back below
                 _value = user;

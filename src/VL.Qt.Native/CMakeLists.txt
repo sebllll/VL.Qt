@@ -111,6 +111,7 @@ target_sources(vlqt PRIVATE
     elements/type_controls.cpp
     elements/type_image.cpp
     elements/type_layout.cpp
+    elements/type_layout_containers.cpp
     elements/type_menu.cpp
     elements/type_navigation.cpp
     elements/type_popup.cpp
@@ -257,6 +258,11 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/Popup.qml
         style/VLQt/Dialog.qml
         style/VLQt/DialogButtonBox.qml
+        style/VLQt/Frame.qml
+        style/VLQt/Pane.qml
+        style/VLQt/GroupBox.qml
+        style/VLQt/Page.qml
+        style/VLQt/SplitView.qml
         style/VLQt/Menu.qml
         style/VLQt/MenuItem.qml
         style/VLQt/MenuBar.qml
@@ -292,6 +298,12 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/MenuSeparatorElement.qml
         qml/elements/ToolSeparatorElement.qml
         qml/elements/DialogElement.qml
+        qml/elements/FrameElement.qml
+        qml/elements/PaneElement.qml
+        qml/elements/GroupBoxElement.qml
+        qml/elements/PageElement.qml
+        qml/elements/ScrollViewElement.qml
+        qml/elements/SplitViewElement.qml
         qml/elements/DelayButtonElement.qml
         qml/elements/RadioButtonElement.qml
         qml/elements/RoundButtonElement.qml

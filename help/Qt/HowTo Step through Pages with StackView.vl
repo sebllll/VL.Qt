@@ -16,7 +16,7 @@
       </p:NodeReference>
       <Patch Id="RXYiY2jtH5XKUsbtGAVREg">
         <Canvas Id="WHN9gaKvycEmhQJncRYo26" CanvasType="Group">
-          <Pad Id="LsaA4in11vJwhzxObjKpNl" Bounds="85,16,620,52" ShowValueBox="true" isIOBox="true" Value="How To Step through Pages with StackView">
+          <Pad Id="LsaA4in11vJwhzxObjKpNl" Bounds="85,16,758,52" ShowValueBox="true" isIOBox="true" Value="How To Step through Pages with StackView">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -294,7 +294,7 @@
               <Choice Kind="ProcessAppFlag" Name="Renderer" />
             </p:NodeReference>
             <Pin Id="SYoP0mTEl4pA7fPoeWOG1B" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="smuWQDoSVPjzsrr5QsM2xa" Name="Bounds" Kind="InputPin" DefaultValue="399, 132, 431, 362" IsHidden="true" />
+            <Pin Id="smuWQDoSVPjzsrr5QsM2xa" Name="Bounds" Kind="InputPin" DefaultValue="978, 138, 431, 362" IsHidden="true" />
             <Pin Id="I2hGFlN2ekc8NGnNadBD7Q" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="ccBbIJ5o4lgonpPOHA3xKZ" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="lj9MFgQO1eKKu04yYyHM0F" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
@@ -315,7 +315,7 @@
             <Pin Id="1oAamTQM6C2xXD3Gv07Vl9" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="JQthTUEWPoGQDcwmAylvx6" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="kO1csZYDtlJ1w8tjeQm8fk" Bounds="85,690,830,141" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Current Index is the depth of the stack minus one: 0 shows only the first page, a higher index pushes the pages up to it (one slide), a lower index pops down to that page (one slide the other way).&#xD;&#xA;- Value is the index shown, clamped to the pages (-1 without pages: the stack is empty).&#xD;&#xA;- Pages that are added, removed or moved at or below the top reset the stack to Current Index without a transition.&#xD;&#xA;- A button is one way to drive the index; any integer works (a slider, a state machine). CounterClamp keeps it between 0 and the last page, so Back at the first page and Next at the last do nothing.&#xD;&#xA;- Size is the frame of the view; with Auto Size on it takes the size of the top page.">
+          <Pad Id="kO1csZYDtlJ1w8tjeQm8fk" Bounds="85,690,833,163" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Current Index is the depth of the stack minus one: 0 shows only the first page, a higher index pushes the pages up to it (one slide), a lower index pops down to that page (one slide the other way).&#xD;&#xA;- Value is the index shown, clamped to the pages (-1 without pages: the stack is empty).&#xD;&#xA;- Pages that are added, removed or moved at or below the top reset the stack to Current Index without a transition.&#xD;&#xA;- A button is one way to drive the index; any integer works (a slider, a state machine). CounterClamp keeps it between 0 and the last page, so Back at the first page and Next at the last do nothing.&#xD;&#xA;- Size is the frame of the view; with Auto Size on it takes the size of the top page.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

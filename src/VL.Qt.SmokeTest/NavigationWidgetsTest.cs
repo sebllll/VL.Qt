@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using VL.Qt;
 using VL.Qt.Interop;
 using VL.Qt.Wire;
@@ -21,6 +22,10 @@ public static class NavigationWidgetsTest
     /// <summary>TabBar: a tap sends the index, SET VALUE does not echo, tabs inserted and removed keep the index in range.</summary>
     [Test, Category("tab-bar")]
     public static void TabBar() => Scenario.Run(RunTabBar);
+
+    /// <summary>TabBar with AUTO_SIZE: the tabs are as wide as their labels (no elision), the current tab's label stays readable.</summary>
+    [Test, Category("tab-bar-auto")]
+    public static void TabBarAutoSize() => Scenario.Run(RunTabBarAutoSize);
 
     /// <summary>SwipeView: a swipe sends the index, INTERACTIVE off blocks it, a vertical view swipes vertically.</summary>
     [Test, Category("swipe-view")]
@@ -115,7 +120,8 @@ public static class NavigationWidgetsTest
     // --- TabBar ---
 
     // 300 x 32 at (100, 50), base style: padding 8 / 4, the tabs share the 284 width and are 24 high (y 54..78); the mark of
-    // the current tab is its Indicator (colour 0xE0E0E0 only for the Checked tab, 14 high) at the bottom of the tab.
+    // the current tab is its Indicator colour (0xE0E0E0 only for the Checked tab), as high as the Track Thickness (4) at the
+    // bottom of the tab: the label above it stays readable.
     private const int BarX = 100, BarY = 50, BarWidth = 300;
 
     private static bool IsMark(Color c) => c.R > 0xB0 && c.G > 0xB0 && c.B > 0xB0;
@@ -126,15 +132,50 @@ public static class NavigationWidgetsTest
         int found = -1;
         for (int i = 0; i < count; i++)
         {
-            // Beside the label, near the left edge of the tab, in the lower half.
+            // Beside the label, near the left edge of the tab, in the bottom rows of the tab.
             var x = BarX + 8 + i * (BarWidth - 16) / count + 4;
-            if (IsMark(Px(a, x, BarY + 4 + 20)))
+            if (IsMark(Px(a, x, BarY + 4 + 22)))
                 found = found == -1 ? i : -2;
         }
         return found;
     }
 
     private static float TabX(int i, int count) => BarX + 8 + (i + 0.5f) * (BarWidth - 16) / count;
+
+    private static void RunTabBarAutoSize(Scenario s)
+    {
+        const uint Bar = 1, HBar = 120;
+        var r = new Rig(s, "VL.Qt tab bar auto size test");
+        r.Cmd.Create(Bar, Protocol.ElementType.TabBar);
+        VL.Qt.Styles.BaseStyle.Write(r.Cmd, Bar); // like the Reconciler
+        r.Cmd.SetPlace(Bar, BarX, BarY, 0, 0);
+        r.Cmd.Reparent(Bar, 0, 0);
+        r.Cmd.Bind(Bar, HBar);
+        Child(r, 2, Protocol.ElementType.TabButton, Bar, 0, "Overview");
+        Child(r, 3, Protocol.ElementType.TabButton, Bar, 1, "Details");
+        Child(r, 4, Protocol.ElementType.TabButton, Bar, 2, "Settings");
+        r.Cmd.Bind(2, 121);
+        r.Cmd.Bind(3, 122);
+        r.Cmd.Bind(4, 123);
+        r.Cmd.SetI32(Bar, Protocol.PropertyId.Value, 1);
+        r.Apply("auto-size tab bar create");
+        r.Away();
+        r.Frame(5);
+        var bar = r.Measured(HBar);
+        var tabs = new[] { r.Measured(121), r.Measured(122), r.Measured(123) };
+        s.Check(bar != null && tabs.All(t => t != null), "the bar and its tabs report a size");
+        if (bar is not { } b || tabs.Any(t => t == null))
+            return;
+        // The bar shares its width equally among the tabs, so it must hold 3 x the widest tab (else the widest label is elided).
+        var widest = tabs.Max(t => t!.Value.W);
+        s.Check(b.W >= 3 * widest + 16 - 0.5f, $"AUTO_SIZE: bar {b.W} wide holds 3 x widest tab {widest} + padding ({r.Measured(121)} {r.Measured(122)} {r.Measured(123)})");
+        using var a = s.Grab(r.W, "tab-bar-auto.png");
+        // The current tab (second): the mark sits at the bottom, the middle of the tab beside the label is the plain frame colour.
+        var x1 = (int)(BarX + 8 + (b.W - 16) / 3 + 4);
+        s.Check(IsMark(Px(a, x1, BarY + 4 + 22)), "the mark of the current tab is at its bottom");
+        s.Check(!IsMark(Px(a, x1, BarY + 4 + 12)), "the mark does not reach up into the label");
+        s.Check(!IsMark(Px(a, BarX + 8 + 4, BarY + 4 + 22)), "the first tab (not current) has no mark");
+    }
 
     private static void RunTabBar(Scenario s)
     {
@@ -436,6 +477,65 @@ public static class NavigationWidgetsTest
         Value(9, "value 9");
         s.Check(Shown("value 9") == 2, "VALUE 9 is clamped to the last page");
         s.Check(NoValues(events), $"the StackView sends no events ({S(events)})");
+
+        // VALUE changes while a transition runs (a user clicking faster than 400 ms): every step ends on the page of the last
+        // VALUE, alone, without a page left half slid in or hidden.
+        void Rapid(string tag, int expect, params int[] values)
+        {
+            foreach (int v in values)
+            {
+                r.Cmd.SetI32(V, Protocol.PropertyId.Value, v);
+                r.Apply($"stack view rapid {v}");
+                events.AddRange(r.Frame(4));
+            }
+            events.AddRange(r.Frame(60));
+            s.Check(Shown(tag) == expect, $"rapid {tag}: page {expect} shows whole");
+        }
+
+        Value(0, "rapid start");
+        Rapid("push push", 2, 1, 2);
+        Rapid("pop pop", 0, 1, 0);
+        Rapid("push pop", 0, 1, 0);
+        Rapid("pop push", 2, 2, 1, 2);
+        Rapid("back and forth", 1, 0, 1, 0, 1, 2, 1, 0, 1);
+        Rapid("in the middle of each", 2, 2, 0, 2, 0, 2);
+
+        // The VALUE that comes during a transition waits for its end: the running slide is never cut, the third page comes after.
+        Value(0, "wait start");
+        r.Cmd.SetI32(V, Protocol.PropertyId.Value, 1);
+        r.Apply("stack view wait 1");
+        events.AddRange(r.Frame(4));
+        r.Cmd.SetI32(V, Protocol.PropertyId.Value, 2);
+        r.Apply("stack view wait 2");
+        var seen = new List<string>();
+        bool early = false;
+        for (int i = 0; i < 6; i++)
+        {
+            events.AddRange(r.Frame(3));
+            using var a = s.Grab(r.W, "stack-view.png");
+            int left = PageAt(a, 110, 200), centre = PageAt(a, 250, 200), right = PageAt(a, 390, 200);
+            seen.Add($"{left}/{centre}/{right}");
+            early |= left == 2 || centre == 2 || right == 2;
+        }
+        s.Check(!early, $"the third page waits until the second has slid in ({string.Join(" ", seen)})");
+        events.AddRange(r.Frame(60));
+        s.Check(Shown("wait end") == 2, "then the third page slides in");
+
+        // Pages that change during a transition rebuild the stack at once; the next VALUE slides again.
+        Value(0, "rebuild start");
+        r.Cmd.SetI32(V, Protocol.PropertyId.Value, 1);
+        r.Apply("stack view rebuild 1");
+        events.AddRange(r.Frame(4));
+        r.Cmd.Reparent(4, V, 1); // the third page to 1, below the waiting top 1
+        r.Apply("stack view rebuild move");
+        events.AddRange(r.Frame(4));
+        s.Check(Shown("rebuild during transition") == 2, "a page moved during the transition: the page now at 1 is the top");
+        Value(2, "after rebuild");
+        s.Check(Shown("after rebuild") == 1, "the next VALUE after the rebuild pushes (the view is not stuck busy)");
+        r.Cmd.Reparent(4, V, 2); // back to the order 0, 1, 2
+        r.Apply("stack view rebuild back");
+        events.AddRange(r.Frame(4));
+        s.Check(Shown("order back") == 2, "the page order back: VALUE 2 shows the third page");
 
         // Children change: the stack is set again to the pages 0..VALUE without a transition.
         Value(1, "back to 1");

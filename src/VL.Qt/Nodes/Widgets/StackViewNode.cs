@@ -16,7 +16,8 @@ namespace VL.Qt.Nodes
 {
     /// <summary>
     /// Pages on a stack, the top one shown. Current Index is the top page: a higher index pushes the pages up to it (push
-    /// transition), a lower one pops back to it (pop transition); the depth is the index + 1. The user does not change it:
+    /// transition), a lower one pops back to it (pop transition); the depth is the index + 1. An index set while a transition
+    /// runs follows when it ends (only the last one). The user does not change it:
     /// drive it with a Button, a TabBar or the patch. Connect to Renderer [Qt] or a Group.
     /// </summary>
     /// <remarks>QtQuick.Controls StackView, style Basic. Each page fills a slot of the view's size and is placed in it like in a Group.</remarks>

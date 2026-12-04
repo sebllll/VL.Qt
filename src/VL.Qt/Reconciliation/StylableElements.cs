@@ -20,6 +20,7 @@ namespace VL.Qt.Reconciliation
         public static bool IsWidget(Element element) => element is ButtonBase or RadioButton or DelayButton or SpinBox or CheckBox or Switch or Slider
             or TextField or TextArea or ComboBox or Dial or RangeSlider or Tumbler or ProgressBar or BusyIndicator or PageIndicator
             or TabBar or TabButton or SwipeView or StackView or Drawer or Popup or Dialog
+            or Frame or Pane or GroupBox or Page or ScrollView or SplitView
             or Menu or MenuItem or MenuBar or MenuSeparator or ToolSeparator;
     }
 }
