@@ -41,7 +41,7 @@ namespace VL.Qt.Nodes
             if (element is TableView view)
             {
                 linkKey = view.LinkKey;
-                count = vertical ? view.RowCount : view.ColumnCount;
+                count = vertical ? view.Rows : view.ColumnCount;
                 _hint.Set(null);
             }
             else

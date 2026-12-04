@@ -220,78 +220,14 @@ void ItemViewModel::setBuiltRows(const unsigned char* ints, quint32 count)
     updateHeights();
 }
 
-void ItemViewModel::setBuiltColumns(const unsigned char* ints, quint32 count)
-{
-    if (_slots.size() < count)
-        _slots.resize(count);
-    for (quint32 i = 0; i < _slots.size(); ++i) {
-        Slot& s = _slots[i];
-        qint32 built = -1;
-        if (i < count)
-            std::memcpy(&built, ints + size_t(i) * 4, sizeof built);
-        if (s.builtColumn == built)
-            continue;
-        s.builtColumn = built;
-        if (s.delegate)
-            s.delegate->setProperty("vlqtBuiltColumn", built);
-    }
-}
-
 void ItemViewModel::setColumnCount(int count)
 {
     _columnCount = std::max(0, count);
-    if (_column >= _columnCount)
-        _column = -1;
 }
 
-void ItemViewModel::setCurrentColumn(int column)
+void ItemViewModel::setSelectionBehavior(int flags)
 {
-    _column = column >= 0 && column < _columnCount ? column : -1;
-}
-
-void ItemViewModel::userColumn(int column)
-{
-    if (column == _column)
-        return;
-    _column = column;
-    _columnChanged = true;
-}
-
-void ItemViewModel::tappedColumn(int column)
-{
-    if (column >= 0 && column < _columnCount)
-        userColumn(column);
-}
-
-void ItemViewModel::slotColumn(int slot, int column)
-{
-    if (slot >= 0 && size_t(slot) < _slots.size())
-        _slots[size_t(slot)].column = column;
-}
-
-bool ItemViewModel::takeColumnRecords(std::vector<qint32>& out)
-{
-    out.clear();
-    if (!_table)
-        return false;
-    for (size_t i = 0; i < _slots.size(); ++i) {
-        Slot& s = _slots[i];
-        if (s.column == s.reportedColumn || (s.reportedColumn == -3 && s.column == -1 && !s.delegate))
-            continue;
-        s.reportedColumn = s.column;
-        out.push_back(qint32(i));
-        out.push_back(qint32(s.column));
-    }
-    return !out.empty();
-}
-
-bool ItemViewModel::takeCurrentColumn(qint32& column)
-{
-    if (!_columnChanged)
-        return false;
-    _columnChanged = false;
-    column = _column;
-    return true;
+    _behavior = flags;
 }
 
 void ItemViewModel::setRowHeight(qreal height)
@@ -384,7 +320,6 @@ int ItemViewModel::slotCreated(QQuickItem* delegate, int row)
     Slot& s = _slots[i];
     s.delegate = delegate;
     s.row = row;
-    s.column = -1; // a table's delegate reports its column right after (slotColumn)
     delegate->setProperty("vlqtBuiltRow", s.built);
     // Reuse places the delegate at its new row or cell.
     connect(delegate, &QQuickItem::xChanged, this, &ItemViewModel::viewMoved);
@@ -407,7 +342,6 @@ void ItemViewModel::slotDestroyed(int slot)
     Slot& s = _slots[size_t(slot)];
     s.delegate = nullptr;
     s.row = -2;
-    s.column = -1;
     place(s); // parked before Qt deletes the delegate with its holder
 }
 
@@ -434,10 +368,8 @@ bool ItemViewModel::takeRecords(std::vector<qint32>& out)
 
 void ItemViewModel::resetReported()
 {
-    for (Slot& s : _slots) {
+    for (Slot& s : _slots)
         s.reported = -3;
-        s.reportedColumn = -3;
-    }
 }
 
 int ItemViewModel::current() const
@@ -481,16 +413,73 @@ void ItemViewModel::setCurrent(int row)
 
 void ItemViewModel::scrollTo(int row)
 {
-    // ListView.Contain and GridView.Contain are 4; a TableView scrolls through the function of its QML (TableViewElement.qml).
-    if (_table)
-        QMetaObject::invokeMethod(_view, "vlqtPositionRow", Q_ARG(QVariant, row));
-    else
+    // ListView.Contain and GridView.Contain are 4; a TableView scrolls to the row and column of the cell through the function of
+    // its QML (TableViewElement.qml).
+    if (_table) {
+        const int columns = std::max(1, _columnCount);
+        QMetaObject::invokeMethod(_view, "vlqtPositionCell", Q_ARG(QVariant, row / columns), Q_ARG(QVariant, row % columns));
+    } else {
         QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4));
+    }
+}
+
+QItemSelection ItemViewModel::cellRanges(std::vector<int>& cells) const
+{
+    std::sort(cells.begin(), cells.end());
+    cells.erase(std::unique(cells.begin(), cells.end()), cells.end());
+    QItemSelection s;
+    for (size_t i = 0; i < cells.size();) {
+        size_t j = i;
+        while (j + 1 < cells.size() && cells[j + 1] == cells[j] + 1)
+            ++j;
+        s.select(index(cells[i]), index(cells[j]));
+        i = j + 1;
+    }
+    return s;
+}
+
+QItemSelection ItemViewModel::unitOf(int row) const
+{
+    if (!_table)
+        return QItemSelection(rowIndex(row), rowIndex(row));
+    // SELECTION_BEHAVIOR: the cell, all cells of its row, all cells of its column, or a union of them (none set = the cell).
+    const int columns = std::max(1, _columnCount);
+    const int flags = _behavior & VLQT_SELECTION_BEHAVIOR_ALL ? _behavior : VLQT_SELECTION_BEHAVIOR_CELL;
+    std::vector<int> cells;
+    if (flags & VLQT_SELECTION_BEHAVIOR_CELL)
+        cells.push_back(row);
+    if (flags & VLQT_SELECTION_BEHAVIOR_ROW)
+        for (int i = row - row % columns; i < std::min(_count, row - row % columns + columns); ++i)
+            cells.push_back(i);
+    if (flags & VLQT_SELECTION_BEHAVIOR_COLUMN)
+        for (int i = row % columns; i < _count; i += columns)
+            cells.push_back(i);
+    return cellRanges(cells);
 }
 
 void ItemViewModel::selectRange(int a, int b, QItemSelectionModel::SelectionFlags flags)
 {
-    _selection.select(QItemSelection(rowIndex(std::min(a, b)), rowIndex(std::max(a, b))), flags);
+    if (!_table) {
+        _selection.select(QItemSelection(rowIndex(std::min(a, b)), rowIndex(std::max(a, b))), flags);
+        return;
+    }
+    // A table: per SELECTION_BEHAVIOR the cells from a to b (row by row), the rows between theirs, the columns between theirs.
+    const int columns = std::max(1, _columnCount);
+    const int flagsOn = _behavior & VLQT_SELECTION_BEHAVIOR_ALL ? _behavior : VLQT_SELECTION_BEHAVIOR_CELL;
+    std::vector<int> cells;
+    if (flagsOn & VLQT_SELECTION_BEHAVIOR_CELL)
+        for (int i = std::min(a, b); i <= std::max(a, b); ++i)
+            cells.push_back(i);
+    if (flagsOn & VLQT_SELECTION_BEHAVIOR_ROW)
+        for (int i = std::min(a, b) / columns * columns; i < std::min(_count, (std::max(a, b) / columns + 1) * columns); ++i)
+            cells.push_back(i);
+    if (flagsOn & VLQT_SELECTION_BEHAVIOR_COLUMN) {
+        const int first = std::min(a % columns, b % columns), last = std::max(a % columns, b % columns);
+        for (int i = 0; i < _count; ++i)
+            if (i % columns >= first && i % columns <= last)
+                cells.push_back(i);
+    }
+    _selection.select(cellRanges(cells), flags);
 }
 
 void ItemViewModel::userCurrent(int row)
@@ -503,7 +492,13 @@ void ItemViewModel::userCurrent(int row)
     _view->setProperty("vlqtUserCount", _view->property("vlqtUserCount").toInt() + 1);
 }
 
-void ItemViewModel::select(int row, QItemSelectionModel::SelectionFlags flags) { _selection.select(rowIndex(row), flags); }
+void ItemViewModel::select(int row, QItemSelectionModel::SelectionFlags flags) { _selection.select(unitOf(row), flags); }
+
+void ItemViewModel::toggle(int row)
+{
+    // The unit of the row (a table: the cells of SELECTION_BEHAVIOR) goes as one: off if the row is selected, on if not.
+    select(row, _selection.isSelected(rowIndex(row)) ? QItemSelectionModel::Deselect : QItemSelectionModel::Select);
+}
 
 void ItemViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
 {
@@ -518,7 +513,7 @@ void ItemViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
         break;
     case VLQT_SELECTION_MODE_MULTI:
         if (!key)
-            select(row, QItemSelectionModel::Toggle);
+            toggle(row);
         break;
     case VLQT_SELECTION_MODE_EXTENDED:
         if (shift) {
@@ -527,7 +522,7 @@ void ItemViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
             selectRange(_anchor, row, ctrl ? QItemSelectionModel::Select : QItemSelectionModel::ClearAndSelect);
         } else if (ctrl) {
             if (!key)
-                select(row, QItemSelectionModel::Toggle);
+                toggle(row);
             _anchor = row;
         } else {
             select(row, QItemSelectionModel::ClearAndSelect);
@@ -562,6 +557,20 @@ int ItemViewModel::moveFrom(int cur, int key) const
     // The row after an arrow key; -1 = at the edge, nothing moves. A list moves with Up and Down. A grid has lines of perLine
     // cells (rows when the cells fill rows, columns when they fill columns, as Qt counts them from the size of the view): the two
     // keys along a line move by one inside it, the two across move by perLine; nothing wraps.
+    if (_table) {
+        // A table: the cells fill rows of COLUMN_COUNT; Left and Right move inside a row, Up and Down by a row; nothing wraps.
+        if (cur < 0)
+            return 0;
+        const int columns = std::max(1, _columnCount);
+        int next = cur;
+        switch (key) {
+        case Qt::Key_Left: next = cur % columns == 0 ? -1 : cur - 1; break;
+        case Qt::Key_Right: next = cur % columns == columns - 1 ? -1 : cur + 1; break;
+        case Qt::Key_Up: next = cur - columns; break;
+        default: next = cur + columns; break;
+        }
+        return next >= 0 && next < _count ? next : -1;
+    }
     if (!_grid)
         return cur < 0 ? 0 : key == Qt::Key_Up ? std::max(0, cur - 1) : std::min(_count - 1, cur + 1);
     if (cur < 0)
@@ -588,20 +597,14 @@ bool ItemViewModel::keyPressed(int key, int modifiers)
     switch (key) {
     case Qt::Key_Left:
     case Qt::Key_Right:
-        if (_table) {
-            // The current column moves, the current row stays (a table selects rows, not cells).
-            if (_columnCount > 0)
-                userColumn(_column < 0 ? 0 : std::clamp(_column + (key == Qt::Key_Right ? 1 : -1), 0, _columnCount - 1));
-            return true;
-        }
-        if (!_grid)
+        if (!_grid && !_table)
             return false;
         [[fallthrough]];
     case Qt::Key_Up:
     case Qt::Key_Down:
         row = moveFrom(cur, key);
         if (row < 0)
-            return true; // at the edge of the grid: the key is used, nothing moves
+            return true; // at the edge of the grid or table: the key is used, nothing moves
         break;
     case Qt::Key_Home: row = edgeRow(false); break;
     case Qt::Key_End: row = edgeRow(true); break;

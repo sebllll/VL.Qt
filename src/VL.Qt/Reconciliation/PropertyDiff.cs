@@ -1008,8 +1008,8 @@ namespace VL.Qt.Reconciliation
         }
 
         /// <summary>
-        /// TableView: VIEW_LINK, COLUMN_COUNT, COLUMN_WIDTHS (one per column, the missing ones at the default width), ROW_HEIGHT, then
-        /// what all item views have (<see cref="DiffItemView"/>) and the current column.
+        /// TableView: VIEW_LINK, COLUMN_COUNT, COLUMN_WIDTHS (one per column, the missing ones at the default width), ROW_HEIGHT,
+        /// SELECTION_BEHAVIOR, then what all item views have (<see cref="DiffItemView"/>), on cells.
         /// </summary>
         private void DiffTableView(uint id, bool created, TableView p, TableView n)
         {
@@ -1027,9 +1027,9 @@ namespace VL.Qt.Reconciliation
             }
             if (created || _rescale || p.RowHeight != n.RowHeight)
                 _sink.SetF32(id, P.RowHeight, _mapping.ToQt(Math.Max(n.RowHeight, 1e-3f)));
+            if (created ? n.SelectionBehavior != SelectionBehavior.Cell : p.SelectionBehavior != n.SelectionBehavior)
+                _sink.SetI32(id, P.SelectionBehavior, (int)n.SelectionBehavior);
             DiffItemView(id, created, p, n);
-            if (created ? n.CurrentColumn != -1 : p.CurrentColumn != n.CurrentColumn)
-                _sink.SetI32(id, P.CurrentColumn, n.CurrentColumn);
         }
 
         /// <summary>HorizontalHeaderView and VerticalHeaderView: VIEW_LINK, COLUMN_COUNT (the sections) and HEADER_TITLES.</summary>
@@ -1095,7 +1095,7 @@ namespace VL.Qt.Reconciliation
         /// <item>Page: HEADER and FOOTER (indices among the children) when they changed.</item>
         /// <item>ScrollView: VALUE (the scroll position) when it changed, so QtNative keeps it inside the content just placed.</item>
         /// <item>SplitView: SIZES when they changed and again when the number of children changed.</item>
-        /// <item>ListView, GridView: SLOT_ROWS when they changed; TableView: SLOT_COLUMNS and SLOT_ROWS.</item>
+        /// <item>ListView, GridView, TreeView, TableView: SLOT_ROWS when they changed.</item>
         /// </list>
         /// </summary>
         public void WriteAfterChildren(uint id, Element? previous, Element next, in SpaceMapping mapping, bool rescale)
@@ -1117,12 +1117,6 @@ namespace VL.Qt.Reconciliation
                     return;
                 case SplitView n:
                     WriteSizes(id, (SplitView)prev, n, mapping, rescale);
-                    return;
-                case TableView n:
-                    if (!((TableView)prev).SlotColumns.AsSpan().SequenceEqual(n.SlotColumns.AsSpan()))
-                        _sink.SetI32List(id, P.SlotColumns, n.SlotColumns.AsSpan());
-                    if (!((TableView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))
-                        _sink.SetI32List(id, P.SlotRows, n.SlotRows.AsSpan());
                     return;
                 case ItemView n:
                     if (!((ItemView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))

@@ -338,10 +338,6 @@ void collectMeasurements(Scene& scene)
         // ListView: the delegate slots that show another row (EVENT_VIEW_SLOT, elements/type_views.cpp). One buffer for all
         // polls (they run on the Qt thread): no allocation per poll.
         static std::vector<qint32> slotRecords;
-        // TableView: the column of each slot that changed, before its row (EVENT_VIEW_SLOT_COLUMN).
-        if (listView && listView->takeColumnRecords(slotRecords))
-            for (size_t i = 0; i + 1 < slotRecords.size(); i += 2)
-                scene.events.push(VLQT_EVENT_VIEW_SLOT_COLUMN, n.feedbackId, &slotRecords[i], 2 * sizeof(qint32));
         if (listView && listView->takeRecords(slotRecords))
             for (size_t i = 0; i + 1 < slotRecords.size(); i += 2)
                 scene.events.push(VLQT_EVENT_VIEW_SLOT, n.feedbackId, &slotRecords[i], 2 * sizeof(qint32));
@@ -354,9 +350,6 @@ void collectMeasurements(Scene& scene)
         // TreeView: the expanded items after a user change (one record).
         if (listView && listView->takeExpanded(slotRecords))
             scene.events.push(VLQT_EVENT_VIEW_EXPANDED, n.feedbackId, slotRecords.data(), qsizetype(slotRecords.size() * sizeof(qint32)));
-        qint32 column;
-        if (listView && listView->takeCurrentColumn(column))
-            scene.events.push(VLQT_EVENT_VIEW_CURRENT_COLUMN, n.feedbackId, &column, sizeof column);
     }
 }
 

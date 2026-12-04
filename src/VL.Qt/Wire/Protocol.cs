@@ -347,12 +347,12 @@ namespace VL.Qt.Wire
             /// <see cref="PropertyId.Value"/> i32 current row, <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>, style;
             /// the events of <see cref="ListView"/> and <see cref="EventId.ViewExpanded"/>.</summary>
             public const ushort TreeView = 70;
-            /// <summary>Item view: QtQuick TableView with reused delegates, one slot per cell, the <see cref="ListView"/> path with
-            /// columns: <see cref="Op.SetModel"/> (rows), <see cref="PropertyId.SlotRows"/>, <see cref="PropertyId.SlotColumns"/>,
-            /// <see cref="PropertyId.ColumnCount"/>, <see cref="PropertyId.ColumnWidths"/>, <see cref="PropertyId.RowHeight"/>,
-            /// <see cref="PropertyId.ViewLink"/>, <see cref="PropertyId.Value"/> i32 current row, <see cref="PropertyId.CurrentColumn"/>,
-            /// <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>; the events of <see cref="ListView"/>,
-            /// <see cref="EventId.ViewSlotColumn"/> and <see cref="EventId.ViewCurrentColumn"/>.</summary>
+            /// <summary>Item view: QtQuick TableView with reused delegates, one slot per cell, the <see cref="ListView"/> path on
+            /// cells: the rows of <see cref="Op.SetModel"/> are the cells, which fill rows of <see cref="PropertyId.ColumnCount"/>
+            /// (row-major); <see cref="PropertyId.SlotRows"/> (cells), <see cref="PropertyId.ColumnWidths"/>, <see cref="PropertyId.RowHeight"/>,
+            /// <see cref="PropertyId.ViewLink"/>, <see cref="PropertyId.Value"/> i32 current cell, <see cref="PropertyId.SelectionMode"/>,
+            /// <see cref="PropertyId.SelectionBehavior"/>, <see cref="PropertyId.Selection"/> (cells); the events of
+            /// <see cref="ListView"/> with cell indices.</summary>
             public const ushort TableView = 71;
             /// <summary>QtQuick.Controls HorizontalHeaderView that follows the <see cref="TableView"/> of the same
             /// <see cref="PropertyId.ViewLink"/> (syncView): <see cref="PropertyId.ColumnCount"/> sections and
@@ -590,17 +590,14 @@ namespace VL.Qt.Wire
             public const ushort SwipeBehavior = 783;
             /// <summary>i32 counter, SwipeDelegate: a new value closes the swipe (animated back to position 0).</summary>
             public const ushort Close = 784;
-            // Table views 790..799; 794..799 are reserved.
+            // Table views 790..799; 793..799 are reserved.
             /// <summary>f32 array, TableView: width of each column in logical pixels, &gt; 0 (a column without an entry has the default
             /// width of 100).</summary>
             public const ushort ColumnWidths = 790;
             /// <summary>LIST of STRING, header views: the title of each section (a section without an entry has an empty one).</summary>
             public const ushort HeaderTitles = 791;
-            /// <summary>i32, TableView: the current column, -1 = none (default); no <see cref="EventId.ViewCurrentColumn"/> echo.</summary>
-            public const ushort CurrentColumn = 792;
-            /// <summary>LIST of I32, TableView: per slot the column its child was built for (-1 = none); a slot shows its child only
-            /// while it shows that row (<see cref="SlotRows"/>) and that column.</summary>
-            public const ushort SlotColumns = 793;
+            /// <summary>i32 <see cref="Protocol.SelectionBehavior"/> flags, TableView: the cells a tap selects (default Cell; 0 = Cell).</summary>
+            public const ushort SelectionBehavior = 792;
             /// <summary>u64 shader resource id (<see cref="ResourceKind.Shader"/>, stage fragment), 0 = none.</summary>
             public const ushort FragmentShader = 896;
             /// <summary>u64 shader resource id (stage vertex), 0 = Qt's default vertex shader.</summary>
@@ -813,6 +810,20 @@ namespace VL.Qt.Wire
             public const int Extended = 3;
         }
 
+        /// <summary>SELECTION_BEHAVIOR of a TableView (i32 flags): the cells a tap on a cell selects, combined with
+        /// <see cref="SelectionMode"/> as one row is in a list.</summary>
+        internal static class SelectionBehavior
+        {
+            /// <summary>The cell.</summary>
+            public const int Cell = 1;
+            /// <summary>All cells of its row.</summary>
+            public const int Row = 2;
+            /// <summary>All cells of its column (Row | Column: a cross).</summary>
+            public const int Column = 4;
+            /// <summary>All flags.</summary>
+            public const int All = 7;
+        }
+
         /// <summary>SWIPE_BEHAVIOR of a SwipeDelegate (i32): what it does when a swipe completes.</summary>
         internal static class SwipeBehavior
         {
@@ -920,12 +931,6 @@ namespace VL.Qt.Wire
             /// <summary>count x i32, the expanded items in ascending order, indices into the outline (count = payload length / 4, 0 = none);
             /// TreeView: after a user change (a tap on the indicator, the keys), one record per poll with the latest state.</summary>
             public const ushort ViewExpanded = 32;
-            /// <summary>i32 slot, i32 column; TableView: the column the slot's delegate shows (-1 = pooled, -2 = gone), one record per slot
-            /// that changed since the last poll, in the same poll as the <see cref="ViewSlot"/> record of the row and before it.</summary>
-            public const ushort ViewSlotColumn = 33;
-            /// <summary>i32 column; TableView: the user's tap or the Left and Right keys made another column current, one record per poll
-            /// with the latest.</summary>
-            public const ushort ViewCurrentColumn = 34;
         }
 
         /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>
