@@ -70,7 +70,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Step through Pages with StackView` — pages pushed and popped by the index, driven by Next and Back buttons and a CounterClamp
 - `HowTo Open a Drawer` — a side panel on an Open channel shared with a CheckBox, Edge, Modal and Interactive
 - `HowTo Show a ToolTip` — a hint on a Button and a Rectangle through the Interaction pin: Text, Delay, Timeout, and Visible as a channel shared with a pad
-- `HowTo Show a Long List with ListView` — experimental (item-views spike): 10 000 numbers in a ListView whose region builds one Button per row; Slot Count shows that only the rows in view run
+- `HowTo Show a Long List with ListView` — experimental: 10 000 numbers in a ListView whose region builds one Button per row; Slot Count shows that only the rows in view run, Current Index and Selection channels
 - `HowTo Show a Table with TableView` — experimental: a TableView of 10 000 rows and 4 columns with a HorizontalHeaderView above and a VerticalHeaderView beside it; Column Widths, a Button per cell, Slot Count shows that only the cells in view run, Current Index and Current Column channels
 - `HowTo Show Items in a GridView` — experimental: 10 000 numbers as the cells of a GridView, a Button per cell; Cell Size and Flow, Slot Count shows that only the cells in view run, Current Index and Selection channels
 - `HowTo Show a Tree with TreeView` — experimental: an outline of 9 items (Items + Depth) in a TreeView, an ItemDelegate per row; the indicator expands and collapses, Expanded and Current Index channels, Selection Mode Extended
