@@ -19,7 +19,10 @@
  * The groups hold the values for the current state. Unset (field, state) -> (field, NORMAL) -> 0 / transparent. The text
  * styles have no fallback here: the sender (C# StyleWriter.WriteText) puts the complete style of each state into its slot.
  * Signals only on a real change; nothing is allocated per frame (cells are compared before they are written).
- * Attached per object, never inherited by children (C# resolves the inheritance). */
+ * Attached per object, never inherited by children (C# resolves the inheritance). The one exception is a style scope
+ * (setScope): the items Qt itself creates under its root (the Qt Quick dialogs of the system dialogs) get no SET_STYLE, so a
+ * VlStyle of such an item that nothing was written to and that has no source takes the scope's style as its source, also
+ * for an item created later (a delegate): VLQt controls there would otherwise draw transparent. */
 #pragma once
 
 #include "protocol.h"
@@ -32,6 +35,8 @@
 #include <QtGui/QColor>
 #include <QtGui/QFont>
 #include <QtQml/qqml.h>
+
+class QQuickItem;
 
 #include <array>
 #include <optional>
@@ -209,6 +214,10 @@ public:
     /* The font of one state (test hook vlqt_test_widget_font). */
     const QFont& fontOf(int state) const;
 
+    /* Makes root a style scope that follows source: every unstyled VlStyle of an item under root, now or later, takes
+     * source as its source (see the head comment). Qt GUI thread. */
+    static void setScope(QQuickItem* root, VlStyle* source);
+
 signals:
     void stateChanged();
     void revisionChanged();
@@ -216,6 +225,7 @@ signals:
 
 private:
     void followSource(); // copies the table and the text styles of m_source
+    void adoptScope();   // an unstyled VlStyle under a scope root takes the scope's style as its source
     struct Cell {
         bool set = false;
         float f[4] = {};  // color (rgba) or f32 (f[0])
@@ -234,6 +244,7 @@ private:
     std::array<QFont, stateCount> m_fonts{};      // per state, from SET_TEXT_STYLES
     std::array<QColor, stateCount> m_textColors{}; // per state, transparent = unset
     QPointer<VlStyle> m_source;
+    QPointer<VlStyle> m_scope; // set on the VlStyle of a scope root (setScope)
     QFont m_font;
     QColor m_textColor{Qt::transparent};
     VlStyleFrame m_frame;

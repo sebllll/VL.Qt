@@ -7,6 +7,8 @@ SystemDialogBase {
   property bool vlqtShowAlpha: false
 
   vlqtDialogObject: dlg
+  // Upright, the color field about square (Qt's own: 226 x 600, too tall). The width grows to the footer's (about 263 with the base style).
+  vlqtQuickDialogSize: Qt.size(229, 468)
 
   function vlqtPrepare() {
     dlg.selectedColor = vlqtColor

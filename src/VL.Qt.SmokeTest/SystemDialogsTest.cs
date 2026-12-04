@@ -128,6 +128,8 @@ public static class SystemDialogsTest
         {
             uint id = _next++;
             R.Cmd.Create(id, type);
+            // Like the Reconciler: a system dialog is a widget; a dialog Qt Quick draws follows its style.
+            VL.Qt.Styles.BaseStyle.Write(R.Cmd, id);
             setup?.Invoke(id);
             R.Cmd.Reparent(id, 0, 0);
             R.Cmd.Bind(id, 100 + id);
@@ -173,9 +175,11 @@ public static class SystemDialogsTest
             return IntPtr.Zero;
         }
 
-        /// <summary>Opens the dialog and clicks its button once Qt Quick shows it.</summary>
-        public void OpenAndClick(uint id, int button, Log log)
+        /// <summary>Opens the dialog and clicks its button once Qt Quick shows it; grabs the dialog window first into <paramref name="grab"/>
+        /// (a PNG in the output folder) and returns its size in logical pixels.</summary>
+        public Size2? OpenAndClick(uint id, int button, Log log, string? grab = null)
         {
+            Size2? size = null;
             R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
             R.Apply($"open {id}");
             var sw = Stopwatch.StartNew();
@@ -185,10 +189,20 @@ public static class SystemDialogsTest
             {
                 Pump(log, id);
                 // A few frames more: the button is not where it ends up while the dialog's enter transition runs.
-                if (++frames > 20 && (rc = (int)NativeTest.vlqt_test_dialog_click(R.W, button)) == 0)
+                if (++frames <= 20)
+                    continue;
+                if (grab != null && size == null
+                    && NativeTest.vlqt_test_dialog_grab(R.W, Path.Combine(S.OutDir, grab), out int w, out int h, out int top, out float dpr) == 0)
+                {
+                    size = new Size2(w, h);
+                    S.Info($"{grab}: {w} x {h} logical px, title bar {top} px, device pixel ratio {dpr}");
+                }
+                if ((rc = (int)NativeTest.vlqt_test_dialog_click(R.W, button)) == 0)
                     break;
             }
-            S.Check(rc == 0, $"element {id}: button {button:X} of the dialog clicked ({rc})");
+            // The hook clicks only a button the user sees: visible, inside the dialog window, not drawn transparent.
+            S.Check(rc == 0, $"element {id}: button {button:X} of the dialog is visible and clicked ({rc}{(rc != 0 ? " " + Native.LastError() : "")})");
+            return size;
         }
 
         /// <summary>Pumps until the close's EVENT_VALUE came, then a few frames more.</summary>
@@ -301,10 +315,10 @@ public static class SystemDialogsTest
         Platform(d, id, "FolderDialog, rejected", null, IdCancel, "D(0,2) V(0)");
     }
 
-    private static void Quick(Dialogs d, uint id, string what, int button, string expected, Func<Log, bool>? selection = null)
+    private static Size2? Quick(Dialogs d, uint id, string what, int button, string expected, Func<Log, bool>? selection = null, string? grab = null)
     {
         var log = new Log();
-        d.OpenAndClick(id, button, log);
+        var size = d.OpenAndClick(id, button, log, grab);
         d.UntilClosed(id, log);
         d.S.Check(log.Seq == expected, $"{what}: {expected} ({log.Seq})");
         if (selection != null)
@@ -312,6 +326,7 @@ public static class SystemDialogsTest
         d.S.Check(NativeTest.vlqt_test_dialog_click(d.R.W, button) == Native.Result.NoData, $"{what}: the dialog window is gone");
         d.S.Check(log.MaxPump < 500, $"{what}: the frames go on while it is open (longest pump {log.MaxPump:0.0} ms)");
         d.SetValueFalse(id);
+        return size;
     }
 
     private static void ColorDialog(Dialogs d)
@@ -320,7 +335,8 @@ public static class SystemDialogsTest
         uint id = d.Create(Protocol.ElementType.ColorDialog, i => d.R.Cmd.SetColor(i, Protocol.PropertyId.Color, start.R, start.G, start.B, start.A));
         static bool Near(Color4 a, Color4 b) => Math.Abs(a.R - b.R) < 0.01f && Math.Abs(a.G - b.G) < 0.01f && Math.Abs(a.B - b.B) < 0.01f
             && Math.Abs(a.A - b.A) < 0.01f;
-        Quick(d, id, "ColorDialog, accepted", Ok, "S D(0,1) V(0)", log => log.Selections.Count == 1 && log.Selections[0] is Color4 c && Near(c, start));
+        Quick(d, id, "ColorDialog, accepted", Ok, "S D(0,1) V(0)", log => log.Selections.Count == 1 && log.Selections[0] is Color4 c && Near(c, start),
+            "color-dialog.png");
         Quick(d, id, "ColorDialog, rejected", Cancel, "D(0,2) V(0)");
     }
 
@@ -332,7 +348,7 @@ public static class SystemDialogsTest
             d.R.Cmd.SetF32(i, Protocol.PropertyId.FontSize, 20);
         });
         Quick(d, id, "FontDialog, accepted", Ok, "S D(0,1) V(0)", log => log.Selections.Count == 1 && log.Selections[0] is VL.Qt.Elements.Font f
-            && f.Family == "Arial" && Math.Abs(f.Size - 0.2f) < 0.005f);
+            && f.Family == "Arial" && Math.Abs(f.Size - 0.2f) < 0.005f, "font-dialog.png");
         Quick(d, id, "FontDialog, rejected", Cancel, "D(0,2) V(0)");
     }
 
@@ -343,7 +359,7 @@ public static class SystemDialogsTest
             d.R.Cmd.SetString(i, Protocol.PropertyId.Text, "Accept?");
             d.R.Cmd.SetI32(i, Protocol.PropertyId.StandardButtons, Ok | Cancel);
         });
-        Quick(d, id, "MessageDialog Ok", Ok, "D(400,1) V(0)");
+        Quick(d, id, "MessageDialog Ok", Ok, "D(400,1) V(0)", grab: "message-dialog.png");
         Quick(d, id, "MessageDialog Cancel", Cancel, "D(400000,2) V(0)");
         d.R.Cmd.SetI32(id, Protocol.PropertyId.StandardButtons, Yes | No);
         d.R.Apply("message yes/no");

@@ -88,8 +88,12 @@ VLQT_API int   vlqt_test_send_key_text(vlqt_scene* window, int key, int modifier
 /* Clicks (press + release via QCoreApplication::sendEvent, window logical pixels) the standard button button (Qt's
  * StandardButton, e.g. 0x400 Ok) of a system dialog that Qt Quick draws in a window of its own (test/test_dialogs.cpp): the
  * first visible Qt Quick window other than this one with a DialogButtonBox that has the button. 0, VLQT_ERR_NO_DATA no such
- * window or button. */
+ * window or button, or the button is not inside the window or is drawn transparent (background or text). */
 VLQT_API int   vlqt_test_dialog_click(vlqt_scene* window, int button);
+/* Grabs the first visible Qt Quick window other than this one (the window of a system dialog that Qt Quick draws) into a PNG
+ * file; width and height in logical pixels without the frame, frameTop = the title bar and top frame in logical pixels, dpr =
+ * the window's device pixel ratio. 0, VLQT_ERR_NO_DATA no such window or no image, VLQT_ERR_IO not saved. */
+VLQT_API int   vlqt_test_dialog_grab(vlqt_scene* window, const char* pngPath, int* width, int* height, int* frameTop, float* dpr);
 
 /* --- Probes (test/test_probes.cpp) --- */
 

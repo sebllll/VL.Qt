@@ -1,5 +1,13 @@
 #include "elements/type_system_dialogs.h"
 #include "elements/text_style.h"
+#include "style/vl_style.h"
+
+#include <QtQuickDialogs2QuickImpl/private/qquickcolordialogimpl_p.h>
+#include <QtQuickDialogs2QuickImpl/private/qquickfontdialogimpl_p.h>
+#include <QtQuickDialogs2QuickImpl/private/qquickmessagedialogimpl_p.h>
+#include <QtQuickDialogs2QuickImpl/private/qquickplatformcolordialog_p.h>
+#include <QtQuickDialogs2QuickImpl/private/qquickplatformfontdialog_p.h>
+#include <QtQuickDialogs2QuickImpl/private/qquickplatformmessagedialog_p.h>
 
 #include <QtCore/QDir>
 #include <QtCore/QUrl>
@@ -31,6 +39,8 @@ namespace vlqt {
 // notes the dialog windows of the process before the open, pollSystemDialog (each poll) looks for a new one and lets the QML close then
 // (SystemDialogBase.qml vlqtWaitingForWindow). A fix of hide() in Qt (stop the timer) makes this unnecessary. DESTROY and RESET need no
 // wait: the helper goes with the item, and its timer with it.
+//
+// Qt private API (listed in elements/elements.h): QQuickPlatform{Color,Font,Message}Dialog::dialog(), the dialog Qt Quick draws (styleQuickDialog).
 
 namespace {
 
@@ -77,6 +87,36 @@ bool dialogVisible(const ElementEntry& n)
 }
 #endif
 
+// A dialog that Qt Quick draws itself (QtQuick.Dialogs.quickimpl: ColorDialog, FontDialog and MessageDialog on Windows, every
+// dialog where the platform has none) is a Dialog of Qt's own QML. Its controls come from the VLQt style, but no SET_STYLE reaches
+// them: the items under the dialog follow the element's style (VlStyle::setScope), and SystemDialogBase.qml gives the dialog the look
+// of that style (vlqtQuickDialog). Qt creates the dialog in the first open(); the QML dialog's helper (a child of it) holds it.
+void styleQuickDialog(ElementEntry& n)
+{
+    const auto* d = n.item->property("vlqtDialogObject").value<QObject*>();
+    if (!d)
+        return;
+    QObject* impl = nullptr;
+    for (QObject* o : d->findChildren<QObject*>()) {
+        if (auto* c = qobject_cast<QQuickPlatformColorDialog*>(o))
+            impl = c->dialog();
+        else if (auto* f = qobject_cast<QQuickPlatformFontDialog*>(o))
+            impl = f->dialog();
+        else if (auto* m = qobject_cast<QQuickPlatformMessageDialog*>(o))
+            impl = m->dialog();
+        if (impl)
+            break;
+    }
+    if (!impl || n.item->property("vlqtQuickDialog").value<QObject*>() == impl)
+        return;
+    // The contentItem, header and footer of a Dialog are children of its popup item.
+    const auto* content = impl->property("contentItem").value<QQuickItem*>();
+    if (!content || !content->parentItem())
+        return;
+    VlStyle::setScope(content->parentItem(), qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(n.item, true)));
+    n.item->setProperty("vlqtQuickDialog", QVariant::fromValue(impl));
+}
+
 bool setOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
 #ifdef Q_OS_WIN
@@ -86,6 +126,8 @@ bool setOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, st
     }
 #endif
     callQml(n.item, "vlqtSetOpen", v.b);
+    if (v.b)
+        styleQuickDialog(n);
     return true;
 }
 
@@ -206,6 +248,8 @@ TypeDef systemDialog(quint16 id, const char* name, const char* qml, std::vector<
     });
     TypeDef t{id, name, qml, std::move(props)};
     t.beforeDestroy = closeBeforeDestroy;
+    // The base style (C# StylableElements.TakesBaseStyle) for the dialog Qt Quick draws (styleQuickDialog).
+    t.styled = true;
     return t;
 }
 

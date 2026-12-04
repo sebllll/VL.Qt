@@ -69,9 +69,16 @@ namespace VL.Qt.Tests.Nodes.Widgets
             Assert.That(new ColorDialog().Color, Is.EqualTo(Color4.White));
         }
 
-        /// <summary>The first frame creates the dialog, ties it to parent and feedback, and sends no setting (QtNative defaults are the element's).</summary>
+        /// <summary>
+        /// The first frame creates the dialog, sends the style (a system dialog is a widget: the dialog Qt Quick draws follows it), ties it to
+        /// parent and feedback, and sends no setting (QtNative defaults are the element's).
+        /// </summary>
         internal static void AssertCreatedWithoutSets(string[] cmds, string type)
-            => Assert.That(cmds, Is.EqualTo(new[] { $"CREATE 1 {type}", "REPARENT 1 0 0", "BIND 1 1" }));
+        {
+            Assert.That(cmds.Where(c => !c.StartsWith("STYLE 1 ") && !c.StartsWith("TEXT_STYLES 1 ")),
+                Is.EqualTo(new[] { $"CREATE 1 {type}", "REPARENT 1 0 0", "BIND 1 1" }));
+            Assert.That(cmds.Count(c => c.StartsWith("STYLE 1 ")), Is.EqualTo(1), "the style of the dialog");
+        }
 
         internal static IChannel<T> Connected<T>(T initial, out List<T> values)
         {

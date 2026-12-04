@@ -8,6 +8,7 @@
 //   vlqtUserValue  false (vlqtUserCount; EVENT_VALUE)
 // A close by SET VALUE false, DESTROY or RESET raises none of them: vlqtShown is false before close() runs.
 import QtQuick
+import VLQt.Style
 Item {
   id: host
   property bool vlqtOpen: false
@@ -21,6 +22,10 @@ Item {
   property var vlqtSelection: null
   // The dialog of the type, set by its file.
   property QtObject vlqtDialogObject: null
+  // The dialog Qt Quick draws itself for it (type_system_dialogs.cpp styleQuickDialog), null for the platform's own dialog.
+  property QtObject vlqtQuickDialog: null
+  // Start size of that dialog in logical pixels, set by the type's file; 0 x 0 = Qt's own. The width grows to what the dialog needs.
+  property size vlqtQuickDialogSize: Qt.size(0, 0)
   // Windows FileDialog and FolderDialog (set by type_system_dialogs.cpp): a close() before Qt has started the dialog's thread killed the
   // process, so after open() a close waits until the poll has seen the dialog window (vlqtDialogStarted).
   property bool vlqtWaitForWindow: false
@@ -30,6 +35,25 @@ Item {
 
   width: 0
   height: 0
+
+  // The look of the element's style (the base style, C# StylableElements.TakesBaseStyle) on the dialog Qt Quick draws: its VLQt controls
+  // follow the style themselves (VlStyle scope), Qt's own parts (panel, header and footer bars, labels, lists, the borders of the color
+  // fields) draw with the palette, which the items under the dialog inherit.
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.window"; value: host.VlStyle.frame.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.light"; value: host.VlStyle.frame.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.button"; value: host.VlStyle.frame.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.dark"; value: host.VlStyle.frame.borderColor }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.mid"; value: host.VlStyle.frame.borderColor }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.windowText"; value: host.VlStyle.text.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.text"; value: host.VlStyle.text.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.buttonText"; value: host.VlStyle.text.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.highlightedText"; value: host.VlStyle.text.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.base"; value: host.VlStyle.track.color }
+  Binding { when: host.vlqtQuickDialog !== null; target: host.vlqtQuickDialog; property: "palette.highlight"; value: host.VlStyle.track.fillColor }
+  // Never narrower than the dialog needs: the buttons of its footer stay inside the window.
+  Binding { when: host.vlqtQuickDialog !== null && host.vlqtQuickDialogSize.width > 0; target: host.vlqtQuickDialog; property: "width"
+    value: Math.max(host.vlqtQuickDialogSize.width, host.vlqtQuickDialog ? host.vlqtQuickDialog.implicitWidth : 0) }
+  Binding { when: host.vlqtQuickDialog !== null && host.vlqtQuickDialogSize.height > 0; target: host.vlqtQuickDialog; property: "height"; value: host.vlqtQuickDialogSize.height }
 
   Window.onWindowChanged: vlqtSync()
 

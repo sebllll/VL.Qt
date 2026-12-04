@@ -19,6 +19,7 @@ namespace VL.Qt.Tests.Reconciliation
         private static readonly Type[] s_passThrough =
             { typeof(Rectangle), typeof(Text), typeof(Image), typeof(Video), typeof(Shader), typeof(QmlElement), typeof(Shape), typeof(StylableElement),
               typeof(FileDialog), typeof(FolderDialog), typeof(ColorDialog), typeof(FontDialog), typeof(MessageDialog) };
+        private static readonly Type[] s_baseStyle = { typeof(FileDialog), typeof(FolderDialog), typeof(ColorDialog), typeof(FontDialog), typeof(MessageDialog) };
 
         private static Element Create(Type type) => type == typeof(StylableElement)
             ? new StylableElement(new NoStylable())
@@ -63,6 +64,13 @@ namespace VL.Qt.Tests.Reconciliation
             var element = Create(type);
             Assert.That(StylableElements.ResolvesStyle(element), Is.False);
             Assert.That(StylableElements.IsWidget(element), Is.False);
+        }
+
+        [Test]
+        public void SystemDialogs_TakeTheBaseStyle_OthersDoNot()
+        {
+            foreach (var type in s_widgets.Concat(s_resolveOnly).Concat(s_passThrough))
+                Assert.That(StylableElements.TakesBaseStyle(Create(type)), Is.EqualTo(s_baseStyle.Contains(type)), type.Name);
         }
 
         private static Type[] Widgets() => s_widgets;
