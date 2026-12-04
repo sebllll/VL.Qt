@@ -218,7 +218,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
         // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
-        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog/Menu/MenuItem Bool, Slider/Dial/ProgressBar F32, RangeSlider/ScrollView Vec2, TextField/TextArea String
+        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog/Menu/MenuItem Bool, Slider/Dial/ProgressBar F32, RangeSlider/ScrollView Vec2,
+        // TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
