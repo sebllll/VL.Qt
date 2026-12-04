@@ -50,6 +50,24 @@
       "reason": "feature text: Anchor Center or TopLeft; shows the pin to switch"
     },
     {
+      "patch": "Qt/HowTo Show Items in a GridView.vl",
+      "id": "RQG0BaAhHFDLnIU1H8rWSr",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show Items in a GridView.vl",
+      "id": "QGVBqlsUpZVDsLz5dUf6MH",
+      "rule": "iobox-offset",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show Items in a GridView.vl",
+      "id": "MsX9CXc50u7L4XnL3t6WoZ",
+      "rule": "stretched-node",
+      "reason": ""
+    },
+    {
       "patch": "Qt/HowTo Show a Long List with ListView.vl",
       "id": "EdVnrOeXGKcLktyc6MeiRI",
       "rule": "default-iobox",
