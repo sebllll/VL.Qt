@@ -289,6 +289,32 @@ namespace VL.Qt.Elements
             pending.Clear();
         }
 
+        /// <summary>Item view: the selection after a user change (EVENT_VIEW_SELECTION); a later one replaces it.</summary>
+        internal void SetSelection(int index, int[] rows) => this[index].PendingSelection = rows;
+
+        /// <summary>Item view: the selected rows (ascending) after the last user change since the last call, and resets it; null if
+        /// there was none. Call once per Update.</summary>
+        internal int[]? TakeSelection(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingSelection is not { } rows)
+                return null;
+            s.PendingSelection = null;
+            return rows;
+        }
+
+        /// <summary>Item view: an activated row (EVENT_VIEW_ACTIVATED); of several between two takes the last counts.</summary>
+        internal void SetActivated(int index, int row) => this[index].PendingActivated = row;
+
+        /// <summary>Item view: the row activated last since the last call, and resets it; -1 if none. Call once per Update.</summary>
+        internal int TakeActivated(int index = 0)
+        {
+            if (!TryGet(index, out var s))
+                return -1;
+            int row = s.PendingActivated;
+            s.PendingActivated = -1;
+            return row;
+        }
+
         /// <summary>A point is down on the item (Point node).</summary>
         public bool IsActive(int index = 0) => TryGet(index, out var s) && s.IsActive;
 

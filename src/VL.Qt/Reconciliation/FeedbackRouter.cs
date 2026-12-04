@@ -423,6 +423,20 @@ namespace VL.Qt.Reconciliation
                     if (len < 8) return false;
                     feedback.AddSlotRecord(index, r.ReadI32(0), r.ReadI32(4));
                     return true;
+                case Protocol.EventId.ViewSelection:
+                {
+                    // Only on a user change: the array is allocated per change, not per frame.
+                    if (len % 4 != 0) return false;
+                    var rows = len == 0 ? Array.Empty<int>() : new int[len / 4];
+                    for (int i = 0; i < rows.Length; i++)
+                        rows[i] = r.ReadI32(4 * i);
+                    feedback.SetSelection(index, rows);
+                    return true;
+                }
+                case Protocol.EventId.ViewActivated:
+                    if (len < 4) return false;
+                    feedback.SetActivated(index, r.ReadI32(0));
+                    return true;
                 case Protocol.EventId.Error:
                     // Sent only on change (allocation is fine); empty = cleared.
                     feedback[index].Error = len == 0 ? null : Encoding.UTF8.GetString(r.Payload);

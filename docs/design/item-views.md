@@ -1,6 +1,6 @@
 # Item views
 
-**Status: decided (2026-12-04); the delegate region is carried by a spike, the ListView model and protocol are built, the rest of the implementation is in progress.** The design below is decided in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
+**Status: decided (2026-12-04); the delegate region is carried by a spike, the ListView model, protocol and way back are built, the rest of the implementation is in progress.** The design below is decided in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
 
 ## Context
 
@@ -45,7 +45,7 @@ sequenceDiagram
 
 ### Delegate region
 
-- Each view node (`ListView`, `GridView`, `TableView`, `TreeView`) is a custom region (`IRegion<TInlay>` of VL.Core, the pattern of `ForEach (Key)`): a generic process node with an input `Items` (`Spread<T>`) and further border control points. Its inlay is an interface with one operation whose parameters are the inputs inside the region, `Item` (`T`) and `Index` (into `Items`), later `Is Current`, `Is Selected`; TreeView adds `Depth`, `Is Expanded`, `Has Children`; TableView adds `Column`. Its return value is the output `Element`. The spike showed that `Items` needs no splicer: the region passes the item of the row as a parameter.
+- Each view node (`ListView`, `GridView`, `TableView`, `TreeView`) is a custom region (`IRegion<TInlay>` of VL.Core, the pattern of `ForEach (Key)`): a generic process node with an input `Items` (`Spread<T>`) and further border control points. Its inlay is an interface with one operation whose parameters are the inputs inside the region, `Item` (`T`), `Index` (into `Items`), `Is Current` and `Is Selected`; TreeView adds `Depth`, `Is Expanded`, `Has Children`; TableView adds `Column`. Its return value is the output `Element`, an out parameter the output `Item` ([Way back](#way-back)). The spike showed that `Items` needs no splicer: the region passes the item of the row as a parameter.
 - **One inlay instance per slot**, created when QtNative reports a new slot and kept while the slot is pooled. Nodes inside an inlay keep their state per slot, so every Button or CheckBox in a row has its own feedback slot and its own channels, and a reused Qt delegate is a reused inlay: the reconciler sends only the SETs of the new row. This is Qt's reuse model expressed in vvvv.
 - **Every slot is evaluated every frame**, as `ForEach` does with its iterations, so a row can animate. The cost scales with the visible rows plus the cache margin, not with the model.
 - **Slot children.** The children of the view element are the slot contents in slot order; new slots are appended, so "children change at the tail only" holds. QtNative creates the slot item itself (a host `Item`; for TreeView a `TreeViewDelegate` whose `contentItem` is the host) and `attachChild` places the content into it.
@@ -60,14 +60,21 @@ sequenceDiagram
 
 | What | Pin | Source in Qt |
 |---|---|---|
-| Current row | `IChannel<int>` `Current Index` (-1 = none), an index into `Items` | `currentIndex` / selection model current |
-| Selection | `IChannel<Spread<int>>` `Selection`, pin `Selection Mode` (None, Single, Multi, Extended) | `ItemSelectionModel` |
-| Expanded rows (TreeView) | `IChannel<Spread<int>>` `Expanded`, indices into `Items` | `expanded` / `collapsed` |
-| Activated row | `On Activated` (int, a pulse) | tap or Enter on a slot |
-| Edits in a row (CheckDelegate, TextField in a row) | inlay output `Item` (`T`); a changed item is written into an optional `IChannel<Spread<T>>` `Items` | the widgets inside the inlay |
-| Scroll position | optional `IChannel<float>` `Position` | `contentY` / `positionViewAtIndex` |
+| Current row | `IChannel<int>` `Current Index` (-1 = none), an index into `Items` | selection model current; `VALUE` / `EVENT_VALUE` |
+| Selection | `IChannel<Spread<int>>` `Selection`, pin `Selection Mode` (None, Single, Multi, Extended; default Single) | `ItemSelectionModel`; `SELECTION` / `EVENT_VIEW_SELECTION` |
+| Activated row | `On Activated` (int: the row for one frame, -1 otherwise) | tap without Ctrl or Shift, or Enter; `EVENT_VIEW_ACTIVATED` |
+| State of a row | inlay inputs `Is Current`, `Is Selected` (bool) | from C#'s copies of current row and selection |
+| Edits in a row (CheckDelegate, TextField in a row) | inlay output `Item` (`T`); a changed item is written into the optional `IChannel<Spread<T>>` `Items Channel` | the widgets inside the inlay |
+| Expanded rows (TreeView, planned) | `IChannel<Spread<int>>` `Expanded`, indices into `Items` | `expanded` / `collapsed` |
+| Scroll position (planned) | optional `IChannel<float>` `Position` | `contentY` / `positionViewAtIndex` |
 
 All indices refer to the input spread, not to Qt's visible rows, so they stay valid when a tree node collapses. Every channel follows the existing rule: Qt writes with author "Qt", the patch writes with SET, the user's change wins in a frame with both ([events-and-interaction.md](events-and-interaction.md#what-the-elements-give-back)).
+
+How ListView builds it (GridView, TreeView and TableView take over the same pieces):
+
+- **One helper for current row, selection and activation.** `ViewSelection` (`Nodes/Widgets/ViewSelection.cs`) takes the user's changes from the feedback, the patch's from the channels, and moves both through the model edits of the frame: an insert in front of the current row moves it along, a removed row drops out, a reset keeps the rows below the new count. QtNative's `QItemSelectionModel` on the row model moves its rows through the same `SET_MODEL` edits, so both sides agree without a resend. A user change refers to the rows before the frame's edits and is moved too; a value the patch set in that frame refers to the new rows and stays.
+- **Input in QtNative.** A `TapHandler` in each delegate (passive grab: a Button in the row still gets its click) and the keys of the focused view drive current row and selection per `Selection Mode`; ListView's own `currentIndex` and key navigation are off. Taps: Single selects the row, Multi toggles it, Extended selects one row, Ctrl+tap toggles, Shift+tap selects the range from the anchor. Keys: Up, Down, Home, End move the current row (Shift extends the range in Extended, Ctrl moves without selecting), Space toggles in Multi (Ctrl+Space in Extended), Enter activates. A new current row scrolls into view.
+- **Item output.** The inlay operation has an out parameter shown as `Item`. A slot's output that changed since its last run for the same row and differs from the row's item is an edit: the view writes `Items` with it replaced into `Items Channel`. An unpatched output never changes and writes nothing; the first run of a slot for a row only sets the baseline. `Items Channel` is a pin of its own because `Items` stays a plain spread (the region infers `T` from it); connect the channel that also feeds `Items`.
 
 ### Protocol (sketch)
 
@@ -108,7 +115,7 @@ The split of #526, each step with the usual interface, QtNative, unit-test, Smok
 
 1. **Spike: custom region in VL.Qt.** Done, see [Spike](#spike); open is the check in the vvvv editor.
 2. **Delegate widgets:** `ItemDelegate`, `CheckDelegate`, `RadioDelegate`, `SwitchDelegate` as standalone widgets (no view needed, like CheckBox). Can run in parallel with 1.
-3. **ListView:** `SET_MODEL` with edits, slots, `VIEW_SLOT`, `Current Index`, `On Activated`, `Row Height`, `Selection Mode` and `Selection` (decision 8).
+3. **ListView:** `SET_MODEL` with edits, slots, `VIEW_SLOT`, `Current Index`, `On Activated`, `Row Height`, `Selection Mode` and `Selection` (decision 8). Built.
 4. **GridView:** the ListView path with cell size and flow.
 5. **TreeView + TreeViewDelegate:** outline model, the `IReadOnlyTree<T>` variant with flatten on change, `Expanded`, tree inlay inputs.
 6. **TableView + HorizontalHeaderView / VerticalHeaderView:** columns, cell inlay with `Column`, header titles and widths.

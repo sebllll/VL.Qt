@@ -946,22 +946,29 @@ namespace VL.Qt.Reconciliation
             => ((policy & ClosePolicy.Escape) != 0 ? qtCloseOnEscape : 0) | ((policy & ClosePolicy.ClickOutside) != 0 ? qtCloseOnPressOutside : 0);
 
         /// <summary>
-        /// ListView: ROW_HEIGHT, and SET_MODEL when the model changed: the node's edits if this mirror saw the version before,
-        /// else a reset to the row count (a new element, or a frame the reconciler did not see).
+        /// ListView: ROW_HEIGHT, SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the version
+        /// before, else a reset to the row count: a new element, or a frame the reconciler did not see), then the current row and the
+        /// selection, which refer to the rows after the edits.
         /// </summary>
         private void DiffListView(uint id, bool created, ListView p, ListView n)
         {
             if (created || _rescale || p.RowHeight != n.RowHeight)
                 _sink.SetF32(id, P.RowHeight, _mapping.ToQt(n.RowHeight));
-            if (!created && p.ModelVersion == n.ModelVersion)
-                return;
+            if (created ? n.SelectionMode != SelectionMode.Single : p.SelectionMode != n.SelectionMode)
+                _sink.SetI32(id, P.SelectionMode, (int)n.SelectionMode);
             if (!created && n.ModelVersion == p.ModelVersion + 1)
             {
                 _sink.SetModel(id, n.ModelEdits.AsSpan());
-                return;
             }
-            var reset = ModelEdit.Reset(n.RowCount);
-            _sink.SetModel(id, new ReadOnlySpan<ModelEdit>(in reset));
+            else if (created || p.ModelVersion != n.ModelVersion)
+            {
+                var reset = ModelEdit.Reset(n.RowCount);
+                _sink.SetModel(id, new ReadOnlySpan<ModelEdit>(in reset));
+            }
+            if (created ? n.CurrentIndex != -1 : p.CurrentIndex != n.CurrentIndex)
+                _sink.SetI32(id, P.Value, n.CurrentIndex);
+            if (created ? n.Selection.Count > 0 : !SpreadEquality.SameContent(p.Selection, n.Selection))
+                _sink.SetI32List(id, P.Selection, n.Selection.AsSpan());
         }
 
         /// <summary>Frame, Pane, GroupBox, Page, ScrollView: PADDING in logical pixels, -1 when unset (the style's).</summary>

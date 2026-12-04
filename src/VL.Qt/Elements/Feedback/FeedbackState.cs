@@ -111,6 +111,14 @@ namespace VL.Qt.Elements
         /// arrival; null if none ever came.</summary>
         internal List<(int Slot, int Row)>? PendingSlotRecords { get; set; }
 
+        /// <summary>Item view: the selection after the last user change (EVENT_VIEW_SELECTION, ascending rows) not yet taken by
+        /// <see cref="ElementFeedback.TakeSelection"/>; null if none is pending.</summary>
+        internal int[]? PendingSelection { get; set; }
+
+        /// <summary>Item view: the row of the last activation (EVENT_VIEW_ACTIVATED) not yet taken by
+        /// <see cref="ElementFeedback.TakeActivated"/>; -1 if none is pending.</summary>
+        internal int PendingActivated { get; set; } = -1;
+
         // --- Value input (router writes, the node takes it) ---
 
         /// <summary>

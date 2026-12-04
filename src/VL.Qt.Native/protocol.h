@@ -65,7 +65,7 @@
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
  *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links,
- *         SET ITEMS and NAME_FILTERS with elemType STRING only, and SET SLOT_ROWS with elemType I32 only):
+ *         SET ITEMS and NAME_FILTERS with elemType STRING only, and SET SLOT_ROWS and SELECTION with elemType I32 only):
  *         u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
  *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
  *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
@@ -251,7 +251,9 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_FONT_DIALOG = 66,    /* FontDialog: TITLE, FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, FONT_ITALIC (start); selection FONT */
     VLQT_ELEMENT_TYPE_MESSAGE_DIALOG = 67, /* MessageDialog: TITLE, TEXT, INFORMATIVE_TEXT, DETAILED_TEXT, STANDARD_BUTTONS; no selection */
     /* Item views 68..73 (docs/design/item-views.md): the children are the contents of the delegate slots, child i in slot i. */
-    VLQT_ELEMENT_TYPE_LIST_VIEW = 68, /* QtQuick ListView with reused delegates: SET_MODEL, SLOT_ROWS, ROW_HEIGHT; EVENT_VIEW_SLOT */
+    VLQT_ELEMENT_TYPE_LIST_VIEW = 68, /* QtQuick ListView with reused delegates: SET_MODEL, SLOT_ROWS, ROW_HEIGHT, VALUE i32 current row,
+                                       * SELECTION_MODE, SELECTION; EVENT_VIEW_SLOT, EVENT_VALUE i32 on a user change of the current row,
+                                       * EVENT_VIEW_SELECTION, EVENT_VIEW_ACTIVATED */
     /* 69..73 are reserved for the other item views (GridView, TreeView, TableView, the two header views). */
     /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge; 78 SwipeDelegate follows. */
     VLQT_ELEMENT_TYPE_ITEM_DELEGATE = 74,   /* QtQuick.Controls ItemDelegate: EVENT_CLICK like BUTTON */
@@ -310,7 +312,7 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32;
+    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; ListView i32 current row, -1 = none;
      * CheckBox/Switch, Drawer, Popup, Dialog, Menu (open), MenuItem (checked) bool; Slider, Dial, ProgressBar f32; RangeSlider vec2;
      * ScrollView vec2 scroll position in logical pixels; TextField, TextArea string), no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
@@ -372,7 +374,12 @@ enum vlqt_property {
     VLQT_PROPERTY_SLOT_ROWS = 757,
     /* f32 >= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content */
     VLQT_PROPERTY_ROW_HEIGHT = 758,
-    /* 759..767 reserved for item views */
+    /* i32 vlqt_selection_mode, ListView: what taps and keys select (default SINGLE) */
+    VLQT_PROPERTY_SELECTION_MODE = 759,
+    /* LIST of I32, ListView: the selected rows, any order, rows outside the model ignored (default none); no EVENT_VIEW_SELECTION
+     * echo */
+    VLQT_PROPERTY_SELECTION = 760,
+    /* 761..767 reserved for item views */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -537,6 +544,14 @@ enum vlqt_model_edit {
     VLQT_MODEL_EDIT_MOVE = 4    /* a = from, b = to (index of the first moved row after the move, != from), c = count > 0 */
 };
 
+/* SELECTION_MODE of an item view (i32): what taps and keys select. */
+enum vlqt_selection_mode {
+    VLQT_SELECTION_MODE_NONE = 0,    /* nothing; the selection from SELECTION is still kept */
+    VLQT_SELECTION_MODE_SINGLE = 1,  /* one row: a tap or a key move selects the current row */
+    VLQT_SELECTION_MODE_MULTI = 2,   /* a tap or Space toggles a row; key moves select nothing */
+    VLQT_SELECTION_MODE_EXTENDED = 3 /* a tap selects one row, Ctrl+tap toggles, Shift+tap or Shift+key selects the range from the anchor */
+};
+
 /* Kinds of a SET_RICH_TEXT run (u16). */
 enum vlqt_rich_text_run {
     VLQT_RICH_TEXT_RUN_SPAN = 1,      /* text with its style, role and link */
@@ -597,7 +612,12 @@ enum vlqt_event {
     VLQT_EVENT_DIALOG_SELECTION = 26,
     /* i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView: a delegate slot shows another row, one record
      * per slot that changed since the last poll (only the latest row) */
-    VLQT_EVENT_VIEW_SLOT = 27
+    VLQT_EVENT_VIEW_SLOT = 27,
+    /* count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView: after a user change of the
+     * selection (tap, keys), one record per poll with the latest selection */
+    VLQT_EVENT_VIEW_SELECTION = 28,
+    /* i32 row; ListView: a tap without Ctrl or Shift or Enter on a row, one record per activation */
+    VLQT_EVENT_VIEW_ACTIVATED = 29
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */

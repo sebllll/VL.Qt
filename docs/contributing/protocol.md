@@ -52,7 +52,7 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), `TITLE` 725 and 727..732 on the layout containers ([Layout containers](#layout-containers)), `CHECKABLE` 736 on the menu widgets (737..745 reserved for them; [Menu](#menu)), 746..752 (753..755 reserved) on the system dialogs ([System dialogs](#system-dialogs)), 756..758 (759..767 reserved) on the item views ([Item views](#item-views)), `HIGHLIGHTED` 780 (781..789 reserved) on the delegate widgets ([Delegates](#delegates)) |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), `TITLE` 725 and 727..732 on the layout containers ([Layout containers](#layout-containers)), `CHECKABLE` 736 on the menu widgets (737..745 reserved for them; [Menu](#menu)), 746..752 (753..755 reserved) on the system dialogs ([System dialogs](#system-dialogs)), 757..760 (756, 761..767 reserved) on the item views ([Item views](#item-views)), `HIGHLIGHTED` 780 (781..789 reserved) on the delegate widgets ([Delegates](#delegates)) |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only. The ToolTip handler also takes `TEXT`, `DELAY` and `VALUE` ([Popup](#popup)) |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -91,7 +91,7 @@ Defaults that QtNative sets, where they differ from Qt's: `MINIMUM` of a SpinBox
 - `MAT4` is row-major like Stride; QtNative transposes it for uniforms.
 - A path is valid only when `pointCount` equals the points its verbs take. Verbs: `Move` 1 point, `Line` 1, `Quad` 2 (control, end), `Cubic` 3 (control 1, control 2, end), `Close` 0. See [design/paths.md](../design/paths.md).
 - `U64` is a resource id (`IMAGE`, shader ids, audio tap) or, in a uniform, an image resource.
-- `LIST` goes into `SET` only for `ITEMS` and `NAME_FILTERS` (`STRING` elements) and `SLOT_ROWS` (`I32` elements); another element type is `-7`.
+- `LIST` goes into `SET` only for `ITEMS` and `NAME_FILTERS` (`STRING` elements) and `SLOT_ROWS` and `SELECTION` (`I32` elements); another element type is `-7`.
 
 ## Input handlers
 
@@ -140,6 +140,8 @@ Records of the poll buffer, per record 4-byte aligned. Positions are item-local 
 | `DIALOG` | `u32` button (Qt's `StandardButton`, 0 = none), `u32` result (`vlqt_dialog_result`: 0 none, 1 accepted, 2 rejected); Dialog: one record per button click and per close by Qt, in order ([Popup](#popup)); system dialogs: one record per close ([System dialogs](#system-dialogs)) |
 | `DIALOG_SELECTION` | `u16` value type, `u16` 0, value as in `SET_QML_PROPERTIES`; system dialogs: what the user picked, once per accepting close, before its `DIALOG` record ([System dialogs](#system-dialogs)) |
 | `VIEW_SLOT` | `i32` slot, `i32` row (-1 = pooled, -2 = the slot's delegate is gone); ListView: a delegate slot shows another row, one record per slot that changed since the last poll ([Item views](#item-views)) |
+| `VIEW_SELECTION` | count x `i32`, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView: after a user change of the selection, one record per poll with the latest selection ([Item views](#item-views)) |
+| `VIEW_ACTIVATED` | `i32` row; ListView: a tap without Ctrl or Shift, or Enter, on a row; one record per activation ([Item views](#item-views)) |
 | `QML_PROPERTY`, `QML_SIGNAL` | see [QmlElement](#qmlelement) |
 
 Per handler:
@@ -335,7 +337,10 @@ Types 68..73 are the item views ([design note](../design/item-views.md)). ListVi
 - **Slots.** `SLOT_ROWS` 757 (`LIST` of `I32`): per slot the row its child was built for, -1 = none; a slot shows its child only while it shows that row. C# sends it after the children of the frame. A slot that shows another row sends `EVENT_VIEW_SLOT` 27, at most one record per slot and poll.
 - **Row height.** `ROW_HEIGHT` 758 (`f32` >= 0, logical pixels, default 40). 0: each slot reaches down to the bottom of its content's bounds (the content's translation is a margin above it), at least 1 px; a slot whose content is not built for its row takes the last measured height. QtNative measures after `SLOT_ROWS` and at every poll.
 - **Geometry.** Scrolling moves the Flickable's content item, not the slot contents: QtNative marks the view for the geometry poll on every `contentX`/`contentY` change and every move of a delegate, so the `SCENE_BOUNDS` of the rows follow.
-- 756 and 759..767 are reserved for the item views.
+- **Current row.** `VALUE` 706 (`i32`, -1 = none, default -1; a row outside the model is -1): set without an event; a new current row scrolls into view. A user change sends `EVENT_VALUE` `i32` (through `vlqtUserCount`/`vlqtUserValue` like the value inputs). Current row and selection live in a `QItemSelectionModel` on the row model, so `SET_MODEL` insert, remove and move take them along with their rows (a removed row drops out); a reset keeps the rows below the new count. C# moves its copies through the same edits and sends them after `SET_MODEL`; a value equal to QtNative's sends nothing.
+- **Selection.** `SELECTION_MODE` 759 (`i32` `vlqt_selection_mode`, default `SINGLE` 1; another value is `-7`): `NONE` 0 taps and keys select nothing, `SINGLE` 1 a tap or a key move selects the current row (Ctrl+tap on the selected row clears it), `MULTI` 2 a tap or Space toggles a row, `EXTENDED` 3 a tap selects one row, Ctrl+tap toggles, Shift+tap and Shift+key select the range from the anchor (the last row tapped without Shift), Ctrl+Shift adds the range. `SELECTION` 760 (`LIST` of `I32`, any order, rows outside the model ignored): set without an event. A user change sends `EVENT_VIEW_SELECTION` 28.
+- **Input.** Each delegate has a `TapHandler` (drag threshold, passive grab: a widget in the row still gets its click, a drag scrolls); a tap makes the row current, selects per mode, gives the view the keyboard focus and, without Ctrl or Shift, sends `EVENT_VIEW_ACTIVATED` 29. Keys of the focused view: Up, Down, Home, End move the current row (Ctrl: without selecting), Space selects or toggles the current row, Enter or Return activates it. ListView's own key navigation and `currentIndex` are not used.
+- 756 and 761..767 are reserved for the item views.
 
 ### Delegates
 

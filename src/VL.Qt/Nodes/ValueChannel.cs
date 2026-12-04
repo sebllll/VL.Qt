@@ -85,6 +85,17 @@ namespace VL.Qt.Nodes
         }
 
         /// <summary>
+        /// A change made by Qt that is not a user input (an item view moved its current row with an inserted row): sets
+        /// <see cref="Value"/> and writes it into the channel of the last <see cref="Update"/> (author "Qt"), without <see cref="Bang"/>.
+        /// </summary>
+        public void Set(T value)
+        {
+            _value = value;
+            if (_channel.IsValid())
+                _channel.EnsureValue(value, author: ChannelAuthors.QtChannelAuthor);
+        }
+
+        /// <summary>
         /// Returns <see cref="Value"/> clamped like Qt does (bounds in any order, as Qt's SpinBox and Slider allow
         /// from &gt; to). Neither <see cref="Value"/> nor the channel is changed.
         /// </summary>

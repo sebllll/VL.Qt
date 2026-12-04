@@ -332,7 +332,9 @@ namespace VL.Qt.Wire
             public const ushort MessageDialog = 67;
             /// <summary>Item view (docs/design/item-views.md): QtQuick ListView with reused delegates; the children are the
             /// contents of the delegate slots, child i in slot i. <see cref="Op.SetModel"/>, <see cref="PropertyId.SlotRows"/>,
-            /// <see cref="PropertyId.RowHeight"/>; <see cref="EventId.ViewSlot"/>.</summary>
+            /// <see cref="PropertyId.RowHeight"/>, <see cref="PropertyId.Value"/> i32 current row, <see cref="PropertyId.SelectionMode"/>,
+            /// <see cref="PropertyId.Selection"/>; <see cref="EventId.ViewSlot"/>, <see cref="EventId.Value"/> i32 on a user change of the
+            /// current row, <see cref="EventId.ViewSelection"/>, <see cref="EventId.ViewActivated"/>.</summary>
             public const ushort ListView = 68;
             // 69..73 are reserved for the other item views.
             /// <summary>Delegate widget (docs/contributing/protocol.md "Delegates"): QtQuick.Controls ItemDelegate, <see cref="EventId.Click"/>
@@ -502,7 +504,12 @@ namespace VL.Qt.Wire
             public const ushort SlotRows = 757;
             /// <summary>f32 &gt;= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content.</summary>
             public const ushort RowHeight = 758;
-            // 759..767 are reserved for the item views.
+            /// <summary>i32 <see cref="Protocol.SelectionMode"/>, ListView: what taps and keys select (default Single).</summary>
+            public const ushort SelectionMode = 759;
+            /// <summary>LIST of I32, ListView: the selected rows, any order, rows outside the model ignored (default none); no
+            /// <see cref="EventId.ViewSelection"/> echo.</summary>
+            public const ushort Selection = 760;
+            // 761..767 are reserved for the item views.
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -729,6 +736,19 @@ namespace VL.Qt.Wire
             public const uint Move = 4;
         }
 
+        /// <summary>SELECTION_MODE of an item view (i32): what taps and keys select.</summary>
+        internal static class SelectionMode
+        {
+            /// <summary>Nothing; the selection from <see cref="PropertyId.Selection"/> is still kept.</summary>
+            public const int None = 0;
+            /// <summary>One row: a tap or a key move selects the current row.</summary>
+            public const int Single = 1;
+            /// <summary>A tap or Space toggles a row; key moves select nothing.</summary>
+            public const int Multi = 2;
+            /// <summary>A tap selects one row, Ctrl+tap toggles, Shift+tap or Shift+key selects the range from the anchor.</summary>
+            public const int Extended = 3;
+        }
+
         /// <summary>Kinds of a SET_RICH_TEXT run (u16).</summary>
         internal static class RichTextRun
         {
@@ -814,6 +834,11 @@ namespace VL.Qt.Wire
             /// <summary>i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView: a delegate slot shows another row,
             /// one record per slot that changed since the last poll (only the latest row).</summary>
             public const ushort ViewSlot = 27;
+            /// <summary>count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView: after a
+            /// user change of the selection (tap, keys), one record per poll with the latest selection.</summary>
+            public const ushort ViewSelection = 28;
+            /// <summary>i32 row; ListView: a tap without Ctrl or Shift or Enter on a row, one record per activation.</summary>
+            public const ushort ViewActivated = 29;
         }
 
         /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>
