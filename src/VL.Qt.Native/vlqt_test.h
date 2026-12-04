@@ -85,6 +85,11 @@ VLQT_API int   vlqt_test_send_key(vlqt_scene* window, int key, int modifiers);
 /* Key press + release with text (UTF-8, may be null/empty) to the window's focus item, e.g. typing digits into a
  * SpinBox (key Qt::Key_1, text "1") or Enter (Qt::Key_Return, "\r"). 0. */
 VLQT_API int   vlqt_test_send_key_text(vlqt_scene* window, int key, int modifiers, const char* text);
+/* Clicks (press + release via QCoreApplication::sendEvent, window logical pixels) the standard button button (Qt's
+ * StandardButton, e.g. 0x400 Ok) of a system dialog that Qt Quick draws in a window of its own (test/test_dialogs.cpp): the
+ * first visible Qt Quick window other than this one with a DialogButtonBox that has the button. 0, VLQT_ERR_NO_DATA no such
+ * window or button. */
+VLQT_API int   vlqt_test_dialog_click(vlqt_scene* window, int button);
 
 /* --- Probes (test/test_probes.cpp) --- */
 

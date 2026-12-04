@@ -43,10 +43,12 @@ Item {
       d.close()
     }
   }
+  // The open() or close() runs in the event loop, once for all SETs before it: on Windows Qt starts a native dialog from the event loop
+  // after open(), and a close() before that kills the process (open and close in one apply, or two applies without a pump between).
   function vlqtSetOpen(open) {
     vlqtOpen = open
     vlqtShown = open
-    vlqtSync()
+    Qt.callLater(vlqtSync)
   }
   // DESTROY and RESET: closes an open dialog without events.
   function vlqtForceClose() {

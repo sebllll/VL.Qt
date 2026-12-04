@@ -13,8 +13,7 @@ using Rig = WidgetRig;
 // The system dialogs (protocol.md "System dialogs") against QtNative on Windows: which of them is the platform's own dialog (a top-level window of
 // the Win32 dialog class in this process) and which one Qt Quick draws itself, that the frames go on while the dialog is open (a pump
 // returns at once; a dialog run with exec() would block the call that opens it), and what the host sees when the user closes it (WM_CLOSE:
-// rejected, then the value) or SET VALUE false closes it (no events). The accepting close is not driven here: neither a native dialog nor Qt's
-// own window takes injected clicks.
+// rejected, then the value) or SET VALUE false closes it (no events). The accepting closes and the buttons are in SystemDialogsTest.
 [TestFixture, NonParallelizable]
 public static class SystemDialogsNativeTest
 {

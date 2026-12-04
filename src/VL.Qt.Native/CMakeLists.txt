@@ -216,6 +216,7 @@ target_sources(vlqt PRIVATE
     diagnostics/sizemove_trace.h
 
     # test/: the test exports of vlqt_test.h are in every build; only the SmokeTest and the unit tests call them
+    test/test_dialogs.cpp
     test/test_hooks.h
     test/test_input.cpp
     test/test_probes.cpp
