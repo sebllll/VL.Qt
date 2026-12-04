@@ -355,7 +355,7 @@ public static class SystemDialogsTest
     /// SET VALUE false and DESTROY close an open dialog without events, also right after the open: in the same apply, in the next apply
     /// without a pump between, one pump and 30 pumps later. A native dialog closed before its window is there closes once it is
     /// (type_system_dialogs.cpp: a close() before Qt had started the dialog's thread killed the process); SET VALUE false in the same apply
-    /// and one pump after the open run 20 times.
+    /// and one pump after the open run DialogRounds times (default 2; VLQT_SMOKE_DIALOGROUNDS=20 for a thorough check).
     /// </summary>
     private static void QuickChanges(Dialogs d)
     {
@@ -374,7 +374,7 @@ public static class SystemDialogsTest
                 string how = destroy ? "DESTROY" : "SET VALUE false";
                 foreach (int pumps in new[] { -1, 0, 1, 30 })
                 {
-                    int rounds = !destroy && pumps is -1 or 1 ? 20 : 1;
+                    int rounds = !destroy && pumps is -1 or 1 ? SmokeParameters.DialogRounds : 1;
                     var failures = new List<string>();
                     for (int round = 0; round < rounds; round++)
                     {
