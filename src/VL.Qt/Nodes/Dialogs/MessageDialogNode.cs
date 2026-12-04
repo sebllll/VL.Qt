@@ -17,7 +17,7 @@ namespace VL.Qt.Nodes
     /// tell how the user closed it. Ok, Save, Yes, Retry and Ignore close it as Accepted, Cancel, Close, No and Abort as Rejected.
     /// Connect to Renderer [Qt] or a Group.
     /// </summary>
-    /// <remarks>QtQuick.Dialogs MessageDialog: native on Windows and macOS, else Qt's own dialog in the window.</remarks>
+    /// <remarks>QtQuick.Dialogs MessageDialog: native on macOS, else Qt's own dialog.</remarks>
     [ProcessNode(Name = "MessageDialog", Category = Categories.WidgetDialogs, Tags = "message box, alert, confirm, ok cancel, yes no, system dialog")]
     public sealed class MessageDialogNode : IDisposable
     {

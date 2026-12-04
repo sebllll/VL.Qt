@@ -85,7 +85,7 @@ The push buttons and the radio button use the same parts as the widgets above, s
 
 ## System dialogs
 
-`FileDialog`, `FolderDialog`, `ColorDialog`, `FontDialog` and `MessageDialog` (`Qt.Widgets.Dialogs`) have no Style pin: where the system has its own dialog (on Windows the file, folder and message dialogs), it has the look of the system. Where it has none, Qt's own dialog appears in the window in the base style VLQt; a Group's style does not reach it.
+`FileDialog`, `FolderDialog`, `ColorDialog`, `FontDialog` and `MessageDialog` (`Qt.Widgets.Dialogs`) have no Style pin: where the system has its own dialog (on Windows the file and folder dialogs), it has the look of the system. Where it has none, Qt's own dialog appears (on Windows in a window of its own) in the base style VLQt; a Group's style does not reach it.
 
 ## Text of a widget
 

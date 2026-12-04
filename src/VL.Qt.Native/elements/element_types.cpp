@@ -1,5 +1,6 @@
 // Private Qt API: QQuickRectangle, QQuickText (typed color setters); check on Qt updates (list: elements/elements.h).
 #include "elements/element_types.h"
+#include "elements/type_system_dialogs.h"
 
 #include <QtCore/QRectF>
 #include <QtQuick/QQuickItem>
@@ -82,6 +83,11 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_QML, qmlType()},
         {VLQT_ELEMENT_TYPE_SHAPE, shapeType()},
         {VLQT_ELEMENT_TYPE_RICH_TEXT, richTextType()},
+        {VLQT_ELEMENT_TYPE_FILE_DIALOG, fileDialogType()},
+        {VLQT_ELEMENT_TYPE_FOLDER_DIALOG, folderDialogType()},
+        {VLQT_ELEMENT_TYPE_COLOR_DIALOG, colorDialogType()},
+        {VLQT_ELEMENT_TYPE_FONT_DIALOG, fontDialogType()},
+        {VLQT_ELEMENT_TYPE_MESSAGE_DIALOG, messageDialogType()},
     };
     return t;
 }

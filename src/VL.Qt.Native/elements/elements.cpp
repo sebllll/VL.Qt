@@ -153,6 +153,15 @@ bool Elements::takeDialogRecords(const ElementEntry& node, QVariantList& out)
     return !out.isEmpty();
 }
 
+bool Elements::takeSelection(const ElementEntry& node, QVariant& out)
+{
+    const auto it = types.find(node.type);
+    if (it == types.end() || !it->second.selectionCount.isValid() || it->second.selectionCount.read(node.item).toInt() <= 0)
+        return false;
+    QMetaObject::invokeMethod(node.item, "vlqtTakeSelection", Q_RETURN_ARG(QVariant, out));
+    return out.isValid();
+}
+
 void Elements::resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first)
 {
     // All instances of a QML component share the property layout (not necessarily one meta object): resolve each table
@@ -173,6 +182,8 @@ void Elements::resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first)
         cache.userValue = mo->property(iv);
     if (const int id = mo->indexOfProperty("vlqtDialogCount"); id >= 0)
         cache.dialogCount = mo->property(id);
+    if (const int is = mo->indexOfProperty("vlqtSelectionCount"); is >= 0)
+        cache.selectionCount = mo->property(is);
     for (const PropDef& p : type.props) {
         if (!p.qmlName)
             continue;

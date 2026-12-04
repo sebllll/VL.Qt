@@ -61,7 +61,8 @@
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
  *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links, and
- *         SET ITEMS with elemType STRING only): u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
+ *         SET ITEMS and NAME_FILTERS with elemType STRING only):
+ *         u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
  *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
  *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
  *         encoded like its value type, without padding between the elements (BOOL: count x u8); a STRING element is u32 len

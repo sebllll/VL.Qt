@@ -1,0 +1,214 @@
+#include "elements/type_system_dialogs.h"
+#include "elements/text_style.h"
+
+#include <QtCore/QDir>
+#include <QtCore/QUrl>
+#include <QtGui/QFont>
+#include <QtQuick/QQuickItem>
+
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace vlqt {
+
+// The system dialogs FileDialog, FolderDialog, ColorDialog, FontDialog and MessageDialog (protocol.md "System dialogs"): the dialogs of Qt Quick
+// Dialogs (QtQuick.Dialogs, Qt6::QuickDialogs2). Qt shows the platform's own dialog where its platform theme has one and its own Qt Quick dialog in
+// the window's overlay otherwise; QtNative does not tell them apart.
+//
+// Each element is an empty host item without a size (qml/elements/<Name>Element.qml on SystemDialogBase.qml) that owns the QML dialog. The dialog is
+// opened with open() and never with exec(): a native dialog on Windows runs in a thread of its own and leaves the render loop alone. SET VALUE opens
+// and closes it and never echoes. What the user's close leaves for the poll (selection, EVENT_DIALOG records, EVENT_VALUE false) is described in
+// SystemDialogBase.qml and read by scene/measure.cpp (Elements::takeSelection, takeDialogRecords, takeUserValue). A system dialog has no children.
+
+namespace {
+
+constexpr const char* kFileDialogQml = "qrc:/vlqt/qml/elements/FileDialogElement.qml";
+constexpr const char* kFolderDialogQml = "qrc:/vlqt/qml/elements/FolderDialogElement.qml";
+constexpr const char* kColorDialogQml = "qrc:/vlqt/qml/elements/ColorDialogElement.qml";
+constexpr const char* kFontDialogQml = "qrc:/vlqt/qml/elements/FontDialogElement.qml";
+constexpr const char* kMessageDialogQml = "qrc:/vlqt/qml/elements/MessageDialogElement.qml";
+
+// QPlatformDialogHelper::StandardButton values of the 13 buttons the public DialogButton enum has.
+constexpr qint32 standardButtonBits = 0x400 | 0x800 | 0x4000 | 0x10000 | 0x40000 | 0x80000 | 0x100000 | 0x200000 | 0x400000 | 0x800000
+    | 0x1000000 | 0x2000000 | 0x4000000;
+
+bool setOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    callQml(n.item, "vlqtSetOpen", v.b);
+    return true;
+}
+
+// The dialog of an element that goes away or is reset closes without events.
+void closeBeforeDestroy(QQuickItem* item)
+{
+    callQml(item, "vlqtForceClose");
+}
+
+QUrl folderUrl(const QString& path)
+{
+    return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
+}
+
+// FolderDialog: the start folder as a file URL.
+bool setFolder(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    return writeQml(n.item, rp, folderUrl(toQString(v)), err);
+}
+
+// FileDialog: the folder and the file are kept as the text that was sent, and both URLs are made from the two texts, whichever came last: a
+// file name without a folder part is a name in the folder (the suggested name of a save dialog).
+void updateFileUrls(QQuickItem* item)
+{
+    const QString folder = item->property("vlqtFolderText").toString();
+    const QString file = item->property("vlqtFileText").toString();
+    QUrl selected;
+    if (!file.isEmpty())
+        selected = QUrl::fromLocalFile(QDir::isAbsolutePath(file) || folder.isEmpty() ? file : QDir(folder).filePath(file));
+    item->setProperty("vlqtCurrentFolder", folderUrl(folder));
+    item->setProperty("vlqtSelectedFile", selected);
+}
+
+bool setFileFolderText(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    if (!writeQml(n.item, rp, toQString(v), err))
+        return false;
+    updateFileUrls(n.item);
+    return true;
+}
+
+bool setFileMode(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    return checkEnum<0, 1, 2>(v, err) && writeQml(n.item, rp, v.i, err);
+}
+
+bool setNameFilters(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    return writeQml(n.item, rp, v.strings, err);
+}
+
+bool setColor(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    return writeQml(n.item, rp, toColor(v.f), err);
+}
+
+// FontDialog: the start font, one QML font property that each of the four pins changes a field of.
+bool writeFont(ElementEntry& n, const ResolvedProp& rp, const QFont& font, std::string& err)
+{
+    return writeQml(n.item, rp, font, err);
+}
+
+QFont startFont(const ElementEntry& n, const ResolvedProp& rp)
+{
+    return rp.prop.read(n.item).value<QFont>();
+}
+
+bool setFontFamily(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    QFont font = startFont(n, rp);
+    font.setFamily(resolveFontFamily(toQString(v)));
+    return writeFont(n, rp, font, err);
+}
+
+bool setFontSize(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    int px = 0;
+    if (!pixelSizeFromWire(v.f[0], px, err))
+        return false;
+    QFont font = startFont(n, rp);
+    font.setPixelSize(px);
+    return writeFont(n, rp, font, err);
+}
+
+bool setFontWeight(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    if (v.i < 1 || v.i > 1000) {
+        err = "font weight must be 1..1000";
+        return false;
+    }
+    QFont font = startFont(n, rp);
+    font.setWeight(QFont::Weight(v.i));
+    return writeFont(n, rp, font, err);
+}
+
+bool setFontItalic(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    QFont font = startFont(n, rp);
+    font.setItalic(v.b);
+    return writeFont(n, rp, font, err);
+}
+
+// MessageDialog: Qt's buttons; 0 (no button, nothing to close it with) and bits that are no standard button are rejected.
+bool setButtons(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+{
+    if (v.i == 0 || (v.i & ~standardButtonBits) != 0) {
+        err = "invalid standard button bits " + std::to_string(v.i);
+        return false;
+    }
+    return writeQml(n.item, rp, v.i, err);
+}
+
+TypeDef systemDialog(quint16 id, const char* name, const char* qml, std::vector<PropDef> props)
+{
+    props.insert(props.begin(), {
+        {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_BOOL, setOpen, nullptr},
+        {VLQT_PROPERTY_TITLE, VLQT_VALUE_TYPE_STRING, setQmlString, "vlqtTitle"},
+    });
+    TypeDef t{id, name, qml, std::move(props)};
+    t.beforeDestroy = closeBeforeDestroy;
+    return t;
+}
+
+} // namespace
+
+TypeDef fileDialogType()
+{
+    return systemDialog(VLQT_ELEMENT_TYPE_FILE_DIALOG, "FILE_DIALOG", kFileDialogQml,
+        {
+            {VLQT_PROPERTY_FILE_MODE, VLQT_VALUE_TYPE_I32, setFileMode, "vlqtFileMode"},
+            {VLQT_PROPERTY_NAME_FILTERS, VLQT_VALUE_TYPE_LIST, setNameFilters, "vlqtNameFilters"},
+            {VLQT_PROPERTY_CURRENT_FOLDER, VLQT_VALUE_TYPE_STRING, setFileFolderText, "vlqtFolderText"},
+            {VLQT_PROPERTY_SELECTED_FILE, VLQT_VALUE_TYPE_STRING, setFileFolderText, "vlqtFileText"},
+        });
+}
+
+TypeDef folderDialogType()
+{
+    return systemDialog(VLQT_ELEMENT_TYPE_FOLDER_DIALOG, "FOLDER_DIALOG", kFolderDialogQml,
+        {
+            {VLQT_PROPERTY_CURRENT_FOLDER, VLQT_VALUE_TYPE_STRING, setFolder, "vlqtCurrentFolder"},
+        });
+}
+
+TypeDef colorDialogType()
+{
+    return systemDialog(VLQT_ELEMENT_TYPE_COLOR_DIALOG, "COLOR_DIALOG", kColorDialogQml,
+        {
+            {VLQT_PROPERTY_COLOR, VLQT_VALUE_TYPE_COLOR, setColor, "vlqtColor"},
+            {VLQT_PROPERTY_SHOW_ALPHA, VLQT_VALUE_TYPE_BOOL, setQmlBool, "vlqtShowAlpha"},
+        });
+}
+
+TypeDef fontDialogType()
+{
+    return systemDialog(VLQT_ELEMENT_TYPE_FONT_DIALOG, "FONT_DIALOG", kFontDialogQml,
+        {
+            {VLQT_PROPERTY_FONT_FAMILY, VLQT_VALUE_TYPE_STRING, setFontFamily, "vlqtFont"},
+            {VLQT_PROPERTY_FONT_SIZE, VLQT_VALUE_TYPE_F32, setFontSize, "vlqtFont"},
+            {VLQT_PROPERTY_FONT_WEIGHT, VLQT_VALUE_TYPE_I32, setFontWeight, "vlqtFont"},
+            {VLQT_PROPERTY_FONT_ITALIC, VLQT_VALUE_TYPE_BOOL, setFontItalic, "vlqtFont"},
+        });
+}
+
+TypeDef messageDialogType()
+{
+    return systemDialog(VLQT_ELEMENT_TYPE_MESSAGE_DIALOG, "MESSAGE_DIALOG", kMessageDialogQml,
+        {
+            {VLQT_PROPERTY_TEXT, VLQT_VALUE_TYPE_STRING, setQmlString, "vlqtText"},
+            {VLQT_PROPERTY_INFORMATIVE_TEXT, VLQT_VALUE_TYPE_STRING, setQmlString, "vlqtInformativeText"},
+            {VLQT_PROPERTY_DETAILED_TEXT, VLQT_VALUE_TYPE_STRING, setQmlString, "vlqtDetailedText"},
+            {VLQT_PROPERTY_STANDARD_BUTTONS, VLQT_VALUE_TYPE_I32, setButtons, "vlqtButtons"},
+        });
+}
+
+} // namespace vlqt

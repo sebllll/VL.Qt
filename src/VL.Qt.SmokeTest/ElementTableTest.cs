@@ -495,6 +495,7 @@ public static class ElementTableTest
                     case Protocol.PropertyId.VisibleItemCount: I(5); break;
                     case Protocol.PropertyId.Count: I(3); break;
                     case Protocol.PropertyId.Edge: I(2); break; // Qt::LeftEdge
+                    case Protocol.PropertyId.StandardButtons: I(0x400); break; // Ok: the MessageDialog takes no empty set
                     case Protocol.PropertyId.Maximum: I(10); break;
                     case Protocol.PropertyId.Value: case Protocol.PropertyId.Step: I(1); break;
                     default: I(0); break; // enums: first value

@@ -202,6 +202,9 @@ public:
     /* DIALOG: the records since the last call (button, result; QML vlqtDialogCount / vlqtTakeDialog), in order, as flat pairs; false if
      * none and for other types. See elements/type_popup.cpp. */
     bool takeDialogRecords(const ElementEntry& node, QVariantList& out);
+    /* System dialogs: true + what the user picked at the last accepting close (QML vlqtSelectionCount / vlqtTakeSelection: a url or a list of
+     * urls, a color, a font) if there was one since the last call; false otherwise and for other types. See elements/type_system_dialogs.cpp. */
+    bool takeSelection(const ElementEntry& node, QVariant& out);
     /* The type has state the poll reads every frame (vlqtPosition/vlqtDuration, vlqtError, vlqtClicks, vlqtUserCount, vlqtDialogCount);
      * resolved once the first item of the type exists (Elements::create). */
     bool pollsState(quint16 type) const;
@@ -227,6 +230,7 @@ private:
         QMetaProperty userCount;                         // vlqtUserCount (int, value inputs); invalid if none
         QMetaProperty userValue;                         // vlqtUserValue (value inputs); invalid if none
         QMetaProperty dialogCount;                       // vlqtDialogCount (int, Dialog); invalid if none
+        QMetaProperty selectionCount;                    // vlqtSelectionCount (int, system dialogs); invalid if none
     };
     void resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first);
     /* Attaches the Matrix4x4 to item.transform once (node.xf must exist) and writes the current matrix. */
