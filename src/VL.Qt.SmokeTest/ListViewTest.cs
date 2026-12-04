@@ -235,13 +235,15 @@ public static class ListViewTest
         selection.Value = Spread<int>.Empty;
         Frames(2);
 
-        // Scroll down with the wheel: the slots are reused, no new instance; C# cost per frame.
+        // Scroll down with the wheel: the slots are reused, no new instance; C# cost per frame. Qt takes the speed of a wheel flick from the
+        // wall time between the wheel events, its animation runs on the frame clock: one event per frame of wall time, like a real wheel.
         long maxBytes = 0, sumBytes = 0;
         double maxMs = 0, sumMs = 0;
         int scrollFrames = 0;
         for (int i = 0; i < 60; i++)
         {
             NativeTest.vlqt_test_send_wheel(w, 200, 200, 0, -360);
+            System.Threading.Thread.Sleep(16);
             Frame();
             scrollFrames++;
             maxBytes = Math.Max(maxBytes, frameBytes);
@@ -255,6 +257,7 @@ public static class ListViewTest
         for (int i = 0; i < 60; i++)
         {
             NativeTest.vlqt_test_send_wheel(w, 200, 200, 0, -360);
+            System.Threading.Thread.Sleep(16);
             Frame();
         }
         Frames(30);

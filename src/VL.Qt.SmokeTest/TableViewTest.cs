@@ -321,10 +321,12 @@ public static class TableViewTest
         }
         Frames(20);
 
-        // Scroll down with the wheel: the slots are reused, no new instance; the vertical header follows.
+        // Scroll down with the wheel: the slots are reused, no new instance; the vertical header follows. Qt takes the speed of a wheel flick
+        // from the wall time between the wheel events, its animation runs on the frame clock: one event per frame of wall time, like a real wheel.
         for (int i = 0; i < 60; i++)
         {
             NativeTest.vlqt_test_send_wheel(w, HeaderW + 200, HeaderH + 150, 0, -360);
+            System.Threading.Thread.Sleep(16);
             Frame();
         }
         Frames(30); // the flick comes to rest
@@ -332,6 +334,7 @@ public static class TableViewTest
         for (int i = 0; i < 60; i++)
         {
             NativeTest.vlqt_test_send_wheel(w, HeaderW + 200, HeaderH + 150, 0, -360);
+            System.Threading.Thread.Sleep(16);
             Frame();
         }
         Frames(30);
