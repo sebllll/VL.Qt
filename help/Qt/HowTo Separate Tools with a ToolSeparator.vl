@@ -69,12 +69,12 @@
             <Pin Id="hEW7RAo3rgGlbX2GOPWfsM" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="nxrji77UUvGIvpoXXRchpR" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="M81B9R2wkgGdLc4oXy8zZM" Comment="Text" Bounds="277,248,35,15" ShowValueBox="true" isIOBox="true" Value="Copy">
+          <Pad Id="M81B9R2wkgGdLc4oXy8zZM" Comment="Text" Bounds="187,290,35,15" ShowValueBox="true" isIOBox="true" Value="Copy">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="210,278,70,19" Id="ol5EeGtoM0FznSyloCF3oT">
+          <Node Bounds="120,320,70,19" Id="ol5EeGtoM0FznSyloCF3oT">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
@@ -104,12 +104,12 @@
             <Pin Id="mEoCEAEcGiGgrS15kozJOU" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="qa5DpIRMWMGWOvqP1olocT" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="niBaK9YlcVGh8cMIy70wvI" Comment="Text" Bounds="497,248,37,15" ShowValueBox="true" isIOBox="true" Value="Paste">
+          <Pad Id="niBaK9YlcVGh8cMIy70wvI" Comment="Text" Bounds="227,390,37,15" ShowValueBox="true" isIOBox="true" Value="Paste">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="430,278,70,19" Id="KnsyIWaq6ZGTvs3s6tNhCO">
+          <Node Bounds="160,420,70,19" Id="KnsyIWaq6ZGTvs3s6tNhCO">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
@@ -139,7 +139,7 @@
             <Pin Id="7SpECq4iFvFNCdsvL2KYiM" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="ZN0wOPny6HGPyWjkfj0L4O" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="320,278,85,19" Id="kau89oKpIjF7TrXFdHR6LB">
+          <Node Bounds="140,350,85,19" Id="kau89oKpIjF7TrXFdHR6LB">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Separator" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Separator" NeedsToBeDirectParent="true">
@@ -165,12 +165,12 @@
             <Pin Id="r3hRBwXb8HGs5I0fXadI5T" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="0BJGGJPtVRG5ZTOGJtwqTP" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="TPgAtmF436FTKeErHgOuRJ" Comment="Text" Bounds="647,248,48,15" ShowValueBox="true" isIOBox="true" Value="Zoom In">
+          <Pad Id="TPgAtmF436FTKeErHgOuRJ" Comment="Text" Bounds="416,310,48,15" ShowValueBox="true" isIOBox="true" Value="Zoom In">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="580,278,70,19" Id="om7I5ZtZnfFUUYHwa30fqN">
+          <Node Bounds="349,340,70,19" Id="om7I5ZtZnfFUUYHwa30fqN">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
@@ -200,12 +200,12 @@
             <Pin Id="wpvpDIPZtMGgaSB2yXyiRM" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="E8f5tUjzB5FSbnpTIQ9YrI" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="SvYbGDK0frFousytVcgQMJ" Comment="Text" Bounds="867,248,54,15" ShowValueBox="true" isIOBox="true" Value="Zoom Out">
+          <Pad Id="SvYbGDK0frFousytVcgQMJ" Comment="Text" Bounds="463,432,54,15" ShowValueBox="true" isIOBox="true" Value="Zoom Out">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="800,278,70,19" Id="DwWmjp5w5wF4WBwvetmkKD">
+          <Node Bounds="396,462,70,19" Id="DwWmjp5w5wF4WBwvetmkKD">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
@@ -235,12 +235,12 @@
             <Pin Id="HOSWyUiSvyGfBXvithTqZP" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="XELIJXbaTiF04WIn45CjBC" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="hyAH0rSP2oGSRBgiXXhFcN" Comment="Orientation" Bounds="772,248,72,15" ShowValueBox="true" isIOBox="true" Value="Horizontal">
+          <Pad Id="hyAH0rSP2oGSRBgiXXhFcN" Comment="Orientation" Bounds="455,352,72,15" ShowValueBox="true" isIOBox="true" Value="Horizontal">
             <p:TypeAnnotation LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.vl">
               <Choice Kind="TypeFlag" Name="SeparatorOrientation" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="690,278,85,19" Id="hdtKlLfZqBGht5C3v3Xs6I">
+          <Node Bounds="373,382,85,19" Id="hdtKlLfZqBGht5C3v3Xs6I">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Separator" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Separator" NeedsToBeDirectParent="true">
@@ -266,7 +266,7 @@
             <Pin Id="FINjyYobTwFEPm8eC3AWnI" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="hRuFsvsgD4FOI3oZI4Z7OO" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,337,65,19" Id="jgOaDxlhyXGs4lCXwq1xsN">
+          <Node Bounds="100,470,65,19" Id="jgOaDxlhyXGs4lCXwq1xsN">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
@@ -299,7 +299,7 @@
             <Pin Id="GmS4LuVkYlFBrtkE6NPQ7J" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="uNfh36qz7gFuQpxsxBpJpG" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="580,337,45,19" Id="laXaHetzG2Fm4Y0i1VLfAS">
+          <Node Bounds="349,502,52,19" Id="laXaHetzG2Fm4Y0i1VLfAS">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
@@ -331,7 +331,7 @@
             <Pin Id="ldfwqDDd1OGFUVc0pvpVDR" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="pBweZGRIFxF2PHdUyULFjT" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,396,65,19" Id="sdp3z33E8lFdabPtOVwdaQ">
+          <Node Bounds="100,580,751,19" Id="sdp3z33E8lFdabPtOVwdaQ">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
@@ -362,13 +362,13 @@
             <Pin Id="vRUQxwjCvVGnjl2f2CBejL" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="g5fuv8c1WjGfQAmgaCP1HJ" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,455,85,19" Id="kZhGvRwbquFI6HNl38tdPI">
+          <Node Bounds="100,639,85,19" Id="kZhGvRwbquFI6HNl38tdPI">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Renderer" />
             </p:NodeReference>
             <Pin Id="tdvlRdA7tOGoaT6he1a5GE" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="7LgtBzVC9yGELC23IZW4qI" Name="Bounds" Kind="InputPin" DefaultValue="293, 165, 786, 432" IsHidden="true" />
+            <Pin Id="7LgtBzVC9yGELC23IZW4qI" Name="Bounds" Kind="InputPin" DefaultValue="997, 271, 445, 203" IsHidden="true" />
             <Pin Id="SuGaWvxL9VGCxcZoRvI0pK" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="2ezBcHH3rqGh8iODHYjHAC" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="45SIS0PmQlGPjcp6j1100C" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
@@ -389,7 +389,7 @@
             <Pin Id="NEYS5MvFbCGFxFwSz0LkmU" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="ZrYK2hYOEkGWb9wm7MFmBM" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="yKe1Ys7Px4FDXRyL7id7uU" Bounds="85,534,830,103" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- The separator is an ordinary element: a Row gives it a slot between its neighbours, a Column too. Spacing of the Row or Column adds space on both sides of it. Its length comes from the style; Auto Size off takes the Size instead.&#xD;&#xA;- Orientation only turns the line: a Vertical one fits a Row, a Horizontal one a Column, as here.&#xD;&#xA;- MenuSeparator is the same line inside a Menu, see HowTo Build a Menu Bar.">
+          <Pad Id="yKe1Ys7Px4FDXRyL7id7uU" Bounds="85,774,830,131" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- The separator is an ordinary element: a Row gives it a slot between its neighbours, a Column too. Spacing of the Row or Column adds space on both sides of it. Its length comes from the style; Auto Size off takes the Size instead.&#xD;&#xA;- Orientation only turns the line: a Vertical one fits a Row, a Horizontal one a Column, as here.&#xD;&#xA;- MenuSeparator is the same line inside a Menu, see HowTo Build a Menu Bar.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

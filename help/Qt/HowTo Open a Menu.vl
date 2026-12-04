@@ -16,7 +16,7 @@
       </p:NodeReference>
       <Patch Id="vwLtWWDRJyFwWselubiYPH">
         <Canvas Id="8iqBWGIm3gGJApaswGn1eB" CanvasType="Group">
-          <Pad Id="qUqGAxPM9CGhK0fYwbISQH" Bounds="85,16,345,56" ShowValueBox="true" isIOBox="true" Value="How To Open a Menu">
+          <Pad Id="qUqGAxPM9CGhK0fYwbISQH" Bounds="85,16,607,52" ShowValueBox="true" isIOBox="true" Value="How To Open a Menu">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="150,267,55,19" Id="HHvRqKjgsuG42ITWoaWZ0I">
+          <Node Bounds="156,250,55,19" Id="HHvRqKjgsuG42ITWoaWZ0I">
             <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Channel" />
@@ -75,12 +75,12 @@
             <Pin Id="hz2SDvgHDEGynhOgijTM3V" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="gEDsQgXlzrFvVNVALFUmhL" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="JRYduVR1C6FagqfTrD14iC" Comment="Text" Bounds="282,271,35,15" ShowValueBox="true" isIOBox="true" Value="Cut">
+          <Pad Id="JRYduVR1C6FagqfTrD14iC" Comment="Text" Bounds="402,205,35,15" ShowValueBox="true" isIOBox="true" Value="Cut">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="230,301,55,19" Id="MD6nW80eT7FR8v5xV9rmVD">
+          <Node Bounds="344,230,61,19" Id="MD6nW80eT7FR8v5xV9rmVD">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Menu" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Menu" NeedsToBeDirectParent="true">
@@ -113,12 +113,12 @@
             <Pin Id="gTDclyqAP1FeZ6UsESn9YO" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="XsAoY0RrgpGCMhoA54V4lJ" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="hcEnF3cXEyGXzthzSSCn4V" Comment="Text" Bounds="392,271,35,15" ShowValueBox="true" isIOBox="true" Value="Copy">
+          <Pad Id="hcEnF3cXEyGXzthzSSCn4V" Comment="Text" Bounds="422,244,35,15" ShowValueBox="true" isIOBox="true" Value="Copy">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="340,301,55,19" Id="5J4G8Q1WqpGB9y6Jl80MNP">
+          <Node Bounds="364,269,61,19" Id="5J4G8Q1WqpGB9y6Jl80MNP">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Menu" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Menu" NeedsToBeDirectParent="true">
@@ -151,35 +151,17 @@
             <Pin Id="7wyFRPEDsHGRyzp5BSmEkN" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="7mYQk7WWFnGBLSQ5SxPJAM" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="UlgLfz5Oq5FEmsRr1nFtRG" Comment="Text" Bounds="502,271,37,15" ShowValueBox="true" isIOBox="true" Value="Paste">
+          <Pad Id="UlgLfz5Oq5FEmsRr1nFtRG" Comment="Text" Bounds="442,274,37,15" ShowValueBox="true" isIOBox="true" Value="Paste">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="QZKzqpzOl0FD27PSib7TZC" Comment="Bang" Bounds="502,340,35,35" ShowValueBox="true" isIOBox="true">
+          <Pad Id="QZKzqpzOl0FD27PSib7TZC" Comment="Bang" Bounds="442,339,35,35" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="500,415,65,19" Id="L5hIuklGazFZy92jSJA3tT">
-            <p:NodeReference LastCategoryFullName="Animation.FrameBased" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="Counter" />
-            </p:NodeReference>
-            <Pin Id="TpnLSt6aLrGDDSaLIFL3mS" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="TSZROfYPO7FnlkEgRjtPSH" Name="Increment" Kind="InputPin" />
-            <Pin Id="7UUtetBVxDG2VHOvwHuTUU" Name="Default" Kind="InputPin" />
-            <Pin Id="ROjE3sCVYsGcJ4eLmQNi2U" Name="Up" Kind="ApplyPin" />
-            <Pin Id="h4u6x1H52gGpCfxIPOOkeG" Name="Value" Kind="OutputPin" />
-            <Pin Id="bj3Q67UYRPGA4Cm7sedKTB" Name="Down" Kind="InputPin" />
-            <Pin Id="rixa0HoEhxFpR9NlJwrXBJ" Name="Reset" Kind="InputPin" />
-          </Node>
-          <Pad Id="pzNtZbbOq9Ft32puCY813I" Comment="Count" Bounds="502,454,50,19" ShowValueBox="true" isIOBox="true">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="Integer32" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Node Bounds="450,301,55,19" Id="l9l1UK8OgcGT95x9A8BhkO">
+          <Node Bounds="384,299,61,19" Id="l9l1UK8OgcGT95x9A8BhkO">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Menu" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Menu" NeedsToBeDirectParent="true">
@@ -239,7 +221,7 @@
             <Pin Id="35RUjGyYsWGcFzylEBmSWG" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="pdoi0DdMHAGxMAO9L4xiqV" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="230,390,125,19" Id="p6Km13HAsiGs8bio4WZDTB">
+          <Node Bounds="344,379,125,19" Id="p6Km13HAsiGs8bio4WZDTB">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Menu" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Menu" NeedsToBeDirectParent="true">
@@ -269,12 +251,12 @@
             <Pin Id="HyOyQjWPcPGCJx3JKGtxcM" Name="Has Changed" Kind="OutputPin" />
             <Pin Id="OaD2WiAMunFW3hShz2IJqB" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="RvwoE3pgugGu7eCIxHBFiI" Comment="Has Changed" Bounds="352,429,35,35" ShowValueBox="true" isIOBox="true">
+          <Pad Id="RvwoE3pgugGu7eCIxHBFiI" Comment="Has Changed" Bounds="466,418,35,35" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="750,267,55,19" Id="hy3Sm0Y3oVG8y38BNTYS3C">
+          <Node Bounds="644,230,55,19" Id="hy3Sm0Y3oVG8y38BNTYS3C">
             <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Channel" />
@@ -286,7 +268,7 @@
             <Pin Id="MKSywwgSv5FJD3PQX3LlPA" Name="Value" Kind="OutputPin" />
             <Pin Id="4krjh5evkEGgjfLBZ6VySE" Name="Author" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="700,301,55,19" Id="k5PCYIIMgeGxIbvv72vkEV">
+          <Node Bounds="588,301,61,19" Id="k5PCYIIMgeGxIbvv72vkEV">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
@@ -315,12 +297,12 @@
             <Pin Id="Eo2Wmb6bV6FLpVg6VT7YfL" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="raZjDjYBSUGngqAc7jy6lK" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="RsN8ECHIBzGpK0B6OO0mDR" Comment="Text" Bounds="882,271,35,15" ShowValueBox="true" isIOBox="true" Value="Undo">
+          <Pad Id="RsN8ECHIBzGpK0B6OO0mDR" Comment="Text" Bounds="888,231,35,15" ShowValueBox="true" isIOBox="true" Value="Undo">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="830,301,55,19" Id="PqmmGLd20yG4gMzeUfeMlN">
+          <Node Bounds="830,256,61,19" Id="PqmmGLd20yG4gMzeUfeMlN">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Menu" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Menu" NeedsToBeDirectParent="true">
@@ -353,12 +335,12 @@
             <Pin Id="W5Qnwp7c6cGPXRCueFpArU" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="rqBr3yPHF2FwRlwxmI4gaU" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="jmYIJrpTW8F4KN9rvP4S6U" Comment="Text" Bounds="992,271,35,15" ShowValueBox="true" isIOBox="true" Value="Redo">
+          <Pad Id="jmYIJrpTW8F4KN9rvP4S6U" Comment="Text" Bounds="908,265,35,15" ShowValueBox="true" isIOBox="true" Value="Redo">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="940,301,55,19" Id="jFuol7JpZ1GpBwQjCm5DpT">
+          <Node Bounds="850,290,61,19" Id="jFuol7JpZ1GpBwQjCm5DpT">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Menu" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Menu" NeedsToBeDirectParent="true">
@@ -391,7 +373,7 @@
             <Pin Id="KFTKdUbPndGcGr7x2Y02hA" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="3N9Ua2JS8OGDC8BR0dXHgA" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="700,390,85,19" Id="k1WAuhzAT1GlBgg6bUHvdO">
+          <Node Bounds="588,390,85,19" Id="k1WAuhzAT1GlBgg6bUHvdO">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -418,7 +400,7 @@
             <Pin Id="l4wqOluiXSG8m2icfiem6D" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="AAWCAlnM6aGQZ6ZoXHesPO" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="vQ0BjLbAEkGFa2lOR5r3eL" Comment="Close Policy" Bounds="952,360,60,15" ShowValueBox="true" isIOBox="true" Value="None">
+          <Pad Id="vQ0BjLbAEkGFa2lOR5r3eL" Comment="Close Policy" Bounds="952,360,81,15" ShowValueBox="true" isIOBox="true" Value="None">
             <p:TypeAnnotation LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.vl">
               <Choice Kind="TypeFlag" Name="ClosePolicy" />
             </p:TypeAnnotation>
@@ -496,7 +478,7 @@
               <Choice Kind="ProcessAppFlag" Name="Renderer" />
             </p:NodeReference>
             <Pin Id="fdKo6Kw93BGYrpSygAi73A" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="LdDeysu1LfGUJw06ZrQAbG" Name="Bounds" Kind="InputPin" DefaultValue="293, 165, 786, 432" IsHidden="true" />
+            <Pin Id="LdDeysu1LfGUJw06ZrQAbG" Name="Bounds" Kind="InputPin" DefaultValue="507, 195, 786, 432" IsHidden="true" />
             <Pin Id="jjTG6vd9NtF0dFJK7NCeRO" Name="VSync" Kind="InputPin" IsHidden="true" />
             <Pin Id="Z2WsK0XIv2Fk0TloFB394A" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
             <Pin Id="MztVETlHGNGqVD4IH8P3vL" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
@@ -532,8 +514,6 @@
         <Link Id="StcacgWvn5F2dJdKT40GsD" Ids="hcEnF3cXEyGXzthzSSCn4V,2LtikvYFIdGnwTKppsvltC" />
         <Link Id="ZpAtfgWnTsFO6Abb3aYTML" Ids="UlgLfz5Oq5FEmsRr1nFtRG,GRVYOZrSElGQCTCn2BITHH" />
         <Link Id="4VboRyxM5EGAuNcRrqi8sQ" Ids="s73rkuluKaGsforizYmrlR,QZKzqpzOl0FD27PSib7TZC" />
-        <Link Id="2g6LLfHKCAGP4DxP5LmiOT" Ids="QZKzqpzOl0FD27PSib7TZC,ROjE3sCVYsGcJ4eLmQNi2U" />
-        <Link Id="kExMueZDGtF7Xd3XkFO8gS" Ids="h4u6x1H52gGpCfxIPOOkeG,pzNtZbbOq9Ft32puCY813I" />
         <Link Id="Rg9p6792JuGwljdc6Jwm2P" Ids="HyOyQjWPcPGCJx3JKGtxcM,RvwoE3pgugGu7eCIxHBFiI" />
         <Link Id="byWT0D7fPmFIlY4BeXM4OT" Ids="GP8dZ88YA1GUfXus1oWWeH,ah5wJzUvyZG2qRBZLXcNcE" />
         <Link Id="flt9xL4j9xGlAN8tD3SI5C" Ids="7m0bnOcOGjGrakaxJkNpjN,46lHUbA8h2F1pEGI2X241F" />
