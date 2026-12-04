@@ -104,7 +104,7 @@
             <Pin Id="ER9p512BdI8HJe9GiPIskP" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="hK8kRVSdcPTNLhEGv7Slsr" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,510,85,19" Id="aYXFk8ROEmg7kOiXliDxeK">
+          <Node Bounds="100,510,105,19" Id="aYXFk8ROEmg7kOiXliDxeK">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
@@ -126,7 +126,7 @@
             <Pin Id="p0jzd8gyPQkSgnOdhqTFKU" Name="Sizes" Kind="InputPin" />
             <Pin Id="Z2GdOkqT1inzLqS91WQkbV" Name="Enabled" Kind="InputPin" IsHidden="true" />
             <Pin Id="majyISjUAKiLlTLlh2eqAS" Name="Opacity" Kind="InputPin" IsHidden="true" />
-            <Pin Id="nrJPQsgn3wDrRtG6nEsaNl" Name="Clip" Kind="InputPin" DefaultValue="False" IsHidden="true" />
+            <Pin Id="nrJPQsgn3wDrRtG6nEsaNl" Name="Clip" Kind="InputPin" DefaultValue="True" />
             <Pin Id="mDTtCJF25sv0irPAUDNhm6" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="EtlAAyFhv7ydvDFT5T1wgQ" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="pwLTaWkLas12j5bWc7yn1a" Name="Effect" Kind="InputPin" IsHidden="true" />
@@ -149,24 +149,7 @@
             <Pin Id="w9bYAasCHQHCbuiulhjJ4G" Name="Value" Kind="OutputPin" />
             <Pin Id="FYEFfKvnMfNGPrb9isK62V" Name="Author" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="a6puOe2cUqBxUKYOqqZpXx" Comment="Sizes" Bounds="182,399,40,51" ShowValueBox="true" isIOBox="true">
-            <p:TypeAnnotation LastCategoryFullName="Collections" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="Spread" />
-              <p:TypeArguments>
-                <TypeReference LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-                  <Choice Kind="TypeFlag" Name="Float32" />
-                </TypeReference>
-              </p:TypeArguments>
-            </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:maxvisibleentries p:Type="Int32">2</p:maxvisibleentries>
-            </p:ValueBoxSettings>
-            <p:Value>
-              <Item>1.5</Item>
-              <Item>2.5</Item>
-            </p:Value>
-          </Pad>
-          <Pad Id="iO2e6WkbvFYZxyUzaEedMn" Comment="Value" Bounds="142,599,40,51" ShowValueBox="true" isIOBox="true">
+          <Pad Id="iO2e6WkbvFYZxyUzaEedMn" Comment="Value" Bounds="152,610,40,51" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Collections" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Spread" />
               <p:TypeArguments>
@@ -179,7 +162,7 @@
               <p:maxvisibleentries p:Type="Int32">3</p:maxvisibleentries>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="NS4CYRJYjzXfUhcriisz4q" Comment="Has Changed" Bounds="182,549,35,35" ShowValueBox="true" isIOBox="true">
+          <Pad Id="NS4CYRJYjzXfUhcriisz4q" Comment="Has Changed" Bounds="202,560,35,35" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
@@ -361,8 +344,15 @@
           </Pad>
           <ControlPoint Id="HU87sUR1pZ0LHaogmMNHxe" Bounds="102,433" />
           <ControlPoint Id="R0gBi0NswKoNjI8MWXQ7bV" Bounds="102,376" />
+          <Pad Id="V0KvkQJ81NbOi3N8aI7VZO" Comment="Clip" Bounds="202,480,35,35" ShowValueBox="true" isIOBox="true" Value="True">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
+            </p:ValueBoxSettings>
+          </Pad>
         </Canvas>
-        <Link Id="ZRfLt70cWfwH4UAEeUTyTj" Ids="a6puOe2cUqBxUKYOqqZpXx,xMDRZKXaTL7CdCZESbFJo5" />
         <Link Id="MRUdghTrkHlovP1I5xzHys" Ids="iTnKElsMq0sUIkZlcT3JMb,p0jzd8gyPQkSgnOdhqTFKU" />
         <Link Id="mKhh9YQJjBrEKmtyZRtGCV" Ids="GHQyooo5ixL30pHUfhrc2F,iO2e6WkbvFYZxyUzaEedMn" />
         <Link Id="0Ot2KJTgn8oqxFvhLrBeic" Ids="xPX7xbdd8CohqbSikAsGB3,NS4CYRJYjzXfUhcriisz4q" />
@@ -383,6 +373,7 @@
         <Link Id="Q1nEXKHZNMHOH2TVHAt4jk" Ids="FY0bd7SsWcNLtgQaCtGFzW,QazXlBoJzkQANEozdxsbA4" />
         <Link Id="LZewL5mHf1pLDbdZ9V0wzC" Ids="JoorfA3kcNgMdlJhXQFl64,R0gBi0NswKoNjI8MWXQ7bV,HU87sUR1pZ0LHaogmMNHxe,NLLlKonNCauQMSJM3alBNG" />
         <Link Id="OngYg5YanEnNC7FPk67GAS" Ids="PB2ddAeghM1Omzy2pMJJnH,xuaE0L0xaL9R5tNjUUn0DJ" />
+        <Link Id="Ny1jsFa3NR0NtBGeWLhDiY" Ids="V0KvkQJ81NbOi3N8aI7VZO,nrJPQsgn3wDrRtG6nEsaNl" />
       </Patch>
     </Node>
   </Patch>
