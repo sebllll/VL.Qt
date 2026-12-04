@@ -51,9 +51,21 @@
     },
     {
       "patch": "Qt/HowTo Show a Long List with ListView.vl",
-      "id": "G8h93A5kzZ4QZRoDnUYjyL",
+      "id": "EdVnrOeXGKcLktyc6MeiRI",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Long List with ListView.vl",
+      "id": "JFMOftAO1gCNXKWXcRuy18",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Long List with ListView.vl",
+      "id": "HvuPeB96ubgONDMpj1zgoA",
       "rule": "stretched-node",
-      "reason": "region is as wide as the SwipeDelegate row inside it (Swipe Behavior IOBox)"
+      "reason": ""
     },
     {
       "patch": "Qt/HowTo Show progress with ProgressBar and BusyIndicator.vl",
