@@ -33,7 +33,7 @@ public static class ListViewTest
     private const float RowPx = 40, ViewPx = 400;
 
     /// <summary>Stands in for the patched region: one Button per row, its own node (feedback slot) per instance.</summary>
-    private sealed class Row : IListViewDelegate<string>, IDisposable
+    private sealed class Row : IItemViewDelegate<string>, IDisposable
     {
         public readonly ButtonNode Button = new(UnexpectedMessages.Store());
         public int Index = -1;
@@ -244,27 +244,33 @@ public static class ListViewTest
             return string.Join(" ", ran.Select(r => $"{r.Index}@{r.Bounds.Y * 100:F1}"));
         }
 
-        // Clicks after scrolling, one row height apart: each reaches exactly one instance, the second the row after the first.
+        // Clicks after scrolling, one row height apart: each reaches exactly one instance, the second the row after the first. The
+        // flick comes to rest at any offset, so the click goes to the middle of the Button of the row nearest to y (its bounds).
+        float clickY = 0;
         int ClickedRow(float y)
         {
             foreach (var r in rows)
                 r.Clicks.Clear();
-            Click(60, y);
+            var nearest = rows.Where(r => r.Ran).OrderBy(r => Math.Abs((r.Bounds.Y + r.Bounds.Height / 2) * 100 - y)).FirstOrDefault();
+            clickY = nearest is null ? y : (nearest.Bounds.Y + nearest.Bounds.Height / 2) * 100;
+            Click(60, clickY);
             Frames(3);
             var hit = rows.Where(r => r.Clicks.Count > 0).ToList();
             s.Check(hit.Count == 1 && hit[0].Clicks.Count == 1 && hit[0].Clicks[0] == hit[0].Index,
                 $"click at {y} -> one instance, with the row it shows ({string.Join("; ", hit.Select(r => r.Index + ":" + string.Join(",", r.Clicks)))})");
             return hit.Count == 1 ? hit[0].Clicks[0] : -1;
         }
-        int first = ClickedRow(150), second = ClickedRow(150 + RowPx);
+        int first = ClickedRow(150);
+        float firstY = clickY;
+        int second = ClickedRow(150 + RowPx);
         s.Check(first > topFirst && second == first + 1, $"click a row height lower -> next row ({first}, {second})");
 
         // Scene Bounds after scrolling: every row in view at its place in the list, the clicked one under the click.
         var layout = Layout(out float offsetSpread, RowPx);
         var hitRow = rows.FirstOrDefault(r => r.Ran && r.Index == first);
         s.Check(offsetSpread < 1, $"scene bounds follow the scrolling: rows one row height apart (spread {offsetSpread:F1} px: {layout})");
-        s.Check(hitRow is not null && hitRow.Bounds.Y * 100 <= 151 && (hitRow.Bounds.Y + hitRow.Bounds.Height) * 100 >= 149,
-            $"the clicked row {first} has its scene bounds under the click at 150 px ({hitRow?.Bounds})");
+        s.Check(hitRow is not null && hitRow.Bounds.Y * 100 <= firstY + 1 && (hitRow.Bounds.Y + hitRow.Bounds.Height) * 100 >= firstY - 1,
+            $"the clicked row {first} has its scene bounds under the click at {firstY} px ({hitRow?.Bounds})");
 
         // Inserts and removes in front of the rows in view (SET_MODEL): the same items stay under the same place.
         string shownItem = items[first];

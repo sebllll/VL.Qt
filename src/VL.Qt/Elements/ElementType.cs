@@ -62,6 +62,7 @@ namespace VL.Qt.Elements
         Qml = Protocol.ElementType.Qml,
         Shape = Protocol.ElementType.Shape,
         ListView = Protocol.ElementType.ListView,
+        GridView = Protocol.ElementType.GridView,
         ItemDelegate = Protocol.ElementType.ItemDelegate,
         CheckDelegate = Protocol.ElementType.CheckDelegate,
         RadioDelegate = Protocol.ElementType.RadioDelegate,

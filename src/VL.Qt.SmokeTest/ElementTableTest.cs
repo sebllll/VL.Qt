@@ -174,6 +174,8 @@ public static class ElementTableTest
         ],
         [Protocol.ElementType.ListView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight, Protocol.PropertyId.Value,
             Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
+        [Protocol.ElementType.GridView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.CellSize, Protocol.PropertyId.Flow, Protocol.PropertyId.Value,
+            Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
         [Protocol.ElementType.ItemDelegate] =
             [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.CheckDelegate] =
@@ -312,6 +314,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.RowHeight] = Protocol.ValueType.F32,
         [Protocol.PropertyId.SelectionMode] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Selection] = Protocol.ValueType.List,
+        [Protocol.PropertyId.CellSize] = Protocol.ValueType.Vec2,
+        [Protocol.PropertyId.Flow] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Highlighted] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.LeftAction] = Protocol.ValueType.String,
         [Protocol.PropertyId.RightAction] = Protocol.ValueType.String,

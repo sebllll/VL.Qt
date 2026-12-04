@@ -639,7 +639,7 @@ int Scene::opSetModel(WireReader& r, std::string& err)
     ElementEntry* entry = findElement(id, "row model (item views only)", rc, err);
     if (!entry)
         return rc;
-    ListViewModel* model = listViewModel(*entry, true);
+    ItemViewModel* model = itemViewModel(*entry, true);
     if (!model) {
         err = "type " + std::to_string(entry->type) + " has no row model (item views only)";
         return ApplyUnknownProperty;

@@ -9,7 +9,7 @@ using VL.Qt.Wire;
 namespace VL.Qt.Nodes
 {
     /// <summary>
-    /// The way back of an item view (ListView; GridView, TreeView and TableView take it over): the Current Index and Selection
+    /// The way back of an item view (ListView and GridView; TreeView and TableView take it over): the Current Index and Selection
     /// channels, the user's changes from the feedback (EVENT_VALUE, EVENT_VIEW_SELECTION, EVENT_VIEW_ACTIVATED) and the rows they
     /// name moved through the model edits of the frame, as QtNative's selection model moves them. Indices refer to Items.
     /// <list type="bullet">

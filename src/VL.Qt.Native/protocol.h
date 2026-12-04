@@ -254,8 +254,10 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_LIST_VIEW = 68, /* QtQuick ListView with reused delegates: SET_MODEL, SLOT_ROWS, ROW_HEIGHT, VALUE i32 current row,
                                        * SELECTION_MODE, SELECTION; EVENT_VIEW_SLOT, EVENT_VALUE i32 on a user change of the current row,
                                        * EVENT_VIEW_SELECTION, EVENT_VIEW_ACTIVATED */
-    /* 69..73 are reserved for the other item views (GridView, TreeView, TableView, the two header views). */
-    /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge. */
+    VLQT_ELEMENT_TYPE_GRID_VIEW = 69, /* QtQuick GridView with reused delegates, the ListView path: SET_MODEL, SLOT_ROWS, CELL_SIZE, FLOW,
+                                       * VALUE i32 current cell, SELECTION_MODE, SELECTION; the events of LIST_VIEW */
+    /* 70..73 are reserved for the other item views (TreeView, TableView, the two header views). */
+    /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge; 78 SwipeDelegate. */
     VLQT_ELEMENT_TYPE_ITEM_DELEGATE = 74,   /* QtQuick.Controls ItemDelegate: EVENT_CLICK like BUTTON */
     VLQT_ELEMENT_TYPE_CHECK_DELEGATE = 75,  /* QtQuick.Controls CheckDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
     VLQT_ELEMENT_TYPE_RADIO_DELEGATE = 76,  /* QtQuick.Controls RadioDelegate, not autoExclusive: EVENT_CLICK, checked through VALUE bool like RADIO_BUTTON */
@@ -315,7 +317,7 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; ListView i32 current row, -1 = none;
+    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; ListView and GridView i32 current row, -1 = none;
      * CheckBox/Switch, Drawer, Popup, Dialog, Menu (open), MenuItem (checked) bool; Slider, Dial, ProgressBar f32; RangeSlider vec2;
      * ScrollView vec2 scroll position in logical pixels; TextField, TextArea string), no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
@@ -372,17 +374,21 @@ enum vlqt_property {
     VLQT_PROPERTY_INFORMATIVE_TEXT = 751, /* string, MessageDialog: text below TEXT (default empty) */
     VLQT_PROPERTY_DETAILED_TEXT = 752,    /* string, MessageDialog: text behind a details button (default empty = no button) */
     /* 753..755 reserved for system dialogs */
-    /* Item views 756..767; 756 is free (the row model goes as SET_MODEL). LIST of I32, ListView: per slot the row its child was
+    /* Item views 756..767; 756 is free (the row model goes as SET_MODEL). LIST of I32, ListView and GridView: per slot the row its child was
      * built for (-1 = none); a slot shows its child only while it shows that row */
     VLQT_PROPERTY_SLOT_ROWS = 757,
     /* f32 >= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content */
     VLQT_PROPERTY_ROW_HEIGHT = 758,
-    /* i32 vlqt_selection_mode, ListView: what taps and keys select (default SINGLE) */
+    /* i32 vlqt_selection_mode, ListView and GridView: what taps and keys select (default SINGLE) */
     VLQT_PROPERTY_SELECTION_MODE = 759,
-    /* LIST of I32, ListView: the selected rows, any order, rows outside the model ignored (default none); no EVENT_VIEW_SELECTION
+    /* LIST of I32, ListView and GridView: the selected rows, any order, rows outside the model ignored (default none); no EVENT_VIEW_SELECTION
      * echo */
     VLQT_PROPERTY_SELECTION = 760,
-    /* 761..767 reserved for item views */
+    /* vec2 > 0, GridView: size of every cell, logical pixels (default 100 x 100) */
+    VLQT_PROPERTY_CELL_SIZE = 761,
+    /* i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom */
+    VLQT_PROPERTY_FLOW = 762,
+    /* 763 reserved for GridView; 764..767 reserved for item views */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -622,13 +628,13 @@ enum vlqt_event {
     /* u16 value type, u16 0, the value as in SET_QML_PROPERTIES; system dialogs: what the user picked, once per accepting close, before
      * its EVENT_DIALOG record. FileDialog + FolderDialog: LIST of STRING (local paths), ColorDialog: COLOR, FontDialog: FONT */
     VLQT_EVENT_DIALOG_SELECTION = 26,
-    /* i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView: a delegate slot shows another row, one record
+    /* i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView and GridView: a delegate slot shows another row, one record
      * per slot that changed since the last poll (only the latest row) */
     VLQT_EVENT_VIEW_SLOT = 27,
-    /* count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView: after a user change of the
+    /* count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView and GridView: after a user change of the
      * selection (tap, keys), one record per poll with the latest selection */
     VLQT_EVENT_VIEW_SELECTION = 28,
-    /* i32 row; ListView: a tap without Ctrl or Shift or Enter on a row, one record per activation */
+    /* i32 row; ListView and GridView: a tap without Ctrl or Shift or Enter on a row, one record per activation */
     VLQT_EVENT_VIEW_ACTIVATED = 29,
     /* u32 count; SWIPE_DELEGATE: the swipe to the left / right action completed (Qt: swipe opened), one record per poll with the number
      * since the last poll. The swipe position goes as EVENT_VALUE f32 -1..1 (negative = the right action shows). */

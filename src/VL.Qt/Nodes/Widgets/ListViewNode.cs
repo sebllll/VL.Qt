@@ -28,50 +28,24 @@ namespace VL.Qt.Nodes
     [ProcessNode(Name = "ListView", Category = Categories.WidgetViews, Tags = "list, items, rows, delegate, virtual, scroll")]
     [Region(SupportedBorderControlPoints = ControlPointType.Border)]
     [Smell(SymbolSmell.Experimental)]
-    public sealed class ListViewNode<T> : IRegion<IListViewDelegate<T>>, IDisposable
+    public sealed class ListViewNode<T> : IRegion<IItemViewDelegate<T>>, IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, float RowHeight, int RowCount, int ModelVersion,
             ImmutableArray<ModelEdit> ModelEdits, ImmutableArray<int> SlotRows, int CurrentIndex, SelectionMode SelectionMode,
             Spread<int> Selection);
 
-        // A slot without content yet (or whose row returned nothing): an empty Group keeps child i in slot i.
-        private static readonly Group s_empty = new();
-
-        private sealed class Slot
-        {
-            public IListViewDelegate<T>? Inlay;
-            public int Row = -2;      // row Qt shows in the slot, -1 pooled, -2 no delegate
-            public int Built = -1;    // row the content was built for
-            public Element Content = s_empty;
-            public T ChangedItem = default!; // the inlay's Item output of the last run
-            public int ChangedRow = -1;      // row of that run (-1: none yet)
-        }
-
         private readonly ElementNodeCore<ListView, Props> _node;
-        private readonly List<Slot> _slots = new();
-        private readonly List<(int Slot, int Row)> _records = new();
-        private readonly List<ModelEdit> _edits = new();
-        private readonly ListModelDiff _diff = new();
-        private readonly ViewSelection _view = new();
-        private readonly List<(int Row, T Item)> _changes = new();
-        private readonly Dictionary<InputDescription, object?> _inputs = new();
-        private readonly Dictionary<OutputDescription, object?> _outputs = new();
-        private Func<IListViewDelegate<T>>? _factory;
-        private Spread<T> _items = Spread<T>.Empty;
-        private int _version;
-        private ImmutableArray<ModelEdit> _modelEdits = ImmutableArray<ModelEdit>.Empty;
-        private ImmutableArray<Element> _children = ImmutableArray<Element>.Empty;
-        private ImmutableArray<int> _slotRows = ImmutableArray<int>.Empty;
+        private readonly ItemViewRegion<T> _region = new();
 
         public ListViewNode(NodeContext nodeContext)
         {
             _node = new ElementNodeCore<ListView, Props>(nodeContext, Create);
         }
 
-        internal ListViewNode(NodeErrors messages, Func<IListViewDelegate<T>> factory)
+        internal ListViewNode(NodeErrors messages, Func<IItemViewDelegate<T>> factory)
         {
             _node = new ElementNodeCore<ListView, Props>(messages, Create);
-            _factory = factory;
+            _region.Factory = factory;
         }
 
         private static readonly Func<CommonInputs, Props, FeedbackSlot, ListView> Create = static (c, p, slot) => new ListView(c, slot)
@@ -90,14 +64,7 @@ namespace VL.Qt.Nodes
         internal ElementNodeCore<ListView, Props> Core => _node;
 
         /// <summary>The patch instance of each slot, in slot order (tests).</summary>
-        internal IEnumerable<IListViewDelegate<T>?> Inlays
-        {
-            get
-            {
-                foreach (var s in _slots)
-                    yield return s.Inlay;
-            }
-        }
+        internal IEnumerable<IItemViewDelegate<T>?> Inlays => _region.Inlays;
 
         /// <param name="items">The rows of the list, one item each; any type. A new spread with the same items changes nothing,
         /// an inserted or removed item keeps the scroll position.</param>
@@ -149,134 +116,32 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional)] out RectangleF sceneBounds)
         {
             items ??= Spread<T>.Empty;
-            TakeSlotRecords();
-            int version = _version;
-            UpdateModel(items);
-            var edits = _version != version ? _modelEdits.AsSpan() : ReadOnlySpan<ModelEdit>.Empty;
-            _view.Update(currentIndex, selection, _node.Feedback, edits, items.Count);
-            BuildRows(items);
-            WriteChangedItems(items, itemsChannel);
-            slotCount = _slots.Count;
-            onActivated = _view.Activated < items.Count ? _view.Activated : -1;
+            _region.Update(items, currentIndex, selection, itemsChannel, _node.Feedback);
+            slotCount = _region.SlotCount;
+            onActivated = _region.Activated;
             // A list always clips: rows scroll under its edges.
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, true, debug, interaction, effect),
-                new Props(_children, rowHeight, items.Count, _version, _modelEdits, _slotRows, _view.Current, selectionMode, _view.Selection),
+                new Props(_region.Children, rowHeight, items.Count, _region.Version, _region.ModelEdits, _region.SlotRows, _region.Current, selectionMode, _region.Selection),
                 out measuredSize, out sceneBounds);
         }
 
-        /// <summary>Applies the slot -> row reports of the last poll; a new slot gets its patch instance.</summary>
-        private void TakeSlotRecords()
-        {
-            _records.Clear();
-            _node.Feedback.TakeSlotRecords(_records);
-            foreach (var (slot, row) in _records)
-            {
-                if (slot < 0)
-                    continue;
-                while (_slots.Count <= slot)
-                    _slots.Add(new Slot());
-                var s = _slots[slot];
-                s.Row = row;
-                if (row >= 0 && s.Inlay is null && _factory is not null)
-                    s.Inlay = _factory();
-            }
-        }
+        void IRegion<IItemViewDelegate<T>>.SetPatchInlayFactory(Func<IItemViewDelegate<T>> patchInlayFactory) => _region.Factory = patchInlayFactory;
 
-        /// <summary>
-        /// Model edits from the last items to these (<see cref="ListModelDiff"/>). The same spread or a new one with the same items
-        /// costs one compare and allocates nothing; edits allocate only in frames that change the rows.
-        /// </summary>
-        private void UpdateModel(Spread<T> items)
-        {
-            if (ReferenceEquals(items, _items))
-                return;
-            var old = _items;
-            _items = items;
-            if (SpreadEquality.SameContent(old, items))
-                return;
-            _diff.Diff(old.AsSpan(), items.AsSpan(), _edits);
-            if (_edits.Count == 0)
-                return;
-            _modelEdits = ImmutableArray.CreateRange(_edits);
-            _version++;
-        }
+        void IRegion<IItemViewDelegate<T>>.AcknowledgeInput(in InputDescription description, object? outerValue) => _region.AcknowledgeInput(description, outerValue);
 
-        /// <summary>
-        /// Runs the patch of every slot that shows a row; children and slot rows change only when a slot's content did. An Item
-        /// output that changed since the slot's last run for the same row and differs from the row's item is an edit (an unpatched
-        /// output never changes; a slot's first run for a row only sets the baseline).
-        /// </summary>
-        private void BuildRows(Spread<T> items)
-        {
-            var equality = EqualityComparer<T>.Default;
-            _changes.Clear();
-            bool changed = _children.Length != _slots.Count;
-            for (int i = 0; i < _slots.Count; i++)
-            {
-                var s = _slots[i];
-                if (s.Inlay is null || s.Row < 0 || s.Row >= items.Count)
-                    continue;
-                int row = s.Row;
-                var item = items[row];
-                var content = ElementConversion.ToElement(s.Inlay.Update(item, row, row == _view.Current, _view.IsSelected(row),
-                    out var changedItem)) ?? s_empty;
-                if (s.ChangedRow == row && !equality.Equals(changedItem, s.ChangedItem) && !equality.Equals(changedItem, item))
-                    _changes.Add((row, changedItem));
-                s.ChangedItem = changedItem;
-                s.ChangedRow = row;
-                if (!ReferenceEquals(content, s.Content) || s.Built != s.Row)
-                {
-                    s.Content = content;
-                    s.Built = s.Row;
-                    changed = true;
-                }
-            }
-            if (!changed)
-                return;
-            var children = ImmutableArray.CreateBuilder<Element>(_slots.Count);
-            var rows = ImmutableArray.CreateBuilder<int>(_slots.Count);
-            foreach (var s in _slots)
-            {
-                children.Add(s.Content);
-                rows.Add(s.Built);
-            }
-            _children = children.MoveToImmutable();
-            _slotRows = rows.MoveToImmutable();
-        }
+        void IRegion<IItemViewDelegate<T>>.RetrieveInput(in InputDescription description, IItemViewDelegate<T> patchInlay, out object? innerValue)
+            => _region.RetrieveInput(description, out innerValue);
 
-        /// <summary>Writes the items the rows changed into <paramref name="itemsChannel"/>: Items with each replaced at its index.</summary>
-        private void WriteChangedItems(Spread<T> items, IChannel<Spread<T>>? itemsChannel)
-        {
-            if (_changes.Count == 0 || !itemsChannel.IsValid())
-                return;
-            var builder = new SpreadBuilder<T>(items.Count);
-            foreach (var item in items)
-                builder.Add(item);
-            foreach (var (row, item) in _changes)
-                builder[row] = item;
-            itemsChannel.EnsureValue(builder.ToSpread(), author: ChannelAuthors.QtChannelAuthor);
-        }
+        void IRegion<IItemViewDelegate<T>>.AcknowledgeOutput(in OutputDescription description, IItemViewDelegate<T> patchInlay, object? innerValue)
+            => _region.AcknowledgeOutput(description, innerValue);
 
-        void IRegion<IListViewDelegate<T>>.SetPatchInlayFactory(Func<IListViewDelegate<T>> patchInlayFactory) => _factory = patchInlayFactory;
-
-        void IRegion<IListViewDelegate<T>>.AcknowledgeInput(in InputDescription description, object? outerValue) => _inputs[description] = outerValue;
-
-        void IRegion<IListViewDelegate<T>>.RetrieveInput(in InputDescription description, IListViewDelegate<T> patchInlay, out object? innerValue)
-            => _inputs.TryGetValue(description, out innerValue);
-
-        // Border outputs: the value of the last slot that ran (a per-row output is a question of the ListView issue).
-        void IRegion<IListViewDelegate<T>>.AcknowledgeOutput(in OutputDescription description, IListViewDelegate<T> patchInlay, object? innerValue)
-            => _outputs[description] = innerValue;
-
-        void IRegion<IListViewDelegate<T>>.RetrieveOutput(in OutputDescription description, out object? outerValue)
-            => _outputs.TryGetValue(description, out outerValue);
+        void IRegion<IItemViewDelegate<T>>.RetrieveOutput(in OutputDescription description, out object? outerValue)
+            => _region.RetrieveOutput(description, out outerValue);
 
         public void Dispose()
         {
-            foreach (var s in _slots)
-                (s.Inlay as IDisposable)?.Dispose();
-            _slots.Clear();
+            _region.Dispose();
             _node.Dispose();
         }
     }

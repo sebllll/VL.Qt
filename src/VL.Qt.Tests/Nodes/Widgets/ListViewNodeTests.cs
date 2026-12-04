@@ -24,7 +24,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
     public class ListViewNodeTests
     {
         /// <summary>Stands in for the patched row: records what it got; <see cref="Change"/> replaces its Item output.</summary>
-        private sealed class Row : IListViewDelegate<int>
+        private sealed class Row : IItemViewDelegate<int>
         {
             public int Index = -1;
             public bool IsCurrent, IsSelected;

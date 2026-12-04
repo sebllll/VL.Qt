@@ -336,7 +336,12 @@ namespace VL.Qt.Wire
             /// <see cref="PropertyId.Selection"/>; <see cref="EventId.ViewSlot"/>, <see cref="EventId.Value"/> i32 on a user change of the
             /// current row, <see cref="EventId.ViewSelection"/>, <see cref="EventId.ViewActivated"/>.</summary>
             public const ushort ListView = 68;
-            // 69..73 are reserved for the other item views.
+            /// <summary>Item view: QtQuick GridView with reused delegates, the <see cref="ListView"/> path. <see cref="Op.SetModel"/>,
+            /// <see cref="PropertyId.SlotRows"/>, <see cref="PropertyId.CellSize"/>, <see cref="PropertyId.Flow"/>,
+            /// <see cref="PropertyId.Value"/> i32 current cell, <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>;
+            /// the events of <see cref="ListView"/>.</summary>
+            public const ushort GridView = 69;
+            // 70..73 are reserved for the other item views.
             /// <summary>Delegate widget (docs/contributing/protocol.md "Delegates"): QtQuick.Controls ItemDelegate, <see cref="EventId.Click"/>
             /// like <see cref="Button"/>. The delegates take <see cref="PropertyId.Text"/>, <see cref="PropertyId.Image"/> (the icon),
             /// <see cref="PropertyId.Enabled"/> and <see cref="PropertyId.Highlighted"/>.</summary>
@@ -503,17 +508,21 @@ namespace VL.Qt.Wire
             /// <summary>string, MessageDialog: text behind a details button (default empty = no button).</summary>
             public const ushort DetailedText = 752;
             // Item views 756..767; 756 is free (the row model goes as SET_MODEL).
-            /// <summary>LIST of I32, ListView: per slot the row its child was built for (-1 = none); a slot shows its child only
+            /// <summary>LIST of I32, ListView and GridView: per slot the row its child was built for (-1 = none); a slot shows its child only
             /// while it shows that row.</summary>
             public const ushort SlotRows = 757;
             /// <summary>f32 &gt;= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content.</summary>
             public const ushort RowHeight = 758;
-            /// <summary>i32 <see cref="Protocol.SelectionMode"/>, ListView: what taps and keys select (default Single).</summary>
+            /// <summary>i32 <see cref="Protocol.SelectionMode"/>, ListView and GridView: what taps and keys select (default Single).</summary>
             public const ushort SelectionMode = 759;
-            /// <summary>LIST of I32, ListView: the selected rows, any order, rows outside the model ignored (default none); no
+            /// <summary>LIST of I32, ListView and GridView: the selected rows, any order, rows outside the model ignored (default none); no
             /// <see cref="EventId.ViewSelection"/> echo.</summary>
             public const ushort Selection = 760;
-            // 761..767 are reserved for the item views.
+            /// <summary>vec2 &gt; 0, GridView: size of every cell, logical pixels (default 100 x 100).</summary>
+            public const ushort CellSize = 761;
+            /// <summary>i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom.</summary>
+            public const ushort Flow = 762;
+            // 763 is reserved for GridView; 764..767 are reserved for the item views.
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -855,13 +864,13 @@ namespace VL.Qt.Wire
             /// once per accepting close, before its <see cref="Dialog"/> record. FileDialog, FolderDialog: list of strings (local
             /// paths); ColorDialog: color; FontDialog: font.</summary>
             public const ushort DialogSelection = 26;
-            /// <summary>i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView: a delegate slot shows another row,
+            /// <summary>i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView and GridView: a delegate slot shows another row,
             /// one record per slot that changed since the last poll (only the latest row).</summary>
             public const ushort ViewSlot = 27;
-            /// <summary>count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView: after a
+            /// <summary>count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView and GridView: after a
             /// user change of the selection (tap, keys), one record per poll with the latest selection.</summary>
             public const ushort ViewSelection = 28;
-            /// <summary>i32 row; ListView: a tap without Ctrl or Shift or Enter on a row, one record per activation.</summary>
+            /// <summary>i32 row; ListView and GridView: a tap without Ctrl or Shift or Enter on a row, one record per activation.</summary>
             public const ushort ViewActivated = 29;
             /// <summary>u32 count; SwipeDelegate: the swipe to the left action completed (Qt: swipe opened), one record per poll with the
             /// number since the last poll. The swipe position goes as <see cref="Value"/> f32 -1..1 (negative = the right action shows).</summary>
