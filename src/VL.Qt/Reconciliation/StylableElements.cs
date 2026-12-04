@@ -10,7 +10,7 @@ namespace VL.Qt.Reconciliation
     internal static class StylableElements
     {
         /// <summary>
-        /// Elements that resolve a style: a <see cref="Container"/> (Group, Row, Column, Grid, Flow, ListView, GridView, TableView) merges its own
+        /// Elements that resolve a style: a <see cref="Container"/> (Group, Row, Column, Grid, Flow, ListView, GridView, TableView, TreeView) merges its own
         /// style over the inherited one and passes the result on; a widget does so and also sends it to QtNative. Every
         /// other element passes the inherited style on.
         /// </summary>
@@ -22,7 +22,7 @@ namespace VL.Qt.Reconciliation
             or TabBar or TabButton or SwipeView or StackView or Drawer or Popup or Dialog
             or Frame or Pane or GroupBox or Page or ScrollView or SplitView
             or Menu or MenuItem or MenuBar or MenuSeparator or ToolSeparator
-            or DelegateBase;
+            or DelegateBase or TreeView;
 
         /// <summary>
         /// The system dialogs: no style of their own and none inherited, but the base style is sent once, because a dialog that Qt Quick

@@ -44,10 +44,20 @@ namespace VL.Qt.Tests.Wire
         public void SetModel_EditsOfFourFields()
         {
             var edits = new[] { ModelEdit.Insert(2, 3), ModelEdit.Move(0, 4, 1) };
-            Assert.That(Hex(Write(w => w.SetModel(5, edits))),
+            Assert.That(Hex(Write(w => w.SetModel(5, edits, default))),
                 Is.EqualTo(Hdr(Protocol.Op.SetModel, 8 + 2 * Protocol.ModelEditSize) + U32(5) + U32(2)
                     + U32(Protocol.ModelEdit.Insert) + U32(2) + U32(3) + U32(0)
                     + U32(Protocol.ModelEdit.Move) + U32(0) + U32(4) + U32(1)));
+        }
+
+        [Test]
+        public void SetModel_TreeDepthsAfterTheEdits()
+        {
+            var edits = new[] { ModelEdit.Insert(1, 2) };
+            Assert.That(Hex(Write(w => w.SetModel(5, edits, new[] { 1, 2 }))),
+                Is.EqualTo(Hdr(Protocol.Op.SetModel, 8 + Protocol.ModelEditSize + 12) + U32(5) + U32(1)
+                    + U32(Protocol.ModelEdit.Insert) + U32(1) + U32(2) + U32(0)
+                    + U32(2) + U32(1) + U32(2)));
         }
 
         [Test]

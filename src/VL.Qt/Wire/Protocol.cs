@@ -341,7 +341,12 @@ namespace VL.Qt.Wire
             /// <see cref="PropertyId.Value"/> i32 current cell, <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>;
             /// the events of <see cref="ListView"/>.</summary>
             public const ushort GridView = 69;
-            // 70 is reserved for TreeView.
+            /// <summary>Item view: QtQuick TreeView with reused TreeViewDelegates, the <see cref="ListView"/> path on a tree built from the
+            /// depths of <see cref="Op.SetModel"/>; rows are indices into the outline (Items), also of hidden rows. <see cref="PropertyId.SlotRows"/>,
+            /// <see cref="PropertyId.RowHeight"/>, <see cref="PropertyId.Indentation"/>, <see cref="PropertyId.Expanded"/>,
+            /// <see cref="PropertyId.Value"/> i32 current row, <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>, style;
+            /// the events of <see cref="ListView"/> and <see cref="EventId.ViewExpanded"/>.</summary>
+            public const ushort TreeView = 70;
             /// <summary>Item view: QtQuick TableView with reused delegates, one slot per cell, the <see cref="ListView"/> path with
             /// columns: <see cref="Op.SetModel"/> (rows), <see cref="PropertyId.SlotRows"/>, <see cref="PropertyId.SlotColumns"/>,
             /// <see cref="PropertyId.ColumnCount"/>, <see cref="PropertyId.ColumnWidths"/>, <see cref="PropertyId.RowHeight"/>,
@@ -520,11 +525,14 @@ namespace VL.Qt.Wire
             public const ushort InformativeText = 751;
             /// <summary>string, MessageDialog: text behind a details button (default empty = no button).</summary>
             public const ushort DetailedText = 752;
-            // Item views 756..767; 756 is free (the row model goes as SET_MODEL).
+            // Item views 756..767.
+            /// <summary>LIST of I32, TreeView: the expanded items, indices into the outline, any order; an item without children or under a
+            /// collapsed one is kept and shows expanded once it can (default none); no <see cref="EventId.ViewExpanded"/> echo.</summary>
+            public const ushort Expanded = 756;
             /// <summary>LIST of I32, ListView and GridView: per slot the row its child was built for (-1 = none); a slot shows its child only
             /// while it shows that row.</summary>
             public const ushort SlotRows = 757;
-            /// <summary>f32 &gt;= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content.</summary>
+            /// <summary>f32 &gt;= 0, ListView and TreeView: height of every row, logical pixels (default 40); 0 = each row is as high as its content.</summary>
             public const ushort RowHeight = 758;
             /// <summary>i32 <see cref="Protocol.SelectionMode"/>, ListView and GridView: what taps and keys select (default Single).</summary>
             public const ushort SelectionMode = 759;
@@ -535,7 +543,9 @@ namespace VL.Qt.Wire
             public const ushort CellSize = 761;
             /// <summary>i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom.</summary>
             public const ushort Flow = 762;
-            // 763 is reserved for GridView; 764 and 765 for TreeView.
+            // 763 is reserved for GridView, 765 for TreeView.
+            /// <summary>f32 &gt;= 0, TreeView: the indentation of each level of depth, logical pixels (default 20).</summary>
+            public const ushort Indentation = 764;
             /// <summary>i32 key, TableView and the header views: a table has the key it is found under, a header view the key of the table
             /// it follows (syncView); 0 = none. The keys are unique per process, the link is made when both exist.</summary>
             public const ushort ViewLink = 766;
@@ -907,7 +917,9 @@ namespace VL.Qt.Wire
             public const ushort LeftAction = 30;
             /// <summary>u32 count; SwipeDelegate: the swipe to the right action completed, like <see cref="LeftAction"/>.</summary>
             public const ushort RightAction = 31;
-            // 32 is reserved for TreeView.
+            /// <summary>count x i32, the expanded items in ascending order, indices into the outline (count = payload length / 4, 0 = none);
+            /// TreeView: after a user change (a tap on the indicator, the keys), one record per poll with the latest state.</summary>
+            public const ushort ViewExpanded = 32;
             /// <summary>i32 slot, i32 column; TableView: the column the slot's delegate shows (-1 = pooled, -2 = gone), one record per slot
             /// that changed since the last poll, in the same poll as the <see cref="ViewSlot"/> record of the row and before it.</summary>
             public const ushort ViewSlotColumn = 33;

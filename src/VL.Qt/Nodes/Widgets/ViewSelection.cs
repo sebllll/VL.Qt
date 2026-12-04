@@ -24,16 +24,13 @@ namespace VL.Qt.Nodes
     internal sealed class ViewSelection
     {
         private readonly ValueChannel<int> _current = new(-1);
-        private readonly HashSet<int> _selected = new();
-        private IChannel<Spread<int>>? _selectionChannel;
-        private Spread<int> _selection = Spread<int>.Empty;
-        private Spread<int>? _selectedOf;
+        private readonly IndexSetChannel _selection = new();
 
         /// <summary>The current row, -1 = none or outside the rows (the channel keeps the patch's value).</summary>
         public int Current { get; private set; } = -1;
 
         /// <summary>The selected rows: the channel's value (the own value while unconnected).</summary>
-        public Spread<int> Selection => _selection;
+        public Spread<int> Selection => _selection.Value;
 
         /// <summary>The row the user activated since the last frame, -1 = none.</summary>
         public int Activated { get; private set; } = -1;
@@ -59,49 +56,14 @@ namespace VL.Qt.Nodes
             }
             Current = current >= 0 && current < count ? current : -1;
 
-            UpdateSelection(selectionChannel, feedback, edits);
+            _selection.Update(selectionChannel, feedback.TakeSelection(), edits);
 
             int activated = feedback.TakeActivated();
             Activated = activated >= 0 && edits.Length > 0 ? MoveIndex(activated, edits) : activated;
         }
 
-        private void UpdateSelection(IChannel<Spread<int>>? channel, ElementFeedback feedback, ReadOnlySpan<ModelEdit> edits)
-        {
-            _selectionChannel = channel;
-            var previous = _selection;
-            bool user = false;
-            if (feedback.TakeSelection() is { } rows)
-            {
-                // the user wins over a patch change of the same frame: written first, read back below
-                _selection = rows.ToSpread();
-                user = true;
-                if (channel.IsValid())
-                    channel.EnsureValue(_selection, author: ChannelAuthors.QtChannelAuthor);
-            }
-            if (channel.IsValid())
-                _selection = channel.Value ?? Spread<int>.Empty;
-            if (edits.Length == 0 || !(user || SpreadEquality.SameContent(_selection, previous)))
-                return;
-            if (MoveIndices(_selection, edits) is { } moved)
-            {
-                _selection = moved;
-                if (channel.IsValid())
-                    channel.EnsureValue(moved, author: ChannelAuthors.QtChannelAuthor);
-            }
-        }
-
         /// <summary>Returns true if <paramref name="row"/> is in <see cref="Selection"/>. No allocation unless the selection changed.</summary>
-        public bool IsSelected(int row)
-        {
-            if (!ReferenceEquals(_selectedOf, _selection))
-            {
-                _selectedOf = _selection;
-                _selected.Clear();
-                foreach (var r in _selection)
-                    _selected.Add(r);
-            }
-            return _selected.Contains(row);
-        }
+        public bool IsSelected(int row) => _selection.Contains(row);
 
         /// <summary>Returns the index of the row at <paramref name="index"/> after <paramref name="edits"/>; -1 if the row was
         /// removed (a reset keeps the rows below the new count).</summary>

@@ -43,6 +43,8 @@
 
   <ItemGroup>
     <PackageReference Include="VL.Core" Version="$(VvvvVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- IReadOnlyTree of FlattenTree; VL.CoreLib ships with vvvv. -->
+    <PackageReference Include="VL.CoreLib" Version="$(VvvvVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="Stride.Core.Mathematics" Version="$(StrideMathematicsVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="$(LoggingAbstractionsVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="System.Reactive" Version="$(SystemReactiveVersion)" ExcludeAssets="runtime" PrivateAssets="all" />

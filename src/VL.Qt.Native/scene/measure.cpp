@@ -351,6 +351,9 @@ void collectMeasurements(Scene& scene)
         if (listView && listView->takeActivated(slotRecords))
             for (qint32 row : slotRecords)
                 scene.events.push(VLQT_EVENT_VIEW_ACTIVATED, n.feedbackId, &row, sizeof row);
+        // TreeView: the expanded items after a user change (one record).
+        if (listView && listView->takeExpanded(slotRecords))
+            scene.events.push(VLQT_EVENT_VIEW_EXPANDED, n.feedbackId, slotRecords.data(), qsizetype(slotRecords.size() * sizeof(qint32)));
         qint32 column;
         if (listView && listView->takeCurrentColumn(column))
             scene.events.push(VLQT_EVENT_VIEW_CURRENT_COLUMN, n.feedbackId, &column, sizeof column);

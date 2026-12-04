@@ -116,15 +116,17 @@ namespace VL.Qt.Nodes
         /// <summary>
         /// One frame: applies the slot -> row reports of the last poll (a new slot gets its patch instance), diffs the model,
         /// moves current row and selection, runs the patch of every slot that shows a row and writes edited items back.
+        /// <paramref name="afterModel"/> (TreeView) runs with the frame's edits before the rows are built.
         /// </summary>
         public void Update(Spread<T> items, IChannel<int>? currentIndex, IChannel<Spread<int>>? selection,
-            IChannel<Spread<T>>? itemsChannel, ElementFeedback feedback)
+            IChannel<Spread<T>>? itemsChannel, ElementFeedback feedback, ModelEditsAction? afterModel = null)
         {
             TakeSlotRecords(feedback);
             int version = Version;
             UpdateModel(items);
             var edits = Version != version ? ModelEdits.AsSpan() : ReadOnlySpan<ModelEdit>.Empty;
             _view.Update(currentIndex, selection, feedback, edits, items.Count);
+            afterModel?.Invoke(edits);
             BuildRows(items);
             WriteChangedItems(items, itemsChannel);
             Activated = _view.Activated < items.Count ? _view.Activated : -1;

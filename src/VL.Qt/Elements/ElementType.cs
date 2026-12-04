@@ -63,6 +63,7 @@ namespace VL.Qt.Elements
         Shape = Protocol.ElementType.Shape,
         ListView = Protocol.ElementType.ListView,
         GridView = Protocol.ElementType.GridView,
+        TreeView = Protocol.ElementType.TreeView,
         TableView = Protocol.ElementType.TableView,
         HorizontalHeaderView = Protocol.ElementType.HorizontalHeaderView,
         VerticalHeaderView = Protocol.ElementType.VerticalHeaderView,

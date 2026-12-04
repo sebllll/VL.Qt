@@ -78,6 +78,7 @@ namespace VL.Qt.Reconciliation
         private static readonly Shape s_shape = new();
         private static readonly ListView s_listView = new();
         private static readonly GridView s_gridView = new();
+        private static readonly TreeView s_treeView = new();
         private static readonly TableView s_tableView = new();
         private static readonly HorizontalHeaderView s_horizontalHeaderView = new();
         private static readonly VerticalHeaderView s_verticalHeaderView = new();
@@ -143,6 +144,7 @@ namespace VL.Qt.Reconciliation
             ElementType.Shape => s_shape,
             ElementType.ListView => s_listView,
             ElementType.GridView => s_gridView,
+            ElementType.TreeView => s_treeView,
             ElementType.TableView => s_tableView,
             ElementType.HorizontalHeaderView => s_horizontalHeaderView,
             ElementType.VerticalHeaderView => s_verticalHeaderView,
@@ -367,6 +369,7 @@ namespace VL.Qt.Reconciliation
                     break;
                 case ElementType.Shape: DiffShape(id, (Shape)prev, (Shape)next); break;
                 case ElementType.ListView: DiffListView(id, created, (ListView)prev, (ListView)next); break;
+                case ElementType.TreeView: DiffTreeView(id, created, (TreeView)prev, (TreeView)next); break;
                 case ElementType.GridView: DiffGridView(id, created, (GridView)prev, (GridView)next); break;
                 case ElementType.TableView: DiffTableView(id, created, (TableView)prev, (TableView)next); break;
                 case ElementType.HorizontalHeaderView or ElementType.VerticalHeaderView:
@@ -991,6 +994,19 @@ namespace VL.Qt.Reconciliation
             DiffItemView(id, created, p, n);
         }
 
+        /// <summary>TreeView: ROW_HEIGHT, INDENTATION, then what all item views have (<see cref="DiffItemView"/>), then EXPANDED, which
+        /// refers to the rows after the edits.</summary>
+        private void DiffTreeView(uint id, bool created, TreeView p, TreeView n)
+        {
+            if (created || _rescale || p.RowHeight != n.RowHeight)
+                _sink.SetF32(id, P.RowHeight, _mapping.ToQt(n.RowHeight));
+            if (created || _rescale || p.Indentation != n.Indentation)
+                _sink.SetF32(id, P.Indentation, Math.Max(0f, _mapping.ToQt(n.Indentation)));
+            DiffItemView(id, created, p, n);
+            if (created ? n.Expanded.Count > 0 : !SpreadEquality.SameContent(p.Expanded, n.Expanded))
+                _sink.SetI32List(id, P.Expanded, n.Expanded.AsSpan());
+        }
+
         /// <summary>
         /// TableView: VIEW_LINK, COLUMN_COUNT, COLUMN_WIDTHS (one per column, the missing ones at the default width), ROW_HEIGHT, then
         /// what all item views have (<see cref="DiffItemView"/>) and the current column.
@@ -1028,22 +1044,23 @@ namespace VL.Qt.Reconciliation
         }
 
         /// <summary>
-        /// ListView and GridView: SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the version
-        /// before, else a reset to the row count: a new element, or a frame the reconciler did not see), then the current row and the
-        /// selection, which refer to the rows after the edits.
+        /// ListView, GridView, TableView and TreeView: SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the
+        /// version before, else a reset to the row count: a new element, or a frame the reconciler did not see; a TreeView adds the depths
+        /// of the rows they bring), then the current row and the selection, which refer to the rows after the edits.
         /// </summary>
         private void DiffItemView(uint id, bool created, ItemView p, ItemView n)
         {
             if (created ? n.SelectionMode != SelectionMode.Single : p.SelectionMode != n.SelectionMode)
                 _sink.SetI32(id, P.SelectionMode, (int)n.SelectionMode);
+            var tree = n as TreeView;
             if (!created && n.ModelVersion == p.ModelVersion + 1)
             {
-                _sink.SetModel(id, n.ModelEdits.AsSpan());
+                _sink.SetModel(id, n.ModelEdits.AsSpan(), tree is null ? default : tree.ModelDepths.AsSpan());
             }
             else if (created || p.ModelVersion != n.ModelVersion)
             {
                 var reset = ModelEdit.Reset(n.RowCount);
-                _sink.SetModel(id, new ReadOnlySpan<ModelEdit>(in reset));
+                _sink.SetModel(id, new ReadOnlySpan<ModelEdit>(in reset), tree is null ? default : tree.Depths.AsSpan());
             }
             if (created ? n.CurrentIndex != -1 : p.CurrentIndex != n.CurrentIndex)
                 _sink.SetI32(id, P.Value, n.CurrentIndex);
