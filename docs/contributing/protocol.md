@@ -270,7 +270,7 @@ FileDialog (63), FolderDialog (64), ColorDialog (65), FontDialog (66) and Messag
 
 **FolderDialog (64).** `CURRENT_FOLDER` 748 as above. Selection: `LIST` of `STRING` with one entry, the local path of `selectedFolder`.
 
-**ColorDialog (65).** `COLOR` 256 (`color`, Qt's `selectedColor` at the next open, default opaque white), `SHOW_ALPHA` 750 (`bool`, the option `ColorDialog.ShowAlphaChannel`, default false). Selection: `COLOR` (straight RGBA, as in QML values), Qt's `selectedColor`.
+**ColorDialog (65).** `COLOR` 256 (`color`, Qt's `selectedColor` at the next open, default opaque white), `SHOW_ALPHA` 750 (`bool`, the option `ColorDialog.ShowAlphaChannel`, default false). Qt's own ColorDialog is not modal (`Qt.NonModal`), so the app's window stays usable while it is open: its eye dropper takes the mouse through the app's window, whose events a modal dialog in a window of its own blocks (the eye dropper picked nothing). Selection: `COLOR` (straight RGBA, as in QML values), Qt's `selectedColor`.
 
 **FontDialog (66).** The start font as at Text: `FONT_FAMILY` 513 (empty = the app's default family), `FONT_SIZE` 514 (`f32` pixel size; C# sends it on create and on a rescale), `FONT_WEIGHT` 515, `FONT_ITALIC` 516; QtNative sets them into Qt's `selectedFont` before an open. Selection: `FONT` value (pixel size, weight, italic, family) of Qt's `selectedFont`; a font that has only a point size is converted with the window's logical DPI. C# turns the pixel size into units as for QML values.
 

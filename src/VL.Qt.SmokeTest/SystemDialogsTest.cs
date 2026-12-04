@@ -124,12 +124,13 @@ public static class SystemDialogsTest
         }
 
         /// <summary>Creates an element of type with its setup commands; returns its id (handle = 100 + id).</summary>
-        public uint Create(ushort type, Action<uint>? setup = null)
+        public uint Create(ushort type, Action<uint>? setup = null, bool dialog = true)
         {
             uint id = _next++;
             R.Cmd.Create(id, type);
-            // Like the Reconciler: a system dialog is a widget; a dialog Qt Quick draws follows its style.
-            VL.Qt.Styles.BaseStyle.Write(R.Cmd, id);
+            // Like the Reconciler: a system dialog takes the base style; a dialog Qt Quick draws follows it.
+            if (dialog)
+                VL.Qt.Styles.BaseStyle.Write(R.Cmd, id);
             setup?.Invoke(id);
             R.Cmd.Reparent(id, 0, 0);
             R.Cmd.Bind(id, 100 + id);
@@ -338,6 +339,36 @@ public static class SystemDialogsTest
         Quick(d, id, "ColorDialog, accepted", Ok, "S D(0,1) V(0)", log => log.Selections.Count == 1 && log.Selections[0] is Color4 c && Near(c, start),
             "color-dialog.png");
         Quick(d, id, "ColorDialog, rejected", Cancel, "D(0,2) V(0)");
+        EyeDropper(d, id);
+    }
+
+    /// <summary>
+    /// The eye dropper of the ColorDialog (it works only because the dialog is not modal: a modal one blocked the events of the app's
+    /// window, through which Qt's eye dropper takes the mouse): a red square in the corner of the app's window, clicked with the mouse
+    /// of the window system after the eye dropper button; the color field takes the color the screen shows there. Cancel closes it.
+    /// </summary>
+    private static void EyeDropper(Dialogs d, uint id)
+    {
+        d.Create(Protocol.ElementType.Rectangle, i =>
+        {
+            d.R.Cmd.SetVec2(i, Protocol.PropertyId.Size, 40, 40);
+            d.R.Cmd.SetColor(i, Protocol.PropertyId.Color, 1, 0, 0, 1);
+        }, dialog: false);
+        var log = new Log();
+        d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
+        d.R.Apply("open for the eye dropper");
+        d.Frames(log, id, 25);
+        var rgba = new float[8];
+        var rc = NativeTest.vlqt_test_dialog_eyedropper(d.R.W, 20, 20, rgba);
+        d.Frames(log, id, 3);
+        // What the screen shows there: the red square, unless another window lies on top of the test window.
+        bool same = Enumerable.Range(0, 3).All(i => Math.Abs(rgba[i] - rgba[4 + i]) < 0.02f);
+        bool changed = Math.Abs(rgba[0] - 0.25f) > 0.02f || Math.Abs(rgba[1] - 0.5f) > 0.02f || Math.Abs(rgba[2] - 0.75f) > 0.02f;
+        string Rgb(int o) => string.Join(", ", rgba.Skip(o).Take(3).Select(v => v.ToString("0.00")));
+        d.S.Check(rc == 0 && same && changed, $"ColorDialog: the eye dropper picks the color on the screen ({rc}, picked {Rgb(0)}, screen {Rgb(4)})");
+        d.S.Check(NativeTest.vlqt_test_dialog_click(d.R.W, Cancel) == 0, "ColorDialog: Cancel after the eye dropper");
+        d.UntilClosed(id, log);
+        d.SetValueFalse(id);
     }
 
     private static void FontDialog(Dialogs d)

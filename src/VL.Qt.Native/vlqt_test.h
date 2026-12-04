@@ -90,9 +90,14 @@ VLQT_API int   vlqt_test_send_key_text(vlqt_scene* window, int key, int modifier
  * first visible Qt Quick window other than this one with a DialogButtonBox that has the button. 0, VLQT_ERR_NO_DATA no such
  * window or button, or the button is not inside the window or is drawn transparent (background or text). */
 VLQT_API int   vlqt_test_dialog_click(vlqt_scene* window, int button);
-/* Grabs the first visible Qt Quick window other than this one (the window of a system dialog that Qt Quick draws) into a PNG
+/* Grabs the visible Qt Quick window transient for this one (the window of a system dialog that Qt Quick draws) into a PNG
  * file; width and height in logical pixels without the frame, frameTop = the title bar and top frame in logical pixels, dpr =
  * the window's device pixel ratio. 0, VLQT_ERR_NO_DATA no such window or no image, VLQT_ERR_IO not saved. */
+/* The eye dropper of a ColorDialog that Qt Quick draws: clicks its button, then the user's mouse (window system events through
+ * QWindowSystemInterface, as from the platform) moves to and clicks (x, y) of this window (logical pixels). rgba (8 floats) = the
+ * color of the dialog's color field afterwards, then the color on the screen at that point. 0, VLQT_ERR_NO_DATA no color dialog
+ * with a visible eye dropper. */
+VLQT_API int   vlqt_test_dialog_eyedropper(vlqt_scene* window, float x, float y, float* rgba);
 VLQT_API int   vlqt_test_dialog_grab(vlqt_scene* window, const char* pngPath, int* width, int* height, int* frameTop, float* dpr);
 
 /* --- Probes (test/test_probes.cpp) --- */

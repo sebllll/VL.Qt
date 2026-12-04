@@ -16,7 +16,8 @@ namespace VL.Qt.Nodes
     /// Asks for a color, with the dialog of the system where it has one. Open shows it with Color selected; the chosen color comes out
     /// when the user accepts, a cancel keeps the last one. Connect to Renderer [Qt] or a Group.
     /// </summary>
-    /// <remarks>QtQuick.Dialogs ColorDialog: native on macOS, else Qt's own dialog in the window.</remarks>
+    /// <remarks>QtQuick.Dialogs ColorDialog: native on macOS, else Qt's own dialog in the window. That one is not modal: the window stays
+    /// usable while it is open, and its eye dropper picks a color anywhere on the screen.</remarks>
     [ProcessNode(Name = "ColorDialog", Category = Categories.WidgetDialogs, Tags = "color picker, choose color, rgba, system dialog")]
     public sealed class ColorDialogNode : IDisposable
     {

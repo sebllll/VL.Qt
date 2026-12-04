@@ -10,6 +10,9 @@
 #include <QtGui/QColor>
 #include <QtGui/QImage>
 #include <QtGui/QMouseEvent>
+#include <QtGui/QPixmap>
+#include <QtGui/QScreen>
+#include <QtGui/qpa/qwindowsysteminterface.h>
 #include <QtQml/QJSEngine>
 #include <QtQml/QQmlEngine>
 #include <QtQuick/QQuickItem>
@@ -41,20 +44,76 @@ QQuickItem* standardButton(QQuickItem* item, int button)
     return nullptr;
 }
 
-// The first visible Qt Quick window other than owner: the window of a dialog that Qt Quick draws itself.
+// The window of a dialog that Qt Quick draws itself for owner: a visible Qt Quick window transient for owner (windows of other scenes
+// may be open too).
 QQuickWindow* dialogWindow(QQuickWindow* owner)
 {
     for (QWindow* w : QGuiApplication::topLevelWindows()) {
         auto* q = qobject_cast<QQuickWindow*>(w);
-        if (q && q != owner && q->isVisible())
+        if (q && q != owner && q->isVisible() && q->transientParent() == owner)
             return q;
     }
     return nullptr;
 }
 
+QQuickItem* itemNamed(QQuickItem* item, const QString& name)
+{
+    if (item->objectName() == name)
+        return item;
+    for (QQuickItem* c : item->childItems())
+        if (QQuickItem* found = itemNamed(c, name))
+            return found;
+    return nullptr;
+}
+
+void click(QQuickWindow* w, QQuickItem* b)
+{
+    const QPointF local = b->mapToScene(QPointF(b->width() / 2, b->height() / 2));
+    const QPointF global = w->mapToGlobal(local);
+    QMouseEvent press(QEvent::MouseButtonPress, local, local, global, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(w, &press);
+    QMouseEvent release(QEvent::MouseButtonRelease, local, local, global, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(w, &release);
+}
+
 } // namespace
 
 extern "C" {
+
+VLQT_API int vlqt_test_dialog_eyedropper(vlqt_scene* p, float x, float y, float* rgba)
+{
+    return withWindow(p, "vlqt_test_dialog_eyedropper", VLQT_ERR_UNSUPPORTED, [&](SceneHandle& h) -> int {
+        QQuickWindow* owner = h.window.get();
+        QQuickWindow* w = dialogWindow(owner);
+        QQuickItem* button = w ? itemNamed(w->contentItem(), QStringLiteral("eyeDropperButton")) : nullptr;
+        QQuickItem* picker = w ? itemNamed(w->contentItem(), QStringLiteral("colorPicker")) : nullptr;
+        if (!button || !picker || !button->isVisible())
+            return fail(VLQT_ERR_NO_DATA, "test_dialog_eyedropper: no color dialog with an eye dropper");
+        click(w, button);
+        // The user's mouse: events of the window system (spontaneous, as from the platform), not sent to an object.
+        const QPointF local(x, y);
+        const QPointF global = owner->mapToGlobal(local);
+        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, local, global, Qt::NoButton,
+            Qt::NoButton, QEvent::MouseMove);
+        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, local, global, Qt::LeftButton,
+            Qt::LeftButton, QEvent::MouseButtonPress);
+        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, local, global, Qt::NoButton,
+            Qt::LeftButton, QEvent::MouseButtonRelease);
+        // What is on the screen there (whatever window lies on top), as the eye dropper reads it.
+        QScreen* screen = owner->screen();
+        const QPoint at = global.toPoint() - screen->geometry().topLeft();
+        const QColor shown = screen->grabWindow(0, at.x(), at.y(), 1, 1).toImage().pixelColor(0, 0);
+        const QColor c = picker->property("color").value<QColor>();
+        const QColor both[2] = {c, shown};
+        for (int i = 0; i < 2; ++i) {
+            rgba[i * 4 + 0] = float(both[i].redF());
+            rgba[i * 4 + 1] = float(both[i].greenF());
+            rgba[i * 4 + 2] = float(both[i].blueF());
+            rgba[i * 4 + 3] = float(both[i].alphaF());
+        }
+        return 0;
+    });
+}
 
 VLQT_API int vlqt_test_dialog_grab(vlqt_scene* p, const char* pngPath, int* width, int* height, int* frameTop, float* dpr)
 {
