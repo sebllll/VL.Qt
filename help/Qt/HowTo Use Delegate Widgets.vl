@@ -506,8 +506,8 @@
             <Pin Id="UHek0kk70DH9ONtqcXHePV" Name="Size" Kind="InputPin" DefaultValue="3, 0.5" />
             <Pin Id="mahqb2RsyFldc536EDxX3s" Name="Transform" Kind="InputPin" />
             <Pin Id="NYSx2rWp6tpo5g2BUFL71K" Name="Anchor" Kind="InputPin" IsHidden="true" />
-            <Pin Id="1ewdZkesIOdXSwdvtzjyfe" Name="On Left Action" Kind="InputPin" IsHidden="true" />
-            <Pin Id="UFiGJygQZARGycfE4qGNPP" Name="On Right Action" Kind="InputPin" IsHidden="true" />
+            <Pin Id="1ewdZkesIOdXSwdvtzjyfe" Name="On Left Action" Kind="InputPin" />
+            <Pin Id="UFiGJygQZARGycfE4qGNPP" Name="On Right Action" Kind="InputPin" />
             <Pin Id="fgECWAZbaKVV3OGutBMqnc" Name="Text" Kind="InputPin" />
             <Pin Id="dt9lzajdW3vkUOYQtbU7ZS" Name="Icon" Kind="InputPin" IsHidden="true" />
             <Pin Id="AbskhrBUWiL9FP2pwKUNfD" Name="Highlighted" Kind="InputPin" IsHidden="true" />
@@ -538,40 +538,32 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="GGfqiqjD4vT4MCKOLGdVIx" Comment="Text" Bounds="1962,328,84,19" ShowValueBox="true" isIOBox="true" Value="Swipe me">
+          <Pad Id="GGfqiqjD4vT4MCKOLGdVIx" Comment="Text" Bounds="2002,328,84,19" ShowValueBox="true" isIOBox="true" Value="Swipe me">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="TVZuX6jlDaFGB70MGUvCnA" Comment="Left Action" Bounds="1982,362,66,19" ShowValueBox="true" isIOBox="true" Value="Pin">
+          <Pad Id="TVZuX6jlDaFGB70MGUvCnA" Comment="Left Action" Bounds="2022,362,66,19" ShowValueBox="true" isIOBox="true" Value="Pin">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="kBt9KQKwuavSQk1HhhESkU" Comment="Right Action" Bounds="2002,396,66,19" ShowValueBox="true" isIOBox="true" Value="Remove">
+          <Pad Id="kBt9KQKwuavSQk1HhhESkU" Comment="Right Action" Bounds="2042,396,66,19" ShowValueBox="true" isIOBox="true" Value="Remove">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="F9zEqZF8NUMeXNhw7sJHrE" Comment="Close" Bounds="2022,430,35,35" ShowValueBox="true" isIOBox="true" Value="false">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="Boolean" />
-            </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Bang</p:buttonmode>
-            </p:ValueBoxSettings>
-          </Pad>
-          <Pad Id="Q2GCVBOuFX83JOkxms3tJf" Comment="Position" Bounds="2022,520,35,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="Q2GCVBOuFX83JOkxms3tJf" Comment="Position" Bounds="2062,520,35,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="illwNrnKamydCKS6z9xCFd" Comment="Right Bang" Bounds="1982,550,35,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="illwNrnKamydCKS6z9xCFd" Comment="Right Bang" Bounds="2009,550,35,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="5JbTgAQqup1Qr3XqPvf2mC" Comment="Left Bang" Bounds="1942,580,35,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="5JbTgAQqup1Qr3XqPvf2mC" Comment="Left Bang" Bounds="1955,580,35,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
@@ -612,7 +604,6 @@
         <Link Id="KJfzv5aKAah1Rfmlx5cHNg" Ids="GGfqiqjD4vT4MCKOLGdVIx,fgECWAZbaKVV3OGutBMqnc" />
         <Link Id="6P660Vws1KRNcLDmks1LAM" Ids="TVZuX6jlDaFGB70MGUvCnA,zSMz7WDekBuoM8kcLeY5QL" />
         <Link Id="LrbtK9Lv5qFkbdbqn3wy3o" Ids="kBt9KQKwuavSQk1HhhESkU,JbUMwDZwxcN3tLCZnViukf" />
-        <Link Id="hfTFuSp3JzmNDkIiUQFUvu" Ids="F9zEqZF8NUMeXNhw7sJHrE,PSbRt6AgIm9tWgRDqKssCP" />
         <Link Id="TYfPlMCEERs7d9UVhCzSJl" Ids="bFzFkwZNtNZfsqppEEK9ED,5JbTgAQqup1Qr3XqPvf2mC" />
         <Link Id="0NJF2biZqLkUFqJ9SlNiIG" Ids="7WeOvdc9pf1gKYXIlf0YiK,illwNrnKamydCKS6z9xCFd" />
         <Link Id="NSHNZSfvETz3XvBd9WVNwQ" Ids="k1gez241KGyslJBUxw0b9U,Q2GCVBOuFX83JOkxms3tJf" />
