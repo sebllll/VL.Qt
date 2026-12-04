@@ -87,6 +87,8 @@ An unconnected `Item` output writes nothing. The first run of a slot for a row o
 
 A `SwipeDelegate` that the user swipes to its action gives a bang (`Left Bang`, `Right Bang`). Connect the one that means "delete" to the region's `Remove` output: the view removes the row from `Items Channel` and reports its index in `On Removed`, a spread of the indices removed since the last frame. Without `Items Channel` the view has nothing to remove from, and only `On Removed` reports the request: remove the items in the patch.
 
+A `TreeView` removes the row together with its subtree, and only when `Depth Channel` is connected as well (the channel that also feeds `Depth`), so items and depths stay in step; otherwise it only reports the removed indices in `On Removed`. A `TableView` removes a row once, whichever of its cells raises `Remove`.
+
 ## ListView and GridView
 
 `ListView` shows the rows one below the other, `GridView` the cells in rows and columns. Both have the region of the table above, `Size` and the pins of the way back. Help: `HowTo Show a Long List with ListView`, `HowTo Show Items in a GridView`.
