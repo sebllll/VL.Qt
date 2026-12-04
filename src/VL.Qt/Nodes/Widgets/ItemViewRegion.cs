@@ -11,7 +11,7 @@ using VL.Qt.Wire;
 namespace VL.Qt.Nodes
 {
     /// <summary>
-    /// What ListView and GridView share (docs/design/item-views.md): the delegate slots with their patch instances, the model
+    /// What ListView, GridView and TableView share (docs/design/item-views.md): the delegate slots with their patch instances, the model
     /// edits (<see cref="ListModelDiff"/>), the way back (<see cref="ViewSelection"/>) and the plumbing of the region. A view node
     /// owns one, calls <see cref="Update"/> once per frame and reads the children, slot rows and model state for its element.
     /// </summary>
@@ -20,9 +20,16 @@ namespace VL.Qt.Nodes
         // A slot without content yet (or whose row returned nothing): an empty Group keeps child i in slot i.
         private static readonly Group s_empty = new();
 
+        // Runs the patch instance of a slot; the column is -1 in a list or grid.
+        private delegate IElement? SlotRun(T item, int row, int column, bool isCurrent, bool isSelected, out T changedItem);
+
         private sealed class Slot
         {
-            public IItemViewDelegate<T>? Inlay;
+            public object? Inlay;     // IItemViewDelegate<T> or ITableViewDelegate<T>
+            public SlotRun? Run;
+            public int Column = -1;   // table: column Qt shows in the slot (EVENT_VIEW_SLOT_COLUMN), -1 pooled or none
+            public int BuiltColumn = -1; // table: column the content was built for
+            public int ChangedColumn = -1;
             public int Row = -2;      // row Qt shows in the slot, -1 pooled, -2 no delegate
             public int Built = -1;    // row the content was built for
             public Element Content = s_empty;
@@ -32,6 +39,7 @@ namespace VL.Qt.Nodes
 
         private readonly List<Slot> _slots = new();
         private readonly List<(int Slot, int Row)> _records = new();
+        private readonly List<(int Slot, int Column)> _columnRecords = new();
         private readonly List<ModelEdit> _edits = new();
         private readonly ListModelDiff _diff = new();
         private readonly ViewSelection _view = new();
@@ -39,6 +47,7 @@ namespace VL.Qt.Nodes
         private readonly Dictionary<InputDescription, object?> _inputs = new();
         private readonly Dictionary<OutputDescription, object?> _outputs = new();
         private Func<IItemViewDelegate<T>>? _factory;
+        private Func<ITableViewDelegate<T>>? _cellFactory;
         private Spread<T> _items = Spread<T>.Empty;
 
         /// <summary>Counts the model changes; <see cref="ModelEdits"/> lead from version - 1 to this one.</summary>
@@ -52,6 +61,15 @@ namespace VL.Qt.Nodes
 
         /// <summary>Per slot the row its child was built for (-1 = none).</summary>
         public ImmutableArray<int> SlotRows { get; private set; } = ImmutableArray<int>.Empty;
+
+        /// <summary>Table: per slot the column its child was built for (-1 = none).</summary>
+        public ImmutableArray<int> SlotColumns { get; private set; } = ImmutableArray<int>.Empty;
+
+        /// <summary>Table: the number of columns (a slot showing a column beyond it does not run), -1 = no columns (list, grid).</summary>
+        public int Columns { get; set; } = -1;
+
+        /// <summary>Table: the current column, -1 = none; a cell is current only in it (all of the current row while none is).</summary>
+        public int CurrentColumn { get; set; } = -1;
 
         /// <summary>The current row, -1 = none.</summary>
         public int Current => _view.Current;
@@ -70,13 +88,29 @@ namespace VL.Qt.Nodes
             get
             {
                 foreach (var s in _slots)
-                    yield return s.Inlay;
+                    yield return s.Inlay as IItemViewDelegate<T>;
+            }
+        }
+
+        /// <summary>The patch instance of each slot of a table, in slot order (tests).</summary>
+        public IEnumerable<ITableViewDelegate<T>?> CellInlays
+        {
+            get
+            {
+                foreach (var s in _slots)
+                    yield return s.Inlay as ITableViewDelegate<T>;
             }
         }
 
         public Func<IItemViewDelegate<T>>? Factory
         {
             set => _factory = value;
+        }
+
+        /// <summary>The factory of a table's cells (instead of <see cref="Factory"/>).</summary>
+        public Func<ITableViewDelegate<T>>? CellFactory
+        {
+            set => _cellFactory = value;
         }
 
         /// <summary>
@@ -100,6 +134,16 @@ namespace VL.Qt.Nodes
         {
             _records.Clear();
             feedback.TakeSlotRecords(_records);
+            _columnRecords.Clear();
+            feedback.TakeSlotColumnRecords(_columnRecords);
+            foreach (var (slot, column) in _columnRecords)
+            {
+                if (slot < 0)
+                    continue;
+                while (_slots.Count <= slot)
+                    _slots.Add(new Slot());
+                _slots[slot].Column = column;
+            }
             foreach (var (slot, row) in _records)
             {
                 if (slot < 0)
@@ -108,8 +152,24 @@ namespace VL.Qt.Nodes
                     _slots.Add(new Slot());
                 var s = _slots[slot];
                 s.Row = row;
-                if (row >= 0 && s.Inlay is null && _factory is not null)
-                    s.Inlay = _factory();
+                if (row >= 0 && s.Inlay is null)
+                    CreateInlay(s);
+            }
+        }
+
+        private void CreateInlay(Slot s)
+        {
+            if (_cellFactory is not null)
+            {
+                var cell = _cellFactory();
+                s.Inlay = cell;
+                s.Run = cell.Update;
+            }
+            else if (_factory is not null)
+            {
+                var inlay = _factory();
+                s.Inlay = inlay;
+                s.Run = (T item, int row, int column, bool isCurrent, bool isSelected, out T changed) => inlay.Update(item, row, isCurrent, isSelected, out changed);
             }
         }
 
@@ -145,20 +205,25 @@ namespace VL.Qt.Nodes
             for (int i = 0; i < _slots.Count; i++)
             {
                 var s = _slots[i];
-                if (s.Inlay is null || s.Row < 0 || s.Row >= items.Count)
+                if (s.Run is null || s.Row < 0 || s.Row >= items.Count)
+                    continue;
+                if (Columns >= 0 && (s.Column < 0 || s.Column >= Columns))
                     continue;
                 int row = s.Row;
+                int column = Columns >= 0 ? s.Column : -1;
                 var item = items[row];
-                var content = ElementConversion.ToElement(s.Inlay.Update(item, row, row == _view.Current, _view.IsSelected(row),
-                    out var changedItem)) ?? s_empty;
-                if (s.ChangedRow == row && !equality.Equals(changedItem, s.ChangedItem) && !equality.Equals(changedItem, item))
+                bool current = row == _view.Current && (column < 0 || CurrentColumn < 0 || column == CurrentColumn);
+                var content = ElementConversion.ToElement(s.Run(item, row, column, current, _view.IsSelected(row), out var changedItem)) ?? s_empty;
+                if (s.ChangedRow == row && s.ChangedColumn == column && !equality.Equals(changedItem, s.ChangedItem) && !equality.Equals(changedItem, item))
                     _changes.Add((row, changedItem));
                 s.ChangedItem = changedItem;
                 s.ChangedRow = row;
-                if (!ReferenceEquals(content, s.Content) || s.Built != s.Row)
+                s.ChangedColumn = column;
+                if (!ReferenceEquals(content, s.Content) || s.Built != s.Row || s.BuiltColumn != column)
                 {
                     s.Content = content;
                     s.Built = s.Row;
+                    s.BuiltColumn = column;
                     changed = true;
                 }
             }
@@ -166,13 +231,17 @@ namespace VL.Qt.Nodes
                 return;
             var children = ImmutableArray.CreateBuilder<Element>(_slots.Count);
             var rows = ImmutableArray.CreateBuilder<int>(_slots.Count);
+            var columns = Columns >= 0 ? ImmutableArray.CreateBuilder<int>(_slots.Count) : null;
             foreach (var s in _slots)
             {
                 children.Add(s.Content);
                 rows.Add(s.Built);
+                columns?.Add(s.BuiltColumn);
             }
             Children = children.MoveToImmutable();
             SlotRows = rows.MoveToImmutable();
+            if (columns is not null)
+                SlotColumns = columns.MoveToImmutable();
         }
 
         /// <summary>Writes the items the rows changed into <paramref name="itemsChannel"/>: Items with each replaced at its index.</summary>

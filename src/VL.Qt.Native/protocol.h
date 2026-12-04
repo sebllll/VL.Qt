@@ -256,7 +256,14 @@ enum vlqt_element_type {
                                        * EVENT_VIEW_SELECTION, EVENT_VIEW_ACTIVATED */
     VLQT_ELEMENT_TYPE_GRID_VIEW = 69, /* QtQuick GridView with reused delegates, the ListView path: SET_MODEL, SLOT_ROWS, CELL_SIZE, FLOW,
                                        * VALUE i32 current cell, SELECTION_MODE, SELECTION; the events of LIST_VIEW */
-    /* 70..73 are reserved for the other item views (TreeView, TableView, the two header views). */
+    /* 70 is reserved for TreeView. */
+    VLQT_ELEMENT_TYPE_TABLE_VIEW = 71, /* QtQuick TableView with reused delegates (one slot per cell), the ListView path: SET_MODEL (rows),
+                                        * SLOT_ROWS, SLOT_COLUMNS, COLUMN_COUNT, COLUMN_WIDTHS, ROW_HEIGHT, VIEW_LINK, VALUE i32 current row,
+                                        * CURRENT_COLUMN, SELECTION_MODE, SELECTION; the events of LIST_VIEW, EVENT_VIEW_SLOT_COLUMN and
+                                        * EVENT_VIEW_CURRENT_COLUMN */
+    VLQT_ELEMENT_TYPE_HORIZONTAL_HEADER_VIEW = 72, /* QtQuick.Controls HorizontalHeaderView following the TABLE_VIEW of the same VIEW_LINK (syncView):
+                                                    * COLUMN_COUNT sections, HEADER_TITLES; no children */
+    VLQT_ELEMENT_TYPE_VERTICAL_HEADER_VIEW = 73, /* QtQuick.Controls VerticalHeaderView, like HORIZONTAL_HEADER_VIEW for the rows */
     /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge; 78 SwipeDelegate. */
     VLQT_ELEMENT_TYPE_ITEM_DELEGATE = 74,   /* QtQuick.Controls ItemDelegate: EVENT_CLICK like BUTTON */
     VLQT_ELEMENT_TYPE_CHECK_DELEGATE = 75,  /* QtQuick.Controls CheckDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
@@ -388,7 +395,13 @@ enum vlqt_property {
     VLQT_PROPERTY_CELL_SIZE = 761,
     /* i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom */
     VLQT_PROPERTY_FLOW = 762,
-    /* 763 reserved for GridView; 764..767 reserved for item views */
+    /* 763 reserved for GridView; 764 and 765 for TreeView */
+    /* i32 key, TABLE_VIEW, HORIZONTAL_HEADER_VIEW, VERTICAL_HEADER_VIEW: a table has the key it is found under, a header view the key of the
+     * table it follows (syncView); 0 = none. The keys are unique per process (C# counts them), the link is made when both exist. */
+    VLQT_PROPERTY_VIEW_LINK = 766,
+    /* i32 >= 0, TABLE_VIEW: number of columns (default 0); HORIZONTAL_HEADER_VIEW / VERTICAL_HEADER_VIEW: number of sections (columns /
+     * rows) it shows (default 0) */
+    VLQT_PROPERTY_COLUMN_COUNT = 767,
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -415,6 +428,17 @@ enum vlqt_property {
     /* i32 counter, SWIPE_DELEGATE: a new value closes the swipe (animated back to position 0) */
     VLQT_PROPERTY_CLOSE = 784,
     /* 785..789 reserved for the delegate widgets */
+    /* 790..799 table views */
+    /* f32 array, TABLE_VIEW: width of each column in logical pixels, > 0 (a column without an entry has the default width of 100) */
+    VLQT_PROPERTY_COLUMN_WIDTHS = 790,
+    /* LIST of STRING, HORIZONTAL_HEADER_VIEW / VERTICAL_HEADER_VIEW: the title of each section (a section without an entry has an empty one) */
+    VLQT_PROPERTY_HEADER_TITLES = 791,
+    /* i32, TABLE_VIEW: the current column, -1 = none (default); no EVENT_VIEW_CURRENT_COLUMN echo */
+    VLQT_PROPERTY_CURRENT_COLUMN = 792,
+    /* LIST of I32, TABLE_VIEW: per slot the column its child was built for (-1 = none); a slot shows its child only while it shows that
+     * row (SLOT_ROWS) and that column */
+    VLQT_PROPERTY_SLOT_COLUMNS = 793,
+    /* 794..799 reserved for table views */
     /* 832 ... 855: keys of MULTI links, vlqt_multi_effect_key below; not settable by SET */
     /* 896.. ShaderEffect (it also takes SOURCE and AUTO_SIZE) */
     VLQT_PROPERTY_FRAGMENT_SHADER = 896,  /* u64 shader resource id (stage FRAGMENT), 0 = none */
@@ -639,7 +663,13 @@ enum vlqt_event {
     /* u32 count; SWIPE_DELEGATE: the swipe to the left / right action completed (Qt: swipe opened), one record per poll with the number
      * since the last poll. The swipe position goes as EVENT_VALUE f32 -1..1 (negative = the right action shows). */
     VLQT_EVENT_LEFT_ACTION = 30,
-    VLQT_EVENT_RIGHT_ACTION = 31
+    VLQT_EVENT_RIGHT_ACTION = 31,
+    /* 32 is reserved for TreeView */
+    /* i32 slot, i32 column; TABLE_VIEW: the column the slot's delegate shows (-1 = pooled, -2 = gone), one record per slot that changed since
+     * the last poll, in the same poll as the EVENT_VIEW_SLOT record of the row and before it */
+    VLQT_EVENT_VIEW_SLOT_COLUMN = 33,
+    /* i32 column; TABLE_VIEW: the user's tap or the Left and Right keys made another column current, one record per poll with the latest */
+    VLQT_EVENT_VIEW_CURRENT_COLUMN = 34
 };
 
 /* SWIPE_BEHAVIOR */

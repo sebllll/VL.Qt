@@ -423,6 +423,14 @@ namespace VL.Qt.Reconciliation
                     if (len < 8) return false;
                     feedback.AddSlotRecord(index, r.ReadI32(0), r.ReadI32(4));
                     return true;
+                case Protocol.EventId.ViewSlotColumn:
+                    if (len < 8) return false;
+                    feedback.AddSlotColumnRecord(index, r.ReadI32(0), r.ReadI32(4));
+                    return true;
+                case Protocol.EventId.ViewCurrentColumn:
+                    if (len < 4) return false;
+                    feedback.SetCurrentColumn(index, r.ReadI32(0));
+                    return true;
                 case Protocol.EventId.ViewSelection:
                 {
                     // Only on a user change: the array is allocated per change, not per frame.

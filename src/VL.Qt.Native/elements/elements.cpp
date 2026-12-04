@@ -122,7 +122,7 @@ quint32 Elements::takeClicks(const ElementEntry& node)
 
 bool Elements::pollsState(quint16 type) const
 {
-    if (type == VLQT_ELEMENT_TYPE_LIST_VIEW || type == VLQT_ELEMENT_TYPE_GRID_VIEW)
+    if (type == VLQT_ELEMENT_TYPE_LIST_VIEW || type == VLQT_ELEMENT_TYPE_GRID_VIEW || type == VLQT_ELEMENT_TYPE_TABLE_VIEW)
         return true; // EVENT_VIEW_SLOT (scene/measure.cpp)
     const auto it = types.find(type);
     if (it == types.end())
