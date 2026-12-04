@@ -221,6 +221,20 @@ enum vlqt_element_type {
                                     * EVENT_VALUE bool on a close by Qt, EVENT_DIALOG per button click and per close */
     /* Input handler again at 51: a protocol object attached to an element by REPARENT, like 32..40. */
     VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51, /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
+    /* Layout containers 52..57: hosts with element children that lie free in them like in a Group (protocol.md "Layout containers"). */
+    VLQT_ELEMENT_TYPE_FRAME = 52,       /* QtQuick.Controls Frame: children are the content, PADDING */
+    VLQT_ELEMENT_TYPE_PANE = 53,        /* QtQuick.Controls Pane: children are the content, PADDING */
+    VLQT_ELEMENT_TYPE_GROUP_BOX = 54,   /* QtQuick.Controls GroupBox: children are the content, TITLE, PADDING */
+    VLQT_ELEMENT_TYPE_PAGE = 55,        /* QtQuick.Controls Page: children are the content, the header and the footer (HEADER, FOOTER), TITLE, PADDING */
+    VLQT_ELEMENT_TYPE_SCROLL_VIEW = 56, /* QtQuick.Controls ScrollView: children are the content, VALUE vec2 scroll position, EVENT_VALUE vec2 on a scroll */
+    VLQT_ELEMENT_TYPE_SPLIT_VIEW = 57,  /* QtQuick.Controls SplitView: children are the panes, SIZES, EVENT_VALUE f32 array on a handle drag */
+    /* Menu widgets 58..62 (protocol.md "Menu"). */
+    VLQT_ELEMENT_TYPE_MENU = 58,           /* QtQuick.Controls Menu: a host like the Popup (or a submenu of a Menu, a menu of a MenuBar);
+                                            * children are its items, VALUE bool open, EVENT_VALUE bool on an open or close by Qt */
+    VLQT_ELEMENT_TYPE_MENU_ITEM = 59,      /* QtQuick.Controls MenuItem in a Menu: EVENT_CLICK per trigger, EVENT_VALUE bool on a toggle by the user */
+    VLQT_ELEMENT_TYPE_MENU_BAR = 60,       /* QtQuick.Controls MenuBar in the layout: children are its Menus, no events */
+    VLQT_ELEMENT_TYPE_MENU_SEPARATOR = 61, /* QtQuick.Controls MenuSeparator in a Menu: display only */
+    VLQT_ELEMENT_TYPE_TOOL_SEPARATOR = 62, /* QtQuick.Controls ToolSeparator in the layout: display only */
     /* System dialogs 63..67 (QtQuick.Dialogs; native where the platform has one, else Qt's own in the window overlay): hosts without a
      * size like the Dialog, no children. VALUE bool open, EVENT_VALUE bool false on a close by the user, EVENT_DIALOG once per close,
      * EVENT_DIALOG_SELECTION before an accepting close (protocol.md "System dialogs"). */
@@ -267,7 +281,7 @@ enum vlqt_property {
     VLQT_PROPERTY_SMOOTH = 546,
     VLQT_PROPERTY_IMAGE = 547, /* u64 image resource id, 0 = no image */
     VLQT_PROPERTY_SPACING = 576,
-    VLQT_PROPERTY_PADDING = 577,
+    VLQT_PROPERTY_PADDING = 577, /* f32, Row, Column, Grid, Flow (default 0); Frame, Pane, GroupBox, Page, ScrollView: < 0 = the style's (default -1) */
     VLQT_PROPERTY_CHILD_ALIGNMENT = 578,
     VLQT_PROPERTY_COLUMNS = 579,        /* i32, Grid: column count, <= 0 = from ROWS and the child count (default 3) */
     VLQT_PROPERTY_ROWS = 580,           /* i32, Grid: row count, <= 0 = from COLUMNS and the child count (default 0) */
@@ -281,15 +295,17 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; CheckBox/Switch, Drawer bool;
-     * Slider, Dial, ProgressBar f32; RangeSlider vec2; TextField, TextArea string), no EVENT_VALUE echo */
+    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32;
+     * CheckBox/Switch, Drawer, Popup, Dialog, Menu (open), MenuItem (checked) bool; Slider, Dial, ProgressBar f32; RangeSlider vec2;
+     * ScrollView vec2 scroll position in logical pixels; TextField, TextArea string), no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
     VLQT_PROPERTY_MINIMUM = 707, /* SpinBox i32 (default INT32_MIN), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0) */
     VLQT_PROPERTY_MAXIMUM = 708, /* SpinBox i32 (default INT32_MAX), Slider, Dial, RangeSlider, ProgressBar (to) f32 (default 1) */
     /* SpinBox i32 step of +/-, arrow keys and wheel (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous) */
     VLQT_PROPERTY_STEP = 709,
     VLQT_PROPERTY_EDITABLE = 710, /* bool, SpinBox: the value can be typed (default true); TextField, TextArea: not readOnly (default true) */
-    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider, SwipeView: 1 horizontal (default), 2 vertical */
+    VLQT_PROPERTY_ORIENTATION = 711, /* i32 Qt::Orientation, Slider, RangeSlider, SwipeView, SplitView: 1 horizontal (default), 2 vertical;
+                                      * ToolSeparator: default 2 vertical */
     VLQT_PROPERTY_PLACEHOLDER = 712, /* string, TextField, TextArea placeholderText shown while empty (default empty) */
     VLQT_PROPERTY_DELAY = 713, /* f32 seconds, DelayButton: hold time until activation (default 0.3) */
     /* bool, TextArea: wrap at word boundaries or anywhere (default true); Dial: wrap past Max (default false); Tumbler (default true) */
@@ -308,11 +324,23 @@ enum vlqt_property {
     VLQT_PROPERTY_MODAL = 723,
     /* i32 QQuickPopup::ClosePolicy, Popup and Dialog: 0x10 CloseOnEscape | 0x01 CloseOnPressOutside (default 0x11), 0 = only VALUE closes */
     VLQT_PROPERTY_CLOSE_POLICY = 724,
-    /* string, Dialog: title in the header, empty = no header (default empty); system dialogs: window title, empty = the platform's */
+    /* string, Dialog, GroupBox, Page: title in the header, empty = no header (default empty); Menu: its entry in a MenuBar or a Menu
+     * (default empty); system dialogs: window title, empty = the platform's */
     VLQT_PROPERTY_TITLE = 725,
     /* i32 QPlatformDialogHelper::StandardButtons, Dialog: the buttons of the footer (default Ok | Cancel = 0x00400400), 0 = no footer;
      * MessageDialog: its buttons (default Ok = 0x00000400) */
     VLQT_PROPERTY_STANDARD_BUTTONS = 726,
+    VLQT_PROPERTY_HEADER = 727, /* i32, Page: index of the header among the element children, -1 = none (default -1) */
+    VLQT_PROPERTY_FOOTER = 728, /* i32, Page: index of the footer among the element children, -1 = none (default -1) */
+    /* i32 Qt::ScrollBarPolicy, ScrollView, per axis: 0 as needed (default), 1 always off, 2 always on */
+    VLQT_PROPERTY_HORIZONTAL_SCROLL_BAR = 729,
+    VLQT_PROPERTY_VERTICAL_SCROLL_BAR = 730,
+    VLQT_PROPERTY_SCROLL_BAR_KIND = 731, /* i32, ScrollView: 0 ScrollBar (default), 1 ScrollIndicator */
+    /* f32 array, SplitView: preferred size of each pane in child order along ORIENTATION (logical pixels); a missing entry or one <= 0 =
+     * Qt's (implicit size, the last pane fills); empty = Qt's distribution (default) */
+    VLQT_PROPERTY_SIZES = 732,
+    VLQT_PROPERTY_CHECKABLE = 736, /* bool, MenuItem: a trigger toggles VALUE (bool checked) (default false) */
+    /* 737..745 are reserved for the menu widgets */
     /* System dialogs 746..755. They also take TITLE, STANDARD_BUTTONS (MessageDialog), TEXT (MessageDialog), COLOR (ColorDialog: start
      * color, default opaque white) and FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, FONT_ITALIC (FontDialog: start font, as at Text). */
     VLQT_PROPERTY_FILE_MODE = 746,        /* i32 FileDialog.FileMode: 0 OpenFile (default), 1 OpenFiles, 2 SaveFile */
@@ -520,7 +548,7 @@ enum vlqt_event {
     VLQT_EVENT_DRAG = 14, /* 2 x f32 translation (parent space) */
     VLQT_EVENT_TOUCH_POINTS = 15, /* u32 count + count x (u32 id, f32 x, f32 y, f32 pressure, f32 w, f32 h) */
     VLQT_EVENT_PINCH = 16, /* 6 x f32 scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space) */
-    VLQT_EVENT_VALUE = 17, /* u16 valueType (I32, F32, BOOL, STRING or VEC2), u16 0, value like SET */
+    VLQT_EVENT_VALUE = 17, /* u16 valueType (I32, F32, BOOL, STRING, VEC2 or F32_ARRAY), u16 0, value like SET */
     VLQT_EVENT_QML_PROPERTY = 18, /* u16 nameLen, u16 valueType, name, padding to 4, value like SET (the types of SET_QML_PROPERTIES) */
     VLQT_EVENT_QML_SIGNAL = 19,   /* u16 nameLen, u16 argCount, name, padding to 4, argCount x (u16 valueType, u16 0, value, padding to 4) */
     VLQT_EVENT_LINK_HOVERED = 20, /* UTF-8 address of the link under the mouse (no terminator), empty = no link; on change */

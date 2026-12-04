@@ -1,5 +1,6 @@
 // VL.Qt base style: TabButton. Frame = background of the tab, Text = its label, Indicator = the mark under the current tab
-// (its Size is the height, its colour counts only while the tab is Checked = current). The states: Disabled, Pressed, Hovered,
+// (its colour counts only while the tab is Checked = current; its height is the Track Thickness, the same as the line of the
+// TabBar: Indicator Size is the edge of a handle or knob and would cover the label). The states: Disabled, Pressed, Hovered,
 // Checked (the current tab). Values from the attached VlStyle (see Button.qml).
 import QtQuick
 import QtQuick.Templates as T
@@ -43,7 +44,7 @@ T.TabButton {
             visible: control.checked
             anchors.bottom: parent.bottom
             width: parent.width
-            height: control.VlStyle.indicator.size
+            height: control.VlStyle.track.thickness
             color: control.VlStyle.indicator.color
         }
     }

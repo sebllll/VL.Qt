@@ -13,7 +13,8 @@ namespace VL.Qt.Nodes
 {
     /// <summary>
     /// Slider with two handles for a range: X = From, Y = To. Dragging either handle, the arrow keys and the mouse wheel
-    /// change the range at once. It goes into Channel (author "Qt") and to Value; Has Changed reports a change by the user.
+    /// change the range at once; dragging the part between the handles moves the whole range. It goes into Channel
+    /// (author "Qt") and to Value; Has Changed reports a change by the user.
     /// Connect to Renderer [Qt] or a Group.
     /// </summary>
     /// <remarks>QtQuick.Controls RangeSlider, style Basic.</remarks>

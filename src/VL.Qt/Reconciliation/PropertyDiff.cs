@@ -1,5 +1,6 @@
 ﻿using System;
 using Stride.Core.Mathematics;
+using VL.Core;
 using VL.Lib.Collections;
 using VL.Qt.Elements;
 using VL.Qt.Paths;
@@ -56,6 +57,17 @@ namespace VL.Qt.Reconciliation
         private static readonly Drawer s_drawer = new();
         private static readonly Popup s_popup = new();
         private static readonly Dialog s_dialog = new();
+        private static readonly Frame s_frame = new();
+        private static readonly Pane s_pane = new();
+        private static readonly GroupBox s_groupBox = new();
+        private static readonly Page s_page = new();
+        private static readonly ScrollView s_scrollView = new();
+        private static readonly SplitView s_splitView = new();
+        private static readonly Menu s_menu = new();
+        private static readonly MenuItem s_menuItem = new();
+        private static readonly MenuBar s_menuBar = new();
+        private static readonly MenuSeparator s_menuSeparator = new();
+        private static readonly ToolSeparator s_toolSeparator = new();
         private static readonly FileDialog s_fileDialog = new();
         private static readonly FolderDialog s_folderDialog = new();
         private static readonly ColorDialog s_colorDialog = new();
@@ -100,6 +112,17 @@ namespace VL.Qt.Reconciliation
             ElementType.Drawer => s_drawer,
             ElementType.Popup => s_popup,
             ElementType.Dialog => s_dialog,
+            ElementType.Frame => s_frame,
+            ElementType.Pane => s_pane,
+            ElementType.GroupBox => s_groupBox,
+            ElementType.Page => s_page,
+            ElementType.ScrollView => s_scrollView,
+            ElementType.SplitView => s_splitView,
+            ElementType.Menu => s_menu,
+            ElementType.MenuItem => s_menuItem,
+            ElementType.MenuBar => s_menuBar,
+            ElementType.MenuSeparator => s_menuSeparator,
+            ElementType.ToolSeparator => s_toolSeparator,
             ElementType.FileDialog => s_fileDialog,
             ElementType.FolderDialog => s_folderDialog,
             ElementType.ColorDialog => s_colorDialog,
@@ -236,6 +259,66 @@ namespace VL.Qt.Reconciliation
                     DiffAutoSize(id, ((Dialog)prev).AutoSize, ((Dialog)next).AutoSize);
                     DiffDialog(id, (Dialog)prev, (Dialog)next);
                     break;
+                case ElementType.Frame:
+                    var pfr = (Frame)prev; var nfr = (Frame)next;
+                    DiffAutoSize(id, pfr.AutoSize, nfr.AutoSize);
+                    DiffPadding(id, pfr.Padding, nfr.Padding);
+                    DiffEnabled(id, pfr.Enabled, nfr.Enabled);
+                    break;
+                case ElementType.Pane:
+                    var ppa = (Pane)prev; var npa = (Pane)next;
+                    DiffAutoSize(id, ppa.AutoSize, npa.AutoSize);
+                    DiffPadding(id, ppa.Padding, npa.Padding);
+                    DiffEnabled(id, ppa.Enabled, npa.Enabled);
+                    break;
+                case ElementType.GroupBox:
+                    var pgb = (GroupBox)prev; var ngb = (GroupBox)next;
+                    DiffAutoSize(id, pgb.AutoSize, ngb.AutoSize);
+                    if (pgb.Title != ngb.Title)
+                        _sink.SetString(id, P.Title, ngb.Title);
+                    DiffPadding(id, pgb.Padding, ngb.Padding);
+                    DiffEnabled(id, pgb.Enabled, ngb.Enabled);
+                    break;
+                case ElementType.Page:
+                    var ppg = (Page)prev; var npg = (Page)next;
+                    DiffAutoSize(id, ppg.AutoSize, npg.AutoSize);
+                    if (ppg.Title != npg.Title)
+                        _sink.SetString(id, P.Title, npg.Title);
+                    DiffPadding(id, ppg.Padding, npg.Padding);
+                    DiffEnabled(id, ppg.Enabled, npg.Enabled);
+                    break;
+                case ElementType.ScrollView:
+                    DiffAutoSize(id, ((ScrollView)prev).AutoSize, ((ScrollView)next).AutoSize);
+                    DiffScrollView(id, (ScrollView)prev, (ScrollView)next);
+                    break;
+                case ElementType.SplitView:
+                    var psv = (SplitView)prev; var nsv = (SplitView)next;
+                    DiffAutoSize(id, psv.AutoSize, nsv.AutoSize);
+                    if (psv.Orientation != nsv.Orientation)
+                        _sink.SetI32(id, P.Orientation, (int)nsv.Orientation);
+                    DiffEnabled(id, psv.Enabled, nsv.Enabled);
+                    break;
+                case ElementType.Menu:
+                    DiffAutoSize(id, ((Menu)prev).AutoSize, ((Menu)next).AutoSize);
+                    DiffMenu(id, (Menu)prev, (Menu)next);
+                    break;
+                case ElementType.MenuItem:
+                    DiffAutoSize(id, ((MenuItem)prev).AutoSize, ((MenuItem)next).AutoSize);
+                    DiffMenuItem(id, (MenuItem)prev, (MenuItem)next);
+                    break;
+                case ElementType.MenuBar:
+                    DiffAutoSize(id, ((MenuBar)prev).AutoSize, ((MenuBar)next).AutoSize);
+                    DiffEnabled(id, ((MenuBar)prev).Enabled, ((MenuBar)next).Enabled);
+                    break;
+                case ElementType.MenuSeparator:
+                    DiffAutoSize(id, ((MenuSeparator)prev).AutoSize, ((MenuSeparator)next).AutoSize);
+                    break;
+                case ElementType.ToolSeparator:
+                    var pts = (ToolSeparator)prev; var nts = (ToolSeparator)next;
+                    DiffAutoSize(id, pts.AutoSize, nts.AutoSize);
+                    if (pts.Orientation != nts.Orientation)
+                        _sink.SetI32(id, P.Orientation, (int)nts.Orientation);
+                    break;
                 case ElementType.FileDialog or ElementType.FolderDialog or ElementType.ColorDialog or ElementType.FontDialog
                     or ElementType.MessageDialog:
                     DiffSystemDialog(id, created, (SystemDialog)prev, (SystemDialog)next);
@@ -335,8 +418,8 @@ namespace VL.Qt.Reconciliation
                 _sink.SetF32(id, P.BorderWidth, _mapping.ToQt(n.StrokeWidth));
         }
 
-        // Reused for the converted points and dash pattern of DiffShape, so a changing shape allocates nothing per frame.
-        private float[] _shapeBuffer = Array.Empty<float>();
+        // Reused for the converted points and dash pattern of DiffShape and the sizes of a SplitView, so a change allocates nothing per frame.
+        private float[] _floatBuffer = Array.Empty<float>();
 
         /// <summary>
         /// Shape. The geometry (points or path) is sent when its reference and its content changed or the unit scale did; every
@@ -394,7 +477,7 @@ namespace VL.Qt.Reconciliation
         private void SendShapePoints(uint id, Spread<Vector2> points)
         {
             int count = points.Count * 2;
-            var buffer = ShapeBuffer(count);
+            var buffer = FloatBuffer(count);
             for (int i = 0; i < count; i += 2)
             {
                 var v = points[i / 2];
@@ -409,7 +492,7 @@ namespace VL.Qt.Reconciliation
             var flat = path.Flatten();
             var verbs = flat.Verbs.AsSpan();
             var coordinates = flat.Points.AsSpan();
-            var buffer = ShapeBuffer(coordinates.Length);
+            var buffer = FloatBuffer(coordinates.Length);
             for (int i = 0; i < coordinates.Length; i++)
                 buffer[i] = _mapping.ToQt(coordinates[i]);
             _sink.SetPath(id, P.ShapePath, verbs, buffer.AsSpan(0, coordinates.Length));
@@ -418,17 +501,17 @@ namespace VL.Qt.Reconciliation
         private void SendShapeDash(uint id, Spread<float> dash, float unit)
         {
             int count = dash.Count;
-            var buffer = ShapeBuffer(count);
+            var buffer = FloatBuffer(count);
             for (int i = 0; i < count; i++)
                 buffer[i] = dash[i] / unit;
             _sink.SetF32Array(id, P.ShapeDash, buffer.AsSpan(0, count));
         }
 
-        private float[] ShapeBuffer(int length)
+        private float[] FloatBuffer(int length)
         {
-            if (_shapeBuffer.Length < length)
-                _shapeBuffer = new float[Math.Max(length, _shapeBuffer.Length * 2)];
-            return _shapeBuffer;
+            if (_floatBuffer.Length < length)
+                _floatBuffer = new float[Math.Max(length, _floatBuffer.Length * 2)];
+            return _floatBuffer;
         }
 
         /// <summary>Font size is always sent on creation: Qt's default font size is platform dependent.</summary>
@@ -727,6 +810,18 @@ namespace VL.Qt.Reconciliation
                 _sink.SetBool(id, P.Value, n.Open);
         }
 
+        /// <summary>Menu: TITLE and CLOSE_POLICY before VALUE, so an open in the same frame already has them.</summary>
+        private void DiffMenu(uint id, Menu p, Menu n)
+        {
+            if (!string.Equals(p.Title, n.Title))
+                _sink.SetString(id, P.Title, n.Title);
+            if (p.ClosePolicy != n.ClosePolicy)
+                _sink.SetI32(id, P.ClosePolicy, ToQtClosePolicy(n.ClosePolicy));
+            DiffEnabled(id, p.Enabled, n.Enabled);
+            if (p.Open != n.Open)
+                _sink.SetBool(id, P.Value, n.Open);
+        }
+
         /// <summary>System dialogs: everything before VALUE, so an open in the same frame already has the new settings.</summary>
         private void DiffSystemDialog(uint id, bool created, SystemDialog p, SystemDialog n)
         {
@@ -784,6 +879,16 @@ namespace VL.Qt.Reconciliation
                 _sink.SetBool(id, P.Value, n.Open);
         }
 
+        /// <summary>MenuItem: CHECKABLE before VALUE, so Qt keeps a checked state set in the same frame.</summary>
+        private void DiffMenuItem(uint id, MenuItem p, MenuItem n)
+        {
+            DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
+            if (p.Checkable != n.Checkable)
+                _sink.SetBool(id, P.Checkable, n.Checkable);
+            if (p.Checked != n.Checked)
+                _sink.SetBool(id, P.Value, n.Checked);
+        }
+
         // Qt's Popup.CloseOnEscape and Popup.CloseOnPressOutside.
         private const int qtCloseOnEscape = 0x10;
         private const int qtCloseOnPressOutside = 0x01;
@@ -792,19 +897,74 @@ namespace VL.Qt.Reconciliation
         internal static int ToQtClosePolicy(ClosePolicy policy)
             => ((policy & ClosePolicy.Escape) != 0 ? qtCloseOnEscape : 0) | ((policy & ClosePolicy.ClickOutside) != 0 ? qtCloseOnPressOutside : 0);
 
-        /// <summary>
-        /// TabBar, SwipeView, StackView: VALUE (the current index) once their children are reconciled, so it always refers to
-        /// the tabs or pages QtNative holds: when the index changed and again when the number of children changed. Called by
-        /// the reconciler after the children (<see cref="Write"/> runs before them); other types send nothing.
-        /// </summary>
-        public void WriteIndex(uint id, Element? previous, Element next)
+        /// <summary>Frame, Pane, GroupBox, Page, ScrollView: PADDING in logical pixels, -1 when unset (the style's).</summary>
+        private void DiffPadding(uint id, Optional<float> p, Optional<float> n)
         {
+            if ((_rescale && n.HasValue) || !p.Equals(n))
+                _sink.SetF32(id, P.Padding, n.HasValue ? Math.Max(0f, _mapping.ToQt(n.Value)) : -1f);
+        }
+
+        private void DiffScrollView(uint id, ScrollView p, ScrollView n)
+        {
+            if (p.HorizontalScrollBar != n.HorizontalScrollBar)
+                _sink.SetI32(id, P.HorizontalScrollBar, (int)n.HorizontalScrollBar);
+            if (p.VerticalScrollBar != n.VerticalScrollBar)
+                _sink.SetI32(id, P.VerticalScrollBar, (int)n.VerticalScrollBar);
+            if (p.ScrollBarKind != n.ScrollBarKind)
+                _sink.SetI32(id, P.ScrollBarKind, (int)n.ScrollBarKind);
+            DiffPadding(id, p.Padding, n.Padding);
+            DiffEnabled(id, p.Enabled, n.Enabled);
+        }
+
+        /// <summary>
+        /// The properties that refer to the children, once they are reconciled, so they always refer to what QtNative holds. Called by
+        /// the reconciler after the children (<see cref="Write"/> runs before them); other types send nothing.
+        /// <list type="bullet">
+        /// <item>TabBar, SwipeView, StackView: VALUE (the current index) when it changed and again when the number of children changed.</item>
+        /// <item>Page: HEADER and FOOTER (indices among the children) when they changed.</item>
+        /// <item>ScrollView: VALUE (the scroll position) when it changed, so QtNative keeps it inside the content just placed.</item>
+        /// <item>SplitView: SIZES when they changed and again when the number of children changed.</item>
+        /// </list>
+        /// </summary>
+        public void WriteAfterChildren(uint id, Element? previous, Element next, in SpaceMapping mapping, bool rescale)
+        {
+            var prev = previous ?? DefaultOf(next.Type);
+            switch (next)
+            {
+                case Page n:
+                    var p = (Page)prev;
+                    if (p.HeaderIndex != n.HeaderIndex)
+                        _sink.SetI32(id, P.Header, n.HeaderIndex);
+                    if (p.FooterIndex != n.FooterIndex)
+                        _sink.SetI32(id, P.Footer, n.FooterIndex);
+                    return;
+                case ScrollView n:
+                    var position = ((ScrollView)prev).ScrollPosition;
+                    if ((rescale && n.ScrollPosition != Vector2.Zero) || position != n.ScrollPosition)
+                        _sink.SetVec2(id, P.Value, mapping.ToQt(n.ScrollPosition.X), mapping.ToQt(n.ScrollPosition.Y));
+                    return;
+                case SplitView n:
+                    WriteSizes(id, (SplitView)prev, n, mapping, rescale);
+                    return;
+            }
             if (!TryGetIndex(next, out int index))
                 return;
-            var prev = previous ?? DefaultOf(next.Type);
             TryGetIndex(prev, out int old);
             if (index != old || prev.ChildItems.Length != next.ChildItems.Length)
                 _sink.SetI32(id, P.Value, index);
+        }
+
+        /// <summary>SplitView: SIZES in logical pixels (one per entry of Sizes; QtNative matches them to the panes).</summary>
+        private void WriteSizes(uint id, SplitView p, SplitView n, in SpaceMapping mapping, bool rescale)
+        {
+            var sizes = n.Sizes.AsSpan();
+            bool changed = !ReferenceEquals(p.Sizes, n.Sizes) && !p.Sizes.AsSpan().SequenceEqual(sizes);
+            if (!changed && !(rescale && sizes.Length > 0) && (sizes.Length == 0 || p.ChildItems.Length == n.ChildItems.Length))
+                return;
+            var buffer = FloatBuffer(sizes.Length);
+            for (int i = 0; i < sizes.Length; i++)
+                buffer[i] = sizes[i] > 0 ? mapping.ToQt(sizes[i]) : 0f;
+            _sink.SetF32Array(id, P.Sizes, buffer.AsSpan(0, sizes.Length));
         }
 
         private static bool TryGetIndex(Element element, out int index)

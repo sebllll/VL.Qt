@@ -368,6 +368,8 @@ int Scene::reparent(quint32 id, quint32 parentId, quint32 index, std::string& er
     ElementEntry& entry = it->second;
     const TypeDef* hostDef = parentId != VLQT_ROOT_ID ? nodes[parentId].def : nullptr;
     const bool hosted = hostDef && hostDef->attachChild;
+    if (hosted && hostDef->acceptsChild && !hostDef->acceptsChild(nodes[parentId], entry, err))
+        return ApplyInvalid;
     if (entry.navHost && !(hosted && entry.navHost == parent))
         leaveHost(entry);
     if (hosted) {

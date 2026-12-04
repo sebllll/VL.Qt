@@ -130,6 +130,12 @@ namespace VL.Qt.Elements
         /// <summary>Pending user value for <see cref="Protocol.ValueType.String"/>.</summary>
         internal string? PendingString { get; set; }
 
+        /// <summary>Pending user value for <see cref="Protocol.ValueType.F32Array"/> (SplitView sizes, logical pixels).</summary>
+        internal float[]? PendingFloats { get; set; }
+
+        /// <summary>Logical pixels per unit of the window the pending value came from; divides a value that is a length.</summary>
+        internal float PendingUnitScale { get; set; } = 1f;
+
         // --- QML (router writes, the node takes the signals and resets) ---
 
         /// <summary>

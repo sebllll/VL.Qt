@@ -32,6 +32,10 @@
 		<VLDocument link="Qt\HowTo Layout with Grid and Flow.vl" tags="grid flow wrap tags gallery" />
 		<VLDocument link="Qt\HowTo Layout a Spread with Grid and Flow (Spectral).vl" tags="spread foreach gallery keypad tag cloud" />
 		<VLDocument link="Qt\HowTo Label an Element.vl" tags="" />
+		<VLDocument link="Qt\HowTo Frame Content.vl" tags="frame pane groupbox panel border container padding title" />
+		<VLDocument link="Qt\HowTo Build a Page.vl" tags="page header footer toolbar content container" />
+		<VLDocument link="Qt\HowTo Scroll Content.vl" tags="scrollview scroll scrollbar flickable viewport offset" />
+		<VLDocument link="Qt\HowTo Split an Area.vl" tags="splitview split pane handle resize divider" />
 	</Topic>
 	<Topic title="Interaction">
 		<VLDocument link="Qt\HowTo React to Hover and Click.vl" tags="mouse" />
@@ -62,6 +66,9 @@
 		<VLDocument link="Qt\HowTo Show a ToolTip.vl" tags="tooltip hint help text hover popup" />
 		<VLDocument link="Qt\HowTo Open a Popup.vl" tags="popup popover overlay panel flyout menu" />
 		<VLDocument link="Qt\HowTo Ask with a Dialog.vl" tags="dialog modal message box confirm ok cancel alert popup" />
+		<VLDocument link="Qt\HowTo Build a Menu Bar.vl" tags="menubar menu menuitem menuseparator submenu checkable file menu" />
+		<VLDocument link="Qt\HowTo Open a Menu.vl" tags="menu popup context open close policy overlay" />
+		<VLDocument link="Qt\HowTo Separate Tools with a ToolSeparator.vl" tags="toolseparator separator divider line toolbar row column" />
 		<VLDocument link="Qt\HowTo Open and Save Files.vl" tags="file dialog open save browse folder directory picker path system dialog" />
 		<VLDocument link="Qt\HowTo Pick a Color and a Font.vl" tags="color picker font picker choose colour typeface system dialog" />
 		<VLDocument link="Qt\HowTo Show a Message Box.vl" tags="message box alert confirm yes no ok system dialog" />

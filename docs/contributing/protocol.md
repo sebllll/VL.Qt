@@ -48,11 +48,11 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 256 | Rectangle |
 | 512 | Text, Rich Text (`TEXT_FORMAT` 525 only on Rich Text) |
 | 544 | Image (`SOURCE` and `FILL_MODE` are shared with Video; Image itself has no `SOURCE`, it takes an image resource, so `SOURCE` on it is `-6`) |
-| 576 | Row, Column, Grid, Flow (`COLUMNS`, `ROWS` only on Grid, `FLOW_DIRECTION` on Grid and Flow) |
+| 576 | Row, Column, Grid, Flow (`COLUMNS`, `ROWS` only on Grid, `FLOW_DIRECTION` on Grid and Flow); `PADDING` also on the layout containers ([Layout containers](#layout-containers)) |
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), 746..752 (753..755 reserved) on the system dialogs ([System dialogs](#system-dialogs)) |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), `TITLE` 725 and 727..732 on the layout containers ([Layout containers](#layout-containers)), `CHECKABLE` 736 on the menu widgets (737..745 reserved for them; [Menu](#menu)), 746..752 (753..755 reserved) on the system dialogs ([System dialogs](#system-dialogs)) |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only. The ToolTip handler also takes `TEXT`, `DELAY` and `VALUE` ([Popup](#popup)) |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -119,7 +119,7 @@ Records of the poll buffer, per record 4-byte aligned. Positions are item-local 
 | `MEASURED` | size `(w, h)` of the element, logical pixels |
 | `SCENE_BOUNDS` | `(x, y, w, h)` in root coordinates, logical pixels |
 | `HOVER`, `PRESS` | `u8` 0/1 on change |
-| `CLICK` | `u32`: Tap handler: taps since the last poll; Button, RoundButton, ToolButton, RadioButton: clicked signals; DelayButton: activations |
+| `CLICK` | `u32`: Tap handler: taps since the last poll; Button, RoundButton, ToolButton, RadioButton: clicked signals; DelayButton: activations; MenuItem: triggers |
 | `POINTER` | `(x, y)` while a Point handler is active |
 | `MEDIA` | `(position, duration)` in seconds, Video only, 0 until loaded |
 | `WINDOW_GEOMETRY` | 28 bytes: `f32 x, y` (outer top left; the client position in fullscreen), `f32 w, h` (window size), `u32` flags (`vlqt_window_state`), `f32` client x, y (top left of the client area). `WindowPlacement` also reads the 20-byte form, with client = outer position |
@@ -155,16 +155,16 @@ Per handler:
 
 ### Value inputs
 
-SpinBox, ComboBox, Tumbler, PageIndicator, TabBar and SwipeView (`i32`), CheckBox, Switch, Drawer, Popup and Dialog (`bool`), Slider and Dial (`f32`), RangeSlider (`vec2`), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
+SpinBox, ComboBox, Tumbler, PageIndicator, TabBar and SwipeView (`i32`), CheckBox, Switch, Drawer, Popup, Dialog, Menu and MenuItem (`bool`), Slider and Dial (`f32`), RangeSlider and ScrollView (`vec2`), SplitView (`f32` array), TextField and TextArea (`string`) send `EVENT_VALUE` for every bound value input, independent of input handlers, and only after a user change:
 
 - SpinBox: `valueModified` (plus/minus, arrow keys, wheel at once; typed text on Enter or focus loss).
 - CheckBox, Switch: `toggled` (click, Space).
 - Slider: `moved` (press, drag at every step, arrow keys, wheel).
 - TextField: Enter or focus loss, only if the text differs from the last set or committed one.
 - TextArea: focus loss (Enter starts a new line), only if the text differs from the last set or committed one.
-- Dial: `moved`. RangeSlider: `moved` of either handle, the payload is both values `(first, second)`.
+- Dial: `moved`. RangeSlider: `moved` of either handle, the payload is both values `(first, second)`. Dragging the part between the handles moves the whole range (distance kept, stops at `MINIMUM`/`MAXIMUM`, shift snapped to `STEP`); Qt's `moved` does not fire for it, so the element sends the same event itself (`RangeSliderElement.qml`).
 - PageIndicator: a click on a dot (Qt's `interactive`), only while `INTERACTIVE` is on.
-- TabBar, SwipeView, Drawer: see [Navigation](#navigation). Popup, Dialog: see [Popup](#popup).
+- TabBar, SwipeView, Drawer: see [Navigation](#navigation). Popup, Dialog: see [Popup](#popup). ScrollView, SplitView: see [Layout containers](#layout-containers). Menu, MenuItem: see [Menu](#menu).
 - ComboBox: `activated` (a choice from the popup, also of the current entry). Tumbler: a change of `currentIndex` while the user moves the wheel (drag, flick, wheel, keys).
 
 `SET VALUE`, `MINIMUM` and `MAXIMUM` never echo, also not when Qt clamps the value. The payload is the value the user produced, captured when the signal fires, so a `SET VALUE` applied between the user change and the poll does not hide it. Several user changes between two polls give one `EVENT_VALUE` with the last one. A new `feedbackId` drops a change that was not polled.
@@ -213,7 +213,7 @@ TabBar (44), SwipeView (46), StackView (47) and Drawer (48) are widgets with ele
 
 - TabBar: `VALUE` sets `currentIndex`. `EVENT_VALUE` (`i32`) when the user makes another tab current (click, keys): `currentIndexChanged` not caused by `SET VALUE` nor by an attach or detach.
 - SwipeView: `VALUE` sets `currentIndex` (animated like Qt's `setCurrentIndex`). `EVENT_VALUE` (`i32`) when a swipe ends on another page, under the same guard. `INTERACTIVE` (`bool`, default true) is Qt's `interactive`; `ORIENTATION` (`i32` `Qt::Orientation`, 1 horizontal default, 2 vertical, else `-7`). `AUTO_SIZE` on: the implicit size is the largest page frame.
-- StackView: no events. `VALUE` = depth - 1: higher than the current top pushes the slots up to it in one `push` (one push transition, to the new top); lower pops to that slot (`pop(item)`, one pop transition); -1 clears the stack. `AUTO_SIZE` on: the implicit size is the top page frame.
+- StackView: no events. `VALUE` = depth - 1: higher than the current top pushes the slots up to it in one `push` (one push transition, to the new top); lower pops to that slot (`pop(item)`, one pop transition); -1 clears the stack. A `VALUE` that comes while a transition runs waits for its end and only the last one is kept, so a running slide is never cut; a change of the children at or below that waiting top re-sets the stack at once. `AUTO_SIZE` on: the implicit size is the top page frame.
 - Drawer: `VALUE` true opens (`open()`), false closes (`close()`), both animated. `EVENT_VALUE` (`bool`) when the user opens or closes it (edge drag, Escape, a press outside): `aboutToShow` / `aboutToHide` not caused by `SET VALUE`; a drag that snaps back sends nothing and leaves the drawer closed (or open, for a drag to close), also for a `SET VALUE` right after it: a `true` during the closing animation opens the drawer once it has closed. `EDGE` (`i32` `Qt::Edge`: 1 top, 2 left = default, 4 right, 8 bottom; else `-7`). `MODAL` (`bool`, default true; the dimming follows it, Qt's `dim` default). `INTERACTIVE` (`bool`, default true): Qt's `interactive` and `closePolicy` `CloseOnEscape | CloseOnPressOutside`; off: `NoAutoClose`. `SIZE`: the width counts for left and right, the height for top and bottom, the other side is the window's; `AUTO_SIZE` on: the content's frame across the edge. `OPACITY` applies to the drawer, and input handlers attached to the host (`REPARENT` of a handler) go to the drawer's panel; Transform, Anchor, Clip and Effect do not apply (C# sends the defaults). The geometry report of the element is the drawer's size.
 - TabButton: `TEXT`, `ENABLED`, `AUTO_SIZE` like a Button; no events of its own (no `AUTO_REPEAT`, it is `-6`). With the TabBar's `AUTO_SIZE` off, Qt shares the bar's width among the tabs.
 
@@ -233,7 +233,7 @@ Popup (49) and Dialog (50) are hosts like the Drawer: widgets with element child
 - `OPACITY` applies to the popup; input handlers attached to the host (`REPARENT` of a handler) go to the popup's own item (background, padding and content), like the Drawer's panel. Clip, Debug and Effect do not apply (C# sends the defaults).
 - `SIZE`: with `AUTO_SIZE` off the width and height of the whole popup (background, padding, header and footer included); `AUTO_SIZE` on (default): Qt's implicit size, i.e. the content's frame plus padding (plus header and footer of a Dialog). The padding comes from the style. `EVENT_MEASURED` is the popup's size; the host item reports it too.
 
-**Popup (49).** The element's item is a host item at its place in the tree, placed like a Group with `AUTO_SIZE` (`TRANSFORM`, `ANCHOR` and the parent's layout apply to it); its width and height are the popup's size, so `ANCHOR` resolves against it, but it draws nothing and has no hit area. It owns a QML `Popup` whose `parent` is the window's content item (Qt follows the geometry of a parent, not its `TRANSFORM`), placed so that its top left lies at the host's top left in the window. Qt draws the popup in `Overlay.overlay` and keeps it inside the window (`margins` 0); only the position follows the host, rotation and scale of `TRANSFORM` do not apply to the popup. While the popup is visible it follows the host when the host or an ancestor moves (checked once per frame). A Popup inside a hidden Group (`VISIBLE` false on an ancestor) stays as `VALUE` says; QtNative does not close it.
+**Popup (49).** The element's item is an empty host item at its place in the tree, like the Drawer's: no size, so it takes no space in a Row, Column, Grid or Flow and is not counted in a Group frame or auto size (opening the popup moves no sibling), and no hit area. `TRANSFORM` and the parent's layout place the host's origin: Qt's Row and Column skip a child of size 0, so `PositionerAlign` puts it at its slot (where the next child starts); in a Grid or Flow it stays at the origin of the container. It owns a QML `Popup` whose `parent` is the window's content item (Qt follows the geometry of a parent, not its `TRANSFORM`), placed so that its anchor point (`ANCHOR`, resolved against the popup's size) lies at the host's origin in the window. Qt draws the popup in `Overlay.overlay` and keeps it inside the window (`margins` 0); only the position follows the host, rotation and scale of `TRANSFORM` do not apply to the popup. While the popup is visible it follows the host when the host or an ancestor moves (checked once per frame). A Popup inside a hidden Group (`VISIBLE` false on an ancestor) stays as `VALUE` says; QtNative does not close it.
 
 **Dialog (50).** The element's item is an empty host item like the Drawer's (no size, not counted in a Group frame or auto size, no hit area). It owns a QML `Dialog` whose `parent` is the window's content item (the overlay has the same size), centered in it (`anchors.centerIn`); `TRANSFORM` and `ANCHOR` do not apply (C# sends the defaults). Qt keeps it inside the window.
 
@@ -251,6 +251,55 @@ Popup (49) and Dialog (50) are hosts like the Drawer: widgets with element child
 - Showing: the hover starts → after `DELAY` the tip opens; the hover ends → it closes; `TIMEOUT` > 0 closes it after that time. `SET VALUE` true opens it at once (no delay, also without hover), false closes it; the hover rules go on as before. A `TEXT` change of an open tip updates the text.
 - `EVENT_VALUE` (`bool`) when the tip shows or hides, not caused by `SET VALUE`; several changes between two polls give the last state. A new `feedbackId` sends the current state again, as for `HOVER`.
 - No `SET_STYLE` (no Style pin yet): the tip has the look of the base style.
+
+### Layout containers
+
+Frame (52), Pane (53), GroupBox (54), Page (55), ScrollView (56) and SplitView (57) are Controls with element children that do not arrange them: the children lie free in them like in a Group (a Row or Column inside arranges). All six take `ENABLED` (Qt's `enabled`, content greyed out), `AUTO_SIZE` and `SET_STYLE`, and pass their resolved style on to their children in C# like a Group. Defaults are Qt's, except where said.
+
+**Children.** C# sends them as for a Group (`REPARENT (child, host, index)`, index among the element children); `attachChild` / `detachChild` of the type put them into the host, rules of [Navigation](#navigation) (not `inLayout`, `x/y = -anchor`, then Transform; `VISIBLE` and `OPACITY` stay the child's):
+
+- Frame, Pane, GroupBox, Page, ScrollView: into the control's content, a Group frame item (Qt's `contentItem`; ScrollView: the content of its Flickable), so the content's implicit size is the children's Group frame.
+- Page: the children at the `HEADER` and `FOOTER` indices become Qt's `header` and `footer` instead (see below).
+- SplitView: each child in a pane slot `Item` of QtNative, inserted at the index (`insertItem`, `moveItem`, `removeItem`); Qt sizes the slot, the element sits in it at its own size. The slot's implicit size is the child's frame. The pane order is the drawing order: QtNative sets the `z` of each slot to its index after every insert, move and removal, so pane *i* + 1 is drawn over pane *i* (an element wider than its slot reaches over a neighbour only where that one has nothing).
+
+**Size.** With `AUTO_SIZE` off `SIZE` is the whole control (padding, title, header and footer included). `AUTO_SIZE` on: Qt's implicit size, i.e. the content's frame plus padding (plus the title of a GroupBox, the header and footer of a Page); ScrollView: the content's frame, so nothing scrolls; SplitView: the panes' implicit sizes in a line along `ORIENTATION`. C# sends `AUTO_SIZE` false by default for all six.
+
+**Padding.** `PADDING` 577 (`f32`, logical pixels) on Frame, Pane, GroupBox, Page and ScrollView: `>= 0` sets Qt's `padding` (all four sides, over the style's `PaddingX`/`PaddingY`), `< 0` resets it to the style's (default -1).
+
+- GroupBox: `TITLE` 725 (`string`, default empty) is Qt's `title` above the frame; empty: no label.
+- Page: `TITLE` 725 is Qt's `title` (the Page itself does not show it). `HEADER` 727 and `FOOTER` 728 (`i32`, default -1) are indices among the element children: that child becomes Qt's `header` (above the content) or `footer` (below it), as wide as the page and as high as its frame; -1 or an index past the children is none; the same index for both makes it the header. C# puts header and footer after the content children and sends both after the `REPARENT`s and `DESTROY`s of the children in the same apply, whenever they changed; QtNative assigns the roles again after every attach, detach and move and on every `SET HEADER` / `SET FOOTER`.
+- ScrollView: the content size is the extent of the children's Group frame from (0, 0) (`contentWidth`/`contentHeight`; a child at a negative position is cut off). `VALUE` (`vec2`, logical pixels, default 0, 0) is the scroll offset (`contentX`, `contentY`), clamped by QtNative to the content; C# sends it after the children, `SET VALUE` never echoes. `EVENT_VALUE` (`vec2`) when the user scrolls (wheel, touch drag or flick, a scroll bar; a mouse drag on the content does not scroll, as in Qt's ScrollView on the desktop): the offset at most once per frame while it moves and when it stops, not caused by `SET VALUE`. `HORIZONTAL_SCROLL_BAR` 729 and `VERTICAL_SCROLL_BAR` 730 (`i32` `Qt::ScrollBarPolicy`: 0 as needed = default, 1 always off, 2 always on; else `-7`) are the `policy` of the bar of that axis. `SCROLL_BAR_KIND` 731 (`i32`: 0 Qt's `ScrollBar` = default, 1 `ScrollIndicator`; else `-7`): QtNative puts the kind on both axes; an indicator takes no input, `always off` hides it, `always on` keeps it shown, `as needed` shows it while the content moves.
+- SplitView: `ORIENTATION` 711 (`i32` `Qt::Orientation`, 1 horizontal = default, 2 vertical; else `-7`). `SIZES` 732 (`f32` array, logical pixels, default empty): entry *i* is `SplitView.preferredWidth` (horizontal) or `preferredHeight` of pane *i*; an entry `<= 0`, a missing one and an empty array reset it (the pane's implicit size); extra entries are ignored. Qt's `fillItem` (the last pane) takes the rest. C# sends `SIZES` after the children, when they changed and again when the number of children changed. `EVENT_VALUE` (`f32` array) when the user drags a handle: the size of every pane along `ORIENTATION` in child order, at most once per frame while dragging and at the end, not caused by `SET SIZES`.
+
+The scroll offset and the pane sizes are lengths: C# converts the `VALUE` and `SIZES` it sends from units and the `EVENT_VALUE` of these two types to units with the unit scale of the window (`ElementFeedback.TakeValue` with `lengths`).
+
+### Menu
+
+Menu (58), MenuItem (59), MenuBar (60), MenuSeparator (61) and ToolSeparator (62) take `AUTO_SIZE` and `SET_STYLE`; Menu and MenuBar are hosts with element children and pass their resolved style on to them in C# like a Group. Defaults are Qt's, except where said. A right-click context menu is not part of it: a patch opens a Menu through `VALUE`.
+
+**Menu (58).** Where it is decides what it is; QtNative looks at the parent of the `REPARENT`:
+
+- Anywhere else (a Group, Row, Column, the root): a popup like the Popup (49), with the same host rules: an empty host item at its place in the tree (no size, no slot in a Row or Column, not counted in a Group frame or auto size, no hit area), the QML `Menu` placed with its anchor point (`ANCHOR`) at the host's origin, drawn in `Overlay.overlay`, kept inside the window, following the host while visible. `TRANSFORM` places the host; rotation and scale do not apply.
+- Child of a Menu: a submenu, Qt's `insertMenu(index, menu)` of the parent; `TITLE` is its entry, which opens it (hover, click, arrow key). `TRANSFORM` and `ANCHOR` do not apply.
+- Child of a MenuBar: one of its menus, Qt's `insertMenu(index, menu)` of the bar; `TITLE` is the entry of the bar, and Qt opens the menu below it. `TRANSFORM` and `ANCHOR` do not apply.
+
+Properties:
+
+- `VALUE` (`bool`, default false): `open()` / `close()` (`popup()` at the host for a menu of its own). `SET VALUE` never echoes. QtNative sends `EVENT_VALUE` (`bool`) when Qt opens or closes the menu itself: `aboutToShow` / `aboutToHide` not caused by `SET VALUE` (a MenuBar entry, a submenu on hover, a triggered item, Escape, a press outside). A trigger closes the whole cascade, so every open menu of it sends `EVENT_VALUE` false.
+- `TITLE` (`string`, default empty): Qt's `title`. The Menu node sends "Menu" by default, because a submenu or a menu of a bar without a title has an empty entry.
+- `CLOSE_POLICY` (`i32`): as for the Popup ([Popup](#popup)), default `0x11`.
+- `ENABLED` (`bool`, default true): Qt's `enabled`; as a submenu or a menu of a bar its entry is greyed out too.
+- `OPACITY` applies to the menu; input handlers attached to the host go to the menu's own item, like the Popup's. Clip, Debug and Effect do not apply (C# sends the defaults). `SIZE` / `AUTO_SIZE` and `EVENT_MEASURED` as for the Popup.
+
+**Children.** `attachChild` / `detachChild` of the Menu type put the children into Qt's menu: a MenuItem or MenuSeparator by `insertItem(index, item)`, a Menu by `insertMenu(index, menu)`, with the index among the element children; `removeItem` / `removeMenu` on detach. Any other element is accepted as an item (`insertItem`), as Qt does. The MenuBar does the same with `insertMenu` / `removeMenu`; a child that is not a Menu is `-8`.
+
+**MenuItem (59).** `TEXT`, `ENABLED`, `AUTO_SIZE` like a Button (Qt's menu sets the width), `CHECKABLE` 736 (`bool`, default false), `VALUE` (`bool` `checked`, default false; `SET VALUE` never echoes). Qt's `triggered` sends `EVENT_CLICK` (count since the last poll) and closes the menu; a trigger of a checkable item also toggles `checked` and sends `EVENT_VALUE` (`bool`, as for the CheckBox: `toggled` not caused by `SET VALUE`).
+
+**MenuBar (60).** An ordinary item in the layout (a Row or Column gives it a slot), `ENABLED` and `AUTO_SIZE` (on: the entries side by side; off: `SIZE` counts). No events of its own; the open state is the Menu's.
+
+**MenuSeparator (61).** Display only, a line in a Menu; Qt's menu sets the width. No properties besides `AUTO_SIZE`.
+
+**ToolSeparator (62).** Display only, an ordinary item in the layout. `ORIENTATION` (`i32` `Qt::Orientation`: 1 horizontal, 2 vertical = default, Qt's; else `-7`).
 
 ### System dialogs
 
@@ -278,7 +327,7 @@ FileDialog (63), FolderDialog (64), ColorDialog (65), FontDialog (66) and Messag
 
 ## SET_STYLE
 
-The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..50) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
+The resolved style of a widget, on Controls types (10..15, 19..23, 28..31, 41..50, 52..57) only; other types are `-6`. QtNative keeps a table of field by state per element and exposes it to the VL.Qt base style through the attached object `VlStyle`. There is no inheritance to children: C# resolves ([styles.md](../styles.md)).
 
 - Without `STYLE_SET_CLEAR` the entries are laid over the table (diff); with it the table is emptied first (full send).
 - An unset (field, state) falls back to (field, `NORMAL`), then to 0 or transparent. The base style values live only in C#.
