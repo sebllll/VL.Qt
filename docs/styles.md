@@ -69,7 +69,7 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | Widget | Frame | Other parts |
 |---|---|---|
 | `TabBar` | background behind the tabs | `Track` is the line under the tabs (its `Thickness`) |
-| `TabButton` | background of the tab; `Checked` is the current tab | text; `Indicator` is the mark under the current tab (its `Size` is the height, colors only while checked) |
+| `TabButton` | background of the tab; `Checked` is the current tab | text; `Indicator` colors the mark under the current tab (only while checked); the mark is as high as `Track` `Thickness`, like the line of the TabBar (`Indicator` `Size` is not used) |
 | `SwipeView` | background behind the pages (transparent in the base style) | none |
 | `StackView` | background behind the pages (transparent in the base style) | none |
 | `Drawer` | the panel (`Radius` rounds the corners away from the edge) | `Track` colors the dimming of the window while modal; `Border` is the line along the open side |
