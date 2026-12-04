@@ -1,6 +1,6 @@
 # Item views
 
-**Status: proposal; the delegate region is decided (2026-12-04) and carried by a spike, the rest is open.** The design below is open for decision in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
+**Status: decided (2026-12-04); the delegate region is carried by a spike, the implementation is in progress.** The design below is decided in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
 
 ## Context
 
@@ -97,24 +97,22 @@ New element types for the four views, the header views and the five delegates; `
 3. **Row height: fixed by default.** A `Row Height` pin sets the height of every row (Qt's fast path); 0 = every row takes the measured size of its content, one frame late (decided 2026-12-04; see [Delegate region](#delegate-region)).
 4. **Edits in a row go back through the region output `Item`.** The view writes the changed item at its index into an optional `Items` channel (decided 2026-12-04; see [Way back](#way-back)). Widget channels inside the region belong to the slot, not to the row ([Spike](#spike)).
 
-## Open questions
+5. **Indices in the way back.** `Current Index`, `Selection` and `Expanded` are indices into `Items`, not keys taken from the items (decided 2026-12-04).
+6. **`TreeViewDelegate` is set on the TreeView** as the look of its slots (indentation, indicator, padding); the inlay patches only the content of the row (decided 2026-12-04).
+7. **SwipeDelegate actions go back through a separate inlay output `Remove`** (bool). The view removes the row from the optional `Items` channel and reports the removed indices in `On Removed` (decided 2026-12-04).
+8. **Selection comes with the first ListView:** `Selection Mode` (None, Single, Multi, Extended) and the `Selection` channel, which GridView, TreeView and TableView take over (decided 2026-12-04).
 
-Decisions needed for [#526](https://github.com/sebllll/VL.Qt/issues/526), one answer each:
+## Split
 
-5. **Indices in the way back** (`Current Index`, `Selection`, `Expanded`) as indices into `Items` (recommended), or as keys taken from the items?
-6. **`TreeViewDelegate`** as the look of the TreeView slot set on the view (recommended), or as a node patched inside the inlay?
-7. **SwipeDelegate actions** (for example delete): through the `Item` output (the patch removes the row from its data), or a separate inlay output `Remove`?
-8. **Selection and `Selection Mode`** in the first ListView, or only `Current Index` first?
-
-Proposed split of #526 into sub-issues, each with the usual interface, QtNative, unit-test, SmokeTest and help-patch steps:
+The split of #526, each step with the usual interface, QtNative, unit-test, SmokeTest and help-patch parts:
 
 1. **Spike: custom region in VL.Qt.** Done, see [Spike](#spike); open is the check in the vvvv editor.
 2. **Delegate widgets:** `ItemDelegate`, `CheckDelegate`, `RadioDelegate`, `SwitchDelegate` as standalone widgets (no view needed, like CheckBox). Can run in parallel with 1.
-3. **ListView:** `SET_MODEL` with edits, slots, `VIEW_SLOT`, `Current Index`, `On Activated`, `Row Height`, selection (if question 8 says so).
+3. **ListView:** `SET_MODEL` with edits, slots, `VIEW_SLOT`, `Current Index`, `On Activated`, `Row Height`, `Selection Mode` and `Selection` (decision 8).
 4. **GridView:** the ListView path with cell size and flow.
 5. **TreeView + TreeViewDelegate:** outline model, the `IReadOnlyTree<T>` variant with flatten on change, `Expanded`, tree inlay inputs.
 6. **TableView + HorizontalHeaderView / VerticalHeaderView:** columns, cell inlay with `Column`, header titles and widths.
-7. **SwipeDelegate:** swipe actions and their way back (question 7).
+7. **SwipeDelegate:** swipe actions and the inlay output `Remove` (decision 7).
 8. **Help and docs:** Gallery entries or own HowTo patches, user page, [nodeset.md](nodeset.md) row, this note rewritten in the present tense.
 
 ## Spike
@@ -143,12 +141,12 @@ The allocation comes from the frames in which a slot changes its row: new childr
 What does not carry yet:
 
 - **Scene Bounds inside the list do not follow scrolling.** The rows report stale scene bounds (about 6 units down in a 4-unit view): the geometry poll does not see a Flickable moving its content. Interaction is not affected (the clicks land right), measured output is. To fix with the ListView issue, in the geometry measurement.
-- **State belongs to the slot, not to the row.** By construction a CheckBox in a row keeps its state when Qt hands the slot to another row (not tested). This is Qt's reuse model; per-row state has to come from the items (question 4).
+- **State belongs to the slot, not to the row.** By construction a CheckBox in a row keeps its state when Qt hands the slot to another row (not tested). This is Qt's reuse model; per-row state has to come from the items (decision 4).
 - **Not checked in the editor.** How vvvv shows the region (inner pins `Item`, `Index`, `Output`, border control points, hot reload of the inlay) is for the manual check of the help patch. The `IRegion<TFactory, TInlay>` with factory inputs exists only from vvvv 8.0-0439 on; the spike uses the parameterless `IRegion<TInlay>` of 8.0-0156.
 - **Latency not measured visually.** A row that comes into view is empty for one frame by construction (holder hidden until its content arrives); no pixel check exists for it yet.
 - Patch instances live until the node is disposed (at most the number of slots); border outputs per row and the bounded diff of the design are not built.
 
-Consequences for the open questions:
+Consequences for the decisions:
 
 - 2 (tree input, decided since): edits from a flat spread work, so the outline and the flattened `IReadOnlyTree<T>` need no other model path.
 - 3 (row height, decided since): a fixed `Row Height` works as Qt's fast path; measured heights (0) were not tried.
