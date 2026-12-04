@@ -45,5 +45,6 @@ namespace VL.Qt.Elements
         Shader = Protocol.ElementType.Shader,
         Qml = Protocol.ElementType.Qml,
         Shape = Protocol.ElementType.Shape,
+        ListView = Protocol.ElementType.ListView,
     }
 }

@@ -126,6 +126,7 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.StandardButtons, Protocol.PropertyId.Modal,
             Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
         ],
+        [Protocol.ElementType.ListView] = [Protocol.PropertyId.ModelEdits, Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -232,6 +233,9 @@ public static class ElementTableTest
         [Protocol.PropertyId.ShapeTrimEnd] = Protocol.ValueType.F32,
         [Protocol.PropertyId.ShapeTrimOffset] = Protocol.ValueType.F32,
         [Protocol.PropertyId.ShapeFillRule] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ModelEdits] = Protocol.ValueType.F32Array,
+        [Protocol.PropertyId.SlotRows] = Protocol.ValueType.F32Array,
+        [Protocol.PropertyId.RowHeight] = Protocol.ValueType.F32,
     };
 
     // Not element table properties: input handler properties (only on handler objects) and the keys of the effect chain
@@ -488,6 +492,7 @@ public static class ElementTableTest
                 I(utf8.Length);
                 b.AddRange(utf8);
                 break;
+            case Protocol.ValueType.F32Array when prop == Protocol.PropertyId.ModelEdits: I(3); F(0, 0, 10); break; // reset to 10 rows
             case Protocol.ValueType.F32Array: I(4); F(0, 0, 10, 10); break;
             case Protocol.ValueType.List: // ITEMS: LIST of STRING, "a" and "b" (u32 length + UTF-8, padded to 4)
                 b.AddRange(BitConverter.GetBytes(Protocol.ValueType.String));

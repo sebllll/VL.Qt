@@ -1,5 +1,6 @@
 #include "scene/measure.h"
 #include "effects/effect_chain.h"
+#include "elements/type_views.h"
 #include "user_qml/qml_item.h"
 #include "scene/scene.h"
 #include "wire.h"
@@ -164,6 +165,8 @@ void bindNode(Scene& scene, ElementEntry& node, quint32 handle)
         scene.elements.takeUserValue(node, dropped); // same for a user change of a value input
         QVariantList droppedRecords;
         scene.elements.takeDialogRecords(node, droppedRecords); // and for the clicks of a dialog
+        if (ListViewModel* lv = listViewModel(node, false))
+            lv->resetReported(); // the new sink gets every slot
     }
     node.feedbackId = handle;
 }
@@ -261,6 +264,13 @@ void collectMeasurements(Scene& scene)
             }
         if (scene.elements.takeUserValue(n, uv))
             pushValue(scene, n.feedbackId, uv);
+
+        // ListView: the delegate slots that show another row (EVENT_VIEW_SLOT, elements/type_views.cpp). One buffer for all
+        // polls (they run on the Qt thread): no allocation per poll.
+        static std::vector<qint32> slotRecords;
+        if (ListViewModel* lv = listViewModel(n, false); lv && lv->takeRecords(slotRecords))
+            for (size_t i = 0; i + 1 < slotRecords.size(); i += 2)
+                scene.events.push(VLQT_EVENT_VIEW_SLOT, n.feedbackId, &slotRecords[i], 2 * sizeof(qint32));
     }
 }
 

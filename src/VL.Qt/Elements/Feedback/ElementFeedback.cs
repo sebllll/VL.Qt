@@ -240,6 +240,27 @@ namespace VL.Qt.Elements
             pending.Clear();
         }
 
+        /// <summary>Queues that a delegate slot of a ListView shows another row (EVENT_VIEW_SLOT); QtNative sends at most one record
+        /// per slot and poll, so the list stays as small as the number of slots.</summary>
+        internal void AddSlotRecord(int index, int slot, int row)
+        {
+            var s = this[index];
+            s.PendingSlotRecords ??= new List<(int Slot, int Row)>();
+            s.PendingSlotRecords.Add((slot, row));
+        }
+
+        /// <summary>
+        /// ListView node: appends the slot records that arrived since the last call to <paramref name="into"/>, in order, and
+        /// resets them (call once per Update). Allocates nothing once the lists have their size.
+        /// </summary>
+        internal void TakeSlotRecords(List<(int Slot, int Row)> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingSlotRecords is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
         /// <summary>A point is down on the item (Point node).</summary>
         public bool IsActive(int index = 0) => TryGet(index, out var s) && s.IsActive;
 

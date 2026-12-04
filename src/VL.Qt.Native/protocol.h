@@ -85,7 +85,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 42
+#define VLQT_ABI_VERSION 46
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -219,7 +219,9 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_DIALOG = 50, /* QtQuick.Controls Dialog centered in the window: children are the content, VALUE bool open,
                                     * EVENT_VALUE bool on a close by Qt, EVENT_DIALOG per button click and per close */
     /* Input handler again at 51: a protocol object attached to an element by REPARENT, like 32..40. */
-    VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51 /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
+    VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER = 51, /* QtQuick.Controls ToolTip at the item, shown on hover: EVENT_VALUE bool visible on change */
+    /* Item views 68..72 (docs/design/item-views.md; spike): the children are the contents of the delegate slots, child i in slot i. */
+    VLQT_ELEMENT_TYPE_LIST_VIEW = 68 /* QtQuick ListView with reused delegates: MODEL_EDITS, SLOT_ROWS, ROW_HEIGHT; EVENT_VIEW_SLOT */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -302,6 +304,12 @@ enum vlqt_property {
     VLQT_PROPERTY_TITLE = 725, /* string, Dialog: title in the header, empty = no header (default empty) */
     /* i32 QPlatformDialogHelper::StandardButtons, Dialog: the buttons of the footer (default Ok | Cancel = 0x00400400), 0 = no footer */
     VLQT_PROPERTY_STANDARD_BUTTONS = 726,
+    /* Item views (756..770). f32_array of (op, at, count) triples, ListView: edits of the row model in order, op 0 reset to `count`
+     * rows (at 0), 1 insert, 2 remove; integers as f32 (exact up to 2^24 rows). Spike: the final form is a command of its own. */
+    VLQT_PROPERTY_MODEL_EDITS = 756,
+    /* f32_array, ListView: per slot the row its child was built for (-1 = none); a slot shows its child only while it shows that row */
+    VLQT_PROPERTY_SLOT_ROWS = 757,
+    VLQT_PROPERTY_ROW_HEIGHT = 758, /* f32 > 0, ListView: height of every row, logical pixels (default 40) */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -507,7 +515,10 @@ enum vlqt_event {
     VLQT_EVENT_FOCUS = 23, /* u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change */
     /* u32 button (QPlatformDialogHelper::StandardButton, 0 = none: Escape or a press outside), u32 result (vlqt_dialog_result);
      * Dialog: one record per button click and per close by Qt */
-    VLQT_EVENT_DIALOG = 24
+    VLQT_EVENT_DIALOG = 24,
+    /* i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView: a delegate slot shows another row, one record
+     * per slot that changed since the last poll (only the latest row) */
+    VLQT_EVENT_VIEW_SLOT = 27
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */

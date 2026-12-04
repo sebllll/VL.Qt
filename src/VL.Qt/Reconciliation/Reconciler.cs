@@ -310,7 +310,7 @@ namespace VL.Qt.Reconciliation
                 _handlers.Reconcile(existing, existing.Element?.Interaction, next.Interaction, _pass);
                 ReconcileEffect(existing, next, resolved);
                 ReconcileChildren(existing, next, resolved);
-                _properties.WriteIndex(existing.Id, existing.Element, next);
+                _properties.WriteAfterChildren(existing.Id, existing.Element, next);
                 if (next.Type == ElementType.Shader)
                     _properties.WriteShader(existing, (Shader)next);
                 existing.Element = next;
@@ -334,7 +334,7 @@ namespace VL.Qt.Reconciliation
             _handlers.Reconcile(item, null, next.Interaction, _pass);
             ReconcileEffect(item, next, childStyle);
             ReconcileChildren(item, next, childStyle);
-            _properties.WriteIndex(item.Id, null, next);
+            _properties.WriteAfterChildren(item.Id, null, next);
             if (next.Type == ElementType.Shader)
                 _properties.WriteShader(item, (Shader)next);
             item.Element = next;

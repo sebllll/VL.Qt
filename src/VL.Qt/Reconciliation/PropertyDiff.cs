@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Immutable;
 using Stride.Core.Mathematics;
 using VL.Lib.Collections;
 using VL.Qt.Elements;
@@ -59,6 +60,7 @@ namespace VL.Qt.Reconciliation
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
+        private static readonly ListView s_listView = new();
 
         private static Element DefaultOf(ElementType type) => type switch
         {
@@ -98,6 +100,7 @@ namespace VL.Qt.Reconciliation
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
+            ElementType.ListView => s_listView,
             _ => s_group,
         };
 
@@ -249,6 +252,7 @@ namespace VL.Qt.Reconciliation
                     DiffShader(id, (Shader)prev, (Shader)next);
                     break;
                 case ElementType.Shape: DiffShape(id, (Shape)prev, (Shape)next); break;
+                case ElementType.ListView: DiffListView(id, created, (ListView)prev, (ListView)next); break;
                 case ElementType.Qml:
                     DiffAutoSize(id, ((QmlElement)prev).AutoSize, ((QmlElement)next).AutoSize);
                     DiffQml(id, (QmlElement)prev, (QmlElement)next);
@@ -722,12 +726,50 @@ namespace VL.Qt.Reconciliation
             => ((policy & ClosePolicy.Escape) != 0 ? qtCloseOnEscape : 0) | ((policy & ClosePolicy.ClickOutside) != 0 ? qtCloseOnPressOutside : 0);
 
         /// <summary>
-        /// TabBar, SwipeView, StackView: VALUE (the current index) once their children are reconciled, so it always refers to
-        /// the tabs or pages QtNative holds: when the index changed and again when the number of children changed. Called by
-        /// the reconciler after the children (<see cref="Write"/> runs before them); other types send nothing.
+        /// ListView: ROW_HEIGHT, and MODEL_EDITS when the model changed: the node's edits if this mirror saw the version before,
+        /// else a reset to the row count (a new element, or a frame the reconciler did not see).
         /// </summary>
-        public void WriteIndex(uint id, Element? previous, Element next)
+        private void DiffListView(uint id, bool created, ListView p, ListView n)
         {
+            if (created || _rescale || p.RowHeight != n.RowHeight)
+                _sink.SetF32(id, P.RowHeight, _mapping.ToQt(n.RowHeight));
+            if (!created && p.ModelVersion == n.ModelVersion)
+                return;
+            if (!created && n.ModelVersion == p.ModelVersion + 1)
+            {
+                SendInts(id, P.ModelEdits, n.ModelEdits.AsSpan());
+                return;
+            }
+            var buffer = ShapeBuffer(3);
+            buffer[0] = 0;
+            buffer[1] = 0;
+            buffer[2] = n.RowCount;
+            _sink.SetF32Array(id, P.ModelEdits, buffer.AsSpan(0, 3));
+        }
+
+        /// <summary>Integers as f32_array (exact up to 2^24; the spike's stand-in for an i32 list).</summary>
+        private void SendInts(uint id, ushort prop, ReadOnlySpan<int> values)
+        {
+            var buffer = ShapeBuffer(values.Length);
+            for (int i = 0; i < values.Length; i++)
+                buffer[i] = values[i];
+            _sink.SetF32Array(id, prop, buffer.AsSpan(0, values.Length));
+        }
+
+        /// <summary>
+        /// What refers to the children QtNative holds, sent once they are reconciled (<see cref="Write"/> runs before them):
+        /// TabBar, SwipeView, StackView: VALUE (the current index) when the index changed and again when the number of
+        /// children changed. ListView: SLOT_ROWS when they changed. Other types send nothing.
+        /// </summary>
+        public void WriteAfterChildren(uint id, Element? previous, Element next)
+        {
+            if (next is ListView list)
+            {
+                var sent = (previous as ListView)?.SlotRows ?? ImmutableArray<int>.Empty;
+                if (!sent.AsSpan().SequenceEqual(list.SlotRows.AsSpan()))
+                    SendInts(id, P.SlotRows, list.SlotRows.AsSpan());
+                return;
+            }
             if (!TryGetIndex(next, out int index))
                 return;
             var prev = previous ?? DefaultOf(next.Type);

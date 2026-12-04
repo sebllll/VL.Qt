@@ -61,6 +61,7 @@
 		<VLDocument link="Qt\HowTo Open a Drawer.vl" tags="drawer side panel menu sheet overlay navigation" />
 		<VLDocument link="Qt\HowTo Show a ToolTip.vl" tags="tooltip hint help text hover popup" />
 		<VLDocument link="Qt\HowTo Open a Popup.vl" tags="popup popover overlay panel flyout menu" />
+		<VLDocument link="Qt\HowTo Show a Long List with ListView.vl" tags="listview list items rows delegate virtual scroll" />
 		<VLDocument link="Qt\HowTo Ask with a Dialog.vl" tags="dialog modal message box confirm ok cancel alert popup" />
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />

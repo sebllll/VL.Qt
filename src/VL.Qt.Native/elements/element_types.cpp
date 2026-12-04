@@ -1,5 +1,6 @@
 // Private Qt API: QQuickRectangle, QQuickText (typed color setters); check on Qt updates (list: elements/elements.h).
 #include "elements/element_types.h"
+#include "elements/type_views.h"
 
 #include <QtCore/QRectF>
 #include <QtQuick/QQuickItem>
@@ -82,6 +83,7 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_QML, qmlType()},
         {VLQT_ELEMENT_TYPE_SHAPE, shapeType()},
         {VLQT_ELEMENT_TYPE_RICH_TEXT, richTextType()},
+        {VLQT_ELEMENT_TYPE_LIST_VIEW, listViewType()},
     };
     return t;
 }

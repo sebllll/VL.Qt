@@ -1,6 +1,6 @@
 # Item views
 
-**Status: proposal, not built.** The design below is open for decision in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
+**Status: proposal; the delegate region is decided (2026-12-04) and carried by a spike, the rest is open.** The design below is open for decision in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
 
 ## Context
 
@@ -39,12 +39,13 @@ sequenceDiagram
 
 - **Data stays in C#.** The model in QtNative carries no roles: the patched delegate reads the row value inside the region, so a `Spread<T>` of any type works (records, strings, `QtImage` handles), and nothing per row crosses the wire except what the visible delegates draw. Changed row content costs nothing in the model; it only changes the elements of the slot that shows it.
 - **Edits instead of resets.** The view node keeps the last spread. Same reference: nothing. Otherwise it compares content (`SpreadEquality.SameContent`, no allocation) and, if the count or an item differs, computes edits: append/truncate at the tail directly, otherwise a bounded diff on item equality (Myers, edit distance capped, for example 64) and a reset above the cap. The edits go as one command `SET_MODEL` (RESET n, INSERT at count, REMOVE at count, MOVE from to count) that QtNative turns into the `begin…/end…` calls, so scroll position, current index, selection and expanded rows survive an insert.
-- **Tree as an outline.** A tree is the item spread plus a `Depth` spread (one depth per item, depth-first order), like a table of contents. It is patched from a folder listing or a file without recursion, it diffs like a list, and every item keeps its index in the input spread whether its parent is expanded or not. QtNative builds the parent/child indexes of its `QAbstractItemModel` from the depths. A `Children`-selector (lazy subtree from a callback) is not part of it, see Alternatives.
+- **Tree as an outline.** A tree is the item spread plus a `Depth` spread (one depth per item, depth-first order), like a table of contents. It is patched from a folder listing or a file without recursion, it diffs like a list, and every item keeps its index in the input spread whether its parent is expanded or not. QtNative builds the parent/child indexes of its `QAbstractItemModel` from the depths. A lazy subtree from a callback is not part of it, see Alternatives.
+- **Tree from VL.CoreLib.** A variant of TreeView (or a helper node in front of it) takes an `IReadOnlyTree<T>` (`VL.Lib.Collections.Trees`: nodes with `Children`) and flattens it depth-first into `Items` + `Depth`, so the view itself has one model path. Cost for the implementation: flatten only when the tree changed, not every frame (one walk and two spreads per change). The root reference alone does not show a change, because `Children` may be a mutable list behind the same reference; the cheapest safe check is a walk that compares each node and its `Children` reference and count with the last flat form, without allocation, and a flatten only on a difference. A tree built immutably (new nodes on every change) can skip the walk when the root reference is the same; whether the node trusts that is decided with the TreeView issue.
 - **Cost per frame.** An unchanged spread costs one reference compare; a new spread with equal content one walk over it; neither allocates. Edits allocate only in frames that change the structure.
 
 ### Delegate region
 
-- Each view node (`ListView`, `GridView`, `TableView`, `TreeView`) is a custom region with a splicer `Items` (`Spread<T>` outside, `T` inside) and further border control points like `ForEach`. Its inlay has the fixed inputs `Index` (into `Items`), `Is Current`, `Is Selected`; TreeView adds `Depth`, `Is Expanded`, `Has Children`; TableView adds `Column`. Its output is `Element`.
+- Each view node (`ListView`, `GridView`, `TableView`, `TreeView`) is a custom region (`IRegion<TInlay>` of VL.Core, the pattern of `ForEach (Key)`): a generic process node with an input `Items` (`Spread<T>`) and further border control points. Its inlay is an interface with one operation whose parameters are the inputs inside the region, `Item` (`T`) and `Index` (into `Items`), later `Is Current`, `Is Selected`; TreeView adds `Depth`, `Is Expanded`, `Has Children`; TableView adds `Column`. Its return value is the output `Element`. The spike showed that `Items` needs no splicer: the region passes the item of the row as a parameter.
 - **One inlay instance per slot**, created when QtNative reports a new slot and kept while the slot is pooled. Nodes inside an inlay keep their state per slot, so every Button or CheckBox in a row has its own feedback slot and its own channels, and a reused Qt delegate is a reused inlay: the reconciler sends only the SETs of the new row. This is Qt's reuse model expressed in vvvv.
 - **Every slot is evaluated every frame**, as `ForEach` does with its iterations, so a row can animate. The cost scales with the visible rows plus the cache margin, not with the model.
 - **Slot children.** The children of the view element are the slot contents in slot order; new slots are appended, so "children change at the tail only" holds. QtNative creates the slot item itself (a host `Item`; for TreeView a `TreeViewDelegate` whose `contentItem` is the host) and `attachChild` places the content into it.
@@ -75,7 +76,7 @@ New element types for the four views, the header views and the five delegates; `
 ## Consequences
 
 - The element-per-row rule of the node set changes: the elements of a view are those of its slots, visible in the region, not those of its model. [nodeset.md](nodeset.md) gets a row for item views when the first view ships.
-- The region API of VL.Core is new to VL.Qt. If the editor does not support splicers or per-instance inlays in a C# region well enough, the design falls back to a region without splicer (inlay inputs `Item` of type `object`), which is weaker for the patcher.
+- The region API of VL.Core is new to VL.Qt. vvvv 8.0-0156 compiles it (spike); how well the editor handles it is checked by hand (help patch `HowTo Show a Long List with ListView`).
 - One frame of latency for newly visible rows, and possibly one layout jump per row with variable heights. Both follow from Qt laying out inside the pump while the patch runs before it.
 - `ComboBox` and `Tumbler` keep their string model; a later switch to `SET_MODEL` would give them diffs too.
 
@@ -86,17 +87,20 @@ New element types for the four views, the header views and the five delegates; `
 - **(b″) vvvv's `Delegate` region (`Func<T, Element>`).** Called once per visible row, but the process nodes inside share one state across all calls: every row's Button would be the same feedback slot, so a click cannot be told apart by row and hover is the OR of all rows ([events-and-interaction.md](events-and-interaction.md#an-element-shown-at-several-places)).
 - **(c) Delegate as a QML file.** The delegate is a `.qml` file (as `QmlElement`) with `required property` per role, the data goes as role lists. Qt-native and without latency, good for very large and very simple lists, but the row is not patched and the data crosses the wire. Possible later as `ListView (QML)` on top of the same native view.
 - **Model reset on every change** (the `ComboBox` way): loses scroll position, current index, selection and expanded rows, and rebuilds every delegate.
-- **A tree type of VL.Qt (`TreeItem` with `Children`) or a lazy children callback:** a recursive record is awkward to build in a patch and must be flattened for the diff anyway; a callback runs patch code inside Qt's expand. The outline form covers files and folders; a converter node can come later.
+- **A tree type of VL.Qt (`TreeItem` with `Children`) or a lazy children callback:** a type of its own duplicates `IReadOnlyTree<T>` of VL.CoreLib, which the variant above takes; a callback runs patch code inside Qt's expand.
 - **No virtualisation (a `Column` in a scroll view, the ImGui way):** fine for dozens of rows, but every row is a Qt item, which is what item views exist to avoid.
+
+## Decisions
+
+1. **The delegate is a vvvv region of its own, one patch instance per delegate that Qt reuses** (decided 2026-12-04, with a spike first; result in [Spike](#spike)). Built-in delegates with role data only (a) stay a possible fast path.
+2. **Tree input: both.** The base form is the outline (`Items` + `Depth`); a variant or helper node takes an `IReadOnlyTree<T>` of VL.CoreLib and flattens it into the outline (decided 2026-12-04; costs under [Model](#model)).
+3. **Row height: fixed by default.** A `Row Height` pin sets the height of every row (Qt's fast path); 0 = every row takes the measured size of its content, one frame late (decided 2026-12-04; see [Delegate region](#delegate-region)).
+4. **Edits in a row go back through the region output `Item`.** The view writes the changed item at its index into an optional `Items` channel (decided 2026-12-04; see [Way back](#way-back)). Widget channels inside the region belong to the slot, not to the row ([Spike](#spike)).
 
 ## Open questions
 
 Decisions needed for [#526](https://github.com/sebllll/VL.Qt/issues/526), one answer each:
 
-1. **Delegate as a custom region with one inlay per slot** (recommended), or built-in delegates with role data only (a)?
-2. **Tree input as outline** (`Items` + `Depth` spread, recommended), or a recursive tree type?
-3. **Row height:** fixed `Row Height` pin as default with 0 = measured (recommended), or measured by default?
-4. **Edits in a row:** inlay output `Item` written back into an optional `Items` channel (recommended), or only per-widget channels inside the inlay?
 5. **Indices in the way back** (`Current Index`, `Selection`, `Expanded`) as indices into `Items` (recommended), or as keys taken from the items?
 6. **`TreeViewDelegate`** as the look of the TreeView slot set on the view (recommended), or as a node patched inside the inlay?
 7. **SwipeDelegate actions** (for example delete): through the `Item` output (the patch removes the row from its data), or a separate inlay output `Remove`?
@@ -104,18 +108,57 @@ Decisions needed for [#526](https://github.com/sebllll/VL.Qt/issues/526), one an
 
 Proposed split of #526 into sub-issues, each with the usual interface, QtNative, unit-test, SmokeTest and help-patch steps:
 
-1. **Spike: custom region in VL.Qt.** A minimal `ListView` region with splicer and per-slot inlays in vvvv; checks editor support, state per inlay, feedback slots per row, the slot-row latency. Gate for question 1.
+1. **Spike: custom region in VL.Qt.** Done, see [Spike](#spike); open is the check in the vvvv editor.
 2. **Delegate widgets:** `ItemDelegate`, `CheckDelegate`, `RadioDelegate`, `SwitchDelegate` as standalone widgets (no view needed, like CheckBox). Can run in parallel with 1.
 3. **ListView:** `SET_MODEL` with edits, slots, `VIEW_SLOT`, `Current Index`, `On Activated`, `Row Height`, selection (if question 8 says so).
 4. **GridView:** the ListView path with cell size and flow.
-5. **TreeView + TreeViewDelegate:** outline model, `Expanded`, tree inlay inputs.
+5. **TreeView + TreeViewDelegate:** outline model, the `IReadOnlyTree<T>` variant with flatten on change, `Expanded`, tree inlay inputs.
 6. **TableView + HorizontalHeaderView / VerticalHeaderView:** columns, cell inlay with `Column`, header titles and widths.
 7. **SwipeDelegate:** swipe actions and their way back (question 7).
 8. **Help and docs:** Gallery entries or own HowTo patches, user page, [nodeset.md](nodeset.md) row, this note rewritten in the present tense.
+
+## Spike
+
+Branch `feat/526-item-views`. A minimal `ListView` region (category `Qt.Widgets.View`, experimental) end to end; the protocol parts are marked as spike in `protocol.h`.
+
+What was built:
+
+- **C#.** `ListViewNode<T>` implements `IRegion<IListViewDelegate<T>>`; the inlay is `IElement Update(T item, int index)`. A new slot reported by QtNative gets a patch instance from the inlay factory; every frame the node runs the instance of each slot that shows a row and passes the results as the children of the `ListView` element, child i = slot i. Border control points carry values in; a border output gets the value of the last slot that ran. Model edits: the common head and tail of the old and new items stay, the rows between are removed and inserted (a changed item at the same place is no edit). `Slot Count` shows the number of patch instances.
+- **QtNative** (`elements/type_views.cpp`, `qml/elements/ListViewElement.qml`). A `QAbstractListModel` with only a row count; `MODEL_EDITS` becomes `beginInsertRows` / `beginRemoveRows` / reset. The ListView has `reuseItems` on; each delegate takes the lowest free slot number when Qt makes it and reports its row on reuse, pooling and index changes; the poll sends one `EVENT_VIEW_SLOT` (slot, row) per changed slot. The content of slot i sits in a holder inside the delegate that is visible only while the content was built for the row shown (`SLOT_ROWS`); a slot without delegate parks its content. Shortcut of the spike: edits and slot rows travel as `f32_array` (exact up to $2^{24}$ rows) instead of a command and an i32 list.
+
+What carries (SmokeTest `list-view`, arm64, 800 x 600 window, view 400 px, rows 40 px, C# delegates in place of patched ones):
+
+| Check | Result |
+|---|---|
+| 10 000 items, rows built | 19 slots and 19 instances (10 rows in view plus Qt's cache margin) |
+| Reuse while scrolling | 29 instances after scrolling to row 123 (Qt's pool fills during a fast flick), still 29 after row 229 |
+| Click on row 3 | reaches the instance that shows row 3, no other |
+| Clicks after scrolling, one row height apart | exactly one instance each, the second click the next row |
+| Insert at the head, remove two, shrink to 5 items | no error, slots stay |
+| C# cost per scroll frame (node, 29 delegates, reconciler) | 1 050 B average, 2 936 B max; 0.05 ms average, 0.10 ms max |
+| vvvvc on the help patch (region with `Item`, `Index`, `Output` inside) | exit 0 |
+
+The allocation comes from the frames in which a slot changes its row: new children and slot-row arrays and the elements of the changed rows. A frame in which no slot changes its row builds no new arrays (by construction; not measured separately).
+
+What does not carry yet:
+
+- **Scene Bounds inside the list do not follow scrolling.** The rows report stale scene bounds (about 6 units down in a 4-unit view): the geometry poll does not see a Flickable moving its content. Interaction is not affected (the clicks land right), measured output is. To fix with the ListView issue, in the geometry measurement.
+- **State belongs to the slot, not to the row.** By construction a CheckBox in a row keeps its state when Qt hands the slot to another row (not tested). This is Qt's reuse model; per-row state has to come from the items (question 4).
+- **Not checked in the editor.** How vvvv shows the region (inner pins `Item`, `Index`, `Output`, border control points, hot reload of the inlay) is for the manual check of the help patch. The `IRegion<TFactory, TInlay>` with factory inputs exists only from vvvv 8.0-0439 on; the spike uses the parameterless `IRegion<TInlay>` of 8.0-0156.
+- **Latency not measured visually.** A row that comes into view is empty for one frame by construction (holder hidden until its content arrives); no pixel check exists for it yet.
+- Patch instances live until the node is disposed (at most the number of slots); border outputs per row and the bounded diff of the design are not built.
+
+Consequences for the open questions:
+
+- 2 (tree input, decided since): edits from a flat spread work, so the outline and the flattened `IReadOnlyTree<T>` need no other model path.
+- 3 (row height, decided since): a fixed `Row Height` works as Qt's fast path; measured heights (0) were not tried.
+- 4 (edits in a row, decided since): widget channels inside the region are per slot and move with reuse, so a change has to go back into the items, as decided (`Item` output into an `Items` channel).
+- 5 (indices): the slot rows are indices into `Items` already; nothing speaks against them.
+- 6, 7, 8: not touched by the spike.
 
 ## Evidence
 
 - Qt 6.12 documentation of `ListView` (`cacheBuffer`, `reuseItems`, `ListView.pooled/reused`), `TableView` (`reuseItems`, `syncView`), `TreeView` (hierarchical `QAbstractItemModel`, `expand`/`collapse`), `TreeViewDelegate` (required properties), `HorizontalHeaderView`, `ItemSelectionModel` and `QAbstractItemModel` (insert/remove/move notifications, `modelReset`). Which states survive a `modelReset` in TreeView is to be confirmed in the spike.
 - VL.StandardLibs: `VL.ImGui/src/Widgets/ListBox.cs`, `Table/TableRetained.cs`, `Tree/TreeNode.cs` (no virtualisation, `Collapsed` channel); `VL.Core/src/CustomRegionInterfaces.cs` (`IRegion<TInlay>`, `RegionAttribute`, `ControlPointType.Splicer`).
 - VL.Qt: `SET ITEMS` of ComboBox and Tumbler (`elements/type_controls.cpp`, `Nodes/Widgets/WidgetItems.cs`), `TypeDef::attachChild` (`elements/element_types.h`, `type_navigation.cpp`).
-- No measurement yet. The spike measures the region cost per slot and the visible latency on arm64; x64 not measured.
+- Measurements: [Spike](#spike) (arm64); x64 not measured. VL.Lang (vvvv 8.0-0156) `PatchInlayCodeGenerator`: inlay operations may have parameters and a return value, matched by pin name; VL.CoreLib `ForEachKey<TKey>` (`Control/Synchronize.cs`) as the precedent of a generic C# region with one inlay per key.

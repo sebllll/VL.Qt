@@ -120,6 +120,8 @@ target_sources(vlqt PRIVATE
     elements/type_shape.cpp
     elements/type_text.cpp
     elements/type_video.cpp
+    elements/type_views.cpp
+    elements/type_views.h
 
     # effects/ and user_qml/
     effects/effect_chain.cpp
@@ -290,6 +292,7 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/SwitchElement.qml
         qml/elements/TextFieldElement.qml
         qml/elements/VideoElement.qml
+        qml/elements/ListViewElement.qml
         qml/effects/ChainRoot.qml
         qml/effects/MultiStage.qml
         qml/effects/PassStage.qml

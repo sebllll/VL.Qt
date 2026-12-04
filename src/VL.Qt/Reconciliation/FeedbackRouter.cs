@@ -401,6 +401,10 @@ namespace VL.Qt.Reconciliation
                     if (len < 8) return false;
                     feedback.AddDialogRecord(index, new DialogRecord((DialogButton)r.ReadU32(0), (DialogResult)r.ReadU32(4)));
                     return true;
+                case Protocol.EventId.ViewSlot:
+                    if (len < 8) return false;
+                    feedback.AddSlotRecord(index, r.ReadI32(0), r.ReadI32(4));
+                    return true;
                 case Protocol.EventId.Error:
                     // Sent only on change (allocation is fine); empty = cleared.
                     feedback[index].Error = len == 0 ? null : Encoding.UTF8.GetString(r.Payload);

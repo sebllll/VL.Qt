@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 42;
+        public const int AbiVersion = 46;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -278,6 +278,10 @@ namespace VL.Qt.Wire
             /// <summary>Input handler (like 32..40): QtQuick.Controls ToolTip at the item, shown on hover; <see cref="EventId.Value"/>
             /// (bool visible) on change.</summary>
             public const ushort ToolTipHandler = 51;
+            /// <summary>Item view (spike, docs/design/item-views.md): QtQuick ListView with reused delegates; the children are the
+            /// contents of the delegate slots, child i in slot i. <see cref="PropertyId.ModelEdits"/>, <see cref="PropertyId.SlotRows"/>,
+            /// <see cref="PropertyId.RowHeight"/>; <see cref="EventId.ViewSlot"/>.</summary>
+            public const ushort ListView = 68;
         }
 
         /// <summary>
@@ -390,6 +394,14 @@ namespace VL.Qt.Wire
             /// <summary>i32 Qt standard buttons (<see cref="Elements.DialogButton"/> values), Dialog: the buttons of the footer
             /// (default Ok | Cancel), 0 = no footer.</summary>
             public const ushort StandardButtons = 726;
+            /// <summary>f32_array of (op, at, count) triples, ListView: edits of the row model in order (op 0 reset to count rows,
+            /// 1 insert, 2 remove); integers as f32, exact up to 2^24 rows. Spike: the final form is a command of its own.</summary>
+            public const ushort ModelEdits = 756;
+            /// <summary>f32_array, ListView: per slot the row its child was built for (-1 = none); a slot shows its child only while
+            /// it shows that row.</summary>
+            public const ushort SlotRows = 757;
+            /// <summary>f32 &gt; 0, ListView: height of every row, logical pixels (default 40).</summary>
+            public const ushort RowHeight = 758;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -676,6 +688,9 @@ namespace VL.Qt.Wire
             /// <summary>u32 button (Qt standard button, 0 = none: Escape or a press outside), u32 result (<see cref="DialogResult"/>);
             /// Dialog: one record per button click and per close by Qt.</summary>
             public const ushort Dialog = 24;
+            /// <summary>i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView: a delegate slot shows another row,
+            /// one record per slot that changed since the last poll (only the latest row).</summary>
+            public const ushort ViewSlot = 27;
         }
 
         /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>

@@ -31,6 +31,9 @@
         /// <summary>Panels over the window and tips: Popup, Dialog and their Spectral variants, ToolTip.</summary>
         internal const string WidgetPopup = "Qt.Widgets.Popup";
 
+        /// <summary>Item views that build only the visible rows of a long list: ListView (spike).</summary>
+        internal const string WidgetViews = "Qt.Widgets.View";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

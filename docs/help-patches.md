@@ -66,6 +66,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Step through Pages with StackView` — pages pushed and popped by the index, driven by Next and Back buttons and a CounterClamp
 - `HowTo Open a Drawer` — a side panel on an Open channel shared with a CheckBox, Edge, Modal and Interactive
 - `HowTo Show a ToolTip` — a hint on a Button and a Rectangle through the Interaction pin: Text, Delay, Timeout, and Visible as a channel shared with a pad
+- `HowTo Show a Long List with ListView` — experimental (item-views spike): 10 000 numbers in a ListView whose region builds one Button per row; Slot Count shows that only the rows in view run
 - `HowTo Open a Popup` — a panel that opens below a CheckBox on a shared Open channel; Escape or a click outside closes it, a modal popup that only the patch closes, Has Changed
 - `HowTo Ask with a Dialog` — Ok and Cancel (and Save, Discard, Cancel) with Title and content; Result, Clicked Button and Has Changed show the answer
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state

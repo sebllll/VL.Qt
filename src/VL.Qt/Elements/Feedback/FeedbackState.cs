@@ -103,6 +103,10 @@ namespace VL.Qt.Elements
         /// arrival; null if none ever came.</summary>
         internal List<DialogRecord>? PendingDialogRecords { get; set; }
 
+        /// <summary>ListView: (slot, row) records not yet taken by <see cref="ElementFeedback.TakeSlotRecords"/>, in order of
+        /// arrival; null if none ever came.</summary>
+        internal List<(int Slot, int Row)>? PendingSlotRecords { get; set; }
+
         // --- Value input (router writes, the node takes it) ---
 
         /// <summary>
