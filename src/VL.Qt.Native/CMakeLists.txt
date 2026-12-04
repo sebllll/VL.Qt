@@ -126,6 +126,8 @@ target_sources(vlqt PRIVATE
     elements/type_video.cpp
     elements/type_views.cpp
     elements/type_views.h
+    elements/type_table_view.cpp
+    elements/type_table_view.h
 
     # effects/ and user_qml/
     effects/effect_chain.cpp
@@ -336,6 +338,9 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/ItemViewSlot.qml
         qml/elements/ListViewElement.qml
         qml/elements/GridViewElement.qml
+        qml/elements/TableViewElement.qml
+        qml/elements/HorizontalHeaderViewElement.qml
+        qml/elements/VerticalHeaderViewElement.qml
         qml/elements/ItemDelegateElement.qml
         qml/elements/CheckDelegateElement.qml
         qml/elements/RadioDelegateElement.qml

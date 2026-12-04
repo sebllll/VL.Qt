@@ -176,6 +176,11 @@ public static class ElementTableTest
             Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
         [Protocol.ElementType.GridView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.CellSize, Protocol.PropertyId.Flow, Protocol.PropertyId.Value,
             Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
+        [Protocol.ElementType.TableView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.SlotColumns, Protocol.PropertyId.ViewLink,
+            Protocol.PropertyId.ColumnCount, Protocol.PropertyId.ColumnWidths, Protocol.PropertyId.RowHeight, Protocol.PropertyId.Value,
+            Protocol.PropertyId.CurrentColumn, Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
+        [Protocol.ElementType.HorizontalHeaderView] = [Protocol.PropertyId.ViewLink, Protocol.PropertyId.ColumnCount, Protocol.PropertyId.HeaderTitles],
+        [Protocol.ElementType.VerticalHeaderView] = [Protocol.PropertyId.ViewLink, Protocol.PropertyId.ColumnCount, Protocol.PropertyId.HeaderTitles],
         [Protocol.ElementType.ItemDelegate] =
             [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.CheckDelegate] =
@@ -316,6 +321,12 @@ public static class ElementTableTest
         [Protocol.PropertyId.Selection] = Protocol.ValueType.List,
         [Protocol.PropertyId.CellSize] = Protocol.ValueType.Vec2,
         [Protocol.PropertyId.Flow] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ViewLink] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ColumnCount] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ColumnWidths] = Protocol.ValueType.F32Array,
+        [Protocol.PropertyId.HeaderTitles] = Protocol.ValueType.List,
+        [Protocol.PropertyId.CurrentColumn] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.SlotColumns] = Protocol.ValueType.List,
         [Protocol.PropertyId.Highlighted] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.LeftAction] = Protocol.ValueType.String,
         [Protocol.PropertyId.RightAction] = Protocol.ValueType.String,
@@ -614,9 +625,10 @@ public static class ElementTableTest
                 I(utf8.Length);
                 b.AddRange(utf8);
                 break;
+            case Protocol.ValueType.F32Array when prop == Protocol.PropertyId.ColumnWidths: I(2); F(10, 20); break; // widths must be > 0
             case Protocol.ValueType.F32Array: I(4); F(0, 0, 10, 10); break;
             // LIST of I32: slot 0 built for row 0 (SLOT_ROWS), row 0 selected (SELECTION)
-            case Protocol.ValueType.List when prop == Protocol.PropertyId.SlotRows || prop == Protocol.PropertyId.Selection:
+            case Protocol.ValueType.List when prop == Protocol.PropertyId.SlotRows || prop == Protocol.PropertyId.SlotColumns || prop == Protocol.PropertyId.Selection:
                 b.AddRange(BitConverter.GetBytes(Protocol.ValueType.I32));
                 b.AddRange(new byte[2]);
                 I(1, 0);

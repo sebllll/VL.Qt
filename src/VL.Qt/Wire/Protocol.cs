@@ -341,7 +341,20 @@ namespace VL.Qt.Wire
             /// <see cref="PropertyId.Value"/> i32 current cell, <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>;
             /// the events of <see cref="ListView"/>.</summary>
             public const ushort GridView = 69;
-            // 70..73 are reserved for the other item views.
+            // 70 is reserved for TreeView.
+            /// <summary>Item view: QtQuick TableView with reused delegates, one slot per cell, the <see cref="ListView"/> path with
+            /// columns: <see cref="Op.SetModel"/> (rows), <see cref="PropertyId.SlotRows"/>, <see cref="PropertyId.SlotColumns"/>,
+            /// <see cref="PropertyId.ColumnCount"/>, <see cref="PropertyId.ColumnWidths"/>, <see cref="PropertyId.RowHeight"/>,
+            /// <see cref="PropertyId.ViewLink"/>, <see cref="PropertyId.Value"/> i32 current row, <see cref="PropertyId.CurrentColumn"/>,
+            /// <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>; the events of <see cref="ListView"/>,
+            /// <see cref="EventId.ViewSlotColumn"/> and <see cref="EventId.ViewCurrentColumn"/>.</summary>
+            public const ushort TableView = 71;
+            /// <summary>QtQuick.Controls HorizontalHeaderView that follows the <see cref="TableView"/> of the same
+            /// <see cref="PropertyId.ViewLink"/> (syncView): <see cref="PropertyId.ColumnCount"/> sections and
+            /// <see cref="PropertyId.HeaderTitles"/>; no children.</summary>
+            public const ushort HorizontalHeaderView = 72;
+            /// <summary>QtQuick.Controls VerticalHeaderView, like <see cref="HorizontalHeaderView"/> for the rows.</summary>
+            public const ushort VerticalHeaderView = 73;
             /// <summary>Delegate widget (docs/contributing/protocol.md "Delegates"): QtQuick.Controls ItemDelegate, <see cref="EventId.Click"/>
             /// like <see cref="Button"/>. The delegates take <see cref="PropertyId.Text"/>, <see cref="PropertyId.Image"/> (the icon),
             /// <see cref="PropertyId.Enabled"/> and <see cref="PropertyId.Highlighted"/>.</summary>
@@ -522,7 +535,13 @@ namespace VL.Qt.Wire
             public const ushort CellSize = 761;
             /// <summary>i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom.</summary>
             public const ushort Flow = 762;
-            // 763 is reserved for GridView; 764..767 are reserved for the item views.
+            // 763 is reserved for GridView; 764 and 765 for TreeView.
+            /// <summary>i32 key, TableView and the header views: a table has the key it is found under, a header view the key of the table
+            /// it follows (syncView); 0 = none. The keys are unique per process, the link is made when both exist.</summary>
+            public const ushort ViewLink = 766;
+            /// <summary>i32 &gt;= 0, TableView: number of columns (default 0); header views: number of sections (columns or rows) they
+            /// show (default 0).</summary>
+            public const ushort ColumnCount = 767;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -561,6 +580,17 @@ namespace VL.Qt.Wire
             public const ushort SwipeBehavior = 783;
             /// <summary>i32 counter, SwipeDelegate: a new value closes the swipe (animated back to position 0).</summary>
             public const ushort Close = 784;
+            // Table views 790..799; 794..799 are reserved.
+            /// <summary>f32 array, TableView: width of each column in logical pixels, &gt; 0 (a column without an entry has the default
+            /// width of 100).</summary>
+            public const ushort ColumnWidths = 790;
+            /// <summary>LIST of STRING, header views: the title of each section (a section without an entry has an empty one).</summary>
+            public const ushort HeaderTitles = 791;
+            /// <summary>i32, TableView: the current column, -1 = none (default); no <see cref="EventId.ViewCurrentColumn"/> echo.</summary>
+            public const ushort CurrentColumn = 792;
+            /// <summary>LIST of I32, TableView: per slot the column its child was built for (-1 = none); a slot shows its child only
+            /// while it shows that row (<see cref="SlotRows"/>) and that column.</summary>
+            public const ushort SlotColumns = 793;
             /// <summary>u64 shader resource id (<see cref="ResourceKind.Shader"/>, stage fragment), 0 = none.</summary>
             public const ushort FragmentShader = 896;
             /// <summary>u64 shader resource id (stage vertex), 0 = Qt's default vertex shader.</summary>
@@ -877,6 +907,13 @@ namespace VL.Qt.Wire
             public const ushort LeftAction = 30;
             /// <summary>u32 count; SwipeDelegate: the swipe to the right action completed, like <see cref="LeftAction"/>.</summary>
             public const ushort RightAction = 31;
+            // 32 is reserved for TreeView.
+            /// <summary>i32 slot, i32 column; TableView: the column the slot's delegate shows (-1 = pooled, -2 = gone), one record per slot
+            /// that changed since the last poll, in the same poll as the <see cref="ViewSlot"/> record of the row and before it.</summary>
+            public const ushort ViewSlotColumn = 33;
+            /// <summary>i32 column; TableView: the user's tap or the Left and Right keys made another column current, one record per poll
+            /// with the latest.</summary>
+            public const ushort ViewCurrentColumn = 34;
         }
 
         /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>
