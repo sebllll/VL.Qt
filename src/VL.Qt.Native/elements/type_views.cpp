@@ -1,4 +1,5 @@
 #include "elements/type_views.h"
+#include "elements/type_tree_view.h"
 
 #include "elements/element_entry.h"
 #include "elements/element_types.h"
@@ -118,9 +119,9 @@ QQuickItem* holderOf(QQuickItem* delegate)
 ItemViewModel::ItemViewModel(QQuickItem* view, std::shared_ptr<TransformState> xf, bool grid)
     : QAbstractListModel(view)
     , _view(view)
+    , _selection(this)
     , _grid(grid)
     , _xf(std::move(xf))
-    , _selection(this)
     , _mode(VLQT_SELECTION_MODE_SINGLE)
 {
     // Scrolling moves the contentItem of the Flickable, not the slot contents: their scene bounds change without a signal
@@ -132,6 +133,14 @@ ItemViewModel::ItemViewModel(QQuickItem* view, std::shared_ptr<TransformState> x
 int ItemViewModel::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : _count; }
 
 QVariant ItemViewModel::data(const QModelIndex&, int) const { return {}; }
+
+bool ItemViewModel::beginEdits(const unsigned char*, quint32 count, std::string& err)
+{
+    if (count == 0)
+        return true;
+    err = "depths are for a TreeView only";
+    return false;
+}
 
 bool ItemViewModel::applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::string& err)
 {
@@ -150,9 +159,9 @@ bool ItemViewModel::applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::s
         endResetModel();
         for (qint32 row : selected)
             if (row < _count)
-                _selection.select(index(row), QItemSelectionModel::Select);
+                _selection.select(rowIndex(row), QItemSelectionModel::Select);
         if (current < _count)
-            _selection.setCurrentIndex(index(current), QItemSelectionModel::NoUpdate);
+            _selection.setCurrentIndex(rowIndex(current), QItemSelectionModel::NoUpdate);
         if (_anchor >= _count)
             _anchor = -1;
         return true;
@@ -355,14 +364,14 @@ void ItemViewModel::resetReported()
 int ItemViewModel::current() const
 {
     const QModelIndex c = _selection.currentIndex();
-    return c.isValid() ? c.row() : -1;
+    return c.isValid() ? rowOf(c) : -1;
 }
 
 void ItemViewModel::selectedRows(std::vector<qint32>& out) const
 {
     out.clear();
     for (const QModelIndex& i : _selection.selectedIndexes())
-        out.push_back(qint32(i.row()));
+        out.push_back(qint32(rowOf(i)));
     std::sort(out.begin(), out.end());
 }
 
@@ -375,7 +384,7 @@ void ItemViewModel::setSelection(const unsigned char* ints, quint32 count)
         qint32 row;
         std::memcpy(&row, ints + size_t(i) * 4, sizeof row); // the buffer has no guaranteed alignment
         if (row >= 0 && row < _count)
-            s.select(index(row), index(row));
+            s.select(rowIndex(row), rowIndex(row));
     }
     _selection.select(s, QItemSelectionModel::ClearAndSelect);
 }
@@ -386,22 +395,32 @@ void ItemViewModel::setCurrent(int row)
         row = -1;
     if (row == current())
         return; // also after an edit that moved it: C# sends the moved row, and the view stays where it is
-    _selection.setCurrentIndex(row >= 0 ? index(row) : QModelIndex(), QItemSelectionModel::NoUpdate);
+    _selection.setCurrentIndex(row >= 0 ? rowIndex(row) : QModelIndex(), QItemSelectionModel::NoUpdate);
     if (row >= 0)
-        QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4)); // ListView.Contain
+        scrollTo(row);
+}
+
+void ItemViewModel::scrollTo(int row)
+{
+    QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4)); // ListView.Contain
+}
+
+void ItemViewModel::selectRange(int a, int b, QItemSelectionModel::SelectionFlags flags)
+{
+    _selection.select(QItemSelection(rowIndex(std::min(a, b)), rowIndex(std::max(a, b))), flags);
 }
 
 void ItemViewModel::userCurrent(int row)
 {
     if (row == current())
         return;
-    _selection.setCurrentIndex(index(row), QItemSelectionModel::NoUpdate);
-    QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4)); // ListView.Contain
+    _selection.setCurrentIndex(rowIndex(row), QItemSelectionModel::NoUpdate);
+    scrollTo(row);
     _view->setProperty("vlqtUserValue", row);
     _view->setProperty("vlqtUserCount", _view->property("vlqtUserCount").toInt() + 1);
 }
 
-void ItemViewModel::select(int row, QItemSelectionModel::SelectionFlags flags) { _selection.select(index(row), flags); }
+void ItemViewModel::select(int row, QItemSelectionModel::SelectionFlags flags) { _selection.select(rowIndex(row), flags); }
 
 void ItemViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
 {
@@ -422,8 +441,7 @@ void ItemViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
         if (shift) {
             if (_anchor < 0 || _anchor >= _count)
                 _anchor = row;
-            QItemSelection range(index(std::min(_anchor, row)), index(std::max(_anchor, row)));
-            _selection.select(range, ctrl ? QItemSelectionModel::Select : QItemSelectionModel::ClearAndSelect);
+            selectRange(_anchor, row, ctrl ? QItemSelectionModel::Select : QItemSelectionModel::ClearAndSelect);
         } else if (ctrl) {
             if (!key)
                 select(row, QItemSelectionModel::Toggle);
@@ -496,8 +514,8 @@ bool ItemViewModel::keyPressed(int key, int modifiers)
         if (row < 0)
             return true; // at the edge of the grid: the key is used, nothing moves
         break;
-    case Qt::Key_Home: row = 0; break;
-    case Qt::Key_End: row = _count - 1; break;
+    case Qt::Key_Home: row = edgeRow(false); break;
+    case Qt::Key_End: row = edgeRow(true); break;
     case Qt::Key_Space:
         if (cur < 0)
             return false;
@@ -539,11 +557,12 @@ bool ItemViewModel::takeActivated(std::vector<qint32>& out)
 
 ItemViewModel* itemViewModel(const ElementEntry& n, bool make)
 {
-    if (n.type != VLQT_ELEMENT_TYPE_LIST_VIEW && n.type != VLQT_ELEMENT_TYPE_GRID_VIEW)
+    if (n.type != VLQT_ELEMENT_TYPE_LIST_VIEW && n.type != VLQT_ELEMENT_TYPE_GRID_VIEW && n.type != VLQT_ELEMENT_TYPE_TREE_VIEW)
         return nullptr;
     auto* m = qobject_cast<ItemViewModel*>(n.item->property("vlqtSlots").value<QObject*>());
     if (!m && make) {
-        m = new ItemViewModel(n.item, n.xf, n.type == VLQT_ELEMENT_TYPE_GRID_VIEW);
+        m = n.type == VLQT_ELEMENT_TYPE_TREE_VIEW ? new TreeViewModel(n.item, n.xf)
+                                                  : new ItemViewModel(n.item, n.xf, n.type == VLQT_ELEMENT_TYPE_GRID_VIEW);
         n.item->setProperty("vlqtSlots", QVariant::fromValue<QObject*>(m));
         n.item->setProperty("model", QVariant::fromValue<QObject*>(m));
     }

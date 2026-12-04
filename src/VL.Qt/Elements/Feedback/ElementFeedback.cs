@@ -302,6 +302,19 @@ namespace VL.Qt.Elements
             return rows;
         }
 
+        /// <summary>TreeView: the expanded items after a user change (EVENT_VIEW_EXPANDED); a later one replaces it.</summary>
+        internal void SetExpanded(int index, int[] items) => this[index].PendingExpanded = items;
+
+        /// <summary>TreeView: the expanded items (ascending) after the last user change since the last call, and resets it; null if
+        /// there was none. Call once per Update.</summary>
+        internal int[]? TakeExpanded(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingExpanded is not { } items)
+                return null;
+            s.PendingExpanded = null;
+            return items;
+        }
+
         /// <summary>Item view: an activated row (EVENT_VIEW_ACTIVATED); of several between two takes the last counts.</summary>
         internal void SetActivated(int index, int row) => this[index].PendingActivated = row;
 

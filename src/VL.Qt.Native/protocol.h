@@ -52,7 +52,9 @@
  *   SET_MODEL   u32 id, u32 editCount (VLQT_SET_MODEL_FIELDS_SIZE bytes), then editCount edits of VLQT_MODEL_EDIT_SIZE bytes:
  *               u32 kind (vlqt_model_edit), i32 a, i32 b, i32 c. The edits of an item view's row model in order, each on the
  *               rows the edits before it left: RESET (a = row count), INSERT (a = at, b = count), REMOVE (a = at, b = count),
- *               MOVE (a = from, b = to: the first moved row's index after the move, c = count); unused fields 0.
+ *               MOVE (a = from, b = to: the first moved row's index after the move, c = count); unused fields 0. TREE_VIEW only:
+ *               then u32 depthCount and depthCount x i32, the depths of the rows that RESET and INSERT bring, in the order of the
+ *               edits (a RESET brings all its rows); without it the command ends after the edits (ListView, GridView).
  *   SET_RICH_TEXT u32 id, u32 runCount (VLQT_RICH_TEXT_FIELDS_SIZE bytes), then runCount runs, each 4-byte aligned:
  *               u16 kind (vlqt_rich_text_run), u16 slot, u16 role (0 or vlqt_text_role), u16 0
  *               (VLQT_RICH_TEXT_RUN_HEADER_SIZE bytes), u32 textLen, text (UTF-8), padding to 4, u32 linkLen, link (UTF-8),
@@ -65,7 +67,7 @@
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
  *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links,
- *         SET ITEMS and NAME_FILTERS with elemType STRING only, and SET SLOT_ROWS and SELECTION with elemType I32 only):
+ *         SET ITEMS and NAME_FILTERS with elemType STRING only, and SET SLOT_ROWS, SELECTION and EXPANDED with elemType I32 only):
  *         u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
  *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
  *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
@@ -256,7 +258,11 @@ enum vlqt_element_type {
                                        * EVENT_VIEW_SELECTION, EVENT_VIEW_ACTIVATED */
     VLQT_ELEMENT_TYPE_GRID_VIEW = 69, /* QtQuick GridView with reused delegates, the ListView path: SET_MODEL, SLOT_ROWS, CELL_SIZE, FLOW,
                                        * VALUE i32 current cell, SELECTION_MODE, SELECTION; the events of LIST_VIEW */
-    /* 70..73 are reserved for the other item views (TreeView, TableView, the two header views). */
+    /* QtQuick TreeView with reused TreeViewDelegates, the ListView path on a tree built from the depths of SET_MODEL: rows are indices into the
+     * outline (also of hidden rows); SLOT_ROWS, ROW_HEIGHT, INDENTATION, EXPANDED, VALUE i32 current row, SELECTION_MODE, SELECTION, style;
+     * the events of LIST_VIEW and EVENT_VIEW_EXPANDED */
+    VLQT_ELEMENT_TYPE_TREE_VIEW = 70,
+    /* 71..73 are reserved for the other item views (TableView, the two header views). */
     /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge; 78 SwipeDelegate. */
     VLQT_ELEMENT_TYPE_ITEM_DELEGATE = 74,   /* QtQuick.Controls ItemDelegate: EVENT_CLICK like BUTTON */
     VLQT_ELEMENT_TYPE_CHECK_DELEGATE = 75,  /* QtQuick.Controls CheckDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
@@ -374,10 +380,13 @@ enum vlqt_property {
     VLQT_PROPERTY_INFORMATIVE_TEXT = 751, /* string, MessageDialog: text below TEXT (default empty) */
     VLQT_PROPERTY_DETAILED_TEXT = 752,    /* string, MessageDialog: text behind a details button (default empty = no button) */
     /* 753..755 reserved for system dialogs */
-    /* Item views 756..767; 756 is free (the row model goes as SET_MODEL). LIST of I32, ListView and GridView: per slot the row its child was
+    /* Item views 756..767. LIST of I32, TreeView: the expanded items, indices into the outline, any order; an item without children or under a
+     * collapsed one is kept and shows expanded once it can (default none); no EVENT_VIEW_EXPANDED echo */
+    VLQT_PROPERTY_EXPANDED = 756,
+    /* LIST of I32, ListView and GridView: per slot the row its child was
      * built for (-1 = none); a slot shows its child only while it shows that row */
     VLQT_PROPERTY_SLOT_ROWS = 757,
-    /* f32 >= 0, ListView: height of every row, logical pixels (default 40); 0 = each row is as high as its content */
+    /* f32 >= 0, ListView and TreeView: height of every row, logical pixels (default 40); 0 = each row is as high as its content */
     VLQT_PROPERTY_ROW_HEIGHT = 758,
     /* i32 vlqt_selection_mode, ListView and GridView: what taps and keys select (default SINGLE) */
     VLQT_PROPERTY_SELECTION_MODE = 759,
@@ -388,7 +397,10 @@ enum vlqt_property {
     VLQT_PROPERTY_CELL_SIZE = 761,
     /* i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom */
     VLQT_PROPERTY_FLOW = 762,
-    /* 763 reserved for GridView; 764..767 reserved for item views */
+    /* 763 reserved for GridView */
+    /* f32 >= 0, TreeView: the indentation of each level of depth, logical pixels (default 20) */
+    VLQT_PROPERTY_INDENTATION = 764,
+    /* 765 reserved for TreeView; 766, 767 for the other item views */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -639,7 +651,10 @@ enum vlqt_event {
     /* u32 count; SWIPE_DELEGATE: the swipe to the left / right action completed (Qt: swipe opened), one record per poll with the number
      * since the last poll. The swipe position goes as EVENT_VALUE f32 -1..1 (negative = the right action shows). */
     VLQT_EVENT_LEFT_ACTION = 30,
-    VLQT_EVENT_RIGHT_ACTION = 31
+    VLQT_EVENT_RIGHT_ACTION = 31,
+    /* count x i32, the expanded items in ascending order, indices into the outline (count = payload length / 4, 0 = none); TreeView: after a
+     * user change (a tap on the indicator, the keys), one record per poll with the latest state */
+    VLQT_EVENT_VIEW_EXPANDED = 32
 };
 
 /* SWIPE_BEHAVIOR */

@@ -1788,6 +1788,18 @@ VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | pin Success | out bool | (s
 VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | pin Write | in bool | (write)
 VL.Qt | VL.Qt.Nodes.FileWriterNode | method Update | void
 VL.Qt | VL.Qt.Nodes.FileWriterNode | type sealed class
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | attr ProcessNode(Name = "FlattenTree", Category = "Qt.Widgets.View", Tags = "tree, outline, depth, flatten, hierarchy")
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | attr Smell(SymbolSmell.Experimental)
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | ctor | new
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | method Update | order Tree, Include Root, Items, Depth
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | method Update | pin Depth | out VL.Lib.Collections.Spread<int> | (depth)
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | method Update | pin Include Root | in bool = true | (includeRoot)
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | method Update | pin Items | out VL.Lib.Collections.Spread<T> | (items)
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | method Update | pin Tree | in T | (tree)
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | method Update | void
+VL.Qt | VL.Qt.Nodes.FlattenTreeNode<T> | type sealed class
 VL.Qt | VL.Qt.Nodes.FlowNode | attr ProcessNode(Name = "Flow", Category = "Qt.Elements.Layout")
 VL.Qt | VL.Qt.Nodes.FlowNode | ctor | new
 VL.Qt | VL.Qt.Nodes.FlowNode | ctor | order Node Context
@@ -2196,6 +2208,19 @@ VL.Qt | VL.Qt.Nodes.IItemViewDelegate<T> | method Update | pin Item | in T | (it
 VL.Qt | VL.Qt.Nodes.IItemViewDelegate<T> | method Update | pin Item | out T | Pin(Name = "Item") | (changedItem)
 VL.Qt | VL.Qt.Nodes.IItemViewDelegate<T> | method Update | pin Result | out VL.Qt.Elements.IElement | (return)
 VL.Qt | VL.Qt.Nodes.IItemViewDelegate<T> | type interface
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | attr Smell(SymbolSmell.Advanced)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | abstract VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | order Item, Index, Is Current, Is Selected, Depth, Is Expanded, Has Children, Item, Result
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Depth | in int | (depth)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Has Children | in bool | (hasChildren)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Index | in int | (index)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Is Current | in bool | (isCurrent)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Is Expanded | in bool | (isExpanded)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Is Selected | in bool | (isSelected)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Item | in T | (item)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Item | out T | Pin(Name = "Item") | (changedItem)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | pin Result | out VL.Qt.Elements.IElement | (return)
+VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | type interface
 VL.Qt | VL.Qt.Nodes.ImageNode | attr ProcessNode(Name = "Image", Category = "Qt.Elements")
 VL.Qt | VL.Qt.Nodes.ImageNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ImageNode | ctor | order Node Context
@@ -4139,6 +4164,40 @@ VL.Qt | VL.Qt.Nodes.TouchPointsNode | method Update | pin Occlusion | in bool = 
 VL.Qt | VL.Qt.Nodes.TouchPointsNode | method Update | pin Output | out VL.Qt.Elements.Interaction | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.TouchPointsNode | method Update | pin Points | in VL.Lib.Reactive.IChannel<VL.Lib.Collections.Spread<VL.Qt.Elements.TouchPoint>> = null | (points)
 VL.Qt | VL.Qt.Nodes.TouchPointsNode | type sealed class
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | attr ProcessNode(Name = "TreeView", Category = "Qt.Widgets.View", Tags = "tree, outline, hierarchy, folders, expand, collapse, delegate, virtual, scroll")
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | attr Region(SupportedBorderControlPoints = ControlPointType.Border)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | attr Smell(SymbolSmell.Experimental)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | ctor | new
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | ctor | order Node Context
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | implements System.IDisposable
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | implements VL.Core.PublicAPI.IRegion<VL.Qt.Nodes.ITreeViewDelegate<T>>
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Dispose | void
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | VL.Qt.Elements.IElement
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | order Items, Depth, Size, Transform, Anchor, Row Height, Indentation, Current Index, Selection Mode, Selection, Expanded, Items Channel, Opacity, Debug, Interaction, Effect, Style, Slot Count, On Activated, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Depth | in VL.Lib.Collections.Spread<int> | (depth)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Expanded | in VL.Lib.Reactive.IChannel<VL.Lib.Collections.Spread<int>> = null | (expanded)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Indentation | in float = 0.2 | (indentation)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Interaction | in VL.Qt.Elements.Interaction | Pin(Visibility = PinVisibility.Optional) | (interaction)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Items Channel | in VL.Lib.Reactive.IChannel<VL.Lib.Collections.Spread<T>> = null | Pin(Visibility = PinVisibility.Optional) | (itemsChannel)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Items | in VL.Lib.Collections.Spread<T> | (items)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Measured Size | out Stride.Core.Mathematics.Vector2 | Pin(Visibility = PinVisibility.Optional) | (measuredSize)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin On Activated | out int | (onActivated)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Opacity | in float = 1 | Pin(Visibility = PinVisibility.Optional) | (opacity)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Row Height | in float = 0.4 | (rowHeight)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Selection Mode | in VL.Qt.Elements.SelectionMode = Single | (selectionMode)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Selection | in VL.Lib.Reactive.IChannel<VL.Lib.Collections.Spread<int>> = null | (selection)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 3 | (size)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Slot Count | out int | (slotCount)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Style | in VL.Qt.Styles.Style | Pin(Visibility = PinVisibility.Optional) | (style)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
+VL.Qt | VL.Qt.Nodes.TreeViewNode<T> | type sealed class
 VL.Qt | VL.Qt.Nodes.TumblerNode | attr ProcessNode(Name = "Tumbler", Category = "Qt.Widgets.Input", Tags = "wheel, picker, choice, list")
 VL.Qt | VL.Qt.Nodes.TumblerNode | ctor | new
 VL.Qt | VL.Qt.Nodes.TumblerNode | ctor | order Node Context

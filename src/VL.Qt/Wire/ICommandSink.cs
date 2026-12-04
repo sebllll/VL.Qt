@@ -107,8 +107,9 @@ namespace VL.Qt.Wire
         /// </summary>
         void SetRichText(uint id, RichText text);
 
-        /// <summary>SET_MODEL: the edits of the row model of the item view <paramref name="id"/>, in order.</summary>
-        void SetModel(uint id, ReadOnlySpan<ModelEdit> edits);
+        /// <summary>SET_MODEL: the edits of the row model of the item view <paramref name="id"/>, in order; for a TreeView the
+        /// <paramref name="depths"/> of the rows the edits bring (empty for the other views).</summary>
+        void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths);
 
         /// <summary>
         /// SET_UNIFORMS: starts the command for the Shader <paramref name="id"/>, flags = <see cref="Protocol.UniformSet"/>

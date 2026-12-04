@@ -4,7 +4,8 @@
 // which row each shows), numbers them as slots and reports slot -> row to C# (EVENT_VIEW_SLOT); the children of the view
 // element are the slot contents, child i in slot i (TypeDef::attachChild). The current row and the selection live in a
 // QItemSelectionModel on the row model: SET_MODEL edits move them with their rows, taps and keys change them (EVENT_VALUE,
-// EVENT_VIEW_SELECTION), VALUE and SELECTION set them without an echo.
+// EVENT_VIEW_SELECTION), VALUE and SELECTION set them without an echo. TreeView (elements/type_tree_view.h) is a subclass: its
+// rows are items of a tree, and the virtual functions below map them to Qt's indexes and to the rows the view shows.
 #include <QtCore/QAbstractListModel>
 #include <QtCore/QItemSelectionModel>
 #include <QtCore/QPointer>
@@ -33,8 +34,12 @@ public:
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index, int role) const override;
 
-    // One edit of SET_MODEL (protocol.h vlqt_model_edit); false + err if it does not fit the rows (nothing changes then).
-    bool applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::string& err);
+    // SET_MODEL: beginEdits with the depths of the command (count x i32, unaligned; TreeView only, none = count 0), then one
+    // applyEdit per edit (protocol.h vlqt_model_edit; false + err if it does not fit the rows, nothing changes then), then endEdits,
+    // also after a failed edit. false + err from beginEdits: the command is refused.
+    virtual bool beginEdits(const unsigned char* depths, quint32 count, std::string& err);
+    virtual bool applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::string& err);
+    virtual void endEdits() {}
     // SLOT_ROWS: per slot the row its content was built for (count x i32, unaligned).
     void setBuiltRows(const unsigned char* ints, quint32 count);
     // ROW_HEIGHT in logical pixels; 0 = each row takes the height of its content (updateHeights).
@@ -61,6 +66,8 @@ public:
     bool takeSelection(std::vector<qint32>& out);
     // EVENT_VIEW_ACTIVATED: the rows activated since the last call, in order; false if none.
     bool takeActivated(std::vector<qint32>& out);
+    // EVENT_VIEW_EXPANDED (TreeView): the expanded rows in ascending order if the user changed them since the last call; false if not.
+    virtual bool takeExpanded(std::vector<qint32>&) { return false; }
 
     // Called by the delegates (qml/elements/ItemViewSlot.qml) and the views (ListViewElement.qml, GridViewElement.qml).
     Q_INVOKABLE int slotCreated(QQuickItem* delegate, int row);
@@ -68,11 +75,35 @@ public:
     Q_INVOKABLE void slotDestroyed(int slot);
     // A tap on a row (modifiers: Qt::KeyboardModifiers of the tap) and a key press while the view has the focus; true = used.
     Q_INVOKABLE void tapped(int row, int modifiers);
-    Q_INVOKABLE bool keyPressed(int key, int modifiers);
+    Q_INVOKABLE virtual bool keyPressed(int key, int modifiers);
 
-private slots:
+protected slots:
     // The view scrolled or a delegate moved: the slot contents moved in the scene without an x/y change of their own.
     void viewMoved();
+
+protected:
+    // Qt's index of a row and the row of an index (a list: the index of that row; a tree: of that item).
+    virtual QModelIndex rowIndex(int row) const { return index(row, 0); }
+    virtual int rowOf(const QModelIndex& i) const { return i.row(); }
+    // Selects the rows from a to b (EXTENDED, Shift) with flags.
+    virtual void selectRange(int a, int b, QItemSelectionModel::SelectionFlags flags);
+    // Scrolls a row into view.
+    virtual void scrollTo(int row);
+    // The row an arrow key leads to from row cur (-1 = none: at the edge of a grid); the first (end false) or last row of the view.
+    virtual int moveFrom(int cur, int key) const;
+    virtual int edgeRow(bool end) const { return end ? _count - 1 : 0; }
+    int current() const;
+    void selectedRows(std::vector<qint32>& out) const;
+    // A user change: the current row (EVENT_VALUE through vlqtUserValue, the view scrolls to it), the selection after a tap or
+    // a key (ctrl, shift: the modifiers; key: from a key move, which selects only in SINGLE and EXTENDED), an activation.
+    void userCurrent(int row);
+    void userSelect(int row, bool ctrl, bool shift, bool key);
+    void activate(int row);
+
+    QQuickItem* _view;
+    int _count = 0;
+    QItemSelectionModel _selection;
+    int _anchor = -1;       // EXTENDED: start of a Shift range
 
 private:
     struct Slot {
@@ -87,26 +118,13 @@ private:
     void place(Slot& s);
     void updateHeight(Slot& s);
     QQuickItem* park();
-    int current() const;
-    // The row an arrow key leads to from row cur (-1 = none: at the edge of a grid).
-    int moveFrom(int cur, int key) const;
-    void selectedRows(std::vector<qint32>& out) const;
-    // A user change: the current row (EVENT_VALUE through vlqtUserValue, the view scrolls to it), the selection after a tap or
-    // a key (ctrl, shift: the modifiers; key: from a key move, which selects only in SINGLE and EXTENDED), an activation.
-    void userCurrent(int row);
-    void userSelect(int row, bool ctrl, bool shift, bool key);
     void select(int row, QItemSelectionModel::SelectionFlags flags);
-    void activate(int row);
 
-    QQuickItem* _view;
     bool _grid;
     std::shared_ptr<TransformState> _xf;
     QPointer<QQuickItem> _park;
     std::vector<Slot> _slots;
-    int _count = 0;
-    QItemSelectionModel _selection;
     int _mode;              // vlqt_selection_mode
-    int _anchor = -1;       // EXTENDED: start of a Shift range
     bool _selectionChanged = false; // by the user since the last takeSelection
     std::vector<qint32> _activated;
     std::vector<qint32> _scratch;   // selection before a user change
@@ -114,7 +132,7 @@ private:
     qreal _estimate = 40;   // Row Height 0: height of a slot whose content is not built for its row (the last measured one)
 };
 
-// The model of a ListView or GridView element, made on first use; nullptr for other types.
+// The model of a ListView, GridView or TreeView element, made on first use; nullptr for other types.
 ItemViewModel* itemViewModel(const ElementEntry& n, bool make);
 
 TypeDef listViewType();

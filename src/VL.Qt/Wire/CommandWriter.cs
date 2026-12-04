@@ -376,11 +376,11 @@ namespace VL.Qt.Wire
         /// <summary>Closes the SET_TEXT_STYLES: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndTextStyles() => EndList(Open.TextStyles, "SET_TEXT_STYLES", "EndTextStyles", "BeginTextStyles");
 
-        // --- SET_MODEL: u32 id, u32 editCount, edits (u32 kind, i32 a, i32 b, i32 c) ---
+        // --- SET_MODEL: u32 id, u32 editCount, edits (u32 kind, i32 a, i32 b, i32 c), TreeView: u32 depthCount, depths ---
 
-        public void SetModel(uint id, ReadOnlySpan<ModelEdit> edits)
+        public void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths)
         {
-            long size = Protocol.SetModelFieldsSize + (long)Protocol.ModelEditSize * edits.Length;
+            long size = Protocol.SetModelFieldsSize + (long)Protocol.ModelEditSize * edits.Length + (depths.Length > 0 ? 4 + 4L * depths.Length : 0);
             if (size > Protocol.MaxCommandPayload)
                 throw new ArgumentOutOfRangeException(nameof(edits), edits.Length, $"SET_MODEL exceeds {Protocol.MaxCommandPayload} bytes.");
             var p = Begin(Protocol.Op.SetModel, (int)size);
@@ -394,6 +394,15 @@ namespace VL.Qt.Wire
                 BinaryPrimitives.WriteInt32LittleEndian(e.Slice(8), edit.B);
                 BinaryPrimitives.WriteInt32LittleEndian(e.Slice(12), edit.C);
                 e = e.Slice(Protocol.ModelEditSize);
+            }
+            if (depths.Length == 0)
+                return;
+            WriteU32(e, (uint)depths.Length);
+            e = e.Slice(4);
+            foreach (int depth in depths)
+            {
+                BinaryPrimitives.WriteInt32LittleEndian(e, depth);
+                e = e.Slice(4);
             }
         }
 

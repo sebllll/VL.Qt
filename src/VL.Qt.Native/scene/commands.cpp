@@ -258,10 +258,10 @@ int Scene::opSet(WireReader& r, std::string& err)
         err = "unknown value type " + std::to_string(v.type);
         return ApplyBadValue;
     }
-    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements) and SLOT_ROWS and SELECTION (I32 elements); the other QML values
-    // only into SET_QML_PROPERTIES.
+    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements) and SLOT_ROWS, SELECTION and EXPANDED (I32 elements); the other
+    // QML values only into SET_QML_PROPERTIES.
     const quint16 listElem = prop == VLQT_PROPERTY_ITEMS || prop == VLQT_PROPERTY_NAME_FILTERS ? quint16(VLQT_VALUE_TYPE_STRING)
-        : prop == VLQT_PROPERTY_SLOT_ROWS || prop == VLQT_PROPERTY_SELECTION                  ? quint16(VLQT_VALUE_TYPE_I32)
+        : prop == VLQT_PROPERTY_SLOT_ROWS || prop == VLQT_PROPERTY_SELECTION || prop == VLQT_PROPERTY_EXPANDED ? quint16(VLQT_VALUE_TYPE_I32)
                                                                                               : quint16(0);
     const bool items = v.type == VLQT_VALUE_TYPE_LIST && listElem != 0;
     if ((v.type == VLQT_VALUE_TYPE_LIST && !items) || v.type == VLQT_VALUE_TYPE_DATE_TIME || v.type == VLQT_VALUE_TYPE_FONT) {
@@ -628,10 +628,19 @@ int Scene::opSetRichText(WireReader& r, std::string& err)
 int Scene::opSetModel(WireReader& r, std::string& err)
 {
     // The edits of an item view's row model (wire format: protocol.h "SET_MODEL"). The length is checked before any edit
-    // applies; an edit that does not fit the rows stops the command there (the edits before it stay).
+    // applies; an edit that does not fit the rows stops the command there (the edits before it stay). A TreeView's depths follow
+    // the edits.
     const quint32 id = r.u32();
     const quint32 count = r.u32();
-    if (qint64(count) * VLQT_MODEL_EDIT_SIZE != r.remaining()) {
+    const qint64 editBytes = qint64(count) * VLQT_MODEL_EDIT_SIZE;
+    const qint64 rest = qint64(r.remaining()) - editBytes;
+    quint32 depthCount = 0;
+    const unsigned char* depths = nullptr;
+    if (rest >= 4) {
+        depthCount = readLE<quint32>(r.cursor() + editBytes);
+        depths = r.cursor() + editBytes + 4;
+    }
+    if (rest != 0 && (rest < 4 || rest != 4 + qint64(depthCount) * 4)) {
         err = "SET_MODEL: " + std::to_string(count) + " edits in " + std::to_string(r.remaining()) + " bytes";
         return ApplyBadLength;
     }
@@ -644,14 +653,20 @@ int Scene::opSetModel(WireReader& r, std::string& err)
         err = "type " + std::to_string(entry->type) + " has no row model (item views only)";
         return ApplyUnknownProperty;
     }
+    if (!model->beginEdits(depths, depthCount, err)) {
+        err = "SET_MODEL: " + err;
+        return ApplyBadValue;
+    }
     for (quint32 i = 0; i < count; ++i) {
         const quint32 kind = r.u32();
         const qint32 a = r.i32(), b = r.i32(), c = r.i32();
         if (!model->applyEdit(kind, a, b, c, err)) {
+            model->endEdits();
             err = "SET_MODEL: edit " + std::to_string(i) + ": " + err;
             return ApplyBadValue;
         }
     }
+    model->endEdits();
     return ApplyOk;
 }
 

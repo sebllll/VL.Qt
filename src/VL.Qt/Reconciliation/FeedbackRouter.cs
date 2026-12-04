@@ -433,6 +433,16 @@ namespace VL.Qt.Reconciliation
                     feedback.SetSelection(index, rows);
                     return true;
                 }
+                case Protocol.EventId.ViewExpanded:
+                {
+                    // Only on a user change: the array is allocated per change, not per frame.
+                    if (len % 4 != 0) return false;
+                    var items = len == 0 ? Array.Empty<int>() : new int[len / 4];
+                    for (int i = 0; i < items.Length; i++)
+                        items[i] = r.ReadI32(4 * i);
+                    feedback.SetExpanded(index, items);
+                    return true;
+                }
                 case Protocol.EventId.ViewActivated:
                     if (len < 4) return false;
                     feedback.SetActivated(index, r.ReadI32(0));

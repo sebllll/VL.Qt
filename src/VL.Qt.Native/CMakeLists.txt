@@ -126,6 +126,8 @@ target_sources(vlqt PRIVATE
     elements/type_video.cpp
     elements/type_views.cpp
     elements/type_views.h
+    elements/type_tree_view.cpp
+    elements/type_tree_view.h
 
     # effects/ and user_qml/
     effects/effect_chain.cpp
@@ -254,6 +256,7 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/RadioDelegate.qml
         style/VLQt/SwitchDelegate.qml
         style/VLQt/SwipeDelegate.qml
+        style/VLQt/TreeViewDelegate.qml
         style/VLQt/DelegateAction.qml
         style/VLQt/DelayButton.qml
         style/VLQt/ComboBox.qml
@@ -336,6 +339,7 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/ItemViewSlot.qml
         qml/elements/ListViewElement.qml
         qml/elements/GridViewElement.qml
+        qml/elements/TreeViewElement.qml
         qml/elements/ItemDelegateElement.qml
         qml/elements/CheckDelegateElement.qml
         qml/elements/RadioDelegateElement.qml
