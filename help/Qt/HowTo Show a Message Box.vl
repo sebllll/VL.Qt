@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="100,330,55,19" Id="vmBhdUwYOvWt0mwS5Til5Q">
+          <Node Bounds="156,270,55,19" Id="vmBhdUwYOvWt0mwS5Til5Q">
             <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Channel" />
@@ -75,7 +75,7 @@
             <Pin Id="5kPipcjcdBglezxEtf85bp" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="YmO46gvchKBYlxGmGbkCbR" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,455,85,19" Id="6081FPiakYHSKHhHubj4Qa">
+          <Node Bounds="100,420,85,19" Id="6081FPiakYHSKHhHubj4Qa">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -102,7 +102,7 @@
             <Pin Id="y7Qt4yFXiRnmk36dJw2B7L" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="Cz7nqqusgOFUopHNXtyDRq" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="210,430,85,19" Id="PM2Tbds1OylxPkO4HFI28W">
+          <Node Bounds="442,558,85,19" Id="PM2Tbds1OylxPkO4HFI28W">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Dialogs" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Dialogs" NeedsToBeDirectParent="true">
@@ -128,7 +128,7 @@
             <Pin Id="tOcpdgFKlCgIvGVLTJqlB2" Name="Clicked Button" Kind="OutputPin" />
             <Pin Id="GY2O7e3wWg9EJf5QEz4tCU" Name="Has Changed" Kind="OutputPin" />
           </Node>
-          <Node Bounds="560,330,55,19" Id="gBRfUC0EhOqLFWRpHyYKA7">
+          <Node Bounds="262,340,55,19" Id="gBRfUC0EhOqLFWRpHyYKA7">
             <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Channel" />
@@ -140,7 +140,7 @@
             <Pin Id="u8TXlDKSWFfYAymnHGW1tD" Name="Value" Kind="OutputPin" />
             <Pin Id="0LLXeJiJtuaHnXDdbVjCaN" Name="Author" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="560,395,55,19" Id="tfkZTi83zGy2MevbQCHe6V">
+          <Node Bounds="206,395,61,19" Id="tfkZTi83zGy2MevbQCHe6V">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
@@ -169,7 +169,7 @@
             <Pin Id="g6JBUGdoaa1Yt8RXzHvMhI" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="0Otk8Yg92vO5ikQWenjDZv" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="560,455,85,19" Id="5NQALjtkm40Hcz9aIVFDuY">
+          <Node Bounds="206,420,85,19" Id="5NQALjtkm40Hcz9aIVFDuY">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -196,7 +196,7 @@
             <Pin Id="WIHiBk8RPTnZp65LyuMzhk" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="OMM9gXNmnC2knM0YjbjjON" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="670,430,105,19" Id="PXLIMWUtmcF6yXcul225ln">
+          <Node Bounds="784,557,105,19" Id="PXLIMWUtmcF6yXcul225ln">
             <p:NodeReference LastCategoryFullName="Qt.Widgets.Dialogs" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Dialogs" NeedsToBeDirectParent="true">
@@ -222,7 +222,7 @@
             <Pin Id="PzIvqDpHJ1WnHXoDVPWVTh" Name="Clicked Button" Kind="OutputPin" />
             <Pin Id="Yx68gxVMeKt5sQ2uilG8sH" Name="Has Changed" Kind="OutputPin" />
           </Node>
-          <Node Bounds="100,640,65,19" Id="wUUmNZPUxZSyhRaD7E9ECH">
+          <Node Bounds="100,460,65,19" Id="wUUmNZPUxZSyhRaD7E9ECH">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
@@ -253,7 +253,7 @@
             <Pin Id="zvisLt3LpJYopvCtA5ZcWc" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="79NJJXy6cP9sXPGXVszSB9" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,710,45,19" Id="PWVXeBT51Y4evsy49ufjCu">
+          <Node Bounds="100,710,689,19" Id="PWVXeBT51Y4evsy49ufjCu">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -316,37 +316,37 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="GbgOfZdCVKtP2gy8lmXibP" Comment="Title" Bounds="232,298,78,19" ShowValueBox="true" isIOBox="true" Value="Delete file">
+          <Pad Id="GbgOfZdCVKtP2gy8lmXibP" Comment="Title" Bounds="464,426,78,19" ShowValueBox="true" isIOBox="true" Value="Delete file">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="7uMhl6Fkw5lgrItpa3KG4D" Comment="Text" Bounds="252,332,162,19" ShowValueBox="true" isIOBox="true" Value="Delete the selected file?">
+          <Pad Id="7uMhl6Fkw5lgrItpa3KG4D" Comment="Text" Bounds="484,460,162,19" ShowValueBox="true" isIOBox="true" Value="Delete the selected file?">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="mCiqSUHuAb5aF0hNxCKfFO" Comment="Informative Text" Bounds="272,366,144,19" ShowValueBox="true" isIOBox="true" Value="This cannot be undone.">
+          <Pad Id="mCiqSUHuAb5aF0hNxCKfFO" Comment="Informative Text" Bounds="504,494,144,19" ShowValueBox="true" isIOBox="true" Value="This cannot be undone.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="6u0GCf6rAqRab6N4JSz2qL" Comment="Standard Buttons" Bounds="292,400,62,15" ShowValueBox="true" isIOBox="true" Value="Yes, No">
+          <Pad Id="6u0GCf6rAqRab6N4JSz2qL" Comment="Standard Buttons" Bounds="524,528,62,15" ShowValueBox="true" isIOBox="true" Value="Yes, No">
             <p:TypeAnnotation LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.vl">
               <Choice Kind="TypeFlag" Name="DialogButton" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="zuiyppoCD90PKRLZjCn5ot" Comment="Has Changed" Bounds="292,469,35,35" ShowValueBox="true" isIOBox="true">
+          <Pad Id="zuiyppoCD90PKRLZjCn5ot" Comment="Has Changed" Bounds="524,597,35,35" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="OlT11YhVlOeMi3m2DPGCvV" Comment="Clicked Button" Bounds="272,519,93,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="OlT11YhVlOeMi3m2DPGCvV" Comment="Clicked Button" Bounds="504,647,93,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.vl">
               <Choice Kind="TypeFlag" Name="DialogButton" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="6zvJ10YLdK0l7EK0R6WdFu" Comment="Result" Bounds="252,549,93,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="6zvJ10YLdK0l7EK0R6WdFu" Comment="Result" Bounds="484,677,93,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.vl">
               <Choice Kind="TypeFlag" Name="DialogResult" />
             </p:TypeAnnotation>
@@ -360,32 +360,32 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="QN7nex4HnhoQDBPYbuhXPc" Comment="Title" Bounds="692,298,102,19" ShowValueBox="true" isIOBox="true" Value="Export finished">
+          <Pad Id="QN7nex4HnhoQDBPYbuhXPc" Comment="Title" Bounds="806,425,102,19" ShowValueBox="true" isIOBox="true" Value="Export finished">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="2iRwzDFmk0Enhaq9spqhWg" Comment="Text" Bounds="712,332,144,19" ShowValueBox="true" isIOBox="true" Value="12 files were written.">
+          <Pad Id="2iRwzDFmk0Enhaq9spqhWg" Comment="Text" Bounds="826,459,144,19" ShowValueBox="true" isIOBox="true" Value="12 files were written.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="s73wbOp45JpjQs4KY6TDg4" Comment="Detailed Text" Bounds="752,366,100,49" ShowValueBox="true" isIOBox="true" Value="out/a.png&#xD;&#xA;out/b.png&#xD;&#xA;out/c.png">
+          <Pad Id="s73wbOp45JpjQs4KY6TDg4" Comment="Detailed Text" Bounds="866,493,100,49" ShowValueBox="true" isIOBox="true" Value="out/a.png&#xD;&#xA;out/b.png&#xD;&#xA;out/c.png">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="oKQIyklDGXkYYGpM00b9Li" Comment="Has Changed" Bounds="772,469,35,35" ShowValueBox="true" isIOBox="true">
+          <Pad Id="oKQIyklDGXkYYGpM00b9Li" Comment="Has Changed" Bounds="886,596,35,35" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="JR65X5A1J9sDng63bm9z7a" Comment="Clicked Button" Bounds="747,519,93,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="JR65X5A1J9sDng63bm9z7a" Comment="Clicked Button" Bounds="861,646,93,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.vl">
               <Choice Kind="TypeFlag" Name="DialogButton" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="iXLCqSpdrRODzErXIIn66m" Comment="Result" Bounds="722,549,93,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="iXLCqSpdrRODzErXIIn66m" Comment="Result" Bounds="836,676,93,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.vl">
               <Choice Kind="TypeFlag" Name="DialogResult" />
             </p:TypeAnnotation>
@@ -399,13 +399,15 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
+          <ControlPoint Id="Or05YDdyCL1NRdsABwDGLC" Bounds="444,314" />
+          <ControlPoint Id="FjTeFNM4P3VOlrKesxkXeh" Bounds="786,410" />
         </Canvas>
         <Link Id="l5MEVZtk6NuoyXSLzs2VEA" Ids="x0j77d0sHTcdloeI8gdKK8,EfME3cbTaJTOdM3GvGN72A" />
         <Link Id="PFz9CUL1WPtMcVRkGd4f86" Ids="tsdNWmJbjDvKGfENFynvzb,TEBynWgX6pv22CMWXBhVK0" />
-        <Link Id="XtMKegRh4ddw99AC1EwWUO" Ids="x0j77d0sHTcdloeI8gdKK8,C01FujnZ54dABg9pVWclWH" />
+        <Link Id="XtMKegRh4ddw99AC1EwWUO" Ids="x0j77d0sHTcdloeI8gdKK8,Or05YDdyCL1NRdsABwDGLC,C01FujnZ54dABg9pVWclWH" />
         <Link Id="wDgxUB26NjjGYTSNuZdyMA" Ids="G8fM43KTs3h1ekcpPtnPrg,mbFQFsjfYJdW3PT2GyILsR" />
         <Link Id="47hBKBvpcxf0zPAQb3T372" Ids="mGNME0DWsxdbKCAfz6vD0p,nX1HPNh3YJU5reCSSpkGv6" />
-        <Link Id="r74KYpLWKqLNxsyNblQVlU" Ids="G8fM43KTs3h1ekcpPtnPrg,2fwenJA9NDA6JLtocsV8wi" />
+        <Link Id="r74KYpLWKqLNxsyNblQVlU" Ids="G8fM43KTs3h1ekcpPtnPrg,FjTeFNM4P3VOlrKesxkXeh,2fwenJA9NDA6JLtocsV8wi" />
         <Link Id="aHyt07ABAV1z3o5bc7WwWG" Ids="rolJb9PIMYzGfL7hdbasRr,I6h2pmCKbWppaahI7LW8ot" />
         <Link Id="SbfpvJrXdMpaUSkuAa01mA" Ids="cEY9xlCAszHsPyI6Q49U5R,u7p7PFQKtUVTCjberxVpG7" />
         <Link Id="OiAjuhw31MU2RJXT4zZeAQ" Ids="MlP6t5ddKHJRc6sUFDAZAj,DPEFWhBffynsl95RuL6e9v" />
