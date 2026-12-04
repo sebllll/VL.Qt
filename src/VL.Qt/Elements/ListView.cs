@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using VL.Lib.Collections;
 using VL.Qt.Nodes;
 using VL.Qt.Wire;
 
@@ -28,5 +29,14 @@ namespace VL.Qt.Elements
 
         /// <summary>Per slot the row its child was built for (-1 = none).</summary>
         public ImmutableArray<int> SlotRows { get; init; } = ImmutableArray<int>.Empty;
+
+        /// <summary>The current row, -1 = none (VALUE).</summary>
+        public int CurrentIndex { get; init; } = -1;
+
+        /// <summary>What taps and keys select.</summary>
+        public SelectionMode SelectionMode { get; init; } = SelectionMode.Single;
+
+        /// <summary>The selected rows (SELECTION).</summary>
+        public Spread<int> Selection { get; init; } = Spread<int>.Empty;
     }
 }

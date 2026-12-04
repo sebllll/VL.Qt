@@ -65,6 +65,9 @@ enum vlqt_test_resource_kind {
  * registered once), not from the system's core pointer, so the real cursor cannot cancel a held press. 0,
  * VLQT_ERR_BAD_ARGUMENT unknown type. */
 VLQT_API int   vlqt_test_send_mouse(vlqt_scene* window, int type, float x, float y);
+/* Keyboard modifiers (Qt::KeyboardModifiers, e.g. Ctrl+click) that the following vlqt_test_send_mouse events of the window carry;
+ * 0 = none (the start). 0. */
+VLQT_API int   vlqt_test_set_modifiers(vlqt_scene* window, int modifiers);
 /* Synthetic touch input. type = vlqt_touch for touch point id, x/y in window logical pixels. QtNative keeps the active
  * points per window and sends the complete QTouchEvent (TouchBegin/Update/End, every active point with its state,
  * others stationary) from one test touchscreen (QPointingDevice, registered once) via QCoreApplication::sendEvent:

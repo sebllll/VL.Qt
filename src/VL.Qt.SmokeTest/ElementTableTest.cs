@@ -172,7 +172,8 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Text, Protocol.PropertyId.InformativeText,
             Protocol.PropertyId.DetailedText, Protocol.PropertyId.StandardButtons,
         ],
-        [Protocol.ElementType.ListView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight],
+        [Protocol.ElementType.ListView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight, Protocol.PropertyId.Value,
+            Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
         [Protocol.ElementType.ItemDelegate] =
             [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.CheckDelegate] =
@@ -304,6 +305,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.ShapeFillRule] = Protocol.ValueType.I32,
         [Protocol.PropertyId.SlotRows] = Protocol.ValueType.List,
         [Protocol.PropertyId.RowHeight] = Protocol.ValueType.F32,
+        [Protocol.PropertyId.SelectionMode] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Selection] = Protocol.ValueType.List,
         [Protocol.PropertyId.Highlighted] = Protocol.ValueType.Bool,
     };
 
@@ -599,7 +602,8 @@ public static class ElementTableTest
                 b.AddRange(utf8);
                 break;
             case Protocol.ValueType.F32Array: I(4); F(0, 0, 10, 10); break;
-            case Protocol.ValueType.List when prop == Protocol.PropertyId.SlotRows: // LIST of I32: slot 0 built for row 0
+            // LIST of I32: slot 0 built for row 0 (SLOT_ROWS), row 0 selected (SELECTION)
+            case Protocol.ValueType.List when prop == Protocol.PropertyId.SlotRows || prop == Protocol.PropertyId.Selection:
                 b.AddRange(BitConverter.GetBytes(Protocol.ValueType.I32));
                 b.AddRange(new byte[2]);
                 I(1, 0);

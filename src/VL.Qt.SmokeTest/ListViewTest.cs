@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Stride.Core.Mathematics;
 using VL.Lib.Collections;
 using VL.Lib.Mathematics;
+using VL.Lib.Reactive;
 using VL.Qt.Elements;
 using VL.Qt.Interop;
 using VL.Qt.Nodes;
@@ -16,12 +17,15 @@ using VL.Qt.Wire;
 // ListView region (docs/design/item-views.md) end to end: ListViewNode<string> with C# delegate instances in place of patched
 // ones → Reconciler → real QtNative → poll → FeedbackRouter. 10 000 items; checks that only the rows in view get a slot and a
 // delegate instance, that scrolling reuses the slots (no new instances), that a click on a row reaches the instance that shows that
-// row, that the Scene Bounds of the rows follow the scrolling, that inserts and removes (SET_MODEL) keep the scroll position, that
-// Row Height 0 makes each row as high as its content, and measures the C# allocation and time per frame while scrolling.
+// row, the way back (a tap selects and makes the row current, Ctrl and Shift taps in Extended, the arrow keys move the current row
+// and Shift extends the selection, a tap and Enter activate, a row's changed item goes into Items Channel), that the Scene Bounds of
+// the rows follow the scrolling, that inserts and removes (SET_MODEL) keep the scroll position, that Row Height 0 makes each row as
+// high as its content, and measures the C# allocation and time per frame while scrolling.
 [TestFixture, NonParallelizable]
 public static class ListViewTest
 {
-    /// <summary>ListView: virtualised rows, reuse while scrolling, click per row, bounds, edits, row height 0, cost per frame.</summary>
+    /// <summary>ListView: virtualised rows, reuse while scrolling, click per row, selection, current, activation, item edits, bounds,
+    /// edits, row height 0, cost per frame.</summary>
     [Test, Category("list-view")]
     public static void ListView() => Scenario.Run(Run);
 
@@ -36,11 +40,16 @@ public static class ListViewTest
         public readonly List<int> Clicks = new();
         public RectangleF Bounds;
         public bool Ran; // ran in the last frame: its slot shows a row
+        public bool IsCurrent, IsSelected;
+        public string? Edit; // the Item output while set, else the item
 
-        public IElement? Update(string item, int index)
+        public IElement? Update(string item, int index, bool isCurrent, bool isSelected, out string changedItem)
         {
             Index = index;
             Ran = true;
+            IsCurrent = isCurrent;
+            IsSelected = isSelected;
+            changedItem = Edit ?? item;
             var e = Button.Update(false, new Vector2(2, 0.3f), Matrix.Translation(0.05f, 0.05f, 0), RectangleAnchor.TopLeft, null, item, true,
                 false, 1, false, false, null, null, null, out bool bang, out _, out Bounds);
             if (bang)
@@ -71,6 +80,12 @@ public static class ListViewTest
         long frameBytes = 0;
         double frameMs = 0;
         float rowHeight = RowPx / 100;
+        var current = Channel.Create(-1);
+        var selection = Channel.Create(Spread<int>.Empty);
+        var mode = SelectionMode.Single;
+        IChannel<Spread<string>>? itemsChannel = null;
+        int activated = -1;
+        var activations = new List<int>();
 
         void Frame()
         {
@@ -79,8 +94,10 @@ public static class ListViewTest
                 r.Ran = false;
             var t0 = Stopwatch.GetTimestamp();
             long b0 = GC.GetAllocatedBytesForCurrentThread();
-            var e = list.Update(items, new Vector2(ViewPx / 100, ViewPx / 100), Matrix.Identity, RectangleAnchor.TopLeft, rowHeight, 1, false,
-                null, null, out slotCount, out _, out _);
+            var e = list.Update(items, new Vector2(ViewPx / 100, ViewPx / 100), Matrix.Identity, RectangleAnchor.TopLeft, rowHeight, current,
+                mode, selection, itemsChannel, 1, false, null, null, out slotCount, out activated, out _, out _);
+            if (activated >= 0)
+                activations.Add(activated);
             cmd.Clear();
             rec.Update((Element)e, SpaceMapping.Default);
             frameBytes = GC.GetAllocatedBytesForCurrentThread() - b0;
@@ -126,6 +143,64 @@ public static class ListViewTest
             $"click on row 3 -> instance of row 3 ({string.Join("; ", clicked.Select(r => r.Index + ":" + string.Join(",", r.Clicks)))})");
         foreach (var r in rows)
             r.Clicks.Clear();
+
+        // The way back. Single (default): the tap on row 3 made it current, selected and activated it; the rows know it.
+        string Sel() => string.Join(",", selection.Value);
+        s.Check(current.Value == 3 && Sel() == "3" && activations.SequenceEqual(new[] { 3 }),
+            $"tap on row 3 -> current 3, selection 3, activated 3 ({current.Value}; {Sel()}; {string.Join(",", activations)})");
+        s.Check(rows.Count(r => r.Ran && r.IsCurrent) == 1 && rows.Single(r => r.Ran && r.IsCurrent).Index == 3
+            && rows.Single(r => r.Ran && r.IsSelected).Index == 3, "row 3 gets Is Current and Is Selected");
+        void Tap(int row, int modifiers)
+        {
+            NativeTest.vlqt_test_set_modifiers(w, modifiers);
+            Click(300, row * RowPx + 20); // right of the Button: the row itself
+            NativeTest.vlqt_test_set_modifiers(w, 0);
+            Frames(2);
+        }
+        void Key(int key, int modifiers)
+        {
+            NativeTest.vlqt_test_send_key(w, key, modifiers);
+            Frames(2);
+        }
+        const int ctrl = 0x04000000, shift = 0x02000000, keyDown = 0x01000015, keyReturn = 0x01000004;
+        mode = SelectionMode.Extended;
+        Frames(1);
+        activations.Clear();
+        Tap(1, 0);
+        s.Check(Sel() == "1" && current.Value == 1, $"extended: tap row 1 -> 1 ({Sel()}, current {current.Value})");
+        Tap(4, ctrl);
+        s.Check(Sel() == "1,4" && current.Value == 4, $"extended: Ctrl+tap row 4 -> 1,4 ({Sel()}, current {current.Value})");
+        Tap(6, shift);
+        s.Check(Sel() == "4,5,6" && current.Value == 6, $"extended: Shift+tap row 6 -> 4,5,6 from the anchor ({Sel()}, current {current.Value})");
+        s.Check(activations.SequenceEqual(new[] { 1 }), $"only the plain tap activates ({string.Join(",", activations)})");
+        Key(keyDown, shift);
+        s.Check(current.Value == 7 && Sel() == "4,5,6,7", $"Shift+Down -> current 7, 4..7 ({current.Value}; {Sel()})");
+        Key(keyDown, 0);
+        s.Check(current.Value == 8 && Sel() == "8", $"Down -> current 8, selection 8 ({current.Value}; {Sel()})");
+        activations.Clear();
+        Key(keyReturn, 0);
+        s.Check(activations.SequenceEqual(new[] { 8 }), $"Enter activates the current row ({string.Join(",", activations)})");
+        // The patch sets current and selection: shown in the rows, no event back.
+        current.Value = 2;
+        selection.Value = new[] { 0, 2 }.ToSpread();
+        Frames(3);
+        s.Check(current.Value == 2 && Sel() == "0,2" && rows.Single(r => r.Ran && r.IsCurrent).Index == 2,
+            $"patch sets current 2, selection 0,2 ({current.Value}; {Sel()})");
+        // A row's changed Item output goes into Items Channel at its index.
+        var itemsCh = Channel.Create(items);
+        itemsChannel = itemsCh;
+        Frames(1);
+        rows.Single(r => r.Ran && r.Index == 2).Edit = "Edited";
+        Frames(1);
+        s.Check(itemsCh.Value.Count == ItemCount && itemsCh.Value[2] == "Edited" && itemsCh.Value[3] == items[3],
+            $"item output of row 2 -> Items Channel ({itemsCh.Value[2]})");
+        foreach (var r in rows)
+            r.Edit = null;
+        itemsChannel = null;
+        mode = SelectionMode.Single;
+        current.Value = -1;
+        selection.Value = Spread<int>.Empty;
+        Frames(2);
 
         // Scroll down with the wheel: the slots are reused, no new instance; C# cost per frame.
         long maxBytes = 0, sumBytes = 0;

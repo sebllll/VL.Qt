@@ -19,6 +19,12 @@ namespace vlqt {
 // (SLOT_ROWS), so a reused delegate is empty for the frame until C# sends the new row's content, never wrong. A slot without
 // delegate parks its content hidden under the view. The row model changes only through SET_MODEL (applyEdit), so Qt keeps
 // the scroll position over inserts, removes and moves.
+//
+// Current row and selection: a QItemSelectionModel on the row model, so an insert, remove or move takes them along with
+// their rows (a reset keeps the rows that still exist); C# moves its copies through the same edits. The ListView's own
+// currentIndex and key navigation are not used: a TapHandler in each delegate and Keys on the view call tapped and keyPressed,
+// which apply SELECTION_MODE, and a user change goes out as EVENT_VALUE (current row, through vlqtUserValue),
+// EVENT_VIEW_SELECTION and EVENT_VIEW_ACTIVATED. VALUE and SELECTION from C# set them without an event.
 
 namespace {
 
@@ -27,6 +33,28 @@ constexpr const char* kListViewQml = "qrc:/vlqt/qml/elements/ListViewElement.qml
 bool setSlotRows(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
     listViewModel(n, true)->setBuiltRows(v.ints, v.intCount);
+    return true;
+}
+
+bool setCurrentRow(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    listViewModel(n, true)->setCurrent(v.i);
+    return true;
+}
+
+bool setSelectionModeProp(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    if (v.i < VLQT_SELECTION_MODE_NONE || v.i > VLQT_SELECTION_MODE_EXTENDED) {
+        err = "unknown selection mode " + std::to_string(v.i);
+        return false;
+    }
+    listViewModel(n, true)->setSelectionMode(v.i);
+    return true;
+}
+
+bool setSelectionProp(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+{
+    listViewModel(n, true)->setSelection(v.ints, v.intCount);
     return true;
 }
 
@@ -66,6 +94,8 @@ ListViewModel::ListViewModel(QQuickItem* view, std::shared_ptr<TransformState> x
     : QAbstractListModel(view)
     , _view(view)
     , _xf(std::move(xf))
+    , _selection(this)
+    , _mode(VLQT_SELECTION_MODE_SINGLE)
 {
     // Scrolling moves the contentItem of the Flickable, not the slot contents: their scene bounds change without a signal
     // of their own (scene/measure.cpp).
@@ -84,10 +114,23 @@ bool ListViewModel::applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::s
     case VLQT_MODEL_EDIT_RESET:
         if (a < 0)
             break;
+    {
+        // A reset clears the selection model: the rows that still exist stay current and selected (as C# keeps them).
+        const int current = this->current();
+        std::vector<qint32> selected;
+        selectedRows(selected);
         beginResetModel();
         _count = a;
         endResetModel();
+        for (qint32 row : selected)
+            if (row < _count)
+                _selection.select(index(row), QItemSelectionModel::Select);
+        if (current < _count)
+            _selection.setCurrentIndex(index(current), QItemSelectionModel::NoUpdate);
+        if (_anchor >= _count)
+            _anchor = -1;
         return true;
+    }
     case VLQT_MODEL_EDIT_INSERT:
         if (at < 0 || at > _count || n <= 0 || _count + n > INT_MAX)
             break;
@@ -279,6 +322,161 @@ void ListViewModel::resetReported()
         s.reported = -3;
 }
 
+int ListViewModel::current() const
+{
+    const QModelIndex c = _selection.currentIndex();
+    return c.isValid() ? c.row() : -1;
+}
+
+void ListViewModel::selectedRows(std::vector<qint32>& out) const
+{
+    out.clear();
+    for (const QModelIndex& i : _selection.selectedIndexes())
+        out.push_back(qint32(i.row()));
+    std::sort(out.begin(), out.end());
+}
+
+void ListViewModel::setSelectionMode(int mode) { _mode = mode; }
+
+void ListViewModel::setSelection(const unsigned char* ints, quint32 count)
+{
+    QItemSelection s;
+    for (quint32 i = 0; i < count; ++i) {
+        qint32 row;
+        std::memcpy(&row, ints + size_t(i) * 4, sizeof row); // the buffer has no guaranteed alignment
+        if (row >= 0 && row < _count)
+            s.select(index(row), index(row));
+    }
+    _selection.select(s, QItemSelectionModel::ClearAndSelect);
+}
+
+void ListViewModel::setCurrent(int row)
+{
+    if (row < 0 || row >= _count)
+        row = -1;
+    if (row == current())
+        return; // also after an edit that moved it: C# sends the moved row, and the view stays where it is
+    _selection.setCurrentIndex(row >= 0 ? index(row) : QModelIndex(), QItemSelectionModel::NoUpdate);
+    if (row >= 0)
+        QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4)); // ListView.Contain
+}
+
+void ListViewModel::userCurrent(int row)
+{
+    if (row == current())
+        return;
+    _selection.setCurrentIndex(index(row), QItemSelectionModel::NoUpdate);
+    QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4)); // ListView.Contain
+    _view->setProperty("vlqtUserValue", row);
+    _view->setProperty("vlqtUserCount", _view->property("vlqtUserCount").toInt() + 1);
+}
+
+void ListViewModel::select(int row, QItemSelectionModel::SelectionFlags flags) { _selection.select(index(row), flags); }
+
+void ListViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
+{
+    selectedRows(_scratch);
+    switch (_mode) {
+    case VLQT_SELECTION_MODE_SINGLE:
+        // Ctrl+tap on the selected row clears it; Ctrl+key moves only the current row.
+        if (ctrl && !key)
+            select(row, _selection.isSelected(index(row)) ? QItemSelectionModel::Clear : QItemSelectionModel::ClearAndSelect);
+        else if (!ctrl)
+            select(row, QItemSelectionModel::ClearAndSelect);
+        break;
+    case VLQT_SELECTION_MODE_MULTI:
+        if (!key)
+            select(row, QItemSelectionModel::Toggle);
+        break;
+    case VLQT_SELECTION_MODE_EXTENDED:
+        if (shift) {
+            if (_anchor < 0 || _anchor >= _count)
+                _anchor = row;
+            QItemSelection range(index(std::min(_anchor, row)), index(std::max(_anchor, row)));
+            _selection.select(range, ctrl ? QItemSelectionModel::Select : QItemSelectionModel::ClearAndSelect);
+        } else if (ctrl) {
+            if (!key)
+                select(row, QItemSelectionModel::Toggle);
+            _anchor = row;
+        } else {
+            select(row, QItemSelectionModel::ClearAndSelect);
+            _anchor = row;
+        }
+        break;
+    default: // NONE
+        return;
+    }
+    std::vector<qint32> now;
+    selectedRows(now);
+    if (now != _scratch)
+        _selectionChanged = true;
+}
+
+void ListViewModel::activate(int row) { _activated.push_back(qint32(row)); }
+
+void ListViewModel::tapped(int row, int modifiers)
+{
+    if (row < 0 || row >= _count)
+        return;
+    _view->forceActiveFocus(Qt::MouseFocusReason); // keys move from the tapped row on
+    const bool ctrl = modifiers & Qt::ControlModifier, shift = modifiers & Qt::ShiftModifier;
+    userSelect(row, ctrl, shift, false);
+    userCurrent(row);
+    if (!ctrl && !shift)
+        activate(row);
+}
+
+bool ListViewModel::keyPressed(int key, int modifiers)
+{
+    if (_count == 0)
+        return false;
+    const bool ctrl = modifiers & Qt::ControlModifier, shift = modifiers & Qt::ShiftModifier;
+    const int cur = current();
+    int row;
+    switch (key) {
+    case Qt::Key_Up: row = cur < 0 ? 0 : std::max(0, cur - 1); break;
+    case Qt::Key_Down: row = cur < 0 ? 0 : std::min(_count - 1, cur + 1); break;
+    case Qt::Key_Home: row = 0; break;
+    case Qt::Key_End: row = _count - 1; break;
+    case Qt::Key_Space:
+        if (cur < 0)
+            return false;
+        // MULTI toggles, EXTENDED with Ctrl toggles, SINGLE selects.
+        if (_mode == VLQT_SELECTION_MODE_MULTI || (_mode == VLQT_SELECTION_MODE_EXTENDED && ctrl))
+            userSelect(cur, true, false, false);
+        else
+            userSelect(cur, false, false, false);
+        return true;
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+        if (cur < 0)
+            return false;
+        activate(cur);
+        return true;
+    default:
+        return false;
+    }
+    userSelect(row, ctrl, shift, true);
+    userCurrent(row);
+    return true;
+}
+
+bool ListViewModel::takeSelection(std::vector<qint32>& out)
+{
+    if (!_selectionChanged)
+        return false;
+    _selectionChanged = false;
+    selectedRows(out);
+    return true;
+}
+
+bool ListViewModel::takeActivated(std::vector<qint32>& out)
+{
+    out.swap(_activated);
+    _activated.clear();
+    return !out.empty();
+}
+
 ListViewModel* listViewModel(const ElementEntry& n, bool make)
 {
     if (n.type != VLQT_ELEMENT_TYPE_LIST_VIEW)
@@ -298,6 +496,9 @@ TypeDef listViewType()
         {
             {VLQT_PROPERTY_SLOT_ROWS, VLQT_VALUE_TYPE_LIST, setSlotRows, nullptr},
             {VLQT_PROPERTY_ROW_HEIGHT, VLQT_VALUE_TYPE_F32, setRowHeight, nullptr},
+            {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, setCurrentRow, nullptr},
+            {VLQT_PROPERTY_SELECTION_MODE, VLQT_VALUE_TYPE_I32, setSelectionModeProp, nullptr},
+            {VLQT_PROPERTY_SELECTION, VLQT_VALUE_TYPE_LIST, setSelectionProp, nullptr},
         }};
     t.container = true; // the debug overlay measures its children
     t.attachChild = attachSlotContent;

@@ -330,6 +330,12 @@ void collectMeasurements(Scene& scene)
         if (listView && listView->takeRecords(slotRecords))
             for (size_t i = 0; i + 1 < slotRecords.size(); i += 2)
                 scene.events.push(VLQT_EVENT_VIEW_SLOT, n.feedbackId, &slotRecords[i], 2 * sizeof(qint32));
+        // The selection after a user change (one record), then the activations in order.
+        if (listView && listView->takeSelection(slotRecords))
+            scene.events.push(VLQT_EVENT_VIEW_SELECTION, n.feedbackId, slotRecords.data(), qsizetype(slotRecords.size() * sizeof(qint32)));
+        if (listView && listView->takeActivated(slotRecords))
+            for (qint32 row : slotRecords)
+                scene.events.push(VLQT_EVENT_VIEW_ACTIVATED, n.feedbackId, &row, sizeof row);
     }
 }
 

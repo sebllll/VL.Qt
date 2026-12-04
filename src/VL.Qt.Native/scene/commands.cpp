@@ -258,10 +258,10 @@ int Scene::opSet(WireReader& r, std::string& err)
         err = "unknown value type " + std::to_string(v.type);
         return ApplyBadValue;
     }
-    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements) and SLOT_ROWS (I32 elements); the other QML values
+    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements) and SLOT_ROWS and SELECTION (I32 elements); the other QML values
     // only into SET_QML_PROPERTIES.
     const quint16 listElem = prop == VLQT_PROPERTY_ITEMS || prop == VLQT_PROPERTY_NAME_FILTERS ? quint16(VLQT_VALUE_TYPE_STRING)
-        : prop == VLQT_PROPERTY_SLOT_ROWS                                                     ? quint16(VLQT_VALUE_TYPE_I32)
+        : prop == VLQT_PROPERTY_SLOT_ROWS || prop == VLQT_PROPERTY_SELECTION                  ? quint16(VLQT_VALUE_TYPE_I32)
                                                                                               : quint16(0);
     const bool items = v.type == VLQT_VALUE_TYPE_LIST && listElem != 0;
     if ((v.type == VLQT_VALUE_TYPE_LIST && !items) || v.type == VLQT_VALUE_TYPE_DATE_TIME || v.type == VLQT_VALUE_TYPE_FONT) {
@@ -325,7 +325,7 @@ int Scene::opSet(WireReader& r, std::string& err)
         v.utf8 = QByteArray::fromRawData(reinterpret_cast<const char*>(r.bytes(n)), qsizetype(n));
         break;
     }
-    case VLQT_VALUE_TYPE_LIST: // checked above: STRING (ITEMS, NAME_FILTERS) or I32 (SLOT_ROWS)
+    case VLQT_VALUE_TYPE_LIST: // checked above: STRING (ITEMS, NAME_FILTERS) or I32 (SLOT_ROWS, SELECTION)
         if (listElem == VLQT_VALUE_TYPE_I32) {
             r.u16(); // element type
             r.u16(); // reserved
