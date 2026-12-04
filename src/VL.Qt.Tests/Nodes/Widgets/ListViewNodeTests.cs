@@ -29,9 +29,11 @@ namespace VL.Qt.Tests.Nodes.Widgets
             public int Index = -1;
             public bool IsCurrent, IsSelected;
             public Func<int, int>? Change;
+            public bool Remove;
 
-            public IElement? Update(int item, int index, bool isCurrent, bool isSelected, out int changedItem)
+            public IElement? Update(int item, int index, bool isCurrent, bool isSelected, out int changedItem, out bool remove)
             {
+                remove = Remove;
                 Index = index;
                 IsCurrent = isCurrent;
                 IsSelected = isSelected;
@@ -46,6 +48,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
         private FeedbackRouter _router = null!;
         private uint _handle;
         private readonly List<Row> _rows = new();
+        private Spread<int> _removed = Spread<int>.Empty;
 
         [SetUp]
         public void SetUp()
@@ -73,7 +76,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
         private IElement Update(Spread<int> items, out int activated, float rowHeight = 0.4f, IChannel<int>? current = null,
             SelectionMode mode = SelectionMode.Single, IChannel<Spread<int>>? selection = null, IChannel<Spread<int>>? itemsChannel = null)
             => _node.Update(items, new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, rowHeight, current, mode, selection,
-                itemsChannel, 1, false, null, null, out _, out activated, out _, out _);
+                itemsChannel, 1, false, null, null, out _, out activated, out _removed, out _, out _);
 
         private string[] Frame(Spread<int> items, float rowHeight = 0.4f, IChannel<int>? current = null,
             SelectionMode mode = SelectionMode.Single, IChannel<Spread<int>>? selection = null)
@@ -307,6 +310,99 @@ namespace VL.Qt.Tests.Nodes.Widgets
             for (int i = 0; i < 3; i++)
                 Update(items.Value, itemsChannel: items);
             Assert.That(items.Value, Is.SameAs(start));
+        }
+
+        [Test]
+        public void Remove_RisingEdge_TakesTheRowOutOfItemsChannelAndReportsIt()
+        {
+            var items = Channel.Create(Range(0, 10));
+            Slots(4);
+            Update(items.Value, itemsChannel: items);
+            _rows.Single(r => r.Index == 1).Remove = true;
+            Update(items.Value, itemsChannel: items);
+            Assert.That(_removed, Is.EqualTo(new[] { 1 }));
+            Assert.That(items.Value, Is.EqualTo(new[] { 0, 2, 3, 4, 5, 6, 7, 8, 9 }));
+        }
+
+        [Test]
+        public void Remove_StaysTrue_DoesNotRepeat_FallsAndRisesAgain()
+        {
+            var items = Channel.Create(Range(0, 10));
+            Slots(4);
+            Update(items.Value, itemsChannel: items);
+            var row = _rows.Single(r => r.Index == 1);
+            row.Remove = true;
+            Update(items.Value, itemsChannel: items);
+            Update(items.Value, itemsChannel: items);
+            Assert.That(_removed.Count, Is.EqualTo(0));
+            Assert.That(items.Value.Count, Is.EqualTo(9));
+            row.Remove = false;
+            Update(items.Value, itemsChannel: items);
+            row.Remove = true;
+            Update(items.Value, itemsChannel: items);
+            Assert.That(_removed, Is.EqualTo(new[] { 1 }));
+            Assert.That(items.Value, Is.EqualTo(new[] { 0, 3, 4, 5, 6, 7, 8, 9 }));
+        }
+
+        [Test]
+        public void Remove_WithoutItemsChannel_OnlyReports()
+        {
+            Slots(4);
+            Update(Range(0, 10));
+            _rows.Single(r => r.Index == 2).Remove = true;
+            Update(Range(0, 10));
+            Assert.That(_removed, Is.EqualTo(new[] { 2 }));
+        }
+
+        [Test]
+        public void Remove_TwoRowsInOneFrame_AreReportedAscending()
+        {
+            var items = Channel.Create(Range(0, 10));
+            Slots(4);
+            Update(items.Value, itemsChannel: items);
+            _rows.Single(r => r.Index == 2).Remove = true;
+            _rows.Single(r => r.Index == 0).Remove = true;
+            Update(items.Value, itemsChannel: items);
+            Assert.That(_removed, Is.EqualTo(new[] { 0, 2 }));
+            Assert.That(items.Value, Is.EqualTo(new[] { 1, 3, 4, 5, 6, 7, 8, 9 }));
+        }
+
+        [Test]
+        public void Remove_TogetherWithAChangedItem_WritesBoth()
+        {
+            var items = Channel.Create(Range(0, 6));
+            Slots(4);
+            Update(items.Value, itemsChannel: items);
+            Update(items.Value, itemsChannel: items);
+            _rows.Single(r => r.Index == 3).Change = _ => 103;
+            _rows.Single(r => r.Index == 1).Remove = true;
+            Update(items.Value, itemsChannel: items);
+            Assert.That(items.Value, Is.EqualTo(new[] { 0, 2, 103, 4, 5 }));
+        }
+
+        [Test]
+        public void NoRemoval_ReportsTheEmptySpread()
+        {
+            Slots(3);
+            Update(Range(0, 10));
+            Update(Range(0, 10));
+            Assert.That(_removed, Is.SameAs(Spread<int>.Empty));
+        }
+
+        [Test]
+        public void Remove_MovesCurrentAndSelectionDownBehindTheRow()
+        {
+            var items = Channel.Create(Range(0, 10));
+            var current = Channel.Create(5);
+            var selection = Channel.Create(new[] { 1, 5, 8 }.ToSpread());
+            Slots(4);
+            Update(items.Value, current: current, selection: selection, itemsChannel: items);
+            _rows.Single(r => r.Index == 1).Remove = true;
+            Update(items.Value, current: current, selection: selection, itemsChannel: items);
+            // the next frame brings the new Items: the removed row drops out, the ones behind it move down
+            Update(items.Value, current: current, selection: selection, itemsChannel: items);
+            Assert.That(current.Value, Is.EqualTo(4));
+            Assert.That(selection.Value, Is.EqualTo(new[] { 4, 7 }));
         }
     }
 }

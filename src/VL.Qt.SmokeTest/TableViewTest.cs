@@ -46,8 +46,9 @@ public static class TableViewTest
         public bool IsCurrent, IsSelected;
         public string? Edit; // the Item output while set, else the item
 
-        public IElement? Update(string item, int index, int column, bool isCurrent, bool isSelected, out string changedItem)
+        public IElement? Update(string item, int index, int column, bool isCurrent, bool isSelected, out string changedItem, out bool remove)
         {
+            remove = false;
             Index = index;
             Column = column;
             Ran = true;
@@ -99,7 +100,7 @@ public static class TableViewTest
             foreach (var c in cells)
                 c.Ran = false;
             var t = table.Update(items, new Vector2(ViewW / 100, ViewH / 100), Matrix.Translation(HeaderW / 100, HeaderH / 100, 0), RectangleAnchor.TopLeft,
-                Columns, widths, RowH / 100, current, column, mode, selection, itemsChannel, 1, false, null, null, out slotCount, out int activated, out _, out _);
+                Columns, widths, RowH / 100, current, column, mode, selection, itemsChannel, 1, false, null, null, out slotCount, out int activated, out _, out _, out _);
             if (activated >= 0)
                 activations.Add(activated);
             var h = hHeader.Update(t, new Vector2(ViewW / 100, HeaderH / 100), Matrix.Translation(HeaderW / 100, 0, 0), RectangleAnchor.TopLeft, titles, 1, false, null, null,

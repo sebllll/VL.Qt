@@ -47,12 +47,14 @@ namespace VL.Qt.Nodes
         {
             _node = new ElementNodeCore<TreeView, Props>(nodeContext, Create);
             _afterModel = AfterModel;
+            _region.RemoveSpan = _outline.SubtreeSize;
         }
 
         internal TreeViewNode(NodeErrors messages, Func<ITreeViewDelegate<T>> factory)
         {
             _node = new ElementNodeCore<TreeView, Props>(messages, Create);
             _afterModel = AfterModel;
+            _region.RemoveSpan = _outline.SubtreeSize;
             SetFactory(factory);
         }
 
@@ -109,7 +111,11 @@ namespace VL.Qt.Nodes
         /// (author "Qt"); the patch sets it. A row under a collapsed one keeps its state and shows it when its parent expands; a row
         /// without children is kept and expands once it has some. Inserted or removed items move it along.</param>
         /// <param name="itemsChannel">Optional channel the tree writes edited items into: when the Item output inside the region changes,
-        /// the tree writes Items with that item replaced (author "Qt"). Connect the channel that also feeds Items.</param>
+        /// the tree writes Items with that item replaced (author "Qt"). A row whose Remove output rises is taken out of it with the rows
+        /// below it, if Depth Channel is connected, too. Connect the channel that also feeds Items.</param>
+        /// <param name="depthChannel">Optional channel that feeds Depth: the tree takes the depths of the removed rows out of it, together
+        /// with their items out of Items Channel. Without it a removal is only reported in On Removed and Items Channel stays as it is,
+        /// because Items and Depth would no longer fit.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='interaction']"/>
@@ -120,6 +126,8 @@ namespace VL.Qt.Nodes
         /// independent of the number of items.</param>
         /// <param name="onActivated">Index of the row tapped (without Ctrl or Shift) or confirmed with Enter, for one frame; -1
         /// otherwise.</param>
+        /// <param name="onRemoved">Indices into Items of the rows removed this frame because their delegate's Remove output rose (see Items
+        /// Channel, which they are taken out of); empty if none. Use it to remove them from your own data when Items Channel is not connected.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='measuredSize']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='sceneBounds']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/returns"/>
@@ -137,6 +145,7 @@ namespace VL.Qt.Nodes
             [DefaultValue(null)] IChannel<Spread<int>>? selection,
             [DefaultValue(null)] IChannel<Spread<int>>? expanded,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(null)] IChannel<Spread<T>>? itemsChannel,
+            [Pin(Visibility = PinVisibility.Optional), DefaultValue(null)] IChannel<Spread<int>>? depthChannel,
             [Pin(Visibility = PinVisibility.Optional), DefaultValue(1f)] float opacity,
             [Pin(Visibility = PinVisibility.Optional)] bool debug,
             [Pin(Visibility = PinVisibility.Optional)] Interaction? interaction,
@@ -144,21 +153,43 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional)] Style? style,
             out int slotCount,
             out int onActivated,
+            [Pin(Visibility = PinVisibility.Optional)] out Spread<int> onRemoved,
             [Pin(Visibility = PinVisibility.Optional)] out Vector2 measuredSize,
             [Pin(Visibility = PinVisibility.Optional)] out RectangleF sceneBounds)
         {
             items ??= Spread<T>.Empty;
             _outline.SetDepths(depth, items.Count);
             _expandedChannel = expanded;
-            _region.Update(items, currentIndex, selection, itemsChannel, _node.Feedback, _afterModel);
+            _region.Update(items, currentIndex, selection, itemsChannel, _node.Feedback, _afterModel, depthChannel.IsValid());
+            WriteDepths(depthChannel);
             slotCount = _region.SlotCount;
             onActivated = _region.Activated;
+            onRemoved = _region.Removed;
             // A tree always clips: rows scroll under its edges.
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, true, debug, interaction, effect),
                 new Props(_region.Children, rowHeight, indentation, items.Count, _outline.Version, _outline.Edits, _outline.EditDepths,
                     _outline.Depths, _region.SlotRows, _region.Current, selectionMode, _region.Selection, _expanded.Value, style),
                 out measuredSize, out sceneBounds);
+        }
+
+        // A removed row and the rows below it leave Depth together with their items (Items Channel is written by the region).
+        private void WriteDepths(IChannel<Spread<int>>? depthChannel)
+        {
+            var removed = _region.Removed;
+            if (removed.Count == 0 || !depthChannel.IsValid())
+                return;
+            var depths = _outline.Depths;
+            var builder = new SpreadBuilder<int>(depths.Length);
+            int next = 0; // removed is ascending
+            for (int i = 0; i < depths.Length; i++)
+            {
+                if (next < removed.Count && removed[next] == i)
+                    next++;
+                else
+                    builder.Add(depths[i]);
+            }
+            depthChannel.EnsureValue(builder.ToSpread(), author: ChannelAuthors.QtChannelAuthor);
         }
 
         // Between the model edits and the rows of the frame: the tree edits from the item edits, Expanded moved through them.
@@ -202,12 +233,12 @@ namespace VL.Qt.Nodes
 
             public ITreeViewDelegate<T> Inlay { get; }
 
-            public IElement? Update(T item, int index, bool isCurrent, bool isSelected, out T changedItem)
+            public IElement? Update(T item, int index, bool isCurrent, bool isSelected, out T changedItem, out bool remove)
             {
                 // Qt shows a row expanded only while it has children; the channel keeps the others.
                 bool hasChildren = _tree._outline.HasChildren(index);
                 return Inlay.Update(item, index, isCurrent, isSelected, _tree._outline.DepthOf(index),
-                    hasChildren && _tree._expanded.Contains(index), hasChildren, out changedItem);
+                    hasChildren && _tree._expanded.Contains(index), hasChildren, out changedItem, out remove);
             }
 
             public void Dispose() => (Inlay as IDisposable)?.Dispose();

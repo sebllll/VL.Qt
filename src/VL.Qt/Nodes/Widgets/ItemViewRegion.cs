@@ -21,7 +21,7 @@ namespace VL.Qt.Nodes
         private static readonly Group s_empty = new();
 
         // Runs the patch instance of a slot; the column is -1 in a list or grid.
-        private delegate IElement? SlotRun(T item, int row, int column, bool isCurrent, bool isSelected, out T changedItem);
+        private delegate IElement? SlotRun(T item, int row, int column, bool isCurrent, bool isSelected, out T changedItem, out bool remove);
 
         private sealed class Slot
         {
@@ -35,6 +35,7 @@ namespace VL.Qt.Nodes
             public Element Content = s_empty;
             public T ChangedItem = default!; // the inlay's Item output of the last run
             public int ChangedRow = -1;      // row of that run (-1: none yet)
+            public bool RemoveHeld;          // the Remove output was true in the last run
         }
 
         private readonly List<Slot> _slots = new();
@@ -44,11 +45,13 @@ namespace VL.Qt.Nodes
         private readonly ListModelDiff _diff = new();
         private readonly ViewSelection _view = new();
         private readonly List<(int Row, T Item)> _changes = new();
+        private readonly List<int> _removeRows = new();
         private readonly Dictionary<InputDescription, object?> _inputs = new();
         private readonly Dictionary<OutputDescription, object?> _outputs = new();
         private Func<IItemViewDelegate<T>>? _factory;
         private Func<ITableViewDelegate<T>>? _cellFactory;
         private Spread<T> _items = Spread<T>.Empty;
+        private Spread<int> _removed = Spread<int>.Empty;
 
         /// <summary>Counts the model changes; <see cref="ModelEdits"/> lead from version - 1 to this one.</summary>
         public int Version { get; private set; }
@@ -79,6 +82,14 @@ namespace VL.Qt.Nodes
 
         /// <summary>The row the user activated this frame, -1 = none.</summary>
         public int Activated { get; private set; } = -1;
+
+        /// <summary>The rows removed this frame through a slot's Remove output, indices into the items of the frame, ascending; empty if none.</summary>
+        public Spread<int> Removed => _removed;
+
+        /// <summary>
+        /// Returns how many rows a removed row takes with it, counted from the row (at least 1): a TreeView removes the subtree. Unset: 1.
+        /// </summary>
+        public Func<int, int>? RemoveSpan { get; set; }
 
         public int SlotCount => _slots.Count;
 
@@ -116,10 +127,13 @@ namespace VL.Qt.Nodes
         /// <summary>
         /// One frame: applies the slot -> row reports of the last poll (a new slot gets its patch instance), diffs the model,
         /// moves current row and selection, runs the patch of every slot that shows a row and writes edited items back.
-        /// <paramref name="afterModel"/> (TreeView) runs with the frame's edits before the rows are built.
+        /// <paramref name="afterModel"/> (TreeView) runs with the frame's edits before the rows are built. A slot whose Remove output
+        /// rises removes its row: the indices are in <see cref="Removed"/> and, if <paramref name="removeFromItems"/>, the rows are taken
+        /// out of <paramref name="itemsChannel"/>.
         /// </summary>
         public void Update(Spread<T> items, IChannel<int>? currentIndex, IChannel<Spread<int>>? selection,
-            IChannel<Spread<T>>? itemsChannel, ElementFeedback feedback, ModelEditsAction? afterModel = null)
+            IChannel<Spread<T>>? itemsChannel, ElementFeedback feedback, ModelEditsAction? afterModel = null,
+            bool removeFromItems = true)
         {
             TakeSlotRecords(feedback);
             int version = Version;
@@ -128,7 +142,8 @@ namespace VL.Qt.Nodes
             _view.Update(currentIndex, selection, feedback, edits, items.Count);
             afterModel?.Invoke(edits);
             BuildRows(items);
-            WriteChangedItems(items, itemsChannel);
+            CollectRemoved(items.Count);
+            WriteItems(items, itemsChannel, removeFromItems);
             Activated = _view.Activated < items.Count ? _view.Activated : -1;
         }
 
@@ -171,7 +186,8 @@ namespace VL.Qt.Nodes
             {
                 var inlay = _factory();
                 s.Inlay = inlay;
-                s.Run = (T item, int row, int column, bool isCurrent, bool isSelected, out T changed) => inlay.Update(item, row, isCurrent, isSelected, out changed);
+                s.Run = (T item, int row, int column, bool isCurrent, bool isSelected, out T changed, out bool remove)
+                    => inlay.Update(item, row, isCurrent, isSelected, out changed, out remove);
             }
         }
 
@@ -203,6 +219,7 @@ namespace VL.Qt.Nodes
         {
             var equality = EqualityComparer<T>.Default;
             _changes.Clear();
+            _removeRows.Clear();
             bool changed = Children.Length != _slots.Count;
             for (int i = 0; i < _slots.Count; i++)
             {
@@ -215,7 +232,12 @@ namespace VL.Qt.Nodes
                 int column = Columns >= 0 ? s.Column : -1;
                 var item = items[row];
                 bool current = row == _view.Current && (column < 0 || CurrentColumn < 0 || column == CurrentColumn);
-                var content = ElementConversion.ToElement(s.Run(item, row, column, current, _view.IsSelected(row), out var changedItem)) ?? s_empty;
+                var content = ElementConversion.ToElement(s.Run(item, row, column, current, _view.IsSelected(row), out var changedItem, out bool remove)) ?? s_empty;
+                // Remove counts at its rising edge, per slot: while it stays true the slot may show other rows (the rows behind a
+                // removed one move up, a slot is reused) without removing them.
+                if (remove && !s.RemoveHeld)
+                    _removeRows.Add(row);
+                s.RemoveHeld = remove;
                 if (s.ChangedRow == row && s.ChangedColumn == column && !equality.Equals(changedItem, s.ChangedItem) && !equality.Equals(changedItem, item))
                     _changes.Add((row, changedItem));
                 s.ChangedItem = changedItem;
@@ -246,16 +268,50 @@ namespace VL.Qt.Nodes
                 SlotColumns = columns.MoveToImmutable();
         }
 
-        /// <summary>Writes the items the rows changed into <paramref name="itemsChannel"/>: Items with each replaced at its index.</summary>
-        private void WriteChangedItems(Spread<T> items, IChannel<Spread<T>>? itemsChannel)
+        /// <summary>Turns the rows whose Remove rose this frame into <see cref="Removed"/>: ascending, without doubles (the cells of
+        /// a row), with the rows <see cref="RemoveSpan"/> adds. Allocates only in a frame with a removal.</summary>
+        private void CollectRemoved(int count)
         {
-            if (_changes.Count == 0 || !itemsChannel.IsValid())
+            if (_removeRows.Count == 0)
+            {
+                if (_removed.Count > 0)
+                    _removed = Spread<int>.Empty;
                 return;
-            var builder = new SpreadBuilder<T>(items.Count);
-            foreach (var item in items)
-                builder.Add(item);
+            }
+            var rows = new SortedSet<int>();
+            foreach (var row in _removeRows)
+            {
+                int span = Math.Max(RemoveSpan?.Invoke(row) ?? 1, 1);
+                for (int i = row; i < Math.Min(row + span, count); i++)
+                    rows.Add(i);
+            }
+            var builder = new SpreadBuilder<int>(rows.Count);
+            foreach (var row in rows)
+                builder.Add(row);
+            _removed = builder.ToSpread();
+        }
+
+        /// <summary>Writes the items the rows changed and without the removed rows into <paramref name="itemsChannel"/>: Items with each
+        /// changed item replaced at its index.</summary>
+        private void WriteItems(Spread<T> items, IChannel<Spread<T>>? itemsChannel, bool removeFromItems)
+        {
+            bool remove = removeFromItems && _removed.Count > 0;
+            if ((_changes.Count == 0 && !remove) || !itemsChannel.IsValid())
+                return;
+            var kept = new T[items.Count];
+            for (int i = 0; i < kept.Length; i++)
+                kept[i] = items[i];
             foreach (var (row, item) in _changes)
-                builder[row] = item;
+                kept[row] = item;
+            var builder = new SpreadBuilder<T>(kept.Length);
+            int next = 0; // _removed is ascending
+            for (int i = 0; i < kept.Length; i++)
+            {
+                if (remove && next < _removed.Count && _removed[next] == i)
+                    next++;
+                else
+                    builder.Add(kept[i]);
+            }
             itemsChannel.EnsureValue(builder.ToSpread(), author: ChannelAuthors.QtChannelAuthor);
         }
 

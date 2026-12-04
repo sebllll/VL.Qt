@@ -20,6 +20,8 @@ namespace VL.Qt.Nodes
         /// <param name="isSelected">True if the row of the cell is in the Selection.</param>
         /// <param name="changedItem">The item as the cell changed it (a CheckDelegate in it ticked a field): when it changes, the
         /// table writes it at its row into Items Channel. Unconnected: nothing is written.</param>
-        IElement? Update(T item, int index, int column, bool isCurrent, bool isSelected, [Pin(Name = "Item")] out T changedItem);
+        /// <param name="remove">A true after a false in any cell of a row removes the row: the table takes it out of Items Channel and
+        /// reports its index in On Removed. Unpatched: false.</param>
+        IElement? Update(T item, int index, int column, bool isCurrent, bool isSelected, [Pin(Name = "Item")] out T changedItem, [Pin(Name = "Remove")] out bool remove);
     }
 }

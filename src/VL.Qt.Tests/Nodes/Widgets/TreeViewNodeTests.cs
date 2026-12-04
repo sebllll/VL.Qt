@@ -28,11 +28,12 @@ namespace VL.Qt.Tests.Nodes.Widgets
         private sealed class Row : ITreeViewDelegate<int>
         {
             public int Index = -1, Depth = -1;
-            public bool IsExpanded, HasChildren;
+            public bool IsExpanded, HasChildren, Remove;
 
             public IElement? Update(int item, int index, bool isCurrent, bool isSelected, int depth, bool isExpanded, bool hasChildren,
-                out int changedItem)
+                out int changedItem, out bool remove)
             {
+                remove = Remove;
                 Index = index;
                 Depth = depth;
                 IsExpanded = isExpanded;
@@ -48,6 +49,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
         private FeedbackRouter _router = null!;
         private uint _handle;
         private readonly List<Row> _rows = new();
+        private Spread<int> _removed = Spread<int>.Empty;
 
         [SetUp]
         public void SetUp()
@@ -68,9 +70,10 @@ namespace VL.Qt.Tests.Nodes.Widgets
         [TearDown]
         public void TearDown() => _node.Dispose();
 
-        private IElement Update(Spread<int> items, Spread<int> depth, IChannel<Spread<int>>? expanded = null, float indentation = 0.2f)
+        private IElement Update(Spread<int> items, Spread<int> depth, IChannel<Spread<int>>? expanded = null, float indentation = 0.2f,
+            IChannel<Spread<int>>? itemsChannel = null, IChannel<Spread<int>>? depthChannel = null)
             => _node.Update(items, depth, new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, 0.4f, indentation, null,
-                SelectionMode.Single, null, expanded, null, 1, false, null, null, null, out _, out _, out _, out _);
+                SelectionMode.Single, null, expanded, itemsChannel, depthChannel, 1, false, null, null, null, out _, out _, out _removed, out _, out _);
 
         private string[] Frame(Spread<int> items, Spread<int> depth, IChannel<Spread<int>>? expanded = null, float indentation = 0.2f)
         {
@@ -168,6 +171,47 @@ namespace VL.Qt.Tests.Nodes.Widgets
             var tree = (TreeView)Update(S(1, 2, 3), S(0, 1, 1));
             Assert.That(tree.ChildItems, Has.Length.EqualTo(2));
             Assert.That(tree.Depths.AsSpan().ToArray(), Is.EqualTo(new[] { 0, 1, 1 }));
+        }
+
+        [Test]
+        public void Remove_TakesTheRowAndItsSubtreeOutOfItemsAndDepthChannels()
+        {
+            var items = Channel.Create(S(10, 11, 12, 13, 14));
+            var depth = Channel.Create(S(0, 1, 2, 1, 0));
+            Slots(5);
+            Update(items.Value, depth.Value, itemsChannel: items, depthChannel: depth);
+            _rows[1].Remove = true;
+            Update(items.Value, depth.Value, itemsChannel: items, depthChannel: depth);
+            Assert.That(_removed, Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(items.Value, Is.EqualTo(new[] { 10, 13, 14 }));
+            Assert.That(depth.Value, Is.EqualTo(new[] { 0, 1, 0 }));
+        }
+
+        [Test]
+        public void Remove_WithoutDepthChannel_OnlyReports()
+        {
+            var items = Channel.Create(S(10, 11, 12, 13, 14));
+            var start = items.Value;
+            Slots(5);
+            Update(items.Value, S(0, 1, 2, 1, 0), itemsChannel: items);
+            _rows[0].Remove = true;
+            Update(items.Value, S(0, 1, 2, 1, 0), itemsChannel: items);
+            Assert.That(_removed, Is.EqualTo(new[] { 0, 1, 2, 3 }));
+            Assert.That(items.Value, Is.SameAs(start));
+        }
+
+        [Test]
+        public void Remove_ALeaf_RemovesOnlyIt()
+        {
+            var items = Channel.Create(S(10, 11, 12, 13));
+            var depth = Channel.Create(S(0, 1, 1, 0));
+            Slots(4);
+            Update(items.Value, depth.Value, itemsChannel: items, depthChannel: depth);
+            _rows[2].Remove = true;
+            Update(items.Value, depth.Value, itemsChannel: items, depthChannel: depth);
+            Assert.That(_removed, Is.EqualTo(new[] { 2 }));
+            Assert.That(items.Value, Is.EqualTo(new[] { 10, 11, 13 }));
+            Assert.That(depth.Value, Is.EqualTo(new[] { 0, 1, 0 }));
         }
     }
 }

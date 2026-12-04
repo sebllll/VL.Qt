@@ -21,7 +21,9 @@ namespace VL.Qt.Nodes
         /// <param name="hasChildren">True if the row has children: the next item is deeper.</param>
         /// <param name="changedItem">The item as the row changed it (a CheckDelegate in it ticked a field): when it changes, the view
         /// writes it at its index into Items Channel. Unconnected: nothing is written.</param>
+        /// <param name="remove">A true after a false removes the row and the rows below it in the tree: the view takes them out of Items
+        /// Channel (and Depth Channel) and reports their indices in On Removed. Unpatched: false.</param>
         IElement? Update(T item, int index, bool isCurrent, bool isSelected, int depth, bool isExpanded, bool hasChildren,
-            [Pin(Name = "Item")] out T changedItem);
+            [Pin(Name = "Item")] out T changedItem, [Pin(Name = "Remove")] out bool remove);
     }
 }
