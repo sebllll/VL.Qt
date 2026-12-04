@@ -664,10 +664,12 @@ public static class NavigationWidgetsTest
             s.Check(IsOrange(Px(a, 400, 300)) && IsBg(Px(a, 100, 300)), "a short edge drag: still closed");
         events.Clear();
 
-        // SET VALUE opens and closes (animated), no echo. The Qt Drawer of the short drag is still closing at this moment.
+        // SET VALUE opens and closes (animated), no echo. The Qt Drawer of the short drag may still be closing at this moment: its
+        // animation ends a moment of wall time after its last step, so the frames alone do not show the opening.
         r.Cmd.SetBool(D, Protocol.PropertyId.Value, true);
         r.Apply("drawer open");
-        events.AddRange(r.Frame(40));
+        s.PumpUntil(() => { using var a = Grab(); return IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)); }, 3,
+            () => events.AddRange(r.Frame(1)));
         using (var a = Grab())
             s.Check(IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)), $"SET VALUE true right after a short edge drag: open ({Px(a, 150, 300)})");
         r.Cmd.SetBool(D, Protocol.PropertyId.Value, false);

@@ -28,6 +28,20 @@ public static class DelegateWidgetsTest
 
     private static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
+    // Red pixels at the place of the icon (108..128, 110..130 of the row at 100, 100); the text there differs by platform font.
+    private static int IconPixels(Bitmap a)
+    {
+        int n = 0;
+        for (int y = 110; y < 130; y += 2)
+            for (int x = 108; x < 128; x += 2)
+            {
+                var p = Px(a, x, y);
+                if (p.R > 200 && p.G < 60 && p.B < 60)
+                    n++;
+            }
+        return n;
+    }
+
     private static string S(List<Rec> recs) => string.Join("; ", recs.ConvertAll(r => $"ev{r.Event} h{r.Handle} [{string.Join(",", r.Payload)}]"));
 
     private static uint Clicks(List<Rec> recs, uint handle)
@@ -167,7 +181,7 @@ public static class DelegateWidgetsTest
 
         r.Away();
         using (var a = s.Grab(r.W, "delegate-icon0.png"))
-            s.Check(IsRgb(Px(a, 118, 120), 0x383838), $"no icon: the frame ({Hex(Px(a, 118, 120))})");
+            s.Check(IconPixels(a) == 0, $"no icon: nothing red at its place ({IconPixels(a)} pixels)");
 
         // The icon is a 20 px square (1.5 x the 13 px text, at least 16) at the left padding (8), centred vertically.
         r.Cmd.SetU64(I, Protocol.PropertyId.Image, img);
@@ -184,7 +198,7 @@ public static class DelegateWidgetsTest
         r.Apply("icon removed");
         r.Frame(3);
         using (var a = s.Grab(r.W, "delegate-icon2.png"))
-            s.Check(IsRgb(Px(a, 118, 120), 0x383838), $"Image 0 removes the icon ({Hex(Px(a, 118, 120))})");
+            s.Check(IconPixels(a) == 0, $"Image 0 removes the icon ({IconPixels(a)} red pixels)");
 
         // An unknown resource id is rejected and leaves the delegate as it was.
         r.Cmd.SetU64(I, Protocol.PropertyId.Image, 0x7777000000009ul);
