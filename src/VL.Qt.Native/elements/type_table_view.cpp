@@ -17,11 +17,12 @@
 
 namespace vlqt {
 
-// TableView and the header views (docs/design/item-views.md). A TableView element is an ItemViewModel for its rows (shared with
-// ListView and GridView: edits, slots, current row, selection, taps, keys) plus columns. The QML TableView gets a TableModelAdapter
-// as its model; it reports rows and columns of its delegates to ItemViewModel (slotCreated/slotRow, slotColumn), which sends
-// EVENT_VIEW_SLOT_COLUMN with EVENT_VIEW_SLOT. Column widths and the row height reach the QML as properties and a relayout, because
-// Qt reads them through providers. A header view is its own element; VIEW_LINK says which table it follows: the table registers
+// TableView and the header views (docs/design/item-views.md). A TableView element is an ItemViewModel for its cells (shared with
+// ListView and GridView: edits, slots, current cell, selection, taps, keys; a row there is a cell here), which fill rows of
+// COLUMN_COUNT cells row-major. The QML TableView gets a TableModelAdapter as its model: the rows and columns those cells make. Each
+// delegate reports the cell index of its row and column (row * columns + column) to ItemViewModel as its row; a delegate past the
+// last cell shows nothing. Column widths and the row height reach the QML as properties and a relayout, because Qt reads them
+// through providers. A header view is its own element; VIEW_LINK says which table it follows: the table registers
 // under its key, a header with the same key gets that table as its syncView (also when the table comes later; a table that
 // goes away leaves the header unlinked). All of it runs on the Qt thread.
 
@@ -87,8 +88,10 @@ bool setColumnCount(Elements&, ElementEntry& n, const ResolvedProp&, const Value
         return false;
     }
     if (n.type == VLQT_ELEMENT_TYPE_TABLE_VIEW) {
-        adapterOf(n)->setColumnCount(v.i);
+        // The delegates compute their cell from vlqtColumnCount: it is set before the adapter makes them anew.
         itemViewModel(n, true)->setColumnCount(v.i);
+        n.item->setProperty("vlqtColumnCount", v.i);
+        adapterOf(n)->setColumnCount(v.i);
     } else if (auto* m = qobject_cast<HeaderModel*>(n.item->property("vlqtHeaderModel").value<QObject*>())) {
         m->setCount(v.i);
     }
@@ -123,15 +126,13 @@ bool setTableRowHeight(Elements&, ElementEntry& n, const ResolvedProp&, const Va
     return true;
 }
 
-bool setCurrentColumnProp(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
+bool setSelectionBehavior(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    itemViewModel(n, true)->setCurrentColumn(v.i);
-    return true;
-}
-
-bool setSlotColumns(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
-{
-    itemViewModel(n, true)->setBuiltColumns(v.ints, v.intCount);
+    if (v.i < 0 || v.i > VLQT_SELECTION_BEHAVIOR_ALL) {
+        err = "unknown selection behavior " + std::to_string(v.i);
+        return false;
+    }
+    itemViewModel(n, true)->setSelectionBehavior(v.i);
     return true;
 }
 
@@ -160,39 +161,52 @@ bool setHeaderColumnCount(Elements& els, ElementEntry& n, const ResolvedProp& rp
 
 } // namespace
 
-TableModelAdapter::TableModelAdapter(ItemViewModel* rows)
-    : QAbstractTableModel(rows)
-    , _rows(rows)
+TableModelAdapter::TableModelAdapter(ItemViewModel* cells)
+    : QAbstractTableModel(cells)
+    , _cells(cells)
 {
-    // The adapter shows the rows of the model, so every change of its rows is announced here as the same change.
-    connect(rows, &QAbstractItemModel::rowsAboutToBeInserted, this, [this](const QModelIndex&, int first, int last) { beginInsertRows(QModelIndex(), first, last); });
-    connect(rows, &QAbstractItemModel::rowsInserted, this, [this] { endInsertRows(); });
-    connect(rows, &QAbstractItemModel::rowsAboutToBeRemoved, this, [this](const QModelIndex&, int first, int last) { beginRemoveRows(QModelIndex(), first, last); });
-    connect(rows, &QAbstractItemModel::rowsRemoved, this, [this] { endRemoveRows(); });
-    connect(rows, &QAbstractItemModel::rowsAboutToBeMoved, this,
-        [this](const QModelIndex&, int first, int last, const QModelIndex&, int destination) { beginMoveRows(QModelIndex(), first, last, QModelIndex(), destination); });
-    connect(rows, &QAbstractItemModel::rowsMoved, this, [this] { endMoveRows(); });
-    connect(rows, &QAbstractItemModel::modelAboutToBeReset, this, [this] { beginResetModel(); });
-    connect(rows, &QAbstractItemModel::modelReset, this, [this] { endResetModel(); });
+    // An edit of the cells shifts the cells behind it through the rows. The delegates keep their row and column and so their cell
+    // index (C# builds the content of the cell anew), so only the number of rows changes here, at the end.
+    connect(cells, &QAbstractItemModel::rowsInserted, this, &TableModelAdapter::updateRows);
+    connect(cells, &QAbstractItemModel::rowsRemoved, this, &TableModelAdapter::updateRows);
+    connect(cells, &QAbstractItemModel::rowsMoved, this, &TableModelAdapter::updateRows);
+    connect(cells, &QAbstractItemModel::modelReset, this, &TableModelAdapter::updateRows);
 }
 
-int TableModelAdapter::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : _rows->rowCount(); }
+int TableModelAdapter::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : _rows; }
 
 int TableModelAdapter::columnCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : _columns; }
 
 QVariant TableModelAdapter::data(const QModelIndex&, int) const { return {}; }
 
+int TableModelAdapter::rowsFor(int columns) const
+{
+    return columns > 0 ? int((qint64(_cells->rowCount()) + columns - 1) / columns) : 0;
+}
+
+void TableModelAdapter::updateRows()
+{
+    const int rows = rowsFor(_columns);
+    if (rows > _rows) {
+        beginInsertRows(QModelIndex(), _rows, rows - 1);
+        _rows = rows;
+        endInsertRows();
+    } else if (rows < _rows) {
+        beginRemoveRows(QModelIndex(), rows, _rows - 1);
+        _rows = rows;
+        endRemoveRows();
+    }
+}
+
 void TableModelAdapter::setColumnCount(int count)
 {
-    if (count > _columns) {
-        beginInsertColumns(QModelIndex(), _columns, count - 1);
-        _columns = count;
-        endInsertColumns();
-    } else if (count < _columns) {
-        beginRemoveColumns(QModelIndex(), count, _columns - 1);
-        _columns = count;
-        endRemoveColumns();
-    }
+    if (count == _columns)
+        return;
+    // Every cell moves to another row and column: the table is laid out anew.
+    beginResetModel();
+    _columns = count;
+    _rows = rowsFor(count);
+    endResetModel();
 }
 
 HeaderModel::HeaderModel(bool horizontal, QObject* parent)
@@ -232,9 +246,9 @@ void HeaderModel::setTitles(const QStringList& titles)
         emit headerDataChanged(_horizontal ? Qt::Horizontal : Qt::Vertical, 0, _count - 1);
 }
 
-void tableModelFor(const ElementEntry& n, ItemViewModel* rows)
+void tableModelFor(const ElementEntry& n, ItemViewModel* cells)
 {
-    auto* adapter = new TableModelAdapter(rows);
+    auto* adapter = new TableModelAdapter(cells);
     n.item->setProperty("vlqtTableModel", QVariant::fromValue<QObject*>(adapter));
     n.item->setProperty("model", QVariant::fromValue<QObject*>(adapter));
 }
@@ -244,14 +258,13 @@ TypeDef tableViewType()
     TypeDef t{VLQT_ELEMENT_TYPE_TABLE_VIEW, "TABLE_VIEW", kTableViewQml,
         {
             {VLQT_PROPERTY_SLOT_ROWS, VLQT_VALUE_TYPE_LIST, itemViewSetter(VLQT_PROPERTY_SLOT_ROWS), nullptr},
-            {VLQT_PROPERTY_SLOT_COLUMNS, VLQT_VALUE_TYPE_LIST, setSlotColumns, nullptr},
             {VLQT_PROPERTY_VIEW_LINK, VLQT_VALUE_TYPE_I32, setViewLink, nullptr},
             {VLQT_PROPERTY_COLUMN_COUNT, VLQT_VALUE_TYPE_I32, setColumnCount, nullptr},
             {VLQT_PROPERTY_COLUMN_WIDTHS, VLQT_VALUE_TYPE_F32_ARRAY, setColumnWidths, nullptr},
             {VLQT_PROPERTY_ROW_HEIGHT, VLQT_VALUE_TYPE_F32, setTableRowHeight, nullptr},
             {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, itemViewSetter(VLQT_PROPERTY_VALUE), nullptr},
-            {VLQT_PROPERTY_CURRENT_COLUMN, VLQT_VALUE_TYPE_I32, setCurrentColumnProp, nullptr},
             {VLQT_PROPERTY_SELECTION_MODE, VLQT_VALUE_TYPE_I32, itemViewSetter(VLQT_PROPERTY_SELECTION_MODE), nullptr},
+            {VLQT_PROPERTY_SELECTION_BEHAVIOR, VLQT_VALUE_TYPE_I32, setSelectionBehavior, nullptr},
             {VLQT_PROPERTY_SELECTION, VLQT_VALUE_TYPE_LIST, itemViewSetter(VLQT_PROPERTY_SELECTION), nullptr},
         }};
     configureItemViewType(t);

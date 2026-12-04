@@ -690,6 +690,12 @@ VL.Qt | VL.Qt.Elements.ScrollBarPolicy | member AlwaysOff = 1
 VL.Qt | VL.Qt.Elements.ScrollBarPolicy | member AlwaysOn = 2
 VL.Qt | VL.Qt.Elements.ScrollBarPolicy | member AsNeeded = 0
 VL.Qt | VL.Qt.Elements.ScrollBarPolicy | type enum
+VL.Qt | VL.Qt.Elements.SelectionBehavior | attr Flags
+VL.Qt | VL.Qt.Elements.SelectionBehavior | member Cell = 1
+VL.Qt | VL.Qt.Elements.SelectionBehavior | member Column = 4
+VL.Qt | VL.Qt.Elements.SelectionBehavior | member None = 0
+VL.Qt | VL.Qt.Elements.SelectionBehavior | member Row = 2
+VL.Qt | VL.Qt.Elements.SelectionBehavior | type enum
 VL.Qt | VL.Qt.Elements.SelectionMode | member Extended = 3
 VL.Qt | VL.Qt.Elements.SelectionMode | member Multi = 2
 VL.Qt | VL.Qt.Elements.SelectionMode | member None = 0
@@ -2234,7 +2240,7 @@ VL.Qt | VL.Qt.Nodes.IItemViewDelegate<T> | method Update | pin Result | out VL.Q
 VL.Qt | VL.Qt.Nodes.IItemViewDelegate<T> | type interface
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | attr Smell(SymbolSmell.Advanced)
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | abstract VL.Qt.Elements.IElement
-VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | order Item, Index, Column, Is Current, Is Selected, Item, Remove, Result
+VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | order Item, Index, Row, Column, Is Current, Is Selected, Item, Remove, Result
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Column | in int | (column)
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Index | in int | (index)
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Is Current | in bool | (isCurrent)
@@ -2243,6 +2249,7 @@ VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Item | in T | (i
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Item | out T | Pin(Name = "Item") | (changedItem)
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Remove | out bool | Pin(Name = "Remove") | (remove)
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Result | out VL.Qt.Elements.IElement | (return)
+VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | method Update | pin Row | in int | (row)
 VL.Qt | VL.Qt.Nodes.ITableViewDelegate<T> | type interface
 VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | attr Smell(SymbolSmell.Advanced)
 VL.Qt | VL.Qt.Nodes.ITreeViewDelegate<T> | method Update | abstract VL.Qt.Elements.IElement
@@ -3982,11 +3989,10 @@ VL.Qt | VL.Qt.Nodes.TableViewNode<T> | implements System.IDisposable
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | implements VL.Core.PublicAPI.IRegion<VL.Qt.Nodes.ITableViewDelegate<T>>
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Dispose | void
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | VL.Qt.Elements.IElement
-VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | order Items, Size, Transform, Anchor, Column Count, Column Widths, Row Height, Current Index, Current Column, Selection Mode, Selection, Items Channel, Opacity, Debug, Interaction, Effect, Slot Count, On Activated, On Removed, Measured Size, Scene Bounds, Output
+VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | order Items, Size, Transform, Anchor, Column Count, Column Widths, Row Height, Current Index, Selection Mode, Selection Behavior, Selection, Items Channel, Opacity, Debug, Interaction, Effect, Slot Count, On Activated, On Removed, Measured Size, Scene Bounds, Output
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Anchor | in VL.Lib.Mathematics.RectangleAnchor = TopLeft | Pin(Visibility = PinVisibility.Optional) | (anchor)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Column Count | in int = 3 | (columnCount)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Column Widths | in VL.Lib.Collections.Spread<float> | (columnWidths)
-VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Current Column | in VL.Lib.Reactive.IChannel<int> = null | (currentColumn)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Current Index | in VL.Lib.Reactive.IChannel<int> = null | (currentIndex)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Debug | in bool | Pin(Visibility = PinVisibility.Optional) | (debug)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Effect | in VL.Qt.Elements.Effect | Pin(Visibility = PinVisibility.Optional) | (effect)
@@ -4000,6 +4006,7 @@ VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Opacity | in float = 
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Output | out VL.Qt.Elements.IElement | Pin(Name = "Output") | (return)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Row Height | in float = 0.4 | (rowHeight)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Scene Bounds | out Stride.Core.Mathematics.RectangleF | Pin(Visibility = PinVisibility.Optional) | (sceneBounds)
+VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Selection Behavior | in VL.Qt.Elements.SelectionBehavior = Cell | (selectionBehavior)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Selection Mode | in VL.Qt.Elements.SelectionMode = Single | (selectionMode)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Selection | in VL.Lib.Reactive.IChannel<VL.Lib.Collections.Spread<int>> = null | (selection)
 VL.Qt | VL.Qt.Nodes.TableViewNode<T> | method Update | pin Size | in Stride.Core.Mathematics.Vector2 = 4, 3 | (size)

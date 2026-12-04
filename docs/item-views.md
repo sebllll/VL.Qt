@@ -13,16 +13,16 @@ Inside the region you get the inputs of the row and give back the element of the
 | Inside the region | Type | In | Meaning |
 |---|---|---|---|
 | `Item` | the type of `Items` | all | the item of the row |
-| `Index` | int | all | the index of the item in `Items`; in a `TableView` the row |
-| `Is Current` | bool | all | the row (cell) is the current one; in a `TableView` the cell, see [Table](#tableview) |
-| `Is Selected` | bool | all | the row is in `Selection` |
+| `Index` | int | all | the index of the item in `Items`; in a `TableView` the index of the cell |
+| `Is Current` | bool | all | the row (cell) is the current one |
+| `Is Selected` | bool | all | the row (cell) is in `Selection` |
 | `Depth` | int | `TreeView` | the level of the row, 0 = top level |
 | `Is Expanded` | bool | `TreeView` | the row shows its children |
 | `Has Children` | bool | `TreeView` | the item after the row is deeper |
-| `Column` | int | `TableView` | the column of the cell |
+| `Row`, `Column` | int | `TableView` | the row and the column of the cell: `Index` / `Column Count` and `Index` % `Column Count` |
 | `Element` | element | all | **output:** what the row shows; connect a [delegate widget](#delegate-widgets) or a `Row` of widgets |
 | `Item` | the type of `Items` | all | **output** (optional): the item as the widgets in the row changed it, see [Editing items](#editing-items) |
-| `Remove` | bool | all | **output** (optional): true removes the row, see [Removing rows](#removing-rows) |
+| `Remove` | bool | all | **output** (optional): true removes the row (in a `TableView` the whole row of the cell), see [Removing rows](#removing-rows) |
 
 Border control points carry values into the region from outside (a style, a color), as with any region. The region has no `Items` splicer: the item arrives as a value, so the items can be of any type, records included.
 
@@ -54,7 +54,7 @@ The rows hold no data. A changed item only changes the elements of the slot that
 | `Row Height` 0 | `ListView`, `TreeView` | each row reaches down to the bottom of its content (its translation is a margin above it). The height is known one frame after the row appears, so the rows below can jump once |
 | `Cell Size` | `GridView` | width and height of every cell |
 | `Flow` | `GridView` | `LeftToRight` fills a row and scrolls down, `TopToBottom` fills a column and scrolls sideways |
-| `Column Count`, `Column Widths` | `TableView` | the number of columns and the width of each; a column without an entry is 1.5 wide |
+| `Column Count`, `Column Widths` | `TableView` | the number of columns the items fill row by row, and the width of each; a column without an entry is 1.5 wide |
 | `Indentation` | `TreeView` | how far each level moves a row to the right |
 
 ## The way back
@@ -63,9 +63,9 @@ The rows hold no data. A changed item only changes the elements of the slot that
 |---|---|---|
 | Current row | `Current Index` (channel) | the row with the focus, an index into `Items`, -1 = none. A tap or the arrow keys write into it, the patch can set it and the view scrolls to it |
 | Selection | `Selection Mode`, `Selection` (channel) | `Selection Mode`: `None`, `Single` (default), `Multi` (a tap toggles a row), `Extended` (Ctrl+tap toggles, Shift+tap selects a range). `Selection` holds the selected rows |
+| Selection Behavior | `Selection Behavior` (`TableView`) | what a tap on a cell selects, see [TableView](#tableview) |
 | Activated row | `On Activated` | the index of the row that was tapped (without Ctrl or Shift) or confirmed with Enter, for one frame; -1 otherwise |
 | Expanded rows | `Expanded` (channel, `TreeView`) | the expanded rows; the indicator, Right and Left write into it |
-| Current column | `Current Column` (channel, `TableView`) | the column of the current cell, -1 = none |
 | Edited items | `Items Channel` (optional) | the channel that also feeds `Items`: the view writes the edited items into it |
 | Removed rows | `On Removed` | the indices of the rows removed since the last frame, see [Removing rows](#removing-rows) |
 
@@ -87,7 +87,7 @@ An unconnected `Item` output writes nothing. The first run of a slot for a row o
 
 A `SwipeDelegate` that the user swipes to its action gives a bang (`Left Bang`, `Right Bang`). Connect the one that means "delete" to the region's `Remove` output: the view removes the row from `Items Channel` and reports its index in `On Removed`, a spread of the indices removed since the last frame. Without `Items Channel` the view has nothing to remove from, and only `On Removed` reports the request: remove the items in the patch.
 
-A `TreeView` removes the row together with its subtree, and only when `Depth Channel` is connected as well (the channel that also feeds `Depth`), so items and depths stay in step; otherwise it only reports the removed indices in `On Removed`. A `TableView` removes a row once, whichever of its cells raises `Remove`.
+A `TreeView` removes the row together with its subtree, and only when `Depth Channel` is connected as well (the channel that also feeds `Depth`), so items and depths stay in step; otherwise it only reports the removed indices in `On Removed`. A `TableView` removes the whole row of the cell that raises `Remove`: all `Column Count` items of that row (fewer in a partly empty last row), so the table stays rectangular; `On Removed` lists them all.
 
 ## ListView and GridView
 
@@ -97,7 +97,20 @@ A `TreeView` removes the row together with its subtree, and only when `Depth Cha
 
 ## TableView
 
-`TableView` shows `Items` as the rows and `Column Count` columns; the region runs once per cell with `Column`. `Is Current` is true for the cell in the current row and the current column, and for the whole current row while no column is current. `Is Selected` is true for the cells of a selected row. `Current Index` and `Selection` are rows; the Left and Right keys move `Current Column`.
+Experimental, like the header views: pins and behaviour can still change.
+
+`TableView` puts one item into each cell, row by row in `Column Count` columns, like `GridSpread`: item i is in row i / `Column Count` and column i % `Column Count`. The table has as many rows as the items fill; the cells past the end of `Items` in the last row stay empty. The region runs once per cell with `Item`, `Index`, `Row` and `Column`. `Current Index`, `Selection`, `On Activated` and `On Removed` are cell indices into `Items`, as in a `GridView`. Left and Right move the current cell inside its row, Up and Down by a row.
+
+`Selection Behavior` sets what a tap on a cell selects; the flags combine:
+
+| `Selection Behavior` | A tap selects |
+|---|---|
+| `Cell` (default) | the cell |
+| `Row` | all cells of its row |
+| `Column` | all cells of its column |
+| `Row \| Column` | a cross: its row and its column |
+
+`Selection Mode` decides how that set joins the selection, as one row does in a list: `Single` replaces the selection with it, `Multi` (and Ctrl+tap in `Extended`) adds it, or takes it out when the tapped cell is selected, and Shift+tap in `Extended` selects from the last tapped cell to this one (the cells between them, or the rows or columns between theirs). `Is Selected` is true per cell.
 
 ### Header views
 

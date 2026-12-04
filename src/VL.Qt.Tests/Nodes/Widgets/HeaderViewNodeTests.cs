@@ -38,7 +38,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
 
         private sealed class NoCell : ITableViewDelegate<int>
         {
-            public IElement? Update(int item, int index, int column, bool isCurrent, bool isSelected, out int changedItem, out bool remove)
+            public IElement? Update(int item, int index, int row, int column, bool isCurrent, bool isSelected, out int changedItem, out bool remove)
             {
                 remove = false;
                 changedItem = item;
@@ -46,9 +46,9 @@ namespace VL.Qt.Tests.Nodes.Widgets
             }
         }
 
-        private IElement Table(int rows = 20, int columns = 4)
-            => _table.Update(Enumerable.Range(0, rows).ToSpread(), new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, columns, Spread<float>.Empty, 0.4f,
-                null, null, SelectionMode.Single, null, null, 1, false, null, null, out _, out _, out _, out _, out _);
+        private IElement Table(int cells = 80, int columns = 4)
+            => _table.Update(Enumerable.Range(0, cells).ToSpread(), new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, columns, Spread<float>.Empty, 0.4f,
+                null, SelectionMode.Single, SelectionBehavior.Cell, null, null, 1, false, null, null, out _, out _, out _, out _, out _);
 
         [Test]
         public void Horizontal_TakesTheLinkAndTheColumnCountOfTheTable()
@@ -64,10 +64,11 @@ namespace VL.Qt.Tests.Nodes.Widgets
         }
 
         [Test]
-        public void Vertical_TakesTheRowCountOfTheTable()
+        public void Vertical_TakesTheRowsTheCellsOfTheTableFill()
         {
             using var header = new VerticalHeaderViewNode(_messages.Errors);
-            var e = (VerticalHeaderView)header.Update(Table(20, 4), new Vector2(0.6f, 3), Matrix.Identity, RectangleAnchor.TopLeft, Spread<string>.Empty, 1, false, null, null,
+            // 78 cells in 4 columns: 20 rows, the last one partly empty.
+            var e = (VerticalHeaderView)header.Update(Table(78, 4), new Vector2(0.6f, 3), Matrix.Identity, RectangleAnchor.TopLeft, Spread<string>.Empty, 1, false, null, null,
                 out _, out _);
             Assert.That((e.Count, e.Titles.Count), Is.EqualTo((20, 0)));
         }
@@ -76,8 +77,8 @@ namespace VL.Qt.Tests.Nodes.Widgets
         public void ARowCountChangeOfTheTable_ChangesTheHeader()
         {
             using var header = new VerticalHeaderViewNode(_messages.Errors);
-            var a = header.Update(Table(20), new Vector2(0.6f, 3), Matrix.Identity, RectangleAnchor.TopLeft, Spread<string>.Empty, 1, false, null, null, out _, out _);
-            var b = header.Update(Table(21), new Vector2(0.6f, 3), Matrix.Identity, RectangleAnchor.TopLeft, Spread<string>.Empty, 1, false, null, null, out _, out _);
+            var a = header.Update(Table(80), new Vector2(0.6f, 3), Matrix.Identity, RectangleAnchor.TopLeft, Spread<string>.Empty, 1, false, null, null, out _, out _);
+            var b = header.Update(Table(81), new Vector2(0.6f, 3), Matrix.Identity, RectangleAnchor.TopLeft, Spread<string>.Empty, 1, false, null, null, out _, out _);
             Assert.That(((VerticalHeaderView)b).Count, Is.EqualTo(21));
             Assert.That(ReferenceEquals(a, b), Is.False);
         }

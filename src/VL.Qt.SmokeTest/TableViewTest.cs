@@ -17,48 +17,51 @@ using VL.Qt.Reconciliation;
 using VL.Qt;
 using VL.Qt.Wire;
 
-// TableView region (docs/design/item-views.md) end to end, the ListView path with columns: TableViewNode<string> with C# delegate
+// TableView region (docs/design/item-views.md) end to end, the ListView path on cells: TableViewNode<string> with C# delegate
 // instances in place of patched ones, a HorizontalHeaderView above and a VerticalHeaderView beside it → Reconciler → real QtNative →
-// poll → FeedbackRouter. 10 000 rows x 5 columns in a view of 400 x 300 px (columns 150 px, rows 40 px); checks that only the cells in
-// view get a slot and an instance, their Scene Bounds with the default and with given Column Widths, a click on a cell, the way back
-// (a tap makes the row current and selected, the column current and activates; Down, Up, Left and Right move; Enter activates; the
-// patch sets row, column and selection; a cell's changed item goes into Items Channel), that scrolling reuses the slots, and that the
-// header views follow the table when it scrolls (their column and row borders, read from the pixels, move with the cells).
+// poll → FeedbackRouter. 50 000 items in 5 columns (10 000 rows) in a view of 400 x 300 px (columns 150 px, rows 40 px); checks that
+// only the cells in view get a slot and an instance, their Scene Bounds with the default and with given Column Widths, a click on a
+// cell, the way back on cell indices (a tap makes the cell current and selected and activates it; Down, Up, Left and Right move the
+// cell; Shift selects a range; Enter activates; the patch sets current cell and selection; a cell's changed item goes into Items
+// Channel), the cells a tap selects per Selection Behavior (Row, Column, Row | Column as a cross, Multi toggling a row), a partly
+// empty last row, that scrolling reuses the slots, and that the header views follow the table when it scrolls (their column and row
+// borders, read from the pixels, move with the cells) and the vertical one has a section per row the cells fill.
 [TestFixture, NonParallelizable]
 public static class TableViewTest
 {
-    /// <summary>TableView with the two header views: virtualised cells, columns and their widths, click per cell, selection, current row
-    /// and column, keys, activation, item edits, reuse while scrolling, the headers following both scroll directions.</summary>
+    /// <summary>TableView with the two header views: virtualised cells, columns and their widths, click per cell, current cell and
+    /// selection per Selection Behavior, keys, activation, item edits, reuse while scrolling, the headers following the table.</summary>
     [Test, Category("table-view")]
     public static void TableView() => Scenario.Run(Run);
 
-    private const int RowCount = 10_000, Columns = 5;
+    private const int RowCount = 10_000, Columns = 5, CellCount = RowCount * Columns;
     private const float ColW = 150, RowH = 40, ViewW = 400, ViewH = 300, HeaderH = 40, HeaderW = 60;
 
     /// <summary>Stands in for the patched region: one Button per cell (placed 5 px into it), its own node (feedback slot) per instance.</summary>
     private sealed class Cell : ITableViewDelegate<string>, IDisposable
     {
         public readonly ButtonNode Button = new(UnexpectedMessages.Store());
-        public int Index = -1, Column = -1;
+        public int Index = -1, Row = -1, Column = -1;
         public readonly List<(int Row, int Column)> Clicks = new();
         public RectangleF Bounds;
         public bool Ran; // ran in the last frame: its slot shows a cell
         public bool IsCurrent, IsSelected;
         public string? Edit; // the Item output while set, else the item
 
-        public IElement? Update(string item, int index, int column, bool isCurrent, bool isSelected, out string changedItem, out bool remove)
+        public IElement? Update(string item, int index, int row, int column, bool isCurrent, bool isSelected, out string changedItem, out bool remove)
         {
             remove = false;
             Index = index;
+            Row = row;
             Column = column;
             Ran = true;
             IsCurrent = isCurrent;
             IsSelected = isSelected;
             changedItem = Edit ?? item;
-            var e = Button.Update(false, new Vector2(0.5f, 0.3f), Matrix.Translation(0.05f, 0.05f, 0), RectangleAnchor.TopLeft, null, item + "/" + column, true,
+            var e = Button.Update(false, new Vector2(0.5f, 0.3f), Matrix.Translation(0.05f, 0.05f, 0), RectangleAnchor.TopLeft, null, item, true,
                 false, 1, false, false, null, null, null, out bool bang, out _, out Bounds);
             if (bang)
-                Clicks.Add((index, column));
+                Clicks.Add((row, column));
             return e;
         }
 
@@ -82,13 +85,14 @@ public static class TableViewTest
         });
         var hHeader = new HorizontalHeaderViewNode(UnexpectedMessages.Store());
         var vHeader = new VerticalHeaderViewNode(UnexpectedMessages.Store());
-        var items = Enumerable.Range(0, RowCount).Select(i => "R" + i).ToSpread();
+        var items = Enumerable.Range(0, CellCount).Select(i => "C" + i).ToSpread();
         int slotCount = 0;
         var widths = Spread<float>.Empty;
         var current = Channel.Create(-1);
-        var column = Channel.Create(-1);
         var selection = Channel.Create(Spread<int>.Empty);
         var mode = SelectionMode.Single;
+        var behavior = SelectionBehavior.Cell;
+        int headerRows = -1;
         IChannel<Spread<string>>? itemsChannel = null;
         var activations = new List<int>();
         var titles = new[] { "One", "Two", "Three", "Four", "Five" }.ToSpread();
@@ -100,13 +104,14 @@ public static class TableViewTest
             foreach (var c in cells)
                 c.Ran = false;
             var t = table.Update(items, new Vector2(ViewW / 100, ViewH / 100), Matrix.Translation(HeaderW / 100, HeaderH / 100, 0), RectangleAnchor.TopLeft,
-                Columns, widths, RowH / 100, current, column, mode, selection, itemsChannel, 1, false, null, null, out slotCount, out int activated, out _, out _, out _);
+                Columns, widths, RowH / 100, current, mode, behavior, selection, itemsChannel, 1, false, null, null, out slotCount, out int activated, out _, out _, out _);
             if (activated >= 0)
                 activations.Add(activated);
             var h = hHeader.Update(t, new Vector2(ViewW / 100, HeaderH / 100), Matrix.Translation(HeaderW / 100, 0, 0), RectangleAnchor.TopLeft, titles, 1, false, null, null,
                 out _, out _);
             var v = vHeader.Update(t, new Vector2(HeaderW / 100, ViewH / 100), Matrix.Translation(0, HeaderH / 100, 0), RectangleAnchor.TopLeft,
                 Enumerable.Range(1, 40).Select(i => "#" + i).ToSpread(), 1, false, null, null, out _, out _);
+            headerRows = ((VerticalHeaderView)v).Count;
             var root = new Group { Children = ImmutableArray.Create((Element)h, (Element)v, (Element)t) };
             cmd.Clear();
             rec.Update(root, SpaceMapping.Default);
@@ -134,6 +139,8 @@ public static class TableViewTest
             NativeTest.vlqt_test_send_mouse(w, TestProtocol.Mouse.Release, x, y);
         }
 
+        int CellOf(int row, int col) => row * Columns + col;
+
         // Cell (row, column) of the table at the unscrolled position: x of its left edge in the window, with the column widths of the moment.
         float ColX(int col) => HeaderW + Enumerable.Range(0, col).Sum(c => c < widths.Count ? widths[c] * 100 : ColW);
         float ColWidth(int col) => col < widths.Count ? widths[col] * 100 : ColW;
@@ -155,10 +162,10 @@ public static class TableViewTest
         // The Button of every cell in view sits 5 px into its cell: how far is each from where the table puts it (scroll offsets scrollX, scrollY)?
         float LayoutError(float scrollX, float scrollY, out string list)
         {
-            var ran = cells.Where(c => c.Ran).OrderBy(c => c.Index).ThenBy(c => c.Column).ToList();
-            list = string.Join(" ", ran.Take(6).Select(c => $"{c.Index}/{c.Column}@{c.Bounds.X * 100:F0},{c.Bounds.Y * 100:F0}"));
+            var ran = cells.Where(c => c.Ran).OrderBy(c => c.Index).ToList();
+            list = string.Join(" ", ran.Take(6).Select(c => $"{c.Row}/{c.Column}@{c.Bounds.X * 100:F0},{c.Bounds.Y * 100:F0}"));
             return ran.Count == 0 ? float.NaN : ran.Max(c =>
-                Math.Max(Math.Abs(c.Bounds.X * 100 - 5 - (ColX(c.Column) - scrollX)), Math.Abs(c.Bounds.Y * 100 - 5 - (HeaderH + c.Index * RowH - scrollY))));
+                Math.Max(Math.Abs(c.Bounds.X * 100 - 5 - (ColX(c.Column) - scrollX)), Math.Abs(c.Bounds.Y * 100 - 5 - (HeaderH + c.Row * RowH - scrollY))));
         }
 
         // The borders of the header cells: x of the pixel columns along the top of the horizontal header (4 px below its edge, above the text)
@@ -188,14 +195,15 @@ public static class TableViewTest
         // Only the cells in view: 3 columns (150 px of 400) x 8 rows (40 px of 300), plus the cache margin of Qt; nothing near 50 000.
         Frames(5);
         int initial = cells.Count;
-        s.Info($"table-view: {RowCount} rows x {Columns} columns, {slotCount} slots, {initial} delegate instances after the first frames");
+        s.Info($"table-view: {CellCount} items in {Columns} columns, {slotCount} slots, {initial} delegate instances after the first frames");
         s.Perf("table-view slots", slotCount, "slots");
         s.Check(slotCount >= 24 && slotCount <= 120, $"only the cells in view get a slot ({slotCount})");
         // A slot Qt keeps pooled shows no cell and has no instance yet.
         s.Check(initial >= 24 && initial <= slotCount, $"one delegate instance per slot that shows a cell ({initial} instances, {slotCount} slots)");
-        s.Check(cells.All(c => c.Index >= 0 && c.Index < 40 && c.Column >= 0 && c.Column < Columns),
-            $"the slots show the first cells ({string.Join(",", cells.Take(12).Select(c => c.Index + "/" + c.Column))})");
-        s.Check(cells.Select(c => (c.Index, c.Column)).Distinct().Count() == cells.Count(c => c.Ran), "no two slots show the same cell");
+        s.Check(cells.All(c => c.Row >= 0 && c.Row < 40 && c.Column >= 0 && c.Column < Columns && c.Index == CellOf(c.Row, c.Column)),
+            $"the slots show the first cells, row-major ({string.Join(",", cells.Take(12).Select(c => c.Index + "=" + c.Row + "/" + c.Column))})");
+        s.Check(cells.Where(c => c.Ran).Select(c => c.Index).Distinct().Count() == cells.Count(c => c.Ran), "no two slots show the same cell");
+        s.Check(headerRows == RowCount, $"the vertical header has a section per row the cells fill ({headerRows})");
 
         float error = LayoutError(0, 0, out var layout);
         s.Check(error < 1, $"cells in a grid of 150 x 40 px ({error:F1} px off: {layout})");
@@ -211,69 +219,69 @@ public static class TableViewTest
         Frames(3);
         var clicked = cells.Where(c => c.Clicks.Count > 0).ToList();
         s.Check(clicked.Count == 1 && clicked[0].Clicks.SequenceEqual(new[] { (2, 1) }),
-            $"click on cell 2/1 -> the instance of cell 2/1 ({string.Join("; ", clicked.Select(c => c.Index + "/" + c.Column + ":" + string.Join(",", c.Clicks)))})");
+            $"click on cell 2/1 -> the instance of cell 2/1 ({string.Join("; ", clicked.Select(c => c.Row + "/" + c.Column + ":" + string.Join(",", c.Clicks)))})");
         foreach (var c in cells)
             c.Clicks.Clear();
 
-        // The way back. Single (default): a tap on cell 3/2 makes row 3 current and selected, column 2 current, and activates row 3.
+        // The way back on cells. Single (default): a tap on cell 3/2 (index 17) makes it current and selected and activates it.
         activations.Clear();
         Tap(3, 2);
-        s.Check(current.Value == 3 && column.Value == 2 && Sel() == "3" && activations.SequenceEqual(new[] { 3 }),
-            $"tap on cell 3/2 -> current 3, column 2, selection 3, activated 3 ({current.Value}; {column.Value}; {Sel()}; {string.Join(",", activations)})");
-        s.Check(cells.Count(c => c.Ran && c.IsCurrent) == 1 && cells.Single(c => c.Ran && c.IsCurrent) is { Index: 3, Column: 2 }
-            && cells.Where(c => c.Ran && c.Index == 3).All(c => c.IsSelected) && cells.Count(c => c.Ran && c.IsSelected) == cells.Count(c => c.Ran && c.Index == 3),
-            "only cell 3/2 is current, the cells of row 3 are selected");
+        s.Check(current.Value == 17 && Sel() == "17" && activations.SequenceEqual(new[] { 17 }),
+            $"tap on cell 3/2 -> current 17, selection 17, activated 17 ({current.Value}; {Sel()}; {string.Join(",", activations)})");
+        s.Check(cells.Count(c => c.Ran && c.IsCurrent) == 1 && cells.Single(c => c.Ran && c.IsCurrent) is { Row: 3, Column: 2 }
+            && cells.Count(c => c.Ran && c.IsSelected) == 1 && cells.Single(c => c.Ran && c.IsSelected).Index == 17,
+            "only cell 3/2 is current and selected");
 
-        // Keys: Up and Down move the row, Left and Right the column; both stop at the edge.
+        // Keys move the cell: Up and Down by a row, Left and Right inside the row; they stop at the edge.
         const int shift = 0x02000000, keyLeft = 0x01000012, keyUp = 0x01000013, keyRight = 0x01000014, keyDown = 0x01000015, keyReturn = 0x01000004;
         Key(keyDown);
-        s.Check(current.Value == 4 && column.Value == 2 && Sel() == "4", $"Down: row 3 -> 4, selection follows ({current.Value}; {column.Value}; {Sel()})");
+        s.Check(current.Value == 22 && Sel() == "22", $"Down: cell 3/2 -> 4/2 (22), selection follows ({current.Value}; {Sel()})");
         Key(keyRight);
         Key(keyRight);
-        s.Check(current.Value == 4 && column.Value == 4, $"Right twice: column 2 -> 4, the row stays ({current.Value}; {column.Value})");
+        s.Check(current.Value == 24, $"Right twice: 4/2 -> 4/4 (24) ({current.Value})");
         Key(keyRight);
-        s.Check(column.Value == 4, $"Right at the last column stays at 4 ({column.Value})");
+        s.Check(current.Value == 24, $"Right at the last column stays ({current.Value})");
         Key(keyLeft);
-        s.Check(column.Value == 3 && current.Value == 4, $"Left: column 4 -> 3 ({column.Value}; {current.Value})");
-        Key(keyUp);
-        Key(keyUp);
-        Key(keyUp);
-        Key(keyUp);
-        Key(keyUp);
-        s.Check(current.Value == 0, $"Up to the first row stays at 0 ({current.Value})");
+        s.Check(current.Value == 23, $"Left: 4/4 -> 4/3 (23) ({current.Value})");
+        for (int i = 0; i < 5; i++)
+            Key(keyUp);
+        s.Check(current.Value == 3, $"Up to the first row stays in row 0 (3) ({current.Value})");
+        // The keys scrolled the current cell into view, also sideways: back to the first cell, so the taps hit where they aim.
+        current.Value = 0;
+        Frames(10);
         mode = SelectionMode.Extended;
         Frames(1);
-        Tap(1, 0); // the anchor of a range
+        Tap(1, 0); // the anchor of a range: cell 5
         Key(keyDown, shift);
         Key(keyDown, shift);
-        s.Check(current.Value == 3 && Sel() == "1,2,3", $"Extended, Shift+Down twice: rows 1..3 ({current.Value}; {Sel()})");
+        s.Check(current.Value == 15 && Sel() == string.Join(",", Enumerable.Range(5, 11)), $"Extended, Shift+Down twice: cells 5..15 ({current.Value}; {Sel()})");
         mode = SelectionMode.Single;
         Frames(1);
         activations.Clear();
         Key(keyReturn);
-        s.Check(activations.SequenceEqual(new[] { 3 }), $"Enter activates the current row ({string.Join(",", activations)})");
+        s.Check(activations.SequenceEqual(new[] { 15 }), $"Enter activates the current cell ({string.Join(",", activations)})");
 
-        // The patch sets row, column and selection: shown in the cells, no event back.
-        current.Value = 6;
-        column.Value = 1;
-        selection.Value = new[] { 0, 6 }.ToSpread();
+        // The patch sets current cell and selection: shown in the cells, no event back.
+        current.Value = CellOf(6, 1);
+        selection.Value = new[] { 0, CellOf(6, 1) }.ToSpread();
         Frames(3);
-        s.Check(current.Value == 6 && column.Value == 1 && Sel() == "0,6" && cells.Single(c => c.Ran && c.IsCurrent) is { Index: 6, Column: 1 },
-            $"patch sets row 6, column 1, selection 0,6 ({current.Value}; {column.Value}; {Sel()})");
+        s.Check(current.Value == 31 && Sel() == "0,31" && cells.Single(c => c.Ran && c.IsCurrent) is { Row: 6, Column: 1 },
+            $"patch sets cell 6/1 (31), selection 0,31 ({current.Value}; {Sel()})");
 
-        // A cell's changed Item output goes into Items Channel at its row.
+        // A cell's changed Item output goes into Items Channel at its index.
         var itemsCh = Channel.Create(items);
         itemsChannel = itemsCh;
         Frames(1);
-        cells.Single(c => c.Ran && c.Index == 6 && c.Column == 2).Edit = "Edited";
+        cells.Single(c => c.Ran && c.Row == 6 && c.Column == 2).Edit = "Edited";
         Frames(1);
-        s.Check(itemsCh.Value.Count == RowCount && itemsCh.Value[6] == "Edited" && itemsCh.Value[7] == items[7],
-            $"item output of cell 6/2 -> Items Channel ({itemsCh.Value[6]})");
+        s.Check(itemsCh.Value.Count == CellCount && itemsCh.Value[32] == "Edited" && itemsCh.Value[33] == items[33],
+            $"item output of cell 6/2 -> Items Channel at 32 ({itemsCh.Value[32]})");
         foreach (var c in cells)
             c.Edit = null;
         itemsChannel = null;
+        current.Value = 0; // scrolls back to the first cell
+        Frames(10);
         current.Value = -1;
-        column.Value = -1;
         selection.Value = Spread<int>.Empty;
         Frames(2);
 
@@ -317,14 +325,14 @@ public static class TableViewTest
             Frame();
         }
         Frames(30); // the flick comes to rest
-        int afterFirst = cells.Count, topFirst = cells.Max(c => c.Index);
+        int afterFirst = cells.Count, topFirst = cells.Max(c => c.Row);
         for (int i = 0; i < 60; i++)
         {
             NativeTest.vlqt_test_send_wheel(w, HeaderW + 200, HeaderH + 150, 0, -360);
             Frame();
         }
         Frames(30);
-        int top = cells.Max(c => c.Index);
+        int top = cells.Max(c => c.Row);
         s.Info($"table-view reuse: {initial} instances at the start, {afterFirst} after scrolling to row {topFirst}, {cells.Count} after row {top}");
         s.Check(top > 200, $"the wheel scrolled the table down ({top})");
         s.Check(cells.Count == afterFirst && top > topFirst + 100, $"scrolling on reuses the slots ({cells.Count} instances, {afterFirst} after the first phase)");
@@ -333,8 +341,10 @@ public static class TableViewTest
         // After scrolling the Scene Bounds follow, and a click reaches the cell it hits.
         var ran = cells.Where(c => c.Ran).ToList();
         var anyRow = ran.First(c => c.Column == 0);
-        float scrollY = HeaderH + anyRow.Index * RowH - (anyRow.Bounds.Y * 100 - 5);
-        error = LayoutError(0, scrollY, out layout);
+        float scrollY = HeaderH + anyRow.Row * RowH - (anyRow.Bounds.Y * 100 - 5);
+        // The wheel back sideways can leave a pixel of horizontal scroll under load: measured like scrollY.
+        float restX = ColX(anyRow.Column) - (anyRow.Bounds.X * 100 - 5);
+        error = LayoutError(restX, scrollY, out layout);
         s.Check(error < 1, $"scene bounds follow the scrolling: one grid ({error:F1} px off: {layout})");
         var vAfter = Borders("headers_scrolled_y", false);
         var expectedY = Enumerable.Range(0, 3000).Select(r => HeaderH + r * RowH - scrollY).Where(y => y > HeaderH + 1 && y < HeaderH + ViewH - 1).ToList();
@@ -350,13 +360,55 @@ public static class TableViewTest
             Click((target.Bounds.X + target.Bounds.Width / 2) * 100, (target.Bounds.Y + target.Bounds.Height / 2) * 100);
         Frames(3);
         var hit = cells.Where(c => c.Clicks.Count > 0).ToList();
-        s.Check(hit.Count == 1 && hit[0].Clicks.Count == 1 && hit[0].Clicks[0] == (target?.Index, 1) && hit[0].Index == target?.Index,
-            $"click after scrolling -> one instance, with the cell that was hit ({string.Join("; ", hit.Select(c => c.Index + "/" + c.Column + ":" + string.Join(",", c.Clicks)))})");
+        s.Check(hit.Count == 1 && hit[0].Clicks.Count == 1 && hit[0].Clicks[0] == (target?.Row, 1) && hit[0].Index == target?.Index,
+            $"click after scrolling -> one instance, with the cell that was hit ({string.Join("; ", hit.Select(c => c.Row + "/" + c.Column + ":" + string.Join(",", c.Clicks)))})");
 
-        // Fewer rows and columns: no cell beyond them.
+        // 22 items: 5 rows, the last one with 2 cells. The vertical header follows the rows the cells fill; the empty cells run nothing.
+        // The view shows columns 0..2 (450 px of 400), so the taps below stay in them.
+        current.Value = 0; // scrolls back to the top
+        Frames(10);
+        current.Value = -1;
+        items = items.Take(22).ToSpread();
+        Frames(10);
+        s.Check(headerRows == 5, $"22 items in 5 columns: the vertical header has 5 sections ({headerRows})");
+        s.Check(cells.Where(c => c.Ran).All(c => c.Index < 22) && cells.Any(c => c.Ran && c.Index == 20) && cells.Any(c => c.Ran && c.Index == 21),
+            $"cells up to 21 run (20 and 21 in the last row), the rest of the last row stays empty ({string.Join(",", cells.Where(c => c.Ran).Select(c => c.Index).OrderBy(i => i))})");
+
+        // Selection Behavior: what a tap selects.
+        behavior = SelectionBehavior.Row;
+        Frames(1);
+        Tap(2, 1);
+        s.Check(Sel() == "10,11,12,13,14" && current.Value == 11, $"Row: a tap on 2/1 selects row 2, the cell is current ({Sel()}; {current.Value})");
+        behavior = SelectionBehavior.Column;
+        Frames(1);
+        Tap(1, 1);
+        s.Check(Sel() == "1,6,11,16,21", $"Column: a tap on 1/1 selects column 1, also in the partly empty last row ({Sel()})");
+        behavior = SelectionBehavior.Row | SelectionBehavior.Column;
+        Frames(1);
+        Tap(1, 2);
+        s.Check(Sel() == "2,5,6,7,8,9,12,17", $"Row | Column: a tap on 1/2 selects a cross ({Sel()})");
+        s.Check(cells.Where(c => c.Ran && c.IsSelected).Select(c => c.Index).OrderBy(i => i)
+            .SequenceEqual(new[] { 2, 5, 6, 7, 8, 9, 12, 17 }.Where(i => cells.Any(c => c.Ran && c.Index == i))),
+            "Is Selected of each cell of the cross that is in view");
+        mode = SelectionMode.Multi;
+        behavior = SelectionBehavior.Row;
+        selection.Value = Spread<int>.Empty;
+        Frames(2);
+        Tap(3, 0);
+        Tap(0, 1);
+        s.Check(Sel() == "0,1,2,3,4,15,16,17,18,19", $"Multi, Row: two taps add two rows ({Sel()})");
+        Tap(3, 2);
+        s.Check(Sel() == "0,1,2,3,4", $"Multi, Row: a tap in a selected row takes it out ({Sel()})");
+        mode = SelectionMode.Single;
+        behavior = SelectionBehavior.Cell;
+        selection.Value = Spread<int>.Empty;
+        Frames(2);
+
+        // Fewer items: no cell beyond them.
         items = items.Take(5).ToSpread();
         Frames(5);
-        s.Check(cells.Where(c => c.Ran).All(c => c.Index < 5), $"no cell beyond the 5 rows ({string.Join(",", cells.Where(c => c.Ran).Select(c => c.Index))})");
+        s.Check(cells.Where(c => c.Ran).All(c => c.Index < 5) && headerRows == 1,
+            $"no cell beyond the 5 items, one row ({string.Join(",", cells.Where(c => c.Ran).Select(c => c.Index))}; {headerRows})");
 
         table.Dispose();
         hHeader.Dispose();

@@ -20,17 +20,14 @@ namespace VL.Qt.Nodes
         // A slot without content yet (or whose row returned nothing): an empty Group keeps child i in slot i.
         private static readonly Group s_empty = new();
 
-        // Runs the patch instance of a slot; the column is -1 in a list or grid.
-        private delegate IElement? SlotRun(T item, int row, int column, bool isCurrent, bool isSelected, out T changedItem, out bool remove);
+        // Runs the patch instance of a slot for the item at index; a table cell also gets its row and column (-1 in a list or grid).
+        private delegate IElement? SlotRun(T item, int index, int row, int column, bool isCurrent, bool isSelected, out T changedItem, out bool remove);
 
         private sealed class Slot
         {
             public object? Inlay;     // IItemViewDelegate<T> or ITableViewDelegate<T>
             public SlotRun? Run;
-            public int Column = -1;   // table: column Qt shows in the slot (EVENT_VIEW_SLOT_COLUMN), -1 pooled or none
-            public int BuiltColumn = -1; // table: column the content was built for
-            public int ChangedColumn = -1;
-            public int Row = -2;      // row Qt shows in the slot, -1 pooled, -2 no delegate
+            public int Row = -2;      // row (table: cell) Qt shows in the slot, -1 pooled, -2 no delegate
             public int Built = -1;    // row the content was built for
             public Element Content = s_empty;
             public T ChangedItem = default!; // the inlay's Item output of the last run
@@ -40,7 +37,6 @@ namespace VL.Qt.Nodes
 
         private readonly List<Slot> _slots = new();
         private readonly List<(int Slot, int Row)> _records = new();
-        private readonly List<(int Slot, int Column)> _columnRecords = new();
         private readonly List<ModelEdit> _edits = new();
         private readonly ListModelDiff _diff = new();
         private readonly ViewSelection _view = new();
@@ -65,14 +61,9 @@ namespace VL.Qt.Nodes
         /// <summary>Per slot the row its child was built for (-1 = none).</summary>
         public ImmutableArray<int> SlotRows { get; private set; } = ImmutableArray<int>.Empty;
 
-        /// <summary>Table: per slot the column its child was built for (-1 = none).</summary>
-        public ImmutableArray<int> SlotColumns { get; private set; } = ImmutableArray<int>.Empty;
-
-        /// <summary>Table: the number of columns (a slot showing a column beyond it does not run), -1 = no columns (list, grid).</summary>
+        /// <summary>Table: the number of columns the cells fill row-major (a row index here is a cell index), -1 = a list or grid.
+        /// A removed cell takes its whole row with it.</summary>
         public int Columns { get; set; } = -1;
-
-        /// <summary>Table: the current column, -1 = none; a cell is current only in it (all of the current row while none is).</summary>
-        public int CurrentColumn { get; set; } = -1;
 
         /// <summary>The current row, -1 = none.</summary>
         public int Current => _view.Current;
@@ -151,16 +142,6 @@ namespace VL.Qt.Nodes
         {
             _records.Clear();
             feedback.TakeSlotRecords(_records);
-            _columnRecords.Clear();
-            feedback.TakeSlotColumnRecords(_columnRecords);
-            foreach (var (slot, column) in _columnRecords)
-            {
-                if (slot < 0)
-                    continue;
-                while (_slots.Count <= slot)
-                    _slots.Add(new Slot());
-                _slots[slot].Column = column;
-            }
             foreach (var (slot, row) in _records)
             {
                 if (slot < 0)
@@ -186,8 +167,8 @@ namespace VL.Qt.Nodes
             {
                 var inlay = _factory();
                 s.Inlay = inlay;
-                s.Run = (T item, int row, int column, bool isCurrent, bool isSelected, out T changed, out bool remove)
-                    => inlay.Update(item, row, isCurrent, isSelected, out changed, out remove);
+                s.Run = (T item, int index, int row, int column, bool isCurrent, bool isSelected, out T changed, out bool remove)
+                    => inlay.Update(item, index, isCurrent, isSelected, out changed, out remove);
             }
         }
 
@@ -224,30 +205,26 @@ namespace VL.Qt.Nodes
             for (int i = 0; i < _slots.Count; i++)
             {
                 var s = _slots[i];
-                if (s.Run is null || s.Row < 0 || s.Row >= items.Count)
-                    continue;
-                if (Columns >= 0 && (s.Column < 0 || s.Column >= Columns))
+                // A table's cells past the last item (the rest of the last row) stay empty.
+                if (s.Run is null || s.Row < 0 || s.Row >= items.Count || Columns == 0)
                     continue;
                 int row = s.Row;
-                int column = Columns >= 0 ? s.Column : -1;
                 var item = items[row];
-                bool current = row == _view.Current && (column < 0 || CurrentColumn < 0 || column == CurrentColumn);
-                var content = ElementConversion.ToElement(s.Run(item, row, column, current, _view.IsSelected(row), out var changedItem, out bool remove)) ?? s_empty;
+                var content = ElementConversion.ToElement(s.Run(item, row, Columns > 0 ? row / Columns : -1, Columns > 0 ? row % Columns : -1,
+                    row == _view.Current, _view.IsSelected(row), out var changedItem, out bool remove)) ?? s_empty;
                 // Remove counts at its rising edge, per slot: while it stays true the slot may show other rows (the rows behind a
                 // removed one move up, a slot is reused) without removing them.
                 if (remove && !s.RemoveHeld)
                     _removeRows.Add(row);
                 s.RemoveHeld = remove;
-                if (s.ChangedRow == row && s.ChangedColumn == column && !equality.Equals(changedItem, s.ChangedItem) && !equality.Equals(changedItem, item))
+                if (s.ChangedRow == row && !equality.Equals(changedItem, s.ChangedItem) && !equality.Equals(changedItem, item))
                     _changes.Add((row, changedItem));
                 s.ChangedItem = changedItem;
                 s.ChangedRow = row;
-                s.ChangedColumn = column;
-                if (!ReferenceEquals(content, s.Content) || s.Built != s.Row || s.BuiltColumn != column)
+                if (!ReferenceEquals(content, s.Content) || s.Built != s.Row)
                 {
                     s.Content = content;
                     s.Built = s.Row;
-                    s.BuiltColumn = column;
                     changed = true;
                 }
             }
@@ -255,21 +232,17 @@ namespace VL.Qt.Nodes
                 return;
             var children = ImmutableArray.CreateBuilder<Element>(_slots.Count);
             var rows = ImmutableArray.CreateBuilder<int>(_slots.Count);
-            var columns = Columns >= 0 ? ImmutableArray.CreateBuilder<int>(_slots.Count) : null;
             foreach (var s in _slots)
             {
                 children.Add(s.Content);
                 rows.Add(s.Built);
-                columns?.Add(s.BuiltColumn);
             }
             Children = children.MoveToImmutable();
             SlotRows = rows.MoveToImmutable();
-            if (columns is not null)
-                SlotColumns = columns.MoveToImmutable();
         }
 
-        /// <summary>Turns the rows whose Remove rose this frame into <see cref="Removed"/>: ascending, without doubles (the cells of
-        /// a row), with the rows <see cref="RemoveSpan"/> adds. Allocates only in a frame with a removal.</summary>
+        /// <summary>Turns the rows whose Remove rose this frame into <see cref="Removed"/>: ascending, without doubles, with the rows
+        /// <see cref="RemoveSpan"/> adds; a table's cell brings all cells of its row. Allocates only in a frame with a removal.</summary>
         private void CollectRemoved(int count)
         {
             if (_removeRows.Count == 0)
@@ -281,8 +254,9 @@ namespace VL.Qt.Nodes
             var rows = new SortedSet<int>();
             foreach (var row in _removeRows)
             {
-                int span = Math.Max(RemoveSpan?.Invoke(row) ?? 1, 1);
-                for (int i = row; i < Math.Min(row + span, count); i++)
+                int first = Columns > 0 ? row - row % Columns : row;
+                int span = Columns > 0 ? Columns : Math.Max(RemoveSpan?.Invoke(row) ?? 1, 1);
+                for (int i = first; i < Math.Min(first + span, count); i++)
                     rows.Add(i);
             }
             var builder = new SpreadBuilder<int>(rows.Count);

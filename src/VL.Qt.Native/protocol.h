@@ -262,10 +262,10 @@ enum vlqt_element_type {
      * outline (also of hidden rows); SLOT_ROWS, ROW_HEIGHT, INDENTATION, EXPANDED, VALUE i32 current row, SELECTION_MODE, SELECTION, style;
      * the events of LIST_VIEW and EVENT_VIEW_EXPANDED */
     VLQT_ELEMENT_TYPE_TREE_VIEW = 70,
-    VLQT_ELEMENT_TYPE_TABLE_VIEW = 71, /* QtQuick TableView with reused delegates (one slot per cell), the ListView path: SET_MODEL (rows),
-                                        * SLOT_ROWS, SLOT_COLUMNS, COLUMN_COUNT, COLUMN_WIDTHS, ROW_HEIGHT, VIEW_LINK, VALUE i32 current row,
-                                        * CURRENT_COLUMN, SELECTION_MODE, SELECTION; the events of LIST_VIEW, EVENT_VIEW_SLOT_COLUMN and
-                                        * EVENT_VIEW_CURRENT_COLUMN */
+    VLQT_ELEMENT_TYPE_TABLE_VIEW = 71, /* QtQuick TableView with reused delegates (one slot per cell), the ListView path on cells: the rows
+                                        * of SET_MODEL are the cells, which fill rows of COLUMN_COUNT (row-major); SLOT_ROWS (cells),
+                                        * COLUMN_COUNT, COLUMN_WIDTHS, ROW_HEIGHT, VIEW_LINK, VALUE i32 current cell, SELECTION_MODE,
+                                        * SELECTION_BEHAVIOR, SELECTION (cells); the events of LIST_VIEW with cell indices */
     VLQT_ELEMENT_TYPE_HORIZONTAL_HEADER_VIEW = 72, /* QtQuick.Controls HorizontalHeaderView following the TABLE_VIEW of the same VIEW_LINK (syncView):
                                                     * COLUMN_COUNT sections, HEADER_TITLES; no children */
     VLQT_ELEMENT_TYPE_VERTICAL_HEADER_VIEW = 73, /* QtQuick.Controls VerticalHeaderView, like HORIZONTAL_HEADER_VIEW for the rows */
@@ -443,12 +443,9 @@ enum vlqt_property {
     VLQT_PROPERTY_COLUMN_WIDTHS = 790,
     /* LIST of STRING, HORIZONTAL_HEADER_VIEW / VERTICAL_HEADER_VIEW: the title of each section (a section without an entry has an empty one) */
     VLQT_PROPERTY_HEADER_TITLES = 791,
-    /* i32, TABLE_VIEW: the current column, -1 = none (default); no EVENT_VIEW_CURRENT_COLUMN echo */
-    VLQT_PROPERTY_CURRENT_COLUMN = 792,
-    /* LIST of I32, TABLE_VIEW: per slot the column its child was built for (-1 = none); a slot shows its child only while it shows that
-     * row (SLOT_ROWS) and that column */
-    VLQT_PROPERTY_SLOT_COLUMNS = 793,
-    /* 794..799 reserved for table views */
+    /* i32 vlqt_selection_behavior flags, TABLE_VIEW: the cells a tap selects (default CELL; 0 = CELL) */
+    VLQT_PROPERTY_SELECTION_BEHAVIOR = 792,
+    /* 793..799 reserved for table views */
     /* 832 ... 855: keys of MULTI links, vlqt_multi_effect_key below; not settable by SET */
     /* 896.. ShaderEffect (it also takes SOURCE and AUTO_SIZE) */
     VLQT_PROPERTY_FRAGMENT_SHADER = 896,  /* u64 shader resource id (stage FRAGMENT), 0 = none */
@@ -604,6 +601,14 @@ enum vlqt_selection_mode {
     VLQT_SELECTION_MODE_EXTENDED = 3 /* a tap selects one row, Ctrl+tap toggles, Shift+tap or Shift+key selects the range from the anchor */
 };
 
+/* SELECTION_BEHAVIOR of a TABLE_VIEW (i32 flags): the cells a tap on a cell selects, combined with SELECTION_MODE as one row is in a list. */
+enum vlqt_selection_behavior {
+    VLQT_SELECTION_BEHAVIOR_CELL = 1,   /* the cell */
+    VLQT_SELECTION_BEHAVIOR_ROW = 2,    /* all cells of its row */
+    VLQT_SELECTION_BEHAVIOR_COLUMN = 4, /* all cells of its column (ROW | COLUMN: a cross) */
+    VLQT_SELECTION_BEHAVIOR_ALL = 7
+};
+
 /* Kinds of a SET_RICH_TEXT run (u16). */
 enum vlqt_rich_text_run {
     VLQT_RICH_TEXT_RUN_SPAN = 1,      /* text with its style, role and link */
@@ -676,12 +681,7 @@ enum vlqt_event {
     VLQT_EVENT_RIGHT_ACTION = 31,
     /* count x i32, the expanded items in ascending order, indices into the outline (count = payload length / 4, 0 = none); TreeView: after a
      * user change (a tap on the indicator, the keys), one record per poll with the latest state */
-    VLQT_EVENT_VIEW_EXPANDED = 32,
-    /* i32 slot, i32 column; TABLE_VIEW: the column the slot's delegate shows (-1 = pooled, -2 = gone), one record per slot that changed since
-     * the last poll, in the same poll as the EVENT_VIEW_SLOT record of the row and before it */
-    VLQT_EVENT_VIEW_SLOT_COLUMN = 33,
-    /* i32 column; TABLE_VIEW: the user's tap or the Left and Right keys made another column current, one record per poll with the latest */
-    VLQT_EVENT_VIEW_CURRENT_COLUMN = 34
+    VLQT_EVENT_VIEW_EXPANDED = 32
 };
 
 /* SWIPE_BEHAVIOR */
