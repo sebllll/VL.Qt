@@ -101,6 +101,7 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_FONT_DIALOG, fontDialogType()},
         {VLQT_ELEMENT_TYPE_MESSAGE_DIALOG, messageDialogType()},
         {VLQT_ELEMENT_TYPE_LIST_VIEW, listViewType()},
+        {VLQT_ELEMENT_TYPE_GRID_VIEW, gridViewType()},
         {VLQT_ELEMENT_TYPE_ITEM_DELEGATE, itemDelegateType()},
         {VLQT_ELEMENT_TYPE_CHECK_DELEGATE, checkDelegateType()},
         {VLQT_ELEMENT_TYPE_RADIO_DELEGATE, radioDelegateType()},

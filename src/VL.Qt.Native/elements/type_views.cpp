@@ -12,8 +12,9 @@
 
 namespace vlqt {
 
-// ListView (docs/design/item-views.md). The QML (qml/elements/ListViewElement.qml) is a ListView with reuseItems on and a
-// plain delegate: an Item of height vlqtHeight with a holder item for the content. Every delegate Qt makes takes the lowest
+// ListView and GridView (docs/design/item-views.md), one ItemViewModel for both. The QML (qml/elements/ListViewElement.qml and
+// GridViewElement.qml) is a ListView or GridView with reuseItems on and a plain delegate (ItemViewSlot.qml): an Item with a holder
+// item for the content, as high as vlqtHeight in a list and as large as the cell size in a grid. Every delegate Qt makes takes the lowest
 // free slot number and keeps it until Qt destroys it; a pooled delegate keeps its slot (row -1). The content of slot i (child
 // i of the element) sits in the holder and is shown only while the delegate shows the row the content was built for
 // (SLOT_ROWS), so a reused delegate is empty for the frame until C# sends the new row's content, never wrong. A slot without
@@ -24,21 +25,23 @@ namespace vlqt {
 // their rows (a reset keeps the rows that still exist); C# moves its copies through the same edits. The ListView's own
 // currentIndex and key navigation are not used: a TapHandler in each delegate and Keys on the view call tapped and keyPressed,
 // which apply SELECTION_MODE, and a user change goes out as EVENT_VALUE (current row, through vlqtUserValue),
-// EVENT_VIEW_SELECTION and EVENT_VIEW_ACTIVATED. VALUE and SELECTION from C# set them without an event.
+// EVENT_VIEW_SELECTION and EVENT_VIEW_ACTIVATED. VALUE and SELECTION from C# set them without an event. A GridView moves the
+// current cell with all four arrow keys, by the cells per line that its size and CELL_SIZE give.
 
 namespace {
 
 constexpr const char* kListViewQml = "qrc:/vlqt/qml/elements/ListViewElement.qml";
+constexpr const char* kGridViewQml = "qrc:/vlqt/qml/elements/GridViewElement.qml";
 
 bool setSlotRows(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    listViewModel(n, true)->setBuiltRows(v.ints, v.intCount);
+    itemViewModel(n, true)->setBuiltRows(v.ints, v.intCount);
     return true;
 }
 
 bool setCurrentRow(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    listViewModel(n, true)->setCurrent(v.i);
+    itemViewModel(n, true)->setCurrent(v.i);
     return true;
 }
 
@@ -48,13 +51,13 @@ bool setSelectionModeProp(Elements&, ElementEntry& n, const ResolvedProp&, const
         err = "unknown selection mode " + std::to_string(v.i);
         return false;
     }
-    listViewModel(n, true)->setSelectionMode(v.i);
+    itemViewModel(n, true)->setSelectionMode(v.i);
     return true;
 }
 
 bool setSelectionProp(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    listViewModel(n, true)->setSelection(v.ints, v.intCount);
+    itemViewModel(n, true)->setSelection(v.ints, v.intCount);
     return true;
 }
 
@@ -64,7 +67,29 @@ bool setRowHeight(Elements&, ElementEntry& n, const ResolvedProp&, const Value& 
         err = "row height must be >= 0";
         return false;
     }
-    listViewModel(n, true)->setRowHeight(qreal(v.f[0]));
+    itemViewModel(n, true)->setRowHeight(qreal(v.f[0]));
+    return true;
+}
+
+bool setCellSize(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    if (!std::isfinite(v.f[0]) || !std::isfinite(v.f[1]) || v.f[0] <= 0 || v.f[1] <= 0) {
+        err = "cell size must be > 0";
+        return false;
+    }
+    // The model reads the cell size back from the view for the arrow keys.
+    n.item->setProperty("cellWidth", qreal(v.f[0]));
+    n.item->setProperty("cellHeight", qreal(v.f[1]));
+    return true;
+}
+
+bool setFlow(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    if (v.i < 0 || v.i > 1) {
+        err = "unknown flow " + std::to_string(v.i);
+        return false;
+    }
+    n.item->setProperty("flow", v.i); // GridView.FlowLeftToRight = 0, FlowTopToBottom = 1
     return true;
 }
 
@@ -72,13 +97,13 @@ void attachSlotContent(Elements& els, ElementEntry& host, ElementEntry& child, q
 {
     child.navHost = host.item;
     child.xf->inLayout = false;
-    listViewModel(host, true)->attach(child.item, child.xf, index);
+    itemViewModel(host, true)->attach(child.item, child.xf, index);
     els.placeAfterReparent(child); // x/y = -anchor, like in a Group
 }
 
 void detachSlotContent(Elements&, ElementEntry& host, ElementEntry& child)
 {
-    if (ListViewModel* m = listViewModel(host, false))
+    if (ItemViewModel* m = itemViewModel(host, false))
         m->detach(child.item);
     child.item->setParentItem(nullptr);
 }
@@ -90,9 +115,10 @@ QQuickItem* holderOf(QQuickItem* delegate)
 
 } // namespace
 
-ListViewModel::ListViewModel(QQuickItem* view, std::shared_ptr<TransformState> xf)
+ItemViewModel::ItemViewModel(QQuickItem* view, std::shared_ptr<TransformState> xf, bool grid)
     : QAbstractListModel(view)
     , _view(view)
+    , _grid(grid)
     , _xf(std::move(xf))
     , _selection(this)
     , _mode(VLQT_SELECTION_MODE_SINGLE)
@@ -103,11 +129,11 @@ ListViewModel::ListViewModel(QQuickItem* view, std::shared_ptr<TransformState> x
     connect(view, SIGNAL(contentYChanged()), this, SLOT(viewMoved()));
 }
 
-int ListViewModel::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : _count; }
+int ItemViewModel::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : _count; }
 
-QVariant ListViewModel::data(const QModelIndex&, int) const { return {}; }
+QVariant ItemViewModel::data(const QModelIndex&, int) const { return {}; }
 
-bool ListViewModel::applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::string& err)
+bool ItemViewModel::applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::string& err)
 {
     const qint64 at = a, n = b;
     switch (kind) {
@@ -165,7 +191,7 @@ bool ListViewModel::applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::s
     return false;
 }
 
-void ListViewModel::setBuiltRows(const unsigned char* ints, quint32 count)
+void ItemViewModel::setBuiltRows(const unsigned char* ints, quint32 count)
 {
     if (_slots.size() < count)
         _slots.resize(count);
@@ -184,7 +210,7 @@ void ListViewModel::setBuiltRows(const unsigned char* ints, quint32 count)
     updateHeights();
 }
 
-void ListViewModel::setRowHeight(qreal height)
+void ItemViewModel::setRowHeight(qreal height)
 {
     if (_rowHeight == height)
         return;
@@ -193,16 +219,18 @@ void ListViewModel::setRowHeight(qreal height)
         updateHeight(s);
 }
 
-void ListViewModel::updateHeights()
+void ItemViewModel::updateHeights()
 {
-    if (_rowHeight > 0)
-        return; // fixed rows: set by setRowHeight and slotCreated
+    if (_grid || _rowHeight > 0)
+        return; // fixed rows: set by setRowHeight and slotCreated; a grid cell has the cell size
     for (Slot& s : _slots)
         updateHeight(s);
 }
 
-void ListViewModel::updateHeight(Slot& s)
+void ItemViewModel::updateHeight(Slot& s)
 {
+    if (_grid)
+        return;
     QQuickItem* holder = holderOf(s.delegate);
     if (!holder)
         return;
@@ -221,7 +249,7 @@ void ListViewModel::updateHeight(Slot& s)
     s.delegate->setProperty("vlqtHeight", height);
 }
 
-QQuickItem* ListViewModel::park()
+QQuickItem* ItemViewModel::park()
 {
     if (!_park) {
         _park = new QQuickItem(_view);
@@ -231,7 +259,7 @@ QQuickItem* ListViewModel::park()
     return _park;
 }
 
-void ListViewModel::place(Slot& s)
+void ItemViewModel::place(Slot& s)
 {
     if (!s.content)
         return;
@@ -239,7 +267,7 @@ void ListViewModel::place(Slot& s)
     s.content->setParentItem(holder ? holder : park());
 }
 
-void ListViewModel::attach(QQuickItem* content, std::shared_ptr<TransformState> xf, quint32 slot)
+void ItemViewModel::attach(QQuickItem* content, std::shared_ptr<TransformState> xf, quint32 slot)
 {
     for (Slot& s : _slots)
         if (s.content == content) {
@@ -253,7 +281,7 @@ void ListViewModel::attach(QQuickItem* content, std::shared_ptr<TransformState> 
     place(_slots[slot]);
 }
 
-void ListViewModel::detach(QQuickItem* content)
+void ItemViewModel::detach(QQuickItem* content)
 {
     for (Slot& s : _slots)
         if (s.content == content) {
@@ -262,7 +290,7 @@ void ListViewModel::detach(QQuickItem* content)
         }
 }
 
-int ListViewModel::slotCreated(QQuickItem* delegate, int row)
+int ItemViewModel::slotCreated(QQuickItem* delegate, int row)
 {
     size_t i = 0;
     while (i < _slots.size() && _slots[i].delegate)
@@ -273,19 +301,21 @@ int ListViewModel::slotCreated(QQuickItem* delegate, int row)
     s.delegate = delegate;
     s.row = row;
     delegate->setProperty("vlqtBuiltRow", s.built);
-    connect(delegate, &QQuickItem::yChanged, this, &ListViewModel::viewMoved); // reuse places the delegate at its new row
+    // Reuse places the delegate at its new row or cell.
+    connect(delegate, &QQuickItem::xChanged, this, &ItemViewModel::viewMoved);
+    connect(delegate, &QQuickItem::yChanged, this, &ItemViewModel::viewMoved);
     place(s);
     updateHeight(s);
     return int(i);
 }
 
-void ListViewModel::slotRow(int slot, int row)
+void ItemViewModel::slotRow(int slot, int row)
 {
     if (slot >= 0 && size_t(slot) < _slots.size())
         _slots[size_t(slot)].row = row;
 }
 
-void ListViewModel::slotDestroyed(int slot)
+void ItemViewModel::slotDestroyed(int slot)
 {
     if (slot < 0 || size_t(slot) >= _slots.size())
         return;
@@ -295,13 +325,13 @@ void ListViewModel::slotDestroyed(int slot)
     place(s); // parked before Qt deletes the delegate with its holder
 }
 
-void ListViewModel::viewMoved()
+void ItemViewModel::viewMoved()
 {
     if (_xf)
         markGeometry(*_xf);
 }
 
-bool ListViewModel::takeRecords(std::vector<qint32>& out)
+bool ItemViewModel::takeRecords(std::vector<qint32>& out)
 {
     out.clear();
     for (size_t i = 0; i < _slots.size(); ++i) {
@@ -316,19 +346,19 @@ bool ListViewModel::takeRecords(std::vector<qint32>& out)
     return !out.empty();
 }
 
-void ListViewModel::resetReported()
+void ItemViewModel::resetReported()
 {
     for (Slot& s : _slots)
         s.reported = -3;
 }
 
-int ListViewModel::current() const
+int ItemViewModel::current() const
 {
     const QModelIndex c = _selection.currentIndex();
     return c.isValid() ? c.row() : -1;
 }
 
-void ListViewModel::selectedRows(std::vector<qint32>& out) const
+void ItemViewModel::selectedRows(std::vector<qint32>& out) const
 {
     out.clear();
     for (const QModelIndex& i : _selection.selectedIndexes())
@@ -336,9 +366,9 @@ void ListViewModel::selectedRows(std::vector<qint32>& out) const
     std::sort(out.begin(), out.end());
 }
 
-void ListViewModel::setSelectionMode(int mode) { _mode = mode; }
+void ItemViewModel::setSelectionMode(int mode) { _mode = mode; }
 
-void ListViewModel::setSelection(const unsigned char* ints, quint32 count)
+void ItemViewModel::setSelection(const unsigned char* ints, quint32 count)
 {
     QItemSelection s;
     for (quint32 i = 0; i < count; ++i) {
@@ -350,7 +380,7 @@ void ListViewModel::setSelection(const unsigned char* ints, quint32 count)
     _selection.select(s, QItemSelectionModel::ClearAndSelect);
 }
 
-void ListViewModel::setCurrent(int row)
+void ItemViewModel::setCurrent(int row)
 {
     if (row < 0 || row >= _count)
         row = -1;
@@ -361,7 +391,7 @@ void ListViewModel::setCurrent(int row)
         QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4)); // ListView.Contain
 }
 
-void ListViewModel::userCurrent(int row)
+void ItemViewModel::userCurrent(int row)
 {
     if (row == current())
         return;
@@ -371,9 +401,9 @@ void ListViewModel::userCurrent(int row)
     _view->setProperty("vlqtUserCount", _view->property("vlqtUserCount").toInt() + 1);
 }
 
-void ListViewModel::select(int row, QItemSelectionModel::SelectionFlags flags) { _selection.select(index(row), flags); }
+void ItemViewModel::select(int row, QItemSelectionModel::SelectionFlags flags) { _selection.select(index(row), flags); }
 
-void ListViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
+void ItemViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
 {
     selectedRows(_scratch);
     switch (_mode) {
@@ -412,9 +442,9 @@ void ListViewModel::userSelect(int row, bool ctrl, bool shift, bool key)
         _selectionChanged = true;
 }
 
-void ListViewModel::activate(int row) { _activated.push_back(qint32(row)); }
+void ItemViewModel::activate(int row) { _activated.push_back(qint32(row)); }
 
-void ListViewModel::tapped(int row, int modifiers)
+void ItemViewModel::tapped(int row, int modifiers)
 {
     if (row < 0 || row >= _count)
         return;
@@ -426,7 +456,28 @@ void ListViewModel::tapped(int row, int modifiers)
         activate(row);
 }
 
-bool ListViewModel::keyPressed(int key, int modifiers)
+int ItemViewModel::moveFrom(int cur, int key) const
+{
+    // The row after an arrow key; -1 = at the edge, nothing moves. A list moves with Up and Down. A grid has lines of perLine
+    // cells (rows when the cells fill rows, columns when they fill columns, as Qt counts them from the size of the view): the two
+    // keys along a line move by one inside it, the two across move by perLine; nothing wraps.
+    if (!_grid)
+        return cur < 0 ? 0 : key == Qt::Key_Up ? std::max(0, cur - 1) : std::min(_count - 1, cur + 1);
+    if (cur < 0)
+        return 0;
+    const bool leftToRight = _view->property("flow").toInt() == 0;
+    const qreal extent = leftToRight ? _view->width() / std::max<qreal>(1, _view->property("cellWidth").toReal())
+                                     : _view->height() / std::max<qreal>(1, _view->property("cellHeight").toReal());
+    const int perLine = std::max(1, int(extent));
+    const bool back = key == Qt::Key_Left || key == Qt::Key_Up;
+    const bool along = leftToRight ? (key == Qt::Key_Left || key == Qt::Key_Right) : (key == Qt::Key_Up || key == Qt::Key_Down);
+    const int next = cur + (along ? (back ? -1 : 1) : (back ? -perLine : perLine));
+    if (next < 0 || next >= _count || (along && next / perLine != cur / perLine))
+        return -1;
+    return next;
+}
+
+bool ItemViewModel::keyPressed(int key, int modifiers)
 {
     if (_count == 0)
         return false;
@@ -434,8 +485,17 @@ bool ListViewModel::keyPressed(int key, int modifiers)
     const int cur = current();
     int row;
     switch (key) {
-    case Qt::Key_Up: row = cur < 0 ? 0 : std::max(0, cur - 1); break;
-    case Qt::Key_Down: row = cur < 0 ? 0 : std::min(_count - 1, cur + 1); break;
+    case Qt::Key_Left:
+    case Qt::Key_Right:
+        if (!_grid)
+            return false;
+        [[fallthrough]];
+    case Qt::Key_Up:
+    case Qt::Key_Down:
+        row = moveFrom(cur, key);
+        if (row < 0)
+            return true; // at the edge of the grid: the key is used, nothing moves
+        break;
     case Qt::Key_Home: row = 0; break;
     case Qt::Key_End: row = _count - 1; break;
     case Qt::Key_Space:
@@ -461,7 +521,7 @@ bool ListViewModel::keyPressed(int key, int modifiers)
     return true;
 }
 
-bool ListViewModel::takeSelection(std::vector<qint32>& out)
+bool ItemViewModel::takeSelection(std::vector<qint32>& out)
 {
     if (!_selectionChanged)
         return false;
@@ -470,20 +530,20 @@ bool ListViewModel::takeSelection(std::vector<qint32>& out)
     return true;
 }
 
-bool ListViewModel::takeActivated(std::vector<qint32>& out)
+bool ItemViewModel::takeActivated(std::vector<qint32>& out)
 {
     out.swap(_activated);
     _activated.clear();
     return !out.empty();
 }
 
-ListViewModel* listViewModel(const ElementEntry& n, bool make)
+ItemViewModel* itemViewModel(const ElementEntry& n, bool make)
 {
-    if (n.type != VLQT_ELEMENT_TYPE_LIST_VIEW)
+    if (n.type != VLQT_ELEMENT_TYPE_LIST_VIEW && n.type != VLQT_ELEMENT_TYPE_GRID_VIEW)
         return nullptr;
-    auto* m = qobject_cast<ListViewModel*>(n.item->property("vlqtSlots").value<QObject*>());
+    auto* m = qobject_cast<ItemViewModel*>(n.item->property("vlqtSlots").value<QObject*>());
     if (!m && make) {
-        m = new ListViewModel(n.item, n.xf);
+        m = new ItemViewModel(n.item, n.xf, n.type == VLQT_ELEMENT_TYPE_GRID_VIEW);
         n.item->setProperty("vlqtSlots", QVariant::fromValue<QObject*>(m));
         n.item->setProperty("model", QVariant::fromValue<QObject*>(m));
     }
@@ -501,6 +561,23 @@ TypeDef listViewType()
             {VLQT_PROPERTY_SELECTION, VLQT_VALUE_TYPE_LIST, setSelectionProp, nullptr},
         }};
     t.container = true; // the debug overlay measures its children
+    t.attachChild = attachSlotContent;
+    t.detachChild = detachSlotContent;
+    return t;
+}
+
+TypeDef gridViewType()
+{
+    TypeDef t{VLQT_ELEMENT_TYPE_GRID_VIEW, "GRID_VIEW", kGridViewQml,
+        {
+            {VLQT_PROPERTY_SLOT_ROWS, VLQT_VALUE_TYPE_LIST, setSlotRows, nullptr},
+            {VLQT_PROPERTY_CELL_SIZE, VLQT_VALUE_TYPE_VEC2, setCellSize, nullptr},
+            {VLQT_PROPERTY_FLOW, VLQT_VALUE_TYPE_I32, setFlow, nullptr},
+            {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_I32, setCurrentRow, nullptr},
+            {VLQT_PROPERTY_SELECTION_MODE, VLQT_VALUE_TYPE_I32, setSelectionModeProp, nullptr},
+            {VLQT_PROPERTY_SELECTION, VLQT_VALUE_TYPE_LIST, setSelectionProp, nullptr},
+        }};
+    t.container = true;
     t.attachChild = attachSlotContent;
     t.detachChild = detachSlotContent;
     return t;

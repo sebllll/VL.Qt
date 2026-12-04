@@ -331,7 +331,9 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/ColorDialogElement.qml
         qml/elements/FontDialogElement.qml
         qml/elements/MessageDialogElement.qml
+        qml/elements/ItemViewSlot.qml
         qml/elements/ListViewElement.qml
+        qml/elements/GridViewElement.qml
         qml/elements/ItemDelegateElement.qml
         qml/elements/CheckDelegateElement.qml
         qml/elements/RadioDelegateElement.qml

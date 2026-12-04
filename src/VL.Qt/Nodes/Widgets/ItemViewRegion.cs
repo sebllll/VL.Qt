@@ -1,0 +1,208 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using VL.Core;
+using VL.Core.PublicAPI;
+using VL.Lib.Collections;
+using VL.Lib.Reactive;
+using VL.Qt.Elements;
+using VL.Qt.Wire;
+
+namespace VL.Qt.Nodes
+{
+    /// <summary>
+    /// What ListView and GridView share (docs/design/item-views.md): the delegate slots with their patch instances, the model
+    /// edits (<see cref="ListModelDiff"/>), the way back (<see cref="ViewSelection"/>) and the plumbing of the region. A view node
+    /// owns one, calls <see cref="Update"/> once per frame and reads the children, slot rows and model state for its element.
+    /// </summary>
+    internal sealed class ItemViewRegion<T> : IDisposable
+    {
+        // A slot without content yet (or whose row returned nothing): an empty Group keeps child i in slot i.
+        private static readonly Group s_empty = new();
+
+        private sealed class Slot
+        {
+            public IItemViewDelegate<T>? Inlay;
+            public int Row = -2;      // row Qt shows in the slot, -1 pooled, -2 no delegate
+            public int Built = -1;    // row the content was built for
+            public Element Content = s_empty;
+            public T ChangedItem = default!; // the inlay's Item output of the last run
+            public int ChangedRow = -1;      // row of that run (-1: none yet)
+        }
+
+        private readonly List<Slot> _slots = new();
+        private readonly List<(int Slot, int Row)> _records = new();
+        private readonly List<ModelEdit> _edits = new();
+        private readonly ListModelDiff _diff = new();
+        private readonly ViewSelection _view = new();
+        private readonly List<(int Row, T Item)> _changes = new();
+        private readonly Dictionary<InputDescription, object?> _inputs = new();
+        private readonly Dictionary<OutputDescription, object?> _outputs = new();
+        private Func<IItemViewDelegate<T>>? _factory;
+        private Spread<T> _items = Spread<T>.Empty;
+
+        /// <summary>Counts the model changes; <see cref="ModelEdits"/> lead from version - 1 to this one.</summary>
+        public int Version { get; private set; }
+
+        /// <summary>The edits of the last model change.</summary>
+        public ImmutableArray<ModelEdit> ModelEdits { get; private set; } = ImmutableArray<ModelEdit>.Empty;
+
+        /// <summary>The slot contents, child i in slot i.</summary>
+        public ImmutableArray<Element> Children { get; private set; } = ImmutableArray<Element>.Empty;
+
+        /// <summary>Per slot the row its child was built for (-1 = none).</summary>
+        public ImmutableArray<int> SlotRows { get; private set; } = ImmutableArray<int>.Empty;
+
+        /// <summary>The current row, -1 = none.</summary>
+        public int Current => _view.Current;
+
+        /// <summary>The selected rows.</summary>
+        public Spread<int> Selection => _view.Selection;
+
+        /// <summary>The row the user activated this frame, -1 = none.</summary>
+        public int Activated { get; private set; } = -1;
+
+        public int SlotCount => _slots.Count;
+
+        /// <summary>The patch instance of each slot, in slot order (tests).</summary>
+        public IEnumerable<IItemViewDelegate<T>?> Inlays
+        {
+            get
+            {
+                foreach (var s in _slots)
+                    yield return s.Inlay;
+            }
+        }
+
+        public Func<IItemViewDelegate<T>>? Factory
+        {
+            set => _factory = value;
+        }
+
+        /// <summary>
+        /// One frame: applies the slot -> row reports of the last poll (a new slot gets its patch instance), diffs the model,
+        /// moves current row and selection, runs the patch of every slot that shows a row and writes edited items back.
+        /// </summary>
+        public void Update(Spread<T> items, IChannel<int>? currentIndex, IChannel<Spread<int>>? selection,
+            IChannel<Spread<T>>? itemsChannel, ElementFeedback feedback)
+        {
+            TakeSlotRecords(feedback);
+            int version = Version;
+            UpdateModel(items);
+            var edits = Version != version ? ModelEdits.AsSpan() : ReadOnlySpan<ModelEdit>.Empty;
+            _view.Update(currentIndex, selection, feedback, edits, items.Count);
+            BuildRows(items);
+            WriteChangedItems(items, itemsChannel);
+            Activated = _view.Activated < items.Count ? _view.Activated : -1;
+        }
+
+        private void TakeSlotRecords(ElementFeedback feedback)
+        {
+            _records.Clear();
+            feedback.TakeSlotRecords(_records);
+            foreach (var (slot, row) in _records)
+            {
+                if (slot < 0)
+                    continue;
+                while (_slots.Count <= slot)
+                    _slots.Add(new Slot());
+                var s = _slots[slot];
+                s.Row = row;
+                if (row >= 0 && s.Inlay is null && _factory is not null)
+                    s.Inlay = _factory();
+            }
+        }
+
+        /// <summary>
+        /// Model edits from the last items to these (<see cref="ListModelDiff"/>). The same spread or a new one with the same items
+        /// costs one compare and allocates nothing; edits allocate only in frames that change the rows.
+        /// </summary>
+        private void UpdateModel(Spread<T> items)
+        {
+            if (ReferenceEquals(items, _items))
+                return;
+            var old = _items;
+            _items = items;
+            if (SpreadEquality.SameContent(old, items))
+                return;
+            _diff.Diff(old.AsSpan(), items.AsSpan(), _edits);
+            if (_edits.Count == 0)
+                return;
+            ModelEdits = ImmutableArray.CreateRange(_edits);
+            Version++;
+        }
+
+        /// <summary>
+        /// Runs the patch of every slot that shows a row; children and slot rows change only when a slot's content did. An Item
+        /// output that changed since the slot's last run for the same row and differs from the row's item is an edit (an unpatched
+        /// output never changes; a slot's first run for a row only sets the baseline).
+        /// </summary>
+        private void BuildRows(Spread<T> items)
+        {
+            var equality = EqualityComparer<T>.Default;
+            _changes.Clear();
+            bool changed = Children.Length != _slots.Count;
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                var s = _slots[i];
+                if (s.Inlay is null || s.Row < 0 || s.Row >= items.Count)
+                    continue;
+                int row = s.Row;
+                var item = items[row];
+                var content = ElementConversion.ToElement(s.Inlay.Update(item, row, row == _view.Current, _view.IsSelected(row),
+                    out var changedItem)) ?? s_empty;
+                if (s.ChangedRow == row && !equality.Equals(changedItem, s.ChangedItem) && !equality.Equals(changedItem, item))
+                    _changes.Add((row, changedItem));
+                s.ChangedItem = changedItem;
+                s.ChangedRow = row;
+                if (!ReferenceEquals(content, s.Content) || s.Built != s.Row)
+                {
+                    s.Content = content;
+                    s.Built = s.Row;
+                    changed = true;
+                }
+            }
+            if (!changed)
+                return;
+            var children = ImmutableArray.CreateBuilder<Element>(_slots.Count);
+            var rows = ImmutableArray.CreateBuilder<int>(_slots.Count);
+            foreach (var s in _slots)
+            {
+                children.Add(s.Content);
+                rows.Add(s.Built);
+            }
+            Children = children.MoveToImmutable();
+            SlotRows = rows.MoveToImmutable();
+        }
+
+        /// <summary>Writes the items the rows changed into <paramref name="itemsChannel"/>: Items with each replaced at its index.</summary>
+        private void WriteChangedItems(Spread<T> items, IChannel<Spread<T>>? itemsChannel)
+        {
+            if (_changes.Count == 0 || !itemsChannel.IsValid())
+                return;
+            var builder = new SpreadBuilder<T>(items.Count);
+            foreach (var item in items)
+                builder.Add(item);
+            foreach (var (row, item) in _changes)
+                builder[row] = item;
+            itemsChannel.EnsureValue(builder.ToSpread(), author: ChannelAuthors.QtChannelAuthor);
+        }
+
+        // The border of the region: inputs go in as the outer values, outputs come out as the value of the last slot that ran (a
+        // per-row output is a question of the ListView issue).
+        public void AcknowledgeInput(in InputDescription description, object? outerValue) => _inputs[description] = outerValue;
+
+        public void RetrieveInput(in InputDescription description, out object? innerValue) => _inputs.TryGetValue(description, out innerValue);
+
+        public void AcknowledgeOutput(in OutputDescription description, object? innerValue) => _outputs[description] = innerValue;
+
+        public void RetrieveOutput(in OutputDescription description, out object? outerValue) => _outputs.TryGetValue(description, out outerValue);
+
+        public void Dispose()
+        {
+            foreach (var s in _slots)
+                (s.Inlay as IDisposable)?.Dispose();
+            _slots.Clear();
+        }
+    }
+}

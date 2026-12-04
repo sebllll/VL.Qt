@@ -16,7 +16,7 @@ namespace VL.Qt.Tests.Reconciliation
             typeof(Frame), typeof(Pane), typeof(GroupBox), typeof(Page), typeof(ScrollView), typeof(SplitView),
             typeof(Menu), typeof(MenuItem), typeof(MenuBar), typeof(MenuSeparator), typeof(ToolSeparator),
             typeof(ItemDelegate), typeof(CheckDelegate), typeof(RadioDelegate), typeof(SwitchDelegate) };
-        private static readonly Type[] s_resolveOnly = { typeof(Group), typeof(Row), typeof(Column), typeof(Grid), typeof(Flow), typeof(ListView) };
+        private static readonly Type[] s_resolveOnly = { typeof(Group), typeof(Row), typeof(Column), typeof(Grid), typeof(Flow), typeof(ListView), typeof(GridView) };
 
         // Every other concrete element class passes the inherited style on. A new element class goes into one of the three lists.
         private static readonly Type[] s_passThrough =

@@ -77,6 +77,7 @@ namespace VL.Qt.Reconciliation
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
         private static readonly ListView s_listView = new();
+        private static readonly GridView s_gridView = new();
         private static readonly ItemDelegate s_itemDelegate = new();
         private static readonly CheckDelegate s_checkDelegate = new();
         private static readonly RadioDelegate s_radioDelegate = new();
@@ -137,6 +138,7 @@ namespace VL.Qt.Reconciliation
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
             ElementType.ListView => s_listView,
+            ElementType.GridView => s_gridView,
             ElementType.ItemDelegate => s_itemDelegate,
             ElementType.CheckDelegate => s_checkDelegate,
             ElementType.RadioDelegate => s_radioDelegate,
@@ -357,6 +359,7 @@ namespace VL.Qt.Reconciliation
                     break;
                 case ElementType.Shape: DiffShape(id, (Shape)prev, (Shape)next); break;
                 case ElementType.ListView: DiffListView(id, created, (ListView)prev, (ListView)next); break;
+                case ElementType.GridView: DiffGridView(id, created, (GridView)prev, (GridView)next); break;
                 case ElementType.ItemDelegate or ElementType.CheckDelegate or ElementType.RadioDelegate or ElementType.SwitchDelegate:
                     DiffDelegate(id, (DelegateBase)prev, (DelegateBase)next);
                     break;
@@ -945,15 +948,31 @@ namespace VL.Qt.Reconciliation
         internal static int ToQtClosePolicy(ClosePolicy policy)
             => ((policy & ClosePolicy.Escape) != 0 ? qtCloseOnEscape : 0) | ((policy & ClosePolicy.ClickOutside) != 0 ? qtCloseOnPressOutside : 0);
 
-        /// <summary>
-        /// ListView: ROW_HEIGHT, SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the version
-        /// before, else a reset to the row count: a new element, or a frame the reconciler did not see), then the current row and the
-        /// selection, which refer to the rows after the edits.
-        /// </summary>
+        /// <summary>ListView: ROW_HEIGHT, then what both item views have (<see cref="DiffItemView"/>).</summary>
         private void DiffListView(uint id, bool created, ListView p, ListView n)
         {
             if (created || _rescale || p.RowHeight != n.RowHeight)
                 _sink.SetF32(id, P.RowHeight, _mapping.ToQt(n.RowHeight));
+            DiffItemView(id, created, p, n);
+        }
+
+        /// <summary>GridView: CELL_SIZE, FLOW, then what both item views have (<see cref="DiffItemView"/>).</summary>
+        private void DiffGridView(uint id, bool created, GridView p, GridView n)
+        {
+            if (created || _rescale || p.CellSize != n.CellSize)
+                _sink.SetVec2(id, P.CellSize, _mapping.ToQt(n.CellSize.X), _mapping.ToQt(n.CellSize.Y));
+            if (created ? n.Flow != FlowDirection.LeftToRight : p.Flow != n.Flow)
+                _sink.SetI32(id, P.Flow, (int)n.Flow);
+            DiffItemView(id, created, p, n);
+        }
+
+        /// <summary>
+        /// ListView and GridView: SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the version
+        /// before, else a reset to the row count: a new element, or a frame the reconciler did not see), then the current row and the
+        /// selection, which refer to the rows after the edits.
+        /// </summary>
+        private void DiffItemView(uint id, bool created, ItemView p, ItemView n)
+        {
             if (created ? n.SelectionMode != SelectionMode.Single : p.SelectionMode != n.SelectionMode)
                 _sink.SetI32(id, P.SelectionMode, (int)n.SelectionMode);
             if (!created && n.ModelVersion == p.ModelVersion + 1)
@@ -998,7 +1017,7 @@ namespace VL.Qt.Reconciliation
         /// <item>Page: HEADER and FOOTER (indices among the children) when they changed.</item>
         /// <item>ScrollView: VALUE (the scroll position) when it changed, so QtNative keeps it inside the content just placed.</item>
         /// <item>SplitView: SIZES when they changed and again when the number of children changed.</item>
-        /// <item>ListView: SLOT_ROWS when they changed.</item>
+        /// <item>ListView, GridView: SLOT_ROWS when they changed.</item>
         /// </list>
         /// </summary>
         public void WriteAfterChildren(uint id, Element? previous, Element next, in SpaceMapping mapping, bool rescale)
@@ -1021,8 +1040,8 @@ namespace VL.Qt.Reconciliation
                 case SplitView n:
                     WriteSizes(id, (SplitView)prev, n, mapping, rescale);
                     return;
-                case ListView n:
-                    if (!((ListView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))
+                case ItemView n:
+                    if (!((ItemView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))
                         _sink.SetI32List(id, P.SlotRows, n.SlotRows.AsSpan());
                     return;
             }

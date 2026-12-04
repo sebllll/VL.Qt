@@ -1,6 +1,6 @@
 # Item views
 
-**Status: decided (2026-12-04); the delegate region is carried by a spike, the ListView model, protocol and way back are built, the rest of the implementation is in progress.** The design below is decided in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
+**Status: decided (2026-12-04); the delegate region is carried by a spike, the ListView model, protocol and way back and GridView on the same path are built, the rest of the implementation is in progress.** The design below is decided in [#526](https://github.com/sebllll/VL.Qt/issues/526). It covers how a spread or a tree from vvvv becomes the model of a Qt item view (ListView, GridView, TableView, TreeView) and how a patcher builds the row template (delegate), so that Qt builds only the visible rows and reuses them while scrolling. Code it would touch: `src/VL.Qt/Nodes/Widgets/` (category `Qt.Widgets.Delegate`), `src/VL.Qt/Reconciliation/`, `src/VL.Qt.Native/elements/` (a new `type_views.cpp`), `protocol.h`. User page: none yet.
 
 ## Context
 
@@ -116,7 +116,7 @@ The split of #526, each step with the usual interface, QtNative, unit-test, Smok
 1. **Spike: custom region in VL.Qt.** Done, see [Spike](#spike); open is the check in the vvvv editor.
 2. **Delegate widgets:** `ItemDelegate`, `CheckDelegate`, `RadioDelegate`, `SwitchDelegate` as standalone widgets (no view needed, like CheckBox). Can run in parallel with 1.
 3. **ListView:** `SET_MODEL` with edits, slots, `VIEW_SLOT`, `Current Index`, `On Activated`, `Row Height`, `Selection Mode` and `Selection` (decision 8). Built.
-4. **GridView:** the ListView path with cell size and flow.
+4. **GridView:** the ListView path with cell size and flow. Built (T3): `ItemViewRegion<T>`, `ItemViewModel` in QtNative and the reconciler diff are shared with ListView, `IItemViewDelegate<T>` is the inlay of both; GridView adds `Cell Size` and `Flow` and moves the current cell with all four arrow keys. Help: `HowTo Show Items in a GridView`.
 5. **TreeView + TreeViewDelegate:** outline model, the `IReadOnlyTree<T>` variant with flatten on change, `Expanded`, tree inlay inputs.
 6. **TableView + HorizontalHeaderView / VerticalHeaderView:** columns, cell inlay with `Column`, header titles and widths.
 7. **SwipeDelegate:** swipe actions and the inlay output `Remove` (decision 7).
@@ -128,7 +128,7 @@ Branch `feat/526-item-views`. A minimal `ListView` region (category `Qt.Widgets.
 
 What was built:
 
-- **C#.** `ListViewNode<T>` implements `IRegion<IListViewDelegate<T>>`; the inlay is `IElement Update(T item, int index)`. A new slot reported by QtNative gets a patch instance from the inlay factory; every frame the node runs the instance of each slot that shows a row and passes the results as the children of the `ListView` element, child i = slot i. Border control points carry values in; a border output gets the value of the last slot that ran. Model edits: the common head and tail of the old and new items stay, the rows between are removed and inserted (a changed item at the same place is no edit). `Slot Count` shows the number of patch instances.
+- **C#.** `ListViewNode<T>` implements `IRegion<IItemViewDelegate<T>>`; the inlay is `IElement Update(T item, int index)`. A new slot reported by QtNative gets a patch instance from the inlay factory; every frame the node runs the instance of each slot that shows a row and passes the results as the children of the `ListView` element, child i = slot i. Border control points carry values in; a border output gets the value of the last slot that ran. Model edits: the common head and tail of the old and new items stay, the rows between are removed and inserted (a changed item at the same place is no edit). `Slot Count` shows the number of patch instances.
 - **QtNative** (`elements/type_views.cpp`, `qml/elements/ListViewElement.qml`). A `QAbstractListModel` with only a row count; `MODEL_EDITS` becomes `beginInsertRows` / `beginRemoveRows` / reset. The ListView has `reuseItems` on; each delegate takes the lowest free slot number when Qt makes it and reports its row on reuse, pooling and index changes; the poll sends one `EVENT_VIEW_SLOT` (slot, row) per changed slot. The content of slot i sits in a holder inside the delegate that is visible only while the content was built for the row shown (`SLOT_ROWS`); a slot without delegate parks its content. Shortcut of the spike, replaced since: edits and slot rows travelled as `f32_array` (exact up to $2^{24}$ rows).
 
 What carries (SmokeTest `list-view`, arm64, 800 x 600 window, view 400 px, rows 40 px, C# delegates in place of patched ones):

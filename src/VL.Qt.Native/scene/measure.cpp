@@ -215,7 +215,7 @@ void bindNode(Scene& scene, ElementEntry& node, quint32 handle)
         QVariantList droppedRecords;
         scene.elements.takeDialogRecords(node, droppedRecords); // and for the clicks of a dialog
         scene.elements.takeSelection(node, dropped); // and for what the user picked in a system dialog (no selection without its record)
-        if (ListViewModel* lv = listViewModel(node, false))
+        if (ItemViewModel* lv = itemViewModel(node, false))
             lv->resetReported(); // the new sink gets every slot
     }
     node.feedbackId = handle;
@@ -280,7 +280,7 @@ void collectMeasurements(Scene& scene)
             collectQml(scene, n); // QML root changes and signals
         if (n.type >= VLQT_ELEMENT_TYPE_FILE_DIALOG && n.type <= VLQT_ELEMENT_TYPE_MESSAGE_DIALOG)
             pollSystemDialog(n); // a close that waits for the dialog window
-        ListViewModel* listView = listViewModel(n, false);
+        ItemViewModel* listView = itemViewModel(n, false);
         if (listView)
             listView->updateHeights(); // Row Height 0: a content that changed its size since SLOT_ROWS
         if (n.feedbackId == 0)

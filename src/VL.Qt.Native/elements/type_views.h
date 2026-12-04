@@ -1,5 +1,5 @@
 #pragma once
-// Item views (docs/design/item-views.md): ListView with reused delegates. The row model holds only the number of rows (no
+// Item views (docs/design/item-views.md): ListView and GridView with reused delegates. The row model holds only the number of rows (no
 // data, no roles): the patch builds the content of each delegate slot. QtNative makes the delegates (Qt decides how many and
 // which row each shows), numbers them as slots and reports slot -> row to C# (EVENT_VIEW_SLOT); the children of the view
 // element are the slot contents, child i in slot i (TypeDef::attachChild). The current row and the selection live in a
@@ -21,13 +21,14 @@ struct ElementEntry;
 struct TransformState;
 struct TypeDef;
 
-// The row model of one ListView and its delegate slots. A QObject child of the view's item (dies with it); the view's QML
+// The row model of one ListView or GridView and its delegate slots. A QObject child of the view's item (dies with it); the view's QML
 // reaches it as `vlqtSlots` and calls the invokables from its delegate.
-class ListViewModel : public QAbstractListModel
+class ItemViewModel : public QAbstractListModel
 {
     Q_OBJECT
 public:
-    ListViewModel(QQuickItem* view, std::shared_ptr<TransformState> xf);
+    // grid: a GridView (cells of the cell size, arrow keys in two directions) instead of a ListView.
+    ItemViewModel(QQuickItem* view, std::shared_ptr<TransformState> xf, bool grid);
 
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index, int role) const override;
@@ -61,7 +62,7 @@ public:
     // EVENT_VIEW_ACTIVATED: the rows activated since the last call, in order; false if none.
     bool takeActivated(std::vector<qint32>& out);
 
-    // Called by the delegates (qml/elements/ListViewElement.qml).
+    // Called by the delegates (qml/elements/ItemViewSlot.qml) and the views (ListViewElement.qml, GridViewElement.qml).
     Q_INVOKABLE int slotCreated(QQuickItem* delegate, int row);
     Q_INVOKABLE void slotRow(int slot, int row);
     Q_INVOKABLE void slotDestroyed(int slot);
@@ -87,6 +88,8 @@ private:
     void updateHeight(Slot& s);
     QQuickItem* park();
     int current() const;
+    // The row an arrow key leads to from row cur (-1 = none: at the edge of a grid).
+    int moveFrom(int cur, int key) const;
     void selectedRows(std::vector<qint32>& out) const;
     // A user change: the current row (EVENT_VALUE through vlqtUserValue, the view scrolls to it), the selection after a tap or
     // a key (ctrl, shift: the modifiers; key: from a key move, which selects only in SINGLE and EXTENDED), an activation.
@@ -96,6 +99,7 @@ private:
     void activate(int row);
 
     QQuickItem* _view;
+    bool _grid;
     std::shared_ptr<TransformState> _xf;
     QPointer<QQuickItem> _park;
     std::vector<Slot> _slots;
@@ -110,9 +114,10 @@ private:
     qreal _estimate = 40;   // Row Height 0: height of a slot whose content is not built for its row (the last measured one)
 };
 
-// The model of a ListView element, made on first use; nullptr for other types.
-ListViewModel* listViewModel(const ElementEntry& n, bool make);
+// The model of a ListView or GridView element, made on first use; nullptr for other types.
+ItemViewModel* itemViewModel(const ElementEntry& n, bool make);
 
 TypeDef listViewType();
+TypeDef gridViewType();
 
 } // namespace vlqt
