@@ -11,7 +11,8 @@
         /// <summary>Visual building blocks of a designed scene: shapes, text, media, layout containers, effects.</summary>
         internal const string Elements = "Qt.Elements";
 
-        /// <summary>Layout containers: Row, Column, Grid, Flow and their Spectral variants.</summary>
+        /// <summary>Layout containers: Row, Column, Grid, Flow, Frame, Pane, GroupBox, Page, ScrollView, SplitView and their Spectral
+        /// variants.</summary>
         internal const string Layout = "Qt.Elements.Layout";
 
         /// <summary>Controls for status/debug panels (like ImGui) that are clicked or toggled: Button, RoundButton, ToolButton,
@@ -30,6 +31,15 @@
 
         /// <summary>Panels over the window and tips: Popup, Dialog and their Spectral variants, ToolTip.</summary>
         internal const string WidgetPopup = "Qt.Widgets.Popup";
+
+        /// <summary>Menus: Menu, MenuItem, MenuBar and their Spectral variants.</summary>
+        internal const string WidgetMenu = "Qt.Widgets.Menu";
+
+        /// <summary>Lines between widgets: ToolSeparator, MenuSeparator.</summary>
+        internal const string WidgetSeparator = "Qt.Widgets.Separator";
+
+        /// <summary>System dialogs, native where the platform has them: FileDialog, FolderDialog, ColorDialog, FontDialog, MessageDialog.</summary>
+        internal const string WidgetDialogs = "Qt.Widgets.Dialogs";
 
         /// <summary>Item views that build only the visible rows of a long list: ListView (spike).</summary>
         internal const string WidgetViews = "Qt.Widgets.View";

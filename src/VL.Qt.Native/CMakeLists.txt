@@ -20,7 +20,7 @@ set(VLQT_RID "${_vlqt_default_rid}" CACHE STRING "Target runtime identifier")
 set(VLQT_OUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../runtimes/${VLQT_RID}/native" CACHE PATH "Deployment folder")
 cmake_path(NORMAL_PATH VLQT_OUT_DIR)
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick QuickPrivate QuickControls2 Multimedia ShaderTools ShaderToolsPrivate QuickShapes QuickShapesPrivate)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick QuickPrivate QuickControls2 QuickDialogs2 QuickDialogs2QuickImplPrivate QuickTemplates2Private Multimedia ShaderTools ShaderToolsPrivate QuickShapes QuickShapesPrivate)
 qt_standard_project_setup()
 
 add_library(vlqt SHARED)
@@ -111,6 +111,8 @@ target_sources(vlqt PRIVATE
     elements/type_controls.cpp
     elements/type_image.cpp
     elements/type_layout.cpp
+    elements/type_layout_containers.cpp
+    elements/type_menu.cpp
     elements/type_navigation.cpp
     elements/type_popup.cpp
     elements/type_qml.cpp
@@ -118,6 +120,8 @@ target_sources(vlqt PRIVATE
     elements/type_rectangle.cpp
     elements/type_shader.cpp
     elements/type_shape.cpp
+    elements/type_system_dialogs.cpp
+    elements/type_system_dialogs.h
     elements/type_text.cpp
     elements/type_video.cpp
     elements/type_views.cpp
@@ -216,6 +220,7 @@ target_sources(vlqt PRIVATE
     diagnostics/sizemove_trace.h
 
     # test/: the test exports of vlqt_test.h are in every build; only the SmokeTest and the unit tests call them
+    test/test_dialogs.cpp
     test/test_hooks.h
     test/test_input.cpp
     test/test_probes.cpp
@@ -257,7 +262,18 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/Drawer.qml
         style/VLQt/Popup.qml
         style/VLQt/Dialog.qml
-        style/VLQt/DialogButtonBox.qml)
+        style/VLQt/DialogButtonBox.qml
+        style/VLQt/Frame.qml
+        style/VLQt/Pane.qml
+        style/VLQt/GroupBox.qml
+        style/VLQt/Page.qml
+        style/VLQt/SplitView.qml
+        style/VLQt/Menu.qml
+        style/VLQt/MenuItem.qml
+        style/VLQt/MenuBar.qml
+        style/VLQt/MenuBarItem.qml
+        style/VLQt/MenuSeparator.qml
+        style/VLQt/ToolSeparator.qml)
 # Built-in QML: the QML of the element types (qml/elements), the effect chain stages (qml/effects), the input handlers
 # (qml/handlers) and the perf overlay (qml/perf), loaded as qrc:/vlqt/qml/<folder>/<File>.qml (TypeDef::qmlUrl, effects/effect_chain.cpp,
 # scene/handlers.cpp, diagnostics/perf_monitor.cpp). Files of elements and handlers end in "Element": a file Button.qml with
@@ -281,7 +297,18 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/StackViewElement.qml
         qml/elements/DrawerElement.qml
         qml/elements/PopupElement.qml
+        qml/elements/MenuElement.qml
+        qml/elements/MenuItemElement.qml
+        qml/elements/MenuBarElement.qml
+        qml/elements/MenuSeparatorElement.qml
+        qml/elements/ToolSeparatorElement.qml
         qml/elements/DialogElement.qml
+        qml/elements/FrameElement.qml
+        qml/elements/PaneElement.qml
+        qml/elements/GroupBoxElement.qml
+        qml/elements/PageElement.qml
+        qml/elements/ScrollViewElement.qml
+        qml/elements/SplitViewElement.qml
         qml/elements/DelayButtonElement.qml
         qml/elements/RadioButtonElement.qml
         qml/elements/RoundButtonElement.qml
@@ -292,6 +319,12 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/SwitchElement.qml
         qml/elements/TextFieldElement.qml
         qml/elements/VideoElement.qml
+        qml/elements/SystemDialogBase.qml
+        qml/elements/FileDialogElement.qml
+        qml/elements/FolderDialogElement.qml
+        qml/elements/ColorDialogElement.qml
+        qml/elements/FontDialogElement.qml
+        qml/elements/MessageDialogElement.qml
         qml/elements/ListViewElement.qml
         qml/effects/ChainRoot.qml
         qml/effects/MultiStage.qml
@@ -331,8 +364,10 @@ if(VLQT_SANITIZE)
     target_link_options(vlqt PRIVATE -fsanitize=${VLQT_SANITIZE})
 endif()
 # GuiPrivate: QRhi (GPU timestamps). QuickPrivate: QQuickRectangle, QQuickText (elements/type_*.cpp), QQuickPointerDeviceHandler (scene/touch_handler.h); the list of private classes is the head comment of elements/elements.h, check on Qt updates.
-# QuickControls2: QQuickStyle. Multimedia: QAudioBufferOutput of the audio tap (deployed for the Video element anyway).
-target_link_libraries(vlqt PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate Qt6::QuickControls2 Qt6::Multimedia)
+# QuickControls2: QQuickStyle. QuickDialogs2: the QML module QtQuick.Dialogs of the system dialogs (elements/type_system_dialogs.cpp); the QML
+# files import it and windeployqt deploys it with its plugins. QuickDialogs2QuickImplPrivate (and QuickTemplates2Private, which its
+# headers include): the dialog Qt Quick draws for a system dialog (elements/type_system_dialogs.cpp styleQuickDialog, listed in elements/elements.h). Multimedia: QAudioBufferOutput of the audio tap (deployed for the Video element anyway).
+target_link_libraries(vlqt PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::QuickDialogs2QuickImplPrivate Qt6::QuickTemplates2Private Qt6::Multimedia)
 # ShaderToolsPrivate: QShaderBaker (runtime bake of ShaderEffect sources). rhi/qshaderbaker.h lies only in the
 # versioned include dir (include/QtShaderTools/<ver>/QtShaderTools), which just the Private target adds (RHI API,
 # limited compatibility guarantees: check on Qt updates). Qt6ShaderTools is deployed next to QtNative.

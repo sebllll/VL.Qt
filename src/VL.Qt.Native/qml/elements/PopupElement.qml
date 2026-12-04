@@ -1,8 +1,10 @@
-// Popup element (type_popup.cpp). The element itself is a host item at its place in the tree (its size is the popup's size); the popup is a
-// Qt Popup whose parent is the window's content item, so it is drawn in the overlay above the scene. QtNative sets its contentItem to a Group
-// frame item (the children go into it like into a Group) and applies SIZE through vlqtApplySize.
-// The popup's top left lies at the top left of the host in the window: Qt follows the geometry of the host and its ancestors, not their
-// transforms, so a frame animation (running while the popup is visible) moves the popup to where the host is.
+// Popup element (type_popup.cpp). The element itself is an empty host item at its place in the tree (no size, so a Row, Column or Group
+// frame gives it no space, like the Dialog's and the Drawer's); the popup is a Qt Popup whose parent is the window's content item, so it is
+// drawn in the overlay above the scene. QtNative sets its contentItem to a Group frame item (the children go into it like into a Group) and
+// applies SIZE through vlqtApplySize and ANCHOR through vlqtSetAnchor.
+// The anchor point of the popup (vlqtAnchorX/Y as fractions of its size) lies at the host's origin in the window: Qt follows the geometry of
+// the host and its ancestors, not their transforms, so a frame animation (running while the popup is visible) moves the popup to where the
+// host is.
 // vlqtOpen is the requested state (SET VALUE or the user), vlqtShown the state C# knows. SET VALUE sets both and opens or closes; a popup that
 // reaches the other state without that is a user change (Escape, a press outside; aboutToHide). The Qt Popup is `visible` until its closing
 // animation has ended, also after aboutToHide: vlqtClosing marks that time (aboutToHide to closed); a SET VALUE true in it opens the popup when
@@ -20,10 +22,15 @@ Item {
   property int vlqtUserCount: 0
   property bool vlqtUserValue: false
   property bool vlqtClosing: false
+  property real vlqtAnchorX: 0
+  property real vlqtAnchorY: 0
   readonly property QtObject vlqtPanel: panel
 
+  // EVENT_MEASURED reports the size of the popup (the implicit size); the host item keeps no size of its own.
   implicitWidth: panel.width
   implicitHeight: panel.height
+  width: 0
+  height: 0
 
   Window.onWindowChanged: vlqtSync()
 
@@ -44,15 +51,21 @@ Item {
     vlqtShown = open
     vlqtSync()
   }
-  // The popup's top left at the top left of the host (window coordinates; the parent of the popup is the window's content item).
+  // The popup's anchor point at the host's origin (window coordinates; the parent of the popup is the window's content item).
   function vlqtFollow() {
     if (!panel.parent)
       return
-    const p = host.mapToItem(panel.parent, 0, 0)
+    const p = host.mapToItem(panel.parent, -vlqtAnchorX * panel.width, -vlqtAnchorY * panel.height)
     if (panel.x !== p.x)
       panel.x = p.x
     if (panel.y !== p.y)
       panel.y = p.y
+  }
+  // ANCHOR (elements/geometry.cpp): fractions of the popup's size.
+  function vlqtSetAnchor(fx, fy) {
+    vlqtAnchorX = fx
+    vlqtAnchorY = fy
+    vlqtFollow()
   }
   // SIZE (auto = false) or the size of the content, frame and padding.
   function vlqtApplySize(w, h, auto) {

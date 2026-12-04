@@ -3,6 +3,8 @@
 // Column: y) and have no cross-axis alignment; this child object of the positioner sets the other coordinate of the
 // children after every positioning pass and on a size change of the cross axis. Like Qt's own positioners it skips
 // children that are not visible (VISIBLE off: no space and no alignment, they are aligned when they come back).
+// A visible child that Qt skips for its size 0 and so never positions, such as the host of a Popup, gets the
+// main-axis coordinate of its slot too: where the next laid-out child starts.
 // Private Qt API: QQuickBasePositioner, QQuickItemPrivate::childItems and explicitVisible; check on Qt updates (list:
 // elements/elements.h).
 #include <QtCore/QObject>

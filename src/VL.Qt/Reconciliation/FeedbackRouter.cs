@@ -219,10 +219,11 @@ namespace VL.Qt.Reconciliation
         }
 
         /// <summary>
-        /// EVENT_VALUE: u16 value type, u16 0, then the value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8).
-        /// Sent only after a user change, so allocating the string is fine. Keeps the last change until it is taken.
+        /// EVENT_VALUE: u16 value type, u16 0, then the value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8, vec2, f32 array
+        /// u32 count + floats). Sent only after a user change, so allocating the string or array is fine. Keeps the last change until it
+        /// is taken, with the unit scale of the window, for a value that is a length (ScrollView, SplitView).
         /// </summary>
-        private static bool ApplyValue(ReadOnlySpan<byte> payload, ElementFeedback feedback, int index)
+        private static bool ApplyValue(ReadOnlySpan<byte> payload, ElementFeedback feedback, int index, in SpaceMapping mapping)
         {
             if (payload.Length < 4)
                 return false;
@@ -231,6 +232,7 @@ namespace VL.Qt.Reconciliation
             int bits = 0;
             int bitsY = 0;
             string? str = null;
+            float[]? floats = null;
             switch (type)
             {
                 case Protocol.ValueType.I32:
@@ -253,6 +255,14 @@ namespace VL.Qt.Reconciliation
                     bits = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(v);
                     bitsY = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(v.Slice(4));
                     break;
+                case Protocol.ValueType.F32Array:
+                    if (v.Length < 4) return false;
+                    uint count = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(v);
+                    if (count > (uint)(v.Length - 4) / 4) return false;
+                    floats = new float[count];
+                    for (int i = 0; i < floats.Length; i++)
+                        floats[i] = System.Buffers.Binary.BinaryPrimitives.ReadSingleLittleEndian(v.Slice(4 + 4 * i));
+                    break;
                 default:
                     return false;
             }
@@ -262,6 +272,8 @@ namespace VL.Qt.Reconciliation
             s.PendingValue = bits;
             s.PendingValueY = bitsY;
             s.PendingString = str;
+            s.PendingFloats = floats;
+            s.PendingUnitScale = mapping.UnitScale;
             return true;
         }
 
@@ -358,7 +370,7 @@ namespace VL.Qt.Reconciliation
                     m.MediaDuration = r.ReadF32(4);
                     return true;
                 case Protocol.EventId.Value:
-                    return ApplyValue(r.Payload, feedback, index);
+                    return ApplyValue(r.Payload, feedback, index, mapping);
                 case Protocol.EventId.QmlProperty:
                     if (!QmlEventDecoder.TryDecodeProperty(r.Payload, mapping, out var qmlName, out var qmlValue)) return false;
                     feedback.SetQmlProperty(index, qmlName, qmlValue);
@@ -400,6 +412,12 @@ namespace VL.Qt.Reconciliation
                 case Protocol.EventId.Dialog:
                     if (len < 8) return false;
                     feedback.AddDialogRecord(index, new DialogRecord((DialogButton)r.ReadU32(0), (DialogResult)r.ReadU32(4)));
+                    return true;
+                case Protocol.EventId.DialogSelection:
+                    // u16 value type, u16 0, value; allocates per pick only.
+                    if (len < 4 || !QmlEventDecoder.TryReadValue(r.Payload.Slice(4), (ushort)(r.ReadU32(0) & 0xFFFF), mapping, out var selection, out _))
+                        return false;
+                    feedback.SetDialogSelection(index, selection);
                     return true;
                 case Protocol.EventId.ViewSlot:
                     if (len < 8) return false;

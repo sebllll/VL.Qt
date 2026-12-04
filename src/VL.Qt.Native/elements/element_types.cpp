@@ -1,5 +1,6 @@
 // Private Qt API: QQuickRectangle, QQuickText (typed color setters); check on Qt updates (list: elements/elements.h).
 #include "elements/element_types.h"
+#include "elements/type_system_dialogs.h"
 #include "elements/type_views.h"
 
 #include <QtCore/QRectF>
@@ -79,10 +80,26 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_DRAWER, drawerType()},
         {VLQT_ELEMENT_TYPE_POPUP, popupType()},
         {VLQT_ELEMENT_TYPE_DIALOG, dialogType()},
+        {VLQT_ELEMENT_TYPE_FRAME, frameType()},
+        {VLQT_ELEMENT_TYPE_PANE, paneType()},
+        {VLQT_ELEMENT_TYPE_GROUP_BOX, groupBoxType()},
+        {VLQT_ELEMENT_TYPE_PAGE, pageType()},
+        {VLQT_ELEMENT_TYPE_SCROLL_VIEW, scrollViewType()},
+        {VLQT_ELEMENT_TYPE_SPLIT_VIEW, splitViewType()},
+        {VLQT_ELEMENT_TYPE_MENU, menuType()},
+        {VLQT_ELEMENT_TYPE_MENU_ITEM, menuItemType()},
+        {VLQT_ELEMENT_TYPE_MENU_BAR, menuBarType()},
+        {VLQT_ELEMENT_TYPE_MENU_SEPARATOR, menuSeparatorType()},
+        {VLQT_ELEMENT_TYPE_TOOL_SEPARATOR, toolSeparatorType()},
         {VLQT_ELEMENT_TYPE_SHADER, shaderType()},
         {VLQT_ELEMENT_TYPE_QML, qmlType()},
         {VLQT_ELEMENT_TYPE_SHAPE, shapeType()},
         {VLQT_ELEMENT_TYPE_RICH_TEXT, richTextType()},
+        {VLQT_ELEMENT_TYPE_FILE_DIALOG, fileDialogType()},
+        {VLQT_ELEMENT_TYPE_FOLDER_DIALOG, folderDialogType()},
+        {VLQT_ELEMENT_TYPE_COLOR_DIALOG, colorDialogType()},
+        {VLQT_ELEMENT_TYPE_FONT_DIALOG, fontDialogType()},
+        {VLQT_ELEMENT_TYPE_MESSAGE_DIALOG, messageDialogType()},
         {VLQT_ELEMENT_TYPE_LIST_VIEW, listViewType()},
     };
     return t;

@@ -3,6 +3,7 @@
 
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QUrl>
+#include <QtQml/QJSValue>
 #include <QtQml/QQmlComponent>
 #include <QtQml/QQmlEngine>
 #include <QtQuick/QQuickItem>
@@ -141,6 +142,9 @@ bool Elements::takeUserValue(const ElementEntry& node, QVariant& out)
         return false;
     c.userCount.write(node.item, 0);
     out = c.userValue.read(node.item);
+    // A `var` property (SplitView sizes: an array) reads as a QJSValue.
+    if (out.metaType() == QMetaType::fromType<QJSValue>())
+        out = out.value<QJSValue>().toVariant();
     return true;
 }
 
@@ -153,6 +157,15 @@ bool Elements::takeDialogRecords(const ElementEntry& node, QVariantList& out)
     QMetaObject::invokeMethod(node.item, "vlqtTakeDialog", Q_RETURN_ARG(QVariant, records));
     out = records.toList();
     return !out.isEmpty();
+}
+
+bool Elements::takeSelection(const ElementEntry& node, QVariant& out)
+{
+    const auto it = types.find(node.type);
+    if (it == types.end() || !it->second.selectionCount.isValid() || it->second.selectionCount.read(node.item).toInt() <= 0)
+        return false;
+    QMetaObject::invokeMethod(node.item, "vlqtTakeSelection", Q_RETURN_ARG(QVariant, out));
+    return out.isValid();
 }
 
 void Elements::resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first)
@@ -175,6 +188,8 @@ void Elements::resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first)
         cache.userValue = mo->property(iv);
     if (const int id = mo->indexOfProperty("vlqtDialogCount"); id >= 0)
         cache.dialogCount = mo->property(id);
+    if (const int is = mo->indexOfProperty("vlqtSelectionCount"); is >= 0)
+        cache.selectionCount = mo->property(is);
     for (const PropDef& p : type.props) {
         if (!p.qmlName)
             continue;

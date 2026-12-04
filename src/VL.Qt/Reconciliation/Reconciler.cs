@@ -310,7 +310,7 @@ namespace VL.Qt.Reconciliation
                 _handlers.Reconcile(existing, existing.Element?.Interaction, next.Interaction, _pass);
                 ReconcileEffect(existing, next, resolved);
                 ReconcileChildren(existing, next, resolved);
-                _properties.WriteAfterChildren(existing.Id, existing.Element, next);
+                _properties.WriteAfterChildren(existing.Id, existing.Element, next, _pass.Mapping, _pass.Rescale);
                 if (next.Type == ElementType.Shader)
                     _properties.WriteShader(existing, (Shader)next);
                 existing.Element = next;
@@ -334,7 +334,7 @@ namespace VL.Qt.Reconciliation
             _handlers.Reconcile(item, null, next.Interaction, _pass);
             ReconcileEffect(item, next, childStyle);
             ReconcileChildren(item, next, childStyle);
-            _properties.WriteAfterChildren(item.Id, null, next);
+            _properties.WriteAfterChildren(item.Id, null, next, _pass.Mapping, _pass.Rescale);
             if (next.Type == ElementType.Shader)
                 _properties.WriteShader(item, (Shader)next);
             item.Element = next;
@@ -351,6 +351,12 @@ namespace VL.Qt.Reconciliation
         {
             if (!StylableElements.ResolvesStyle(next))
             {
+                if (StylableElements.TakesBaseStyle(next))
+                {
+                    // Writes nothing after the first time.
+                    StyleWriter.Write(_sink, item.Id, BaseStyle.Default, item.SentStyle);
+                    item.SentStyle = BaseStyle.Default;
+                }
                 item.InheritedStyle = inherited;
                 return inherited;
             }

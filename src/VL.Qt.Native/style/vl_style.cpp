@@ -1,6 +1,8 @@
 #include "style/vl_style.h"
 #include "elements/element_types.h"
 
+#include <QtQuick/QQuickItem>
+
 #include <array>
 #include <cstring>
 
@@ -69,9 +71,44 @@ VlStyle::VlStyle(QObject* owner)
     m_colors.fill(QColor(Qt::transparent));
     m_numbers.fill(0);
     m_textColors.fill(QColor(Qt::transparent));
+    if (auto* item = qobject_cast<QQuickItem*>(owner)) {
+        connect(item, &QQuickItem::parentChanged, this, &VlStyle::adoptScope);
+        adoptScope();
+    }
 }
 
 VlStyle* VlStyle::qmlAttachedProperties(QObject* owner) { return new VlStyle(owner); }
+
+void VlStyle::setScope(QQuickItem* root, VlStyle* source)
+{
+    auto* rootStyle = qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(root, true));
+    if (!rootStyle || rootStyle->m_scope == source)
+        return;
+    rootStyle->m_scope = source;
+    // The items that are there already; later ones adopt the scope when they are parented.
+    QList<QQuickItem*> stack = root->childItems();
+    while (!stack.isEmpty()) {
+        QQuickItem* item = stack.takeLast();
+        if (auto* s = qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(item, false)))
+            s->adoptScope();
+        stack.append(item->childItems());
+    }
+}
+
+void VlStyle::adoptScope()
+{
+    // Written by SET_STYLE / SET_TEXT_STYLES (revision) or following another style already.
+    if (m_source || m_revision != 0)
+        return;
+    const auto* item = qobject_cast<QQuickItem*>(parent());
+    for (QQuickItem* a = item ? item->parentItem() : nullptr; a; a = a->parentItem()) {
+        auto* s = qobject_cast<VlStyle*>(qmlAttachedPropertiesObject<VlStyle>(a, false));
+        if (s && s->m_scope) {
+            setSource(s->m_scope);
+            return;
+        }
+    }
+}
 
 std::optional<VlStyle::Slot> VlStyle::slotOf(quint16 field)
 {

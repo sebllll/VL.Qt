@@ -19,6 +19,14 @@ namespace VL.Qt.Reconciliation
         /// <summary>Widgets (Qt Quick Controls): the resolved style is sent to QtNative as SET_STYLE.</summary>
         public static bool IsWidget(Element element) => element is ButtonBase or RadioButton or DelayButton or SpinBox or CheckBox or Switch or Slider
             or TextField or TextArea or ComboBox or Dial or RangeSlider or Tumbler or ProgressBar or BusyIndicator or PageIndicator
-            or TabBar or TabButton or SwipeView or StackView or Drawer or Popup or Dialog;
+            or TabBar or TabButton or SwipeView or StackView or Drawer or Popup or Dialog
+            or Frame or Pane or GroupBox or Page or ScrollView or SplitView
+            or Menu or MenuItem or MenuBar or MenuSeparator or ToolSeparator;
+
+        /// <summary>
+        /// The system dialogs: no style of their own and none inherited, but the base style is sent once, because a dialog that Qt Quick
+        /// draws itself is made of the VLQt controls, which draw nothing without a style. They pass the inherited style on.
+        /// </summary>
+        public static bool TakesBaseStyle(Element element) => element is SystemDialog;
     }
 }

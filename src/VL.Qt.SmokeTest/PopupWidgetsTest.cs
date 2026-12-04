@@ -478,6 +478,49 @@ public static class PopupWidgetsTest
         r.Apply("popup reset");
         events.AddRange(r.Frame(10));
         s.Check(!Shown(100, 100) && Seq(events, HP) == "", $"RESET removes an open popup without an event ({S(events)})");
+
+        // In a Column at (20, 420): a red box 300 x 30, the popup (200 x 120) and a green box 300 x 30. The host takes no space, so the green
+        // box lies right below the red one (y 450), also while the popup is open; the popup stands at the host's origin (20, 450).
+        const uint Col = 8, Above = 9, P3 = 10, Below = 11, P4 = 12, HP3 = 304, HP4 = 305;
+        r.Cmd.Create(Col, Protocol.ElementType.Column);
+        r.Cmd.SetPlace(Col, 20, 420, 0, 0);
+        r.Cmd.Reparent(Col, 0, 0);
+        Box(r, Above, Col, 0, 0, 0, 300, 30, 0);
+        Host(r, P3, Protocol.ElementType.Popup, HP3, 0, 0, 200, 120, Col, 1, false);
+        Box(r, Below, Col, 2, 0, 0, 300, 30, 1);
+        r.Apply("popup in a column");
+        events.AddRange(r.Frame(5));
+        bool IsGreen(Color c) => Near(c, 0x40, 0xC0, 0x40);
+        int BelowTop()
+        {
+            using var a = Grab();
+            return FirstY(a, 290, IsGreen);
+        }
+        int closedTop = BelowTop();
+        s.Check(Math.Abs(closedTop - 450) <= 1, $"a closed popup in a Column takes no space: the next sibling at y {closedTop} (expected 450)");
+        r.Cmd.SetBool(P3, Protocol.PropertyId.Value, true);
+        r.Apply("popup in a column opens");
+        events.AddRange(r.Frame(10));
+        int openTop = BelowTop();
+        s.Check(openTop == closedTop, $"opening the popup moves no sibling in the Column: y {openTop} (was {closedTop})");
+        using (var a = Grab())
+        {
+            // The first panel-coloured pixel lies inside the border (up to 2 px).
+            int left = FirstX(a, 520, IsPanel), top = FirstY(a, 120, IsPanel);
+            s.Check(left >= 20 && left <= 23 && top >= 450 && top <= 453, $"the popup stands at its slot in the Column: top left at ({left}, {top}), expected (20, 450)");
+        }
+
+        // ANCHOR Center: the popup's centre lies at the host's origin (400, 300), so its top left at (300, 240).
+        Host(r, P4, Protocol.ElementType.Popup, HP4, 400, 300, 200, 120, 0, 1, false);
+        r.Cmd.SetI32(P4, Protocol.PropertyId.Anchor, 0x84);
+        r.Cmd.SetBool(P4, Protocol.PropertyId.Value, true);
+        r.Apply("popup anchored at its centre");
+        events.AddRange(r.Frame(10));
+        using (var a = Grab())
+        {
+            int left = FirstX(a, 300, NotBg), top = FirstY(a, 400, NotBg);
+            s.Check(Math.Abs(left - 300) <= 1 && Math.Abs(top - 240) <= 1, $"ANCHOR Center: the popup's top left at ({left}, {top}), expected (300, 240)");
+        }
         r.Finish();
     }
 

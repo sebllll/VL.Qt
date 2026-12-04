@@ -103,6 +103,10 @@ namespace VL.Qt.Elements
         /// arrival; null if none ever came.</summary>
         internal List<DialogRecord>? PendingDialogRecords { get; set; }
 
+        /// <summary>System dialog: what the user picked last (EVENT_DIALOG_SELECTION) and not yet taken by
+        /// <see cref="ElementFeedback.TakeDialogSelection"/>: Spread&lt;string&gt; of paths, Color4 or Font; null if none is pending.</summary>
+        internal object? PendingDialogSelection { get; set; }
+
         /// <summary>ListView: (slot, row) records not yet taken by <see cref="ElementFeedback.TakeSlotRecords"/>, in order of
         /// arrival; null if none ever came.</summary>
         internal List<(int Slot, int Row)>? PendingSlotRecords { get; set; }
@@ -129,6 +133,12 @@ namespace VL.Qt.Elements
 
         /// <summary>Pending user value for <see cref="Protocol.ValueType.String"/>.</summary>
         internal string? PendingString { get; set; }
+
+        /// <summary>Pending user value for <see cref="Protocol.ValueType.F32Array"/> (SplitView sizes, logical pixels).</summary>
+        internal float[]? PendingFloats { get; set; }
+
+        /// <summary>Logical pixels per unit of the window the pending value came from; divides a value that is a length.</summary>
+        internal float PendingUnitScale { get; set; } = 1f;
 
         // --- QML (router writes, the node takes the signals and resets) ---
 

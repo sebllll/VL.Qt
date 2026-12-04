@@ -71,9 +71,11 @@ namespace VL.Qt.Elements
         /// <summary>
         /// Value input: takes the last user change (EVENT_VALUE) since the last call, and resets it. Returns
         /// false if there is none or its value type does not match <typeparamref name="T"/> (int = i32, float = f32,
-        /// bool, string, Vector2 = vec2); a mismatching change is dropped. Call once per Update. No allocation.
+        /// bool, string, Vector2 = vec2, Spread&lt;float&gt; = f32 array); a mismatching change is dropped. With
+        /// <paramref name="lengths"/> a vec2 or f32 array is a length in logical pixels and comes back in units (ScrollView,
+        /// SplitView). Call once per Update. No allocation except for an f32 array.
         /// </summary>
-        public bool TakeValue<T>(out T value, int index = 0)
+        public bool TakeValue<T>(out T value, int index = 0, bool lengths = false)
         {
             value = default!;
             if (!TryGet(index, out var s) || !s.HasPendingValue)
@@ -82,6 +84,9 @@ namespace VL.Qt.Elements
             int bits = s.PendingValue;
             var str = s.PendingString;
             s.PendingString = null;
+            var floats = s.PendingFloats;
+            s.PendingFloats = null;
+            float unit = lengths && s.PendingUnitScale > 0 ? s.PendingUnitScale : 1f;
             switch (s.PendingValueType)
             {
                 case Protocol.ValueType.I32 when typeof(T) == typeof(int):
@@ -100,8 +105,16 @@ namespace VL.Qt.Elements
                     value = Unsafe.As<string, T>(ref str);
                     return true;
                 case Protocol.ValueType.Vec2 when typeof(T) == typeof(Vector2):
-                    var v = new Vector2(BitConverter.Int32BitsToSingle(bits), BitConverter.Int32BitsToSingle(s.PendingValueY));
+                    var v = new Vector2(BitConverter.Int32BitsToSingle(bits), BitConverter.Int32BitsToSingle(s.PendingValueY)) / unit;
                     value = Unsafe.As<Vector2, T>(ref v);
+                    return true;
+                case Protocol.ValueType.F32Array when typeof(T) == typeof(Spread<float>):
+                    var builder = new SpreadBuilder<float>(floats?.Length ?? 0);
+                    if (floats is not null)
+                        foreach (var x in floats)
+                            builder.Add(x / unit);
+                    var spread = builder.ToSpread();
+                    value = Unsafe.As<Spread<float>, T>(ref spread);
                     return true;
                 default:
                     return false;
@@ -238,6 +251,21 @@ namespace VL.Qt.Elements
                 return;
             into.AddRange(pending);
             pending.Clear();
+        }
+
+        /// <summary>System dialog: keeps what the user picked (EVENT_DIALOG_SELECTION); a later one replaces it.</summary>
+        internal void SetDialogSelection(int index, object selection) => this[index].PendingDialogSelection = selection;
+
+        /// <summary>
+        /// System dialog node: returns what the user picked since the last call and resets it, or null if nothing (call once per
+        /// Update, before the dialog records).
+        /// </summary>
+        internal object? TakeDialogSelection(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingDialogSelection is not { } selection)
+                return null;
+            s.PendingDialogSelection = null;
+            return selection;
         }
 
         /// <summary>Queues that a delegate slot of a ListView shows another row (EVENT_VIEW_SLOT); QtNative sends at most one record

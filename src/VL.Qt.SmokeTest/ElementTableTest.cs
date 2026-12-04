@@ -126,6 +126,52 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.StandardButtons, Protocol.PropertyId.Modal,
             Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
         ],
+        [Protocol.ElementType.Frame] = [Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Pane] = [Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.GroupBox] = [Protocol.PropertyId.Title, Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Page] =
+        [
+            Protocol.PropertyId.Title, Protocol.PropertyId.Header, Protocol.PropertyId.Footer, Protocol.PropertyId.Padding,
+            Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.ScrollView] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.HorizontalScrollBar, Protocol.PropertyId.VerticalScrollBar,
+            Protocol.PropertyId.ScrollBarKind, Protocol.PropertyId.Padding, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.SplitView] =
+            [Protocol.PropertyId.Orientation, Protocol.PropertyId.Sizes, Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.Menu] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.ClosePolicy, Protocol.PropertyId.Enabled,
+            Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.MenuItem] =
+        [
+            Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Checkable, Protocol.PropertyId.Value,
+            Protocol.PropertyId.AutoSize,
+        ],
+        [Protocol.ElementType.MenuBar] = [Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.MenuSeparator] = [Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.ToolSeparator] = [Protocol.PropertyId.Orientation, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.FileDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.FileMode, Protocol.PropertyId.NameFilters,
+            Protocol.PropertyId.CurrentFolder, Protocol.PropertyId.SelectedFile,
+        ],
+        [Protocol.ElementType.FolderDialog] = [Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.CurrentFolder],
+        [Protocol.ElementType.ColorDialog] =
+            [Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Color, Protocol.PropertyId.ShowAlpha],
+        [Protocol.ElementType.FontDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.FontFamily, Protocol.PropertyId.FontSize,
+            Protocol.PropertyId.FontWeight, Protocol.PropertyId.FontItalic,
+        ],
+        [Protocol.ElementType.MessageDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Text, Protocol.PropertyId.InformativeText,
+            Protocol.PropertyId.DetailedText, Protocol.PropertyId.StandardButtons,
+        ],
         [Protocol.ElementType.ListView] = [Protocol.PropertyId.ModelEdits, Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight],
         [Protocol.ElementType.Shader] =
         [
@@ -191,7 +237,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
         // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
-        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog Bool, Slider/Dial/ProgressBar F32, RangeSlider Vec2, TextField/TextArea String
+        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog/Menu/MenuItem/system dialogs Bool, Slider/Dial/ProgressBar F32,
+        // RangeSlider/ScrollView Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -212,6 +259,20 @@ public static class ElementTableTest
         [Protocol.PropertyId.ClosePolicy] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Title] = Protocol.ValueType.String,
         [Protocol.PropertyId.StandardButtons] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Header] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Footer] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.HorizontalScrollBar] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.VerticalScrollBar] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ScrollBarKind] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Sizes] = Protocol.ValueType.F32Array,
+        [Protocol.PropertyId.Checkable] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.FileMode] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.NameFilters] = Protocol.ValueType.List,
+        [Protocol.PropertyId.CurrentFolder] = Protocol.ValueType.String,
+        [Protocol.PropertyId.SelectedFile] = Protocol.ValueType.String,
+        [Protocol.PropertyId.ShowAlpha] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.InformativeText] = Protocol.ValueType.String,
+        [Protocol.PropertyId.DetailedText] = Protocol.ValueType.String,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -251,12 +312,14 @@ public static class ElementTableTest
         if (type == Protocol.ElementType.Grid && prop == Protocol.PropertyId.Spacing)
             return Protocol.ValueType.Vec2; // column gap, row gap
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
-                || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog)
+                || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog
+                || type == Protocol.ElementType.Menu || type == Protocol.ElementType.MenuItem
+                || type is >= Protocol.ElementType.FileDialog and <= Protocol.ElementType.MessageDialog)
             && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.String;
-        if (type == Protocol.ElementType.RangeSlider && prop == Protocol.PropertyId.Value)
+        if ((type == Protocol.ElementType.RangeSlider || type == Protocol.ElementType.ScrollView) && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Vec2;
         if ((type == Protocol.ElementType.Slider || type == Protocol.ElementType.Dial || type == Protocol.ElementType.RangeSlider
                 || type == Protocol.ElementType.ProgressBar)
@@ -275,7 +338,7 @@ public static class ElementTableTest
     [Test, Category("element-table")]
     public static void ElementTable() => Scenario.Run(Run);
 
-    /// <summary>Navigation and popup hosts with children: attach, move, detach, destroy of a child and of the host, RESET, no Qt warning;
+    /// <summary>Navigation, popup and layout-container hosts with children: attach, move, detach, destroy of a child and of the host, RESET, no Qt warning;
     /// the ToolTip handler with its properties.</summary>
     [Test, Category("navigation-children")]
     public static void NavigationChildren() => Scenario.Run(RunNavigationChildren);
@@ -335,9 +398,10 @@ public static class ElementTableTest
         }
     }
 
-    // The hosts TabBar, SwipeView, StackView, Drawer, Popup and Dialog take their children through TypeDef::attachChild / detachChild: every
-    // structural command a Reconciler sends (REPARENT with an index, a move within the host, REPARENT elsewhere, DESTROY of a
-    // child or of the host, RESET) has to apply, and Qt must not complain (a QML error or a warning of the elements).
+    // The hosts TabBar, SwipeView, StackView, Drawer, Popup, Dialog and the layout containers take their children through
+    // TypeDef::attachChild / detachChild: every structural command a Reconciler sends (REPARENT with an index, a move within the
+    // host, REPARENT elsewhere, DESTROY of a child or of the host, RESET) has to apply, and Qt must not complain (a QML error or a
+    // warning of the elements).
     private static void RunNavigationChildren(Scenario s)
     {
         var w = NativeCalls.CreateWindow(400, 300, "VL.Qt navigation children test");
@@ -349,14 +413,20 @@ public static class ElementTableTest
             Native.vlqt_window_show(w);
             var buf = new Buf();
             const uint host = 1, group = 9;
-            foreach (var (hostType, childType, valueIsBool) in new (ushort, ushort, bool)[]
+            foreach (var (hostType, childType) in new (ushort, ushort)[]
             {
-                (Protocol.ElementType.TabBar, Protocol.ElementType.TabButton, false),
-                (Protocol.ElementType.SwipeView, Protocol.ElementType.Rectangle, false),
-                (Protocol.ElementType.StackView, Protocol.ElementType.Rectangle, false),
-                (Protocol.ElementType.Drawer, Protocol.ElementType.Rectangle, true),
-                (Protocol.ElementType.Popup, Protocol.ElementType.Rectangle, true),
-                (Protocol.ElementType.Dialog, Protocol.ElementType.Rectangle, true),
+                (Protocol.ElementType.TabBar, Protocol.ElementType.TabButton),
+                (Protocol.ElementType.SwipeView, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.StackView, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Drawer, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Popup, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Dialog, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Frame, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Pane, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.GroupBox, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.Page, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.ScrollView, Protocol.ElementType.Rectangle),
+                (Protocol.ElementType.SplitView, Protocol.ElementType.Rectangle),
             })
             {
                 var name = hostType.ToString();
@@ -368,9 +438,35 @@ public static class ElementTableTest
                     buf.Clear();
                     s.Pump(3);
                 }
-                void SetValue(uint id, int index, bool open) => buf.Set(id, Protocol.PropertyId.Value,
-                    valueIsBool ? Protocol.ValueType.Bool : Protocol.ValueType.I32,
-                    valueIsBool ? new[] { open ? (byte)1 : (byte)0 } : BitConverter.GetBytes(index));
+                // The property that follows the children of the host: the index or open state, the Page's header and footer, the scroll
+                // offset, the pane sizes, or (Frame, Pane, GroupBox: nothing of the kind) the padding.
+                void SetValue(uint id, int index, bool open)
+                {
+                    switch (hostType)
+                    {
+                        case Protocol.ElementType.Drawer or Protocol.ElementType.Popup or Protocol.ElementType.Dialog:
+                            buf.Set(id, Protocol.PropertyId.Value, Protocol.ValueType.Bool, new[] { open ? (byte)1 : (byte)0 });
+                            break;
+                        case Protocol.ElementType.Page:
+                            buf.Set(id, Protocol.PropertyId.Header, Protocol.ValueType.I32, BitConverter.GetBytes(index))
+                                .Set(id, Protocol.PropertyId.Footer, Protocol.ValueType.I32, BitConverter.GetBytes(open ? index : index + 1));
+                            break;
+                        case Protocol.ElementType.ScrollView:
+                            buf.Set(id, Protocol.PropertyId.Value, Protocol.ValueType.Vec2,
+                                BitConverter.GetBytes(10f * index).Concat(BitConverter.GetBytes(5f * index)).ToArray());
+                            break;
+                        case Protocol.ElementType.SplitView:
+                            buf.Set(id, Protocol.PropertyId.Sizes, Protocol.ValueType.F32Array,
+                                BitConverter.GetBytes(3u).Concat(new[] { 30f + index, 0f, 20f }.SelectMany(BitConverter.GetBytes)).ToArray());
+                            break;
+                        case Protocol.ElementType.Frame or Protocol.ElementType.Pane or Protocol.ElementType.GroupBox:
+                            buf.Set(id, Protocol.PropertyId.Padding, Protocol.ValueType.F32, BitConverter.GetBytes(open ? 4f * index : -1f));
+                            break;
+                        default:
+                            buf.Set(id, Protocol.PropertyId.Value, Protocol.ValueType.I32, BitConverter.GetBytes(index));
+                            break;
+                    }
+                }
 
                 // Host with three children, VALUE set after them (the order of the Reconciler), another VALUE, a new child in front.
                 buf.Create(host, hostType).Reparent(host, 0, 0).Create(group, Protocol.ElementType.Group).Reparent(group, 0, 1);
@@ -473,6 +569,7 @@ public static class ElementTableTest
                     case Protocol.PropertyId.VisibleItemCount: I(5); break;
                     case Protocol.PropertyId.Count: I(3); break;
                     case Protocol.PropertyId.Edge: I(2); break; // Qt::LeftEdge
+                    case Protocol.PropertyId.StandardButtons: I(0x400); break; // Ok: the MessageDialog takes no empty set
                     case Protocol.PropertyId.Maximum: I(10); break;
                     case Protocol.PropertyId.Value: case Protocol.PropertyId.Step: I(1); break;
                     default: I(0); break; // enums: first value

@@ -64,6 +64,19 @@ namespace VL.Qt
         /// <summary>Key press + release with text (UTF-8, may be null) to the focus item.</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Native.Result vlqt_test_send_key_text(SceneHandle w, int key, int modifiers, [MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
+        /// <summary>Clicks the standard button (Qt's StandardButton) of a system dialog that Qt Quick draws in a window of its own;
+        /// <see cref="Native.Result.NoData"/> = no such window or button.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_dialog_click(SceneHandle w, int button);
+        /// <summary>Clicks the eye dropper of a ColorDialog that Qt Quick draws, then clicks (x, y) of this window with window system
+        /// events; rgba (8) = the color of the dialog's color field afterwards, then the color on the screen at that point.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_dialog_eyedropper(SceneHandle w, float x, float y, [Out] float[] rgba);
+        /// <summary>Grabs the window of a system dialog that Qt Quick draws into a PNG file: its size and title bar in logical pixels,
+        /// its device pixel ratio; <see cref="Native.Result.NoData"/> = no such window.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_dialog_grab(SceneHandle w, [MarshalAs(UnmanagedType.LPUTF8Str)] string pngPath, out int width,
+            out int height, out int frameTop, out float dpr);
 
         // --- Probes (vlqt_test.h) ---
 
