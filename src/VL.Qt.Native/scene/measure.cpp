@@ -1,5 +1,6 @@
 #include "scene/measure.h"
 #include "effects/effect_chain.h"
+#include "elements/type_system_dialogs.h"
 #include "user_qml/qml_item.h"
 #include "user_qml/qml_wire.h"
 #include "scene/scene.h"
@@ -204,6 +205,7 @@ void bindNode(Scene& scene, ElementEntry& node, quint32 handle)
         scene.elements.takeUserValue(node, dropped); // same for a user change of a value input
         QVariantList droppedRecords;
         scene.elements.takeDialogRecords(node, droppedRecords); // and for the clicks of a dialog
+        scene.elements.takeSelection(node, dropped); // and for what the user picked in a system dialog (no selection without its record)
     }
     node.feedbackId = handle;
 }
@@ -265,6 +267,8 @@ void collectMeasurements(Scene& scene)
         n.polledStamp = scene.measure.pollStamp;
         if (n.type == VLQT_ELEMENT_TYPE_QML)
             collectQml(scene, n); // QML root changes and signals
+        if (n.type >= VLQT_ELEMENT_TYPE_FILE_DIALOG && n.type <= VLQT_ELEMENT_TYPE_MESSAGE_DIALOG)
+            pollSystemDialog(n); // a close that waits for the dialog window
         if (n.feedbackId == 0)
             continue;
         SentState& s = n.sent;

@@ -353,8 +353,9 @@ public static class SystemDialogsTest
 
     /// <summary>
     /// SET VALUE false and DESTROY close an open dialog without events, also right after the open: in the same apply, in the next apply
-    /// without a pump between (Qt starts a native dialog from the event loop after open(); a close() before that killed the process), and
-    /// one pump later.
+    /// without a pump between, one pump and 30 pumps later. A native dialog closed before its window is there closes once it is
+    /// (type_system_dialogs.cpp: a close() before Qt had started the dialog's thread killed the process); SET VALUE false in the same apply
+    /// and one pump after the open run 20 times.
     /// </summary>
     private static void QuickChanges(Dialogs d)
     {
@@ -365,6 +366,7 @@ public static class SystemDialogsTest
             (Protocol.ElementType.MessageDialog, "MessageDialog"),
         };
         var before = TopLevel();
+        bool Left() => TopLevel().Exists(h => !before.Contains(h));
         foreach (var (type, name) in types)
         {
             foreach (bool destroy in new[] { false, true })
@@ -372,34 +374,41 @@ public static class SystemDialogsTest
                 string how = destroy ? "DESTROY" : "SET VALUE false";
                 foreach (int pumps in new[] { -1, 0, 1, 30 })
                 {
-                    uint id = d.Create(type);
-                    var log = new Log();
-                    d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
-                    if (pumps >= 0)
+                    int rounds = !destroy && pumps is -1 or 1 ? 20 : 1;
+                    var failures = new List<string>();
+                    for (int round = 0; round < rounds; round++)
                     {
-                        d.R.Apply($"{name} open");
-                        d.Frames(log, id, pumps);
+                        uint id = d.Create(type);
+                        var log = new Log();
+                        d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
+                        if (pumps >= 0)
+                        {
+                            d.R.Apply($"{name} open");
+                            d.Frames(log, id, pumps);
+                        }
+                        if (destroy)
+                            d.R.Cmd.Destroy(id);
+                        else
+                            d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, false);
+                        d.R.Apply($"{name} {how}");
+                        // The dialog's window goes, at once or once a native one has come up.
+                        var sw = Stopwatch.StartNew();
+                        d.Frames(log, id, 5);
+                        while (sw.ElapsedMilliseconds < 5000 && Left())
+                            d.Frames(log, id, 1);
+                        if (log.Seq.Length != 0 || Left())
+                            failures.Add($"round {round}: events '{log.Seq}', window left {Left()}");
+                        if (!destroy)
+                        {
+                            d.R.Cmd.Destroy(id);
+                            d.R.Apply($"{name} destroy");
+                        }
                     }
-                    if (destroy)
-                        d.R.Cmd.Destroy(id);
-                    else
-                        d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, false);
-                    d.R.Apply($"{name} {how}");
-                    d.Frames(log, id, 10);
                     string when = pumps < 0 ? "in the apply that opens it" : $"{pumps} pumps after the open";
-                    d.S.Check(log.Seq.Length == 0, $"{name}: {how} {when}, no events ({log.Seq})");
-                    if (!destroy)
-                    {
-                        d.R.Cmd.Destroy(id);
-                        d.R.Apply($"{name} destroy");
-                    }
+                    d.S.Check(failures.Count == 0,
+                        $"{name}: {how} {when} ({rounds}x): no events, the window goes ({string.Join("; ", failures)})");
                 }
             }
         }
-        // A native dialog closes in its own thread: give it a moment.
-        var sw = Stopwatch.StartNew();
-        while (sw.ElapsedMilliseconds < 3000 && TopLevel().Exists(h => !before.Contains(h)))
-            d.R.Frame(1);
-        d.S.Check(!TopLevel().Exists(h => !before.Contains(h)), "no dialog window is left");
     }
 }

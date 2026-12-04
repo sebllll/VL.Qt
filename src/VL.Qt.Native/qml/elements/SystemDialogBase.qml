@@ -21,6 +21,10 @@ Item {
   property var vlqtSelection: null
   // The dialog of the type, set by its file.
   property QtObject vlqtDialogObject: null
+  // Windows FileDialog and FolderDialog (set by type_system_dialogs.cpp): a close() before Qt has started the dialog's thread killed the
+  // process, so after open() a close waits until the poll has seen the dialog window (vlqtDialogStarted).
+  property bool vlqtWaitForWindow: false
+  property bool vlqtWaitingForWindow: false
   // False when the type has no selection at an accepting close (MessageDialog).
   property bool vlqtHasSelection: true
 
@@ -38,17 +42,21 @@ Item {
       return
     if (vlqtOpen && !d.visible) {
       vlqtPrepare()
+      vlqtWaitingForWindow = vlqtWaitForWindow
       d.open()
-    } else if (!vlqtOpen && d.visible) {
+    } else if (!vlqtOpen && d.visible && !vlqtWaitingForWindow) {
       d.close()
     }
   }
-  // The open() or close() runs in the event loop, once for all SETs before it: on Windows Qt starts a native dialog from the event loop
-  // after open(), and a close() before that kills the process (open and close in one apply, or two applies without a pump between).
   function vlqtSetOpen(open) {
     vlqtOpen = open
     vlqtShown = open
-    Qt.callLater(vlqtSync)
+    vlqtSync()
+  }
+  // The poll found the dialog window: a close that waited for it runs now.
+  function vlqtDialogStarted() {
+    vlqtWaitingForWindow = false
+    vlqtSync()
   }
   // DESTROY and RESET: closes an open dialog without events.
   function vlqtForceClose() {
@@ -62,6 +70,7 @@ Item {
     vlqtDialogCount = vlqtDialog.length / 2
     vlqtShown = false
     vlqtOpen = false
+    vlqtWaitingForWindow = false
     vlqtUserValue = false
     ++vlqtUserCount
   }

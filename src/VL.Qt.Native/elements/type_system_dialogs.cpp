@@ -10,6 +10,10 @@
 #include <utility>
 #include <vector>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 namespace vlqt {
 
 // The system dialogs FileDialog, FolderDialog, ColorDialog, FontDialog and MessageDialog (protocol.md "System dialogs"): the dialogs of Qt Quick
@@ -20,6 +24,13 @@ namespace vlqt {
 // opened with open() and never with exec(): a native dialog on Windows runs in a thread of its own and leaves the render loop alone. SET VALUE opens
 // and closes it and never echoes. What the user's close leaves for the poll (selection, EVENT_DIALOG records, EVENT_VALUE false) is described in
 // SystemDialogBase.qml and read by scene/measure.cpp (Elements::takeSelection, takeDialogRecords, takeUserValue). A system dialog has no children.
+//
+// Windows, FileDialog and FolderDialog (the platform's own dialogs): Qt's helper (qwindowsdialoghelpers.cpp) starts the dialog thread from a
+// zero timer after open(), and its hide() clears the native dialog without stopping that timer; a close() before the timer ran made the
+// thread start on a null dialog and killed the process. So a close waits until the dialog window (the Win32 dialog class) is there: setOpen
+// notes the dialog windows of the process before the open, pollSystemDialog (each poll) looks for a new one and lets the QML close then
+// (SystemDialogBase.qml vlqtWaitingForWindow). A fix of hide() in Qt (stop the timer) makes this unnecessary. DESTROY and RESET need no
+// wait: the helper goes with the item, and its timer with it.
 
 namespace {
 
@@ -33,8 +44,47 @@ constexpr const char* kMessageDialogQml = "qrc:/vlqt/qml/elements/MessageDialogE
 constexpr qint32 standardButtonBits = 0x400 | 0x800 | 0x4000 | 0x10000 | 0x40000 | 0x80000 | 0x100000 | 0x200000 | 0x400000 | 0x800000
     | 0x1000000 | 0x2000000 | 0x4000000;
 
+#ifdef Q_OS_WIN
+bool waitsForWindow(const ElementEntry& n)
+{
+    return n.type == VLQT_ELEMENT_TYPE_FILE_DIALOG || n.type == VLQT_ELEMENT_TYPE_FOLDER_DIALOG;
+}
+
+// The Win32 dialog class, the class of the window of a native file or folder dialog.
+constexpr wchar_t dialogClass[] = L"#" L"32770";
+
+// The windows of the Win32 dialog class in this process, shown or not.
+QList<qulonglong> dialogWindows()
+{
+    QList<qulonglong> list;
+    EnumWindows(
+        [](HWND h, LPARAM p) -> BOOL {
+            DWORD pid = 0;
+            GetWindowThreadProcessId(h, &pid);
+            wchar_t cls[8];
+            if (pid == GetCurrentProcessId() && GetClassNameW(h, cls, 8) == 6 && wcscmp(cls, dialogClass) == 0)
+                reinterpret_cast<QList<qulonglong>*>(p)->push_back(qulonglong(reinterpret_cast<quintptr>(h)));
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&list));
+    return list;
+}
+
+bool dialogVisible(const ElementEntry& n)
+{
+    const QObject* d = n.item->property("vlqtDialogObject").value<QObject*>();
+    return d && d->property("visible").toBool();
+}
+#endif
+
 bool setOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
+#ifdef Q_OS_WIN
+    if (v.b && waitsForWindow(n) && !dialogVisible(n)) {
+        n.item->setProperty("vlqtWaitForWindow", true);
+        n.item->setProperty("vlqtWindowsBefore", QVariant::fromValue(dialogWindows()));
+    }
+#endif
     callQml(n.item, "vlqtSetOpen", v.b);
     return true;
 }
@@ -160,6 +210,22 @@ TypeDef systemDialog(quint16 id, const char* name, const char* qml, std::vector<
 }
 
 } // namespace
+
+void pollSystemDialog(const ElementEntry& n)
+{
+#ifdef Q_OS_WIN
+    if (!waitsForWindow(n) || !n.item->property("vlqtWaitingForWindow").toBool())
+        return;
+    const QList<qulonglong> before = n.item->property("vlqtWindowsBefore").value<QList<qulonglong>>();
+    for (const qulonglong h : dialogWindows())
+        if (!before.contains(h)) {
+            callQml(n.item, "vlqtDialogStarted");
+            return;
+        }
+#else
+    Q_UNUSED(n);
+#endif
+}
 
 TypeDef fileDialogType()
 {
