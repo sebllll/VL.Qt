@@ -30,9 +30,11 @@ namespace VL.Qt.Tests.Nodes.Widgets
             public int Index = -1, Column = -1;
             public bool IsCurrent, IsSelected;
             public Func<int, int>? Change;
+            public bool Remove;
 
-            public IElement? Update(int item, int index, int column, bool isCurrent, bool isSelected, out int changedItem)
+            public IElement? Update(int item, int index, int column, bool isCurrent, bool isSelected, out int changedItem, out bool remove)
             {
+                remove = Remove;
                 Index = index;
                 Column = column;
                 IsCurrent = isCurrent;
@@ -48,6 +50,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
         private FeedbackRouter _router = null!;
         private uint _handle;
         private readonly List<Cell> _cells = new();
+        private Spread<int> _removed = Spread<int>.Empty;
 
         [SetUp]
         public void SetUp()
@@ -72,7 +75,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
             IChannel<int>? current = null, IChannel<int>? currentColumn = null, SelectionMode mode = SelectionMode.Single,
             IChannel<Spread<int>>? selection = null, IChannel<Spread<int>>? itemsChannel = null)
             => _node.Update(items, new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, columns, widths ?? Spread<float>.Empty, rowHeight, current,
-                currentColumn, mode, selection, itemsChannel, 1, false, null, null, out _, out activated, out _, out _);
+                currentColumn, mode, selection, itemsChannel, 1, false, null, null, out _, out activated, out _removed, out _, out _);
 
         private string[] Frame(Spread<int> items, int columns = 3, Spread<float>? widths = null, float rowHeight = 0.4f)
         {
@@ -137,7 +140,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
             var b = ((TableView)Update(Range(0, 2), out _)).LinkKey;
             using var other = new TableViewNode<int>(new RecordingMessages().Errors, () => new Cell());
             var c = ((TableView)other.Update(Range(0, 1), new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, 1, Spread<float>.Empty, 0.4f, null, null,
-                SelectionMode.Single, null, null, 1, false, null, null, out _, out _, out _, out _)).LinkKey;
+                SelectionMode.Single, null, null, 1, false, null, null, out _, out _, out _, out _, out _)).LinkKey;
             Assert.That(a, Is.EqualTo(b));
             Assert.That(c, Is.Not.EqualTo(a));
         }
@@ -246,6 +249,19 @@ namespace VL.Qt.Tests.Nodes.Widgets
             Frame(Range(0, 100));
             Assert.That(Frame(Range(-1, 101)), Is.EqualTo(new[] { "MODEL 1 Insert(0,1)" }));
             Assert.That(Frame(Range(-1, 101)), Is.Empty);
+        }
+
+        [Test]
+        public void Remove_AnyCellOfARow_RemovesTheRowOnce()
+        {
+            var items = Channel.Create(Range(0, 6));
+            Slots(9);
+            Update(items.Value, out _, itemsChannel: items);
+            _cells[3].Remove = true;
+            _cells[4].Remove = true;
+            Update(items.Value, out _, itemsChannel: items);
+            Assert.That(_removed, Is.EqualTo(new[] { 1 }));
+            Assert.That(items.Value, Is.EqualTo(new[] { 0, 2, 3, 4, 5 }));
         }
     }
 }

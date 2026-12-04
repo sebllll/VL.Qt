@@ -30,9 +30,11 @@ namespace VL.Qt.Tests.Nodes.Widgets
             public int Index = -1;
             public bool IsCurrent, IsSelected;
             public Func<int, int>? Change;
+            public bool Remove;
 
-            public IElement? Update(int item, int index, bool isCurrent, bool isSelected, out int changedItem)
+            public IElement? Update(int item, int index, bool isCurrent, bool isSelected, out int changedItem, out bool remove)
             {
+                remove = Remove;
                 Index = index;
                 IsCurrent = isCurrent;
                 IsSelected = isSelected;
@@ -47,6 +49,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
         private FeedbackRouter _router = null!;
         private uint _handle;
         private readonly List<Cell> _cells = new();
+        private Spread<int> _removed = Spread<int>.Empty;
 
         [SetUp]
         public void SetUp()
@@ -71,7 +74,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
             IChannel<int>? current = null, SelectionMode mode = SelectionMode.Single, IChannel<Spread<int>>? selection = null,
             IChannel<Spread<int>>? itemsChannel = null)
             => _node.Update(items, new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, cellSize ?? new Vector2(1, 1), flow, current, mode,
-                selection, itemsChannel, 1, false, null, null, out _, out activated, out _, out _);
+                selection, itemsChannel, 1, false, null, null, out _, out activated, out _removed, out _, out _);
 
         private string[] Frame(Spread<int> items, Vector2? cellSize = null, FlowDirection flow = FlowDirection.LeftToRight,
             IChannel<int>? current = null, SelectionMode mode = SelectionMode.Single, IChannel<Spread<int>>? selection = null)
@@ -182,6 +185,18 @@ namespace VL.Qt.Tests.Nodes.Widgets
             var grid = (GridView)Update(Range(0, 10), out _);
             Assert.That(grid.ChildItems, Has.Length.EqualTo(3));
             Assert.That(grid.SlotRows.AsSpan().ToArray(), Is.EqualTo(new[] { 0, 1, 2 }));
+        }
+
+        [Test]
+        public void Remove_TakesTheCellOutOfItemsChannelAndReportsIt()
+        {
+            var items = Channel.Create(Enumerable.Range(0, 10).ToSpread());
+            Slots(4);
+            Update(items.Value, out _, itemsChannel: items);
+            _cells.Single(c => c.Index == 2).Remove = true;
+            Update(items.Value, out _, itemsChannel: items);
+            Assert.That(_removed, Is.EqualTo(new[] { 2 }));
+            Assert.That(items.Value, Is.EqualTo(new[] { 0, 1, 3, 4, 5, 6, 7, 8, 9 }));
         }
     }
 }

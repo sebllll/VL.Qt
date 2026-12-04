@@ -39,8 +39,9 @@ public static class TreeViewTest
         public bool IsCurrent, IsSelected, IsExpanded, HasChildren;
 
         public IElement? Update(string item, int index, bool isCurrent, bool isSelected, int depth, bool isExpanded, bool hasChildren,
-            out string changedItem)
+            out string changedItem, out bool remove)
         {
+            remove = false;
             Index = index;
             Depth = depth;
             Ran = true;
@@ -95,7 +96,7 @@ public static class TreeViewTest
             foreach (var r in rows)
                 r.Ran = false;
             var e = tree.Update(items, depth, new Vector2(ViewW / 100, ViewH / 100), Matrix.Identity, RectangleAnchor.TopLeft, RowPx / 100, 0.2f,
-                current, SelectionMode.Single, selection, expanded, null, 1, false, null, null, null, out slotCount, out _, out _, out _);
+                current, SelectionMode.Single, selection, expanded, null, null, 1, false, null, null, null, out slotCount, out _, out _, out _, out _);
             cmd.Clear();
             rec.Update((Element)e, SpaceMapping.Default);
             if (cmd.Length > 0)

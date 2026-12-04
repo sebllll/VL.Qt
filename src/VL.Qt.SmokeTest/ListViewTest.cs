@@ -42,9 +42,13 @@ public static class ListViewTest
         public bool Ran; // ran in the last frame: its slot shows a row
         public bool IsCurrent, IsSelected;
         public string? Edit; // the Item output while set, else the item
+        public bool Remove;  // the Remove output
+        public string Item = "";
 
-        public IElement? Update(string item, int index, bool isCurrent, bool isSelected, out string changedItem)
+        public IElement? Update(string item, int index, bool isCurrent, bool isSelected, out string changedItem, out bool remove)
         {
+            remove = Remove;
+            Item = item;
             Index = index;
             Ran = true;
             IsCurrent = isCurrent;
@@ -86,6 +90,7 @@ public static class ListViewTest
         IChannel<Spread<string>>? itemsChannel = null;
         int activated = -1;
         var activations = new List<int>();
+        var removals = new List<int>(); // On Removed, every frame that had a removal
 
         void Frame()
         {
@@ -95,7 +100,8 @@ public static class ListViewTest
             var t0 = Stopwatch.GetTimestamp();
             long b0 = GC.GetAllocatedBytesForCurrentThread();
             var e = list.Update(items, new Vector2(ViewPx / 100, ViewPx / 100), Matrix.Identity, RectangleAnchor.TopLeft, rowHeight, current,
-                mode, selection, itemsChannel, 1, false, null, null, out slotCount, out activated, out _, out _);
+                mode, selection, itemsChannel, 1, false, null, null, out slotCount, out activated, out var removed, out _, out _);
+            removals.AddRange(removed);
             if (activated >= 0)
                 activations.Add(activated);
             cmd.Clear();
@@ -198,6 +204,33 @@ public static class ListViewTest
             r.Edit = null;
         itemsChannel = null;
         mode = SelectionMode.Single;
+        current.Value = -1;
+        selection.Value = Spread<int>.Empty;
+        Frames(2);
+
+        // A row's Remove output takes the row out of Items Channel and shows in On Removed; the rows behind it move up, current row and
+        // selection move down with them (the patch feeds Items from the channel: here the next frame's input).
+        itemsChannel = itemsCh;
+        items = itemsCh.Value;
+        current.Value = 8;
+        selection.Value = new[] { 3, 8 }.ToSpread();
+        Frames(3);
+        string item5 = items[5], item6 = items[6];
+        removals.Clear();
+        var removed5 = rows.Single(r => r.Ran && r.Index == 5);
+        removed5.Remove = true;
+        Frame();
+        s.Check(removals.SequenceEqual(new[] { 5 }) && itemsCh.Value.Count == ItemCount - 1 && itemsCh.Value[5] == item6 && itemsCh.Value[4] == items[4],
+            $"Remove of row 5 -> On Removed 5, row taken out of Items Channel ({string.Join(",", removals)}; {itemsCh.Value.Count} items, row 5 now {itemsCh.Value[5]})");
+        items = itemsCh.Value;
+        removals.Clear();
+        Frames(4);
+        s.Check(removals.Count == 0, $"Remove staying true does not repeat ({string.Join(",", removals)})");
+        s.Check(rows.Where(r => r.Ran && r.Index == 5).All(r => r.Item == item6) && itemsCh.Value.Count == ItemCount - 1,
+            $"the rows behind the removed one moved up (row 5 shows {rows.FirstOrDefault(r => r.Ran && r.Index == 5)?.Item}, was {item5}, now {item6})");
+        s.Check(current.Value == 7 && Sel() == "3,7", $"current and selection moved down behind the removed row ({current.Value}; {Sel()})");
+        removed5.Remove = false;
+        itemsChannel = null;
         current.Value = -1;
         selection.Value = Spread<int>.Empty;
         Frames(2);

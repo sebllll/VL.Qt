@@ -50,6 +50,12 @@
       "reason": "feature text: Anchor Center or TopLeft; shows the pin to switch"
     },
     {
+      "patch": "Qt/HowTo Show a Long List with ListView.vl",
+      "id": "G8h93A5kzZ4QZRoDnUYjyL",
+      "rule": "stretched-node",
+      "reason": "region is as wide as the SwipeDelegate row inside it (Swipe Behavior IOBox)"
+    },
+    {
       "patch": "Qt/HowTo Show progress with ProgressBar and BusyIndicator.vl",
       "id": "nZZufDjWiPsR674Fv3Fh5u",
       "rule": "default-iobox",

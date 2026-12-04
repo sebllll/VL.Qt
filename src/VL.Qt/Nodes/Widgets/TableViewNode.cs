@@ -105,6 +105,8 @@ namespace VL.Qt.Nodes
         /// few, independent of the number of items.</param>
         /// <param name="onActivated">Index of the row tapped (without Ctrl or Shift) or confirmed with Enter, for one frame; -1
         /// otherwise.</param>
+        /// <param name="onRemoved">Indices into Items of the rows removed this frame because their delegate's Remove output rose (see Items
+        /// Channel, which they are taken out of); empty if none. Use it to remove them from your own data when Items Channel is not connected.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='measuredSize']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='sceneBounds']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/returns"/>
@@ -128,6 +130,7 @@ namespace VL.Qt.Nodes
             [Pin(Visibility = PinVisibility.Optional)] Effect? effect,
             out int slotCount,
             out int onActivated,
+            [Pin(Visibility = PinVisibility.Optional)] out Spread<int> onRemoved,
             [Pin(Visibility = PinVisibility.Optional)] out Vector2 measuredSize,
             [Pin(Visibility = PinVisibility.Optional)] out RectangleF sceneBounds)
         {
@@ -140,6 +143,7 @@ namespace VL.Qt.Nodes
             _region.Update(items, currentIndex, selection, itemsChannel, _node.Feedback);
             slotCount = _region.SlotCount;
             onActivated = _region.Activated;
+            onRemoved = _region.Removed;
             // A table always clips: cells scroll under its edges.
             return _node.Describe(
                 new CommonInputs(size, transform, anchor, opacity, true, debug, interaction, effect),

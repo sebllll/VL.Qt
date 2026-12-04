@@ -39,6 +39,17 @@ namespace VL.Qt.Nodes
         /// <summary>Returns true if the item at <paramref name="index"/> has children: the next item is deeper.</summary>
         public bool HasChildren(int index) => (uint)(index + 1) < (uint)_depths.Length && _depths[index + 1] > _depths[index];
 
+        /// <summary>Returns how many rows the item at <paramref name="index"/> and its subtree take: the item and the deeper items after it.</summary>
+        public int SubtreeSize(int index)
+        {
+            if ((uint)index >= (uint)_depths.Length)
+                return 1;
+            int end = index + 1;
+            while (end < _depths.Length && _depths[end] > _depths[index])
+                end++;
+            return end - index;
+        }
+
         /// <summary>
         /// Takes the depths of this frame for <paramref name="count"/> items. Call before the model edits of the frame are known
         /// (<see cref="UpdateModel"/>); the rows read <see cref="DepthOf"/> after it.

@@ -38,8 +38,9 @@ namespace VL.Qt.Tests.Nodes.Widgets
 
         private sealed class NoCell : ITableViewDelegate<int>
         {
-            public IElement? Update(int item, int index, int column, bool isCurrent, bool isSelected, out int changedItem)
+            public IElement? Update(int item, int index, int column, bool isCurrent, bool isSelected, out int changedItem, out bool remove)
             {
+                remove = false;
                 changedItem = item;
                 return null;
             }
@@ -47,7 +48,7 @@ namespace VL.Qt.Tests.Nodes.Widgets
 
         private IElement Table(int rows = 20, int columns = 4)
             => _table.Update(Enumerable.Range(0, rows).ToSpread(), new Vector2(4, 3), Matrix.Identity, RectangleAnchor.TopLeft, columns, Spread<float>.Empty, 0.4f,
-                null, null, SelectionMode.Single, null, null, 1, false, null, null, out _, out _, out _, out _);
+                null, null, SelectionMode.Single, null, null, 1, false, null, null, out _, out _, out _, out _, out _);
 
         [Test]
         public void Horizontal_TakesTheLinkAndTheColumnCountOfTheTable()

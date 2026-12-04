@@ -41,8 +41,9 @@ public static class GridViewTest
         public bool IsCurrent, IsSelected;
         public string? Edit; // the Item output while set, else the item
 
-        public IElement? Update(string item, int index, bool isCurrent, bool isSelected, out string changedItem)
+        public IElement? Update(string item, int index, bool isCurrent, bool isSelected, out string changedItem, out bool remove)
         {
+            remove = false;
             Index = index;
             Ran = true;
             IsCurrent = isCurrent;
@@ -88,7 +89,7 @@ public static class GridViewTest
             foreach (var c in cells)
                 c.Ran = false;
             var e = grid.Update(items, new Vector2(ViewW / 100, ViewH / 100), Matrix.Identity, RectangleAnchor.TopLeft, cellSize, flow,
-                current, mode, selection, itemsChannel, 1, false, null, null, out slotCount, out int activated, out _, out _);
+                current, mode, selection, itemsChannel, 1, false, null, null, out slotCount, out int activated, out _, out _, out _);
             if (activated >= 0)
                 activations.Add(activated);
             cmd.Clear();
