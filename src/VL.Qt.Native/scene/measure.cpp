@@ -215,6 +215,8 @@ void bindNode(Scene& scene, ElementEntry& node, quint32 handle)
         QVariantList droppedRecords;
         scene.elements.takeDialogRecords(node, droppedRecords); // and for the clicks of a dialog
         scene.elements.takeSelection(node, dropped); // and for what the user picked in a system dialog (no selection without its record)
+        quint32 droppedLeft = 0, droppedRight = 0;
+        scene.elements.takeSwipeActions(node, droppedLeft, droppedRight); // and for the swipes of a SwipeDelegate
         if (ListViewModel* lv = listViewModel(node, false))
             lv->resetReported(); // the new sink gets every slot
     }
@@ -323,6 +325,15 @@ void collectMeasurements(Scene& scene)
             }
         if (scene.elements.takeUserValue(n, uv))
             pushValue(scene, n.feedbackId, uv);
+
+        // SwipeDelegate: the completed swipes per side, after the position they came with.
+        quint32 swipeLeft = 0, swipeRight = 0;
+        if (scene.elements.takeSwipeActions(n, swipeLeft, swipeRight)) {
+            if (swipeLeft > 0)
+                scene.events.push(VLQT_EVENT_LEFT_ACTION, n.feedbackId, &swipeLeft, sizeof swipeLeft);
+            if (swipeRight > 0)
+                scene.events.push(VLQT_EVENT_RIGHT_ACTION, n.feedbackId, &swipeRight, sizeof swipeRight);
+        }
 
         // ListView: the delegate slots that show another row (EVENT_VIEW_SLOT, elements/type_views.cpp). One buffer for all
         // polls (they run on the Qt thread): no allocation per poll.

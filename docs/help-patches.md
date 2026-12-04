@@ -71,7 +71,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Open a Drawer` — a side panel on an Open channel shared with a CheckBox, Edge, Modal and Interactive
 - `HowTo Show a ToolTip` — a hint on a Button and a Rectangle through the Interaction pin: Text, Delay, Timeout, and Visible as a channel shared with a pad
 - `HowTo Show a Long List with ListView` — experimental (item-views spike): 10 000 numbers in a ListView whose region builds one Button per row; Slot Count shows that only the rows in view run
-- `HowTo Use Delegate Widgets` — the rows of a list as standalone widgets: ItemDelegate with an icon and Highlighted, CheckDelegate and SwitchDelegate on value channels, RadioDelegates of one group on a shared channel
+- `HowTo Use Delegate Widgets` — the rows of a list as standalone widgets: ItemDelegate with an icon and Highlighted, CheckDelegate and SwitchDelegate on value channels, RadioDelegates of one group on a shared channel, a SwipeDelegate with a left and a right action and its position
 - `HowTo Open a Popup` — a panel that opens below a CheckBox on a shared Open channel; Escape or a click outside closes it, a modal popup that only the patch closes, Has Changed
 - `HowTo Ask with a Dialog` — Ok and Cancel (and Save, Discard, Cancel) with Title and content; Result, Clicked Button and Has Changed show the answer
 - `HowTo Build a Menu Bar` — a MenuBar with two Menus: MenuItems with Text, a checkable one on a Checked channel, a MenuSeparator and a submenu; Bang counted

@@ -25,7 +25,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="oQG3ejqVpq2BitUaPxzyKu" Bounds="85,85,860,122" ShowValueBox="true" isIOBox="true" Value="ItemDelegate, CheckDelegate, SwitchDelegate, RadioDelegate [Qt]&#xD;&#xA;- Rows of a list: Text, an optional Icon (a QtImage, left of the text) and, for Check, Switch and Radio, an indicator at the right&#xD;&#xA;- ItemDelegate: On Click and Bang; CheckDelegate and SwitchDelegate: Channel, Value and Has Changed; RadioDelegate: one shared Value channel and an Index each&#xD;&#xA;- Highlighted draws the row as the current one&#xD;&#xA;- They work alone, here in a Column, and later as the content of the rows of an item view">
+          <Pad Id="oQG3ejqVpq2BitUaPxzyKu" Bounds="85,85,860,122" ShowValueBox="true" isIOBox="true" Value="ItemDelegate, CheckDelegate, SwitchDelegate, RadioDelegate, SwipeDelegate [Qt]&#xD;&#xA;- Rows of a list: Text, an optional Icon (a QtImage, left of the text) and, for Check, Switch and Radio, an indicator at the right&#xD;&#xA;- ItemDelegate: On Click and Bang; CheckDelegate and SwitchDelegate: Channel, Value and Has Changed; RadioDelegate: one shared Value channel and an Index each; SwipeDelegate: Left Action and Right Action behind the row, a Bang per side, Position and Close&#xD;&#xA;- Highlighted draws the row as the current one&#xD;&#xA;- They work alone, here in a Column, and later as the content of the rows of an item view">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -278,7 +278,7 @@
             <Pin Id="DocxW6iPxAGUjYSuIKvQZl" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="GJCzAc4oML7XQt99idzwuC" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,700,145,19" Id="nkOQrbhitvhLfnBZuVtIp7">
+          <Node Bounds="100,700,165,19" Id="nkOQrbhitvhLfnBZuVtIp7">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
@@ -295,6 +295,7 @@
             <Pin Id="TrNkIrAGWtnVeAz5CwIcj9" Name="Input 4" Kind="InputPin" />
             <Pin Id="JPTck2rSHowiVQBsPHSbLv" Name="Input 5" Kind="InputPin" />
             <Pin Id="ACRswsxgBUshymtUDPInT0" Name="Input 6" Kind="InputPin" />
+            <Pin Id="Gm4d9y8i8SeUpWvwiRCiGE" Name="Input 7" Kind="InputPin" />
             <Pin Id="T90I6AUa9nxILQTDR5qx8J" Name="Auto Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="N3Q8vyeOmiIOtQGeFg5ZhV" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="frA5bFnIUOe9BeiJ1OAcOv" Name="Transform" Kind="InputPin" IsHidden="true" />
@@ -480,7 +481,7 @@
               <Choice Kind="TypeFlag" Name="Integer32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="ScjGnyzdh0dVS3dncdeipj" Bounds="85,840,860,198" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- The delegates look and behave like Button, CheckBox, Switch and RadioButton (same Channel, Has Changed and Style rules), only as full rows: the text sits left, the indicator right, and the whole row takes the click.&#xD;&#xA;- Icon takes a QtImage (LoadImage, LoadImage (Async), ToQtImage) and draws it as a square about 1.5 times the text size left of the text. Nothing = no icon.&#xD;&#xA;- Highlighted tints the frame with the Track Fill color of the style (the current row of a list); it sends nothing. Set Track Fill with a Style to change the highlight.&#xD;&#xA;- RadioDelegates of one group share one Channel node, like RadioButtons: the delegate whose Index equals the value is checked, a click writes its Index.&#xD;&#xA;- Auto Size is off and Size is the row here, so the rows are equally wide. Style: see HowTo Style a Widget.">
+          <Pad Id="ScjGnyzdh0dVS3dncdeipj" Bounds="85,840,860,254" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- The delegates look and behave like Button, CheckBox, Switch and RadioButton (same Channel, Has Changed and Style rules), only as full rows: the text sits left, the indicator right, and the whole row takes the click.&#xD;&#xA;- Icon takes a QtImage (LoadImage, LoadImage (Async), ToQtImage) and draws it as a square about 1.5 times the text size left of the text. Nothing = no icon.&#xD;&#xA;- Highlighted tints the frame with the Track Fill color of the style (the current row of a list); it sends nothing. Set Track Fill with a Style to change the highlight.&#xD;&#xA;- RadioDelegates of one group share one Channel node, like RadioButtons: the delegate whose Index equals the value is checked, a click writes its Index.&#xD;&#xA;- SwipeDelegate: the user drags the row sideways to show the action behind it (an empty label = that side cannot be swiped). A completed swipe is the Left Bang or Right Bang (or the On Left Action and On Right Action channels); Swipe Behavior = Close After Action slides the row back by itself, otherwise it stays open until the user swipes back or Close is pulsed. Position runs from -1 (right action shown) to 1 (left action shown).&#xD;&#xA;- Auto Size is off and Size is the row here, so the rows are equally wide. Style: see HowTo Style a Widget.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -488,6 +489,92 @@
               <p:fontsize p:Type="Int32">9</p:fontsize>
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="1900,480,125,19" Id="vkWupBPpYkX9pykADyLoop">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Delegate" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Delegate" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="SwipeDelegate" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="ZbsRGI0pgbB089xfSInNtM" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="9dqlubeQzNcSrJVV036dmT" Name="Auto Size" Kind="InputPin" DefaultValue="false" />
+            <Pin Id="UHek0kk70DH9ONtqcXHePV" Name="Size" Kind="InputPin" DefaultValue="3, 0.5" />
+            <Pin Id="mahqb2RsyFldc536EDxX3s" Name="Transform" Kind="InputPin" />
+            <Pin Id="NYSx2rWp6tpo5g2BUFL71K" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="1ewdZkesIOdXSwdvtzjyfe" Name="On Left Action" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UFiGJygQZARGycfE4qGNPP" Name="On Right Action" Kind="InputPin" IsHidden="true" />
+            <Pin Id="fgECWAZbaKVV3OGutBMqnc" Name="Text" Kind="InputPin" />
+            <Pin Id="dt9lzajdW3vkUOYQtbU7ZS" Name="Icon" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AbskhrBUWiL9FP2pwKUNfD" Name="Highlighted" Kind="InputPin" IsHidden="true" />
+            <Pin Id="nimcv9vU9SqDr13wAszAb7" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="zSMz7WDekBuoM8kcLeY5QL" Name="Left Action" Kind="InputPin" />
+            <Pin Id="JbUMwDZwxcN3tLCZnViukf" Name="Right Action" Kind="InputPin" />
+            <Pin Id="QnXJ0gTtVoUcG44QT0T0UL" Name="Swipe Behavior" Kind="InputPin" IsHidden="true" />
+            <Pin Id="PSbRt6AgIm9tWgRDqKssCP" Name="Close" Kind="InputPin" />
+            <Pin Id="T1OaSyoqEUyUig5WH6wWNV" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ficyL4vTw9UmRbFc6npH87" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Os7KBGUt1tpUNbvVPDqkV0" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="qOMZKoIz6xkQPunzcUYmZ8" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="hHYPxpJxaSBkUiabqwPCET" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="9MjLysdMxfvyz5DjH7GV4x" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FY2wkNklc8oXebJi4zeAQ5" Name="Output" Kind="OutputPin" />
+            <Pin Id="bFzFkwZNtNZfsqppEEK9ED" Name="Left Bang" Kind="OutputPin" />
+            <Pin Id="7WeOvdc9pf1gKYXIlf0YiK" Name="Right Bang" Kind="OutputPin" />
+            <Pin Id="k1gez241KGyslJBUxw0b9U" Name="Position" Kind="OutputPin" />
+            <Pin Id="h0DihVfvDx9u0AVVfSPaCk" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="UOX0ZV6spiejdlghP0YqN0" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Pad Id="z78hiLDxW5fIul8PdsiQky" Bounds="1900,225,300,80" ShowValueBox="true" isIOBox="true" Value="5  SwipeDelegate: drag the row to either side, Left Bang and Right Bang per completed swipe, Position follows, Close slides it back">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="GGfqiqjD4vT4MCKOLGdVIx" Comment="Text" Bounds="1962,328,84,19" ShowValueBox="true" isIOBox="true" Value="Swipe me">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="TVZuX6jlDaFGB70MGUvCnA" Comment="Left Action" Bounds="1982,362,66,19" ShowValueBox="true" isIOBox="true" Value="Pin">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="kBt9KQKwuavSQk1HhhESkU" Comment="Right Action" Bounds="2002,396,66,19" ShowValueBox="true" isIOBox="true" Value="Remove">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="F9zEqZF8NUMeXNhw7sJHrE" Comment="Close" Bounds="2022,430,35,35" ShowValueBox="true" isIOBox="true" Value="false">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Bang</p:buttonmode>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="Q2GCVBOuFX83JOkxms3tJf" Comment="Position" Bounds="2022,520,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="illwNrnKamydCKS6z9xCFd" Comment="Right Bang" Bounds="1982,550,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="5JbTgAQqup1Qr3XqPvf2mC" Comment="Left Bang" Bounds="1942,580,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
           </Pad>
         </Canvas>
         <Link Id="kLWMRg0T22rUdfMAsDFYnG" Ids="eKeNs0DxC8q5uVRPtzE4qQ,9hrZvIlFzNjyAAJGDnq9FO" />
@@ -522,6 +609,14 @@
         <Link Id="YWoEPFclSNoTQl0i60Mgwe" Ids="QZAfwgcx3xhdRaAoYjumHa,8UHZmlWUsLGDTFhgkhp6tm" />
         <Link Id="hf5UwWaUFHk0BpinvpIEGI" Ids="GVzvrosPiGirbj4ZEn8i0i,7th5GanGalc344FYkubXGs" />
         <Link Id="hIExIHI09aVYZeMPdEhLtg" Ids="OW0MJgDhPnPXxwl7J4fUm7,TSIDys7NU5hl3R9SxUTk0Z" />
+        <Link Id="KJfzv5aKAah1Rfmlx5cHNg" Ids="GGfqiqjD4vT4MCKOLGdVIx,fgECWAZbaKVV3OGutBMqnc" />
+        <Link Id="6P660Vws1KRNcLDmks1LAM" Ids="TVZuX6jlDaFGB70MGUvCnA,zSMz7WDekBuoM8kcLeY5QL" />
+        <Link Id="LrbtK9Lv5qFkbdbqn3wy3o" Ids="kBt9KQKwuavSQk1HhhESkU,JbUMwDZwxcN3tLCZnViukf" />
+        <Link Id="hfTFuSp3JzmNDkIiUQFUvu" Ids="F9zEqZF8NUMeXNhw7sJHrE,PSbRt6AgIm9tWgRDqKssCP" />
+        <Link Id="TYfPlMCEERs7d9UVhCzSJl" Ids="bFzFkwZNtNZfsqppEEK9ED,5JbTgAQqup1Qr3XqPvf2mC" />
+        <Link Id="0NJF2biZqLkUFqJ9SlNiIG" Ids="7WeOvdc9pf1gKYXIlf0YiK,illwNrnKamydCKS6z9xCFd" />
+        <Link Id="NSHNZSfvETz3XvBd9WVNwQ" Ids="k1gez241KGyslJBUxw0b9U,Q2GCVBOuFX83JOkxms3tJf" />
+        <Link Id="WogZCyYIplpcJu0P1ELsMd" Ids="FY2wkNklc8oXebJi4zeAQ5,Gm4d9y8i8SeUpWvwiRCiGE" />
         <Patch Id="q3rNsSsfX5YktQBL2ltAHz" Name="Create" />
         <Patch Id="28WhLUq6ZJXSAFNUayF74i" Name="Update" />
         <ProcessDefinition Id="mgJe85Iu5WQpIW4E8nII6J">

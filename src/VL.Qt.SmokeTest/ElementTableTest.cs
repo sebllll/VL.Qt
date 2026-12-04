@@ -182,6 +182,11 @@ public static class ElementTableTest
             [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.SwitchDelegate] =
             [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.SwipeDelegate] =
+        [
+            Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.AutoSize,
+            Protocol.PropertyId.LeftAction, Protocol.PropertyId.RightAction, Protocol.PropertyId.SwipeBehavior, Protocol.PropertyId.Close,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -308,6 +313,10 @@ public static class ElementTableTest
         [Protocol.PropertyId.SelectionMode] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Selection] = Protocol.ValueType.List,
         [Protocol.PropertyId.Highlighted] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.LeftAction] = Protocol.ValueType.String,
+        [Protocol.PropertyId.RightAction] = Protocol.ValueType.String,
+        [Protocol.PropertyId.SwipeBehavior] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Close] = Protocol.ValueType.I32,
     };
 
     // Not element table properties: input handler properties (only on handler objects) and the keys of the effect chain

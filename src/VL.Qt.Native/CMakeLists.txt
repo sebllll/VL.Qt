@@ -253,6 +253,8 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/CheckDelegate.qml
         style/VLQt/RadioDelegate.qml
         style/VLQt/SwitchDelegate.qml
+        style/VLQt/SwipeDelegate.qml
+        style/VLQt/DelegateAction.qml
         style/VLQt/DelayButton.qml
         style/VLQt/ComboBox.qml
         style/VLQt/Dial.qml
@@ -336,6 +338,7 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/CheckDelegateElement.qml
         qml/elements/RadioDelegateElement.qml
         qml/elements/SwitchDelegateElement.qml
+        qml/elements/SwipeDelegateElement.qml
         qml/effects/ChainRoot.qml
         qml/effects/MultiStage.qml
         qml/effects/PassStage.qml

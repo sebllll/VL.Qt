@@ -187,6 +187,7 @@ TypeDef itemDelegateType();   // type_controls.cpp
 TypeDef checkDelegateType();  // type_controls.cpp
 TypeDef radioDelegateType();  // type_controls.cpp
 TypeDef switchDelegateType(); // type_controls.cpp
+TypeDef swipeDelegateType();  // type_controls.cpp
 TypeDef delayButtonType();   // type_controls.cpp
 TypeDef spinBoxType();    // type_controls.cpp
 TypeDef checkBoxType();   // type_controls.cpp

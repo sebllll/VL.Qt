@@ -50,16 +50,20 @@ std::vector<PropDef> radioButtonProps()
     };
 }
 
-// Delegates: ItemDelegate, CheckDelegate, RadioDelegate and SwitchDelegate, the rows of a list that also work alone (docs/design/item-views.md).
+// Delegates: ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate and SwipeDelegate, the rows of a list that also work alone (docs/design/item-views.md).
 // Text, ENABLED and HIGHLIGHTED are QML properties; VALUE (checked) of the last three like CheckBox/Switch (toggled = user only, EVENT_VALUE) and
 // RadioButton (not autoExclusive, a click is EVENT_CLICK, the group is decided in C#); ItemDelegate clicks like Button. The icon is IMAGE, an image
 // resource drawn by a QtImageItem that the setter makes on the first icon and puts into the style's `vlqtIconHost` (style/VLQt/DelegateContent.qml);
 // 0 hides it. The style draws HIGHLIGHTED as a tint (DelegateBackground.qml).
+// SwipeDelegate: LEFT_ACTION / RIGHT_ACTION are the labels of the actions behind the row (empty = no action, that side cannot be swiped),
+// SWIPE_BEHAVIOR what it does when a swipe completes, CLOSE a counter that closes it; a completed swipe is EVENT_LEFT_ACTION or
+// EVENT_RIGHT_ACTION (vlqtLeft / vlqtRight, Elements::takeSwipeActions), the position EVENT_VALUE f32.
 
 constexpr const char* kItemDelegateQml = "qrc:/vlqt/qml/elements/ItemDelegateElement.qml";
 constexpr const char* kCheckDelegateQml = "qrc:/vlqt/qml/elements/CheckDelegateElement.qml";
 constexpr const char* kRadioDelegateQml = "qrc:/vlqt/qml/elements/RadioDelegateElement.qml";
 constexpr const char* kSwitchDelegateQml = "qrc:/vlqt/qml/elements/SwitchDelegateElement.qml";
+constexpr const char* kSwipeDelegateQml = "qrc:/vlqt/qml/elements/SwipeDelegateElement.qml";
 
 bool setDelegateIcon(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
@@ -95,6 +99,16 @@ std::vector<PropDef> delegateProps(bool checked)
     };
     if (checked)
         p.push_back({VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_BOOL, setQmlBool, "checked"});
+    return p;
+}
+
+std::vector<PropDef> swipeDelegateProps()
+{
+    std::vector<PropDef> p = delegateProps(false);
+    p.push_back({VLQT_PROPERTY_LEFT_ACTION, VLQT_VALUE_TYPE_STRING, setQmlString, "leftAction"});
+    p.push_back({VLQT_PROPERTY_RIGHT_ACTION, VLQT_VALUE_TYPE_STRING, setQmlString, "rightAction"});
+    p.push_back({VLQT_PROPERTY_SWIPE_BEHAVIOR, VLQT_VALUE_TYPE_I32, setQmlInt, "swipeBehavior"});
+    p.push_back({VLQT_PROPERTY_CLOSE, VLQT_VALUE_TYPE_I32, setQmlInt, "closeCounter"});
     return p;
 }
 
@@ -427,6 +441,11 @@ TypeDef radioDelegateType()
 TypeDef switchDelegateType()
 {
     return control(VLQT_ELEMENT_TYPE_SWITCH_DELEGATE, "SWITCH_DELEGATE", kSwitchDelegateQml, delegateProps(true));
+}
+
+TypeDef swipeDelegateType()
+{
+    return control(VLQT_ELEMENT_TYPE_SWIPE_DELEGATE, "SWIPE_DELEGATE", kSwipeDelegateQml, swipeDelegateProps());
 }
 
 TypeDef delayButtonType()

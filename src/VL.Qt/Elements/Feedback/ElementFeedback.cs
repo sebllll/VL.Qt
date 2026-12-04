@@ -315,6 +315,28 @@ namespace VL.Qt.Elements
             return row;
         }
 
+        /// <summary>SwipeDelegate: adds <paramref name="count"/> completed swipes to the left (<paramref name="left"/>) or right action.</summary>
+        internal void AddSwipeActions(int index, bool left, int count)
+        {
+            var s = this[index];
+            if (left)
+                s.PendingLeftActions = (int)Math.Min((long)s.PendingLeftActions + count, int.MaxValue);
+            else
+                s.PendingRightActions = (int)Math.Min((long)s.PendingRightActions + count, int.MaxValue);
+        }
+
+        /// <summary>SwipeDelegate: the completed swipes to the left and to the right action since the last call, and resets them. Call once
+        /// per Update.</summary>
+        internal void TakeSwipeActions(out int left, out int right, int index = 0)
+        {
+            left = right = 0;
+            if (!TryGet(index, out var s))
+                return;
+            left = s.PendingLeftActions;
+            right = s.PendingRightActions;
+            s.PendingLeftActions = s.PendingRightActions = 0;
+        }
+
         /// <summary>A point is down on the item (Point node).</summary>
         public bool IsActive(int index = 0) => TryGet(index, out var s) && s.IsActive;
 

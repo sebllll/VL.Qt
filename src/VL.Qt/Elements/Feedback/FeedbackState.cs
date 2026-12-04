@@ -119,6 +119,14 @@ namespace VL.Qt.Elements
         /// <see cref="ElementFeedback.TakeActivated"/>; -1 if none is pending.</summary>
         internal int PendingActivated { get; set; } = -1;
 
+        /// <summary>SwipeDelegate: completed swipes to the left action (EVENT_LEFT_ACTION) not yet taken by
+        /// <see cref="ElementFeedback.TakeSwipeActions"/>.</summary>
+        internal int PendingLeftActions { get; set; }
+
+        /// <summary>SwipeDelegate: completed swipes to the right action (EVENT_RIGHT_ACTION) not yet taken by
+        /// <see cref="ElementFeedback.TakeSwipeActions"/>.</summary>
+        internal int PendingRightActions { get; set; }
+
         // --- Value input (router writes, the node takes it) ---
 
         /// <summary>

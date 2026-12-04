@@ -81,6 +81,7 @@ namespace VL.Qt.Reconciliation
         private static readonly CheckDelegate s_checkDelegate = new();
         private static readonly RadioDelegate s_radioDelegate = new();
         private static readonly SwitchDelegate s_switchDelegate = new();
+        private static readonly SwipeDelegate s_swipeDelegate = new();
 
         private static Element DefaultOf(ElementType type) => type switch
         {
@@ -141,6 +142,7 @@ namespace VL.Qt.Reconciliation
             ElementType.CheckDelegate => s_checkDelegate,
             ElementType.RadioDelegate => s_radioDelegate,
             ElementType.SwitchDelegate => s_switchDelegate,
+            ElementType.SwipeDelegate => s_swipeDelegate,
             _ => s_group,
         };
 
@@ -357,7 +359,8 @@ namespace VL.Qt.Reconciliation
                     break;
                 case ElementType.Shape: DiffShape(id, (Shape)prev, (Shape)next); break;
                 case ElementType.ListView: DiffListView(id, created, (ListView)prev, (ListView)next); break;
-                case ElementType.ItemDelegate or ElementType.CheckDelegate or ElementType.RadioDelegate or ElementType.SwitchDelegate:
+                case ElementType.ItemDelegate or ElementType.CheckDelegate or ElementType.RadioDelegate or ElementType.SwitchDelegate
+                    or ElementType.SwipeDelegate:
                     DiffDelegate(id, (DelegateBase)prev, (DelegateBase)next);
                     break;
                 case ElementType.Qml:
@@ -598,9 +601,10 @@ namespace VL.Qt.Reconciliation
         }
 
         /// <summary>
-        /// ItemDelegate, CheckDelegate, RadioDelegate and SwitchDelegate: the same properties as the buttons plus the icon (the id of its
-        /// QtImage, 0 = none, as at <see cref="DiffImage"/>), HIGHLIGHTED and the checked state. The value is only sent after a change (see
-        /// <see cref="DiffToggle"/>); the one of Radio is the state the node decided.
+        /// ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate and SwipeDelegate: the same properties as the buttons plus the icon (the
+        /// id of its QtImage, 0 = none, as at <see cref="DiffImage"/>), HIGHLIGHTED and the checked state. The value is only sent after a
+        /// change (see <see cref="DiffToggle"/>); the one of Radio is the state the node decided. SwipeDelegate: the action labels, the
+        /// behavior and the close counter.
         /// </summary>
         private void DiffDelegate(uint id, DelegateBase p, DelegateBase n)
         {
@@ -621,6 +625,17 @@ namespace VL.Qt.Reconciliation
                     break;
                 case RadioDelegate r:
                     DiffDelegateValue(id, ((RadioDelegate)p).Checked, r.Checked);
+                    break;
+                case SwipeDelegate w:
+                    var pw = (SwipeDelegate)p;
+                    if (!string.Equals(pw.LeftAction, w.LeftAction))
+                        _sink.SetString(id, P.LeftAction, w.LeftAction);
+                    if (!string.Equals(pw.RightAction, w.RightAction))
+                        _sink.SetString(id, P.RightAction, w.RightAction);
+                    if (pw.Behavior != w.Behavior)
+                        _sink.SetI32(id, P.SwipeBehavior, (int)w.Behavior);
+                    if (pw.Close != w.Close)
+                        _sink.SetI32(id, P.Close, w.Close);
                     break;
             }
         }

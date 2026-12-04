@@ -350,6 +350,10 @@ namespace VL.Qt.Wire
             /// <summary>QtQuick.Controls SwitchDelegate: <see cref="PropertyId.Value"/> bool checked, <see cref="EventId.Value"/> bool on a
             /// toggle by the user.</summary>
             public const ushort SwitchDelegate = 77;
+            /// <summary>QtQuick.Controls SwipeDelegate: <see cref="PropertyId.LeftAction"/>, <see cref="PropertyId.RightAction"/>,
+            /// <see cref="PropertyId.SwipeBehavior"/>, <see cref="PropertyId.Close"/>; <see cref="EventId.LeftAction"/> and
+            /// <see cref="EventId.RightAction"/> when a swipe completes, <see cref="EventId.Value"/> (f32) the swipe position -1..1.</summary>
+            public const ushort SwipeDelegate = 78;
         }
 
         /// <summary>
@@ -534,9 +538,20 @@ namespace VL.Qt.Wire
             /// <summary>f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends). The ToolTip
             /// handler also takes <see cref="Text"/>, <see cref="Delay"/> (default 0.5) and <see cref="Value"/> (bool visible).</summary>
             public const ushort Timeout = 779;
-            // Delegate widgets 780..789: ItemDelegate .. SwitchDelegate also take Text, Image (the icon), Enabled and Value.
+            // Delegate widgets 780..789: ItemDelegate .. SwipeDelegate also take Text, Image (the icon), Enabled and (not SwipeDelegate) Value.
             /// <summary>bool, delegates: draws the delegate as the current row, its frame tinted with the TrackFill color (default false).</summary>
             public const ushort Highlighted = 780;
+            /// <summary>string, SwipeDelegate: the label of the action behind the row on the left (revealed by swiping right); empty =
+            /// that side cannot be swiped (default empty).</summary>
+            public const ushort LeftAction = 781;
+            /// <summary>string, SwipeDelegate: the label of the action behind the row on the right (revealed by swiping left); empty =
+            /// that side cannot be swiped (default empty).</summary>
+            public const ushort RightAction = 782;
+            /// <summary>i32 <see cref="Protocol.SwipeBehavior"/>, SwipeDelegate: what the delegate does when a swipe completes (default
+            /// StayOpen).</summary>
+            public const ushort SwipeBehavior = 783;
+            /// <summary>i32 counter, SwipeDelegate: a new value closes the swipe (animated back to position 0).</summary>
+            public const ushort Close = 784;
             /// <summary>u64 shader resource id (<see cref="ResourceKind.Shader"/>, stage fragment), 0 = none.</summary>
             public const ushort FragmentShader = 896;
             /// <summary>u64 shader resource id (stage vertex), 0 = Qt's default vertex shader.</summary>
@@ -749,6 +764,15 @@ namespace VL.Qt.Wire
             public const int Extended = 3;
         }
 
+        /// <summary>SWIPE_BEHAVIOR of a SwipeDelegate (i32): what it does when a swipe completes.</summary>
+        internal static class SwipeBehavior
+        {
+            /// <summary>The delegate stays open until <see cref="PropertyId.Close"/> or until the user swipes back.</summary>
+            public const int StayOpen = 0;
+            /// <summary>The delegate closes by itself right after the action event.</summary>
+            public const int CloseAfterAction = 1;
+        }
+
         /// <summary>Kinds of a SET_RICH_TEXT run (u16).</summary>
         internal static class RichTextRun
         {
@@ -839,6 +863,11 @@ namespace VL.Qt.Wire
             public const ushort ViewSelection = 28;
             /// <summary>i32 row; ListView: a tap without Ctrl or Shift or Enter on a row, one record per activation.</summary>
             public const ushort ViewActivated = 29;
+            /// <summary>u32 count; SwipeDelegate: the swipe to the left action completed (Qt: swipe opened), one record per poll with the
+            /// number since the last poll. The swipe position goes as <see cref="Value"/> f32 -1..1 (negative = the right action shows).</summary>
+            public const ushort LeftAction = 30;
+            /// <summary>u32 count; SwipeDelegate: the swipe to the right action completed, like <see cref="LeftAction"/>.</summary>
+            public const ushort RightAction = 31;
         }
 
         /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>

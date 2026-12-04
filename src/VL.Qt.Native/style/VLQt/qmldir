@@ -42,3 +42,5 @@ ItemDelegate 6.0 ItemDelegate.qml
 CheckDelegate 6.0 CheckDelegate.qml
 RadioDelegate 6.0 RadioDelegate.qml
 SwitchDelegate 6.0 SwitchDelegate.qml
+SwipeDelegate 6.0 SwipeDelegate.qml
+DelegateAction 6.0 DelegateAction.qml
