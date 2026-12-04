@@ -66,5 +66,6 @@ namespace VL.Qt.Elements
         CheckDelegate = Protocol.ElementType.CheckDelegate,
         RadioDelegate = Protocol.ElementType.RadioDelegate,
         SwitchDelegate = Protocol.ElementType.SwitchDelegate,
+        SwipeDelegate = Protocol.ElementType.SwipeDelegate,
     }
 }

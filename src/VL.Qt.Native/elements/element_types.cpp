@@ -105,6 +105,7 @@ const std::unordered_map<quint16, TypeDef>& typeTable()
         {VLQT_ELEMENT_TYPE_CHECK_DELEGATE, checkDelegateType()},
         {VLQT_ELEMENT_TYPE_RADIO_DELEGATE, radioDelegateType()},
         {VLQT_ELEMENT_TYPE_SWITCH_DELEGATE, switchDelegateType()},
+        {VLQT_ELEMENT_TYPE_SWIPE_DELEGATE, swipeDelegateType()},
     };
     return t;
 }

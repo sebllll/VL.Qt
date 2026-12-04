@@ -129,7 +129,7 @@ bool Elements::pollsState(quint16 type) const
         return false;
     const TypeCache& c = it->second;
     return (c.position.isValid() && c.duration.isValid()) || c.error.isValid() || c.clicks.isValid() || (c.userCount.isValid() && c.userValue.isValid())
-        || c.dialogCount.isValid();
+        || c.dialogCount.isValid() || c.swipeLeft.isValid();
 }
 
 bool Elements::takeUserValue(const ElementEntry& node, QVariant& out)
@@ -146,6 +146,23 @@ bool Elements::takeUserValue(const ElementEntry& node, QVariant& out)
     if (out.metaType() == QMetaType::fromType<QJSValue>())
         out = out.value<QJSValue>().toVariant();
     return true;
+}
+
+bool Elements::takeSwipeActions(const ElementEntry& node, quint32& left, quint32& right)
+{
+    const auto it = types.find(node.type);
+    if (it == types.end() || !it->second.swipeLeft.isValid() || !it->second.swipeRight.isValid())
+        return false;
+    const TypeCache& c = it->second;
+    const int l = c.swipeLeft.read(node.item).toInt();
+    const int r = c.swipeRight.read(node.item).toInt();
+    left = l > 0 ? quint32(l) : 0;
+    right = r > 0 ? quint32(r) : 0;
+    if (l > 0)
+        c.swipeLeft.write(node.item, 0);
+    if (r > 0)
+        c.swipeRight.write(node.item, 0);
+    return left > 0 || right > 0;
 }
 
 bool Elements::takeDialogRecords(const ElementEntry& node, QVariantList& out)
@@ -190,6 +207,10 @@ void Elements::resolve(const TypeDef& type, TypeCache& cache, QQuickItem* first)
         cache.dialogCount = mo->property(id);
     if (const int is = mo->indexOfProperty("vlqtSelectionCount"); is >= 0)
         cache.selectionCount = mo->property(is);
+    if (const int il = mo->indexOfProperty("vlqtLeft"); il >= 0)
+        cache.swipeLeft = mo->property(il);
+    if (const int ir = mo->indexOfProperty("vlqtRight"); ir >= 0)
+        cache.swipeRight = mo->property(ir);
     for (const PropDef& p : type.props) {
         if (!p.qmlName)
             continue;

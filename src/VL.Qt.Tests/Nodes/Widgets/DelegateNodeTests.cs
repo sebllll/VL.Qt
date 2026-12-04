@@ -16,8 +16,8 @@ using VL.Qt.Wire;
 namespace VL.Qt.Tests.Nodes.Widgets
 {
     /// <summary>
-    /// ItemDelegate, CheckDelegate, RadioDelegate and SwitchDelegate: description, property diff, the icon, Highlighted, and what each one reports
-    /// (clicks, value channel, radio group).
+    /// ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate and SwipeDelegate: description, property diff, the icon, Highlighted,
+    /// and what each one reports (clicks, value channel, radio group, swipe actions).
     /// </summary>
     public class DelegateNodeTests
     {
@@ -348,6 +348,141 @@ namespace VL.Qt.Tests.Nodes.Widgets
             var ch = Channel.Create(1);
             for (int i = 0; i < 100; i++) Radio(r, 1, out _, ch);
             Assert.That(Allocations.Fewest(() => Radio(r, 1, out _, ch)), Is.EqualTo(0));
+        }
+
+        // ---- SwipeDelegate: actions behind the row, EVENT_LEFT_ACTION / EVENT_RIGHT_ACTION, position, Close ----
+
+        private static Rig<SwipeDelegateNode> NewSwipe()
+        {
+            var node = new SwipeDelegateNode(new RecordingMessages().Errors);
+            return new Rig<SwipeDelegateNode>(node, node.Core.Feedback);
+        }
+
+        private sealed class SwipeOut
+        {
+            public bool LeftBang, RightBang;
+            public float Position;
+        }
+
+        private static SwipeDelegate Swipe(Rig<SwipeDelegateNode> r, SwipeOut o, IChannel<Unit>? onLeft = null, IChannel<Unit>? onRight = null,
+            string text = "SwipeDelegate", string left = "Archive", string right = "Delete", SwipeBehavior behavior = SwipeBehavior.StayOpen,
+            bool close = false, QtImage? icon = null, bool highlighted = false, bool enabled = true)
+            => (SwipeDelegate)r.Node.Update(true, DefaultSize, default, RectangleAnchor.Center, onLeft, onRight, text, icon, highlighted, enabled,
+                left, right, behavior, close, 1, false, false, null, null, null, out o.LeftBang, out o.RightBang, out o.Position, out _, out _);
+
+        private static void SwipeEvent<TNode>(Rig<TNode> r, ushort ev, uint count)
+        {
+            var p = new byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(p, count);
+            r.Registry.Dispatch(new FeedbackRouterTests.Poll().Add(ev, r.Handle, p).Bytes);
+        }
+
+        [Test]
+        public void Swipe_Defaults_AndDiff()
+        {
+            using var r = NewSwipe();
+            var o = new SwipeOut();
+            var d = Swipe(r, o);
+            Assert.That(d.Type, Is.EqualTo(ElementType.SwipeDelegate));
+            Assert.That((ushort)ElementType.SwipeDelegate, Is.EqualTo(Protocol.ElementType.SwipeDelegate));
+            Assert.That((d.Text, d.LeftAction, d.RightAction, d.Behavior, d.Close, d.Highlighted, d.Enabled, d.AutoSize),
+                Is.EqualTo(("SwipeDelegate", "Archive", "Delete", SwipeBehavior.StayOpen, 0, false, true, true)));
+            Assert.That((o.LeftBang, o.RightBang, o.Position), Is.EqualTo((false, false, 0f)));
+            Assert.That(d.Feedback.Feedback, Is.SameAs(r.Node.Core.Feedback));
+
+            var cmds = r.Frame(d);
+            Assert.That(cmds, Does.Contain("CREATE 1 SwipeDelegate"));
+            Assert.That(cmds, Does.Contain("SET 1 Text string(SwipeDelegate)"));
+            Assert.That(cmds, Does.Contain("SET 1 LeftAction string(Archive)"));
+            Assert.That(cmds, Does.Contain("SET 1 RightAction string(Delete)"));
+            Assert.That(cmds.Any(c => c.StartsWith("SET 1 SwipeBehavior ") || c.StartsWith("SET 1 Close ") || c.StartsWith("SET 1 Enabled ")), Is.False,
+                "QtNative defaults are not sent");
+            Assert.That(r.Frame(Swipe(r, o)), Is.Empty, "unchanged: nothing");
+            Assert.That(Swipe(r, o), Is.SameAs(d));
+        }
+
+        [Test]
+        public void Swipe_Props_AreSentOnChange()
+        {
+            using var r = NewSwipe();
+            var o = new SwipeOut();
+            r.Frame(Swipe(r, o));
+            var icon = Icon();
+            var cmds = r.Frame(Swipe(r, o, left: "", right: "Remove", behavior: SwipeBehavior.CloseAfterAction, icon: icon, highlighted: true, enabled: false));
+            Assert.That(cmds, Is.EquivalentTo(new[]
+            {
+                "SET 1 Enabled bool(0)", $"SET 1 Image u64({icon.Id})", "SET 1 Highlighted bool(1)", "SET 1 LeftAction string()", "SET 1 RightAction string(Remove)",
+                "SET 1 SwipeBehavior i32(1)",
+            }));
+            Assert.That(r.Frame(Swipe(r, o, left: null!, right: "Remove", behavior: SwipeBehavior.CloseAfterAction, icon: icon, highlighted: true, enabled: false)),
+                Is.Empty, "a null label is the empty one");
+        }
+
+        [Test]
+        public void Swipe_Actions_BangAndChannelPerSide()
+        {
+            using var r = NewSwipe();
+            var o = new SwipeOut();
+            var left = Channel.Create(Unit.Default);
+            var right = Channel.Create(Unit.Default);
+            int lefts = 0, rights = 0;
+            using var l = left.Subscribe(_ => lefts++);
+            using var rr = right.Subscribe(_ => rights++);
+            lefts = rights = 0; // the replay on subscribe
+            var d = Swipe(r, o, left, right);
+            Assert.That(d.Interaction, Is.Null, "swipes come from Qt, no handler");
+
+            SwipeEvent(r, Protocol.EventId.LeftAction, 2);
+            Swipe(r, o, left, right);
+            Assert.That((o.LeftBang, o.RightBang, lefts, rights, left.LatestAuthor), Is.EqualTo((true, false, 2, 0, "Qt")));
+            Swipe(r, o, left, right);
+            Assert.That((o.LeftBang, o.RightBang), Is.EqualTo((false, false)), "true for exactly one Update");
+
+            SwipeEvent(r, Protocol.EventId.RightAction, 1);
+            Swipe(r, o, left, right);
+            Assert.That((o.LeftBang, o.RightBang, lefts, rights, right.LatestAuthor), Is.EqualTo((false, true, 2, 1, "Qt")));
+
+            SwipeEvent(r, Protocol.EventId.LeftAction, 1);
+            SwipeEvent(r, Protocol.EventId.RightAction, 1);
+            Swipe(r, o);
+            Assert.That((o.LeftBang, o.RightBang), Is.EqualTo((true, true)), "no channels: the bangs still work");
+        }
+
+        [Test]
+        public void Swipe_Position_IsTheLastValueOfTheFrame()
+        {
+            using var r = NewSwipe();
+            var o = new SwipeOut();
+            Swipe(r, o);
+            r.Registry.Dispatch(new FeedbackRouterTests.Poll().Value(r.Handle, Protocol.ValueType.F32, BitConverter.GetBytes(0.25f))
+                .Value(r.Handle, Protocol.ValueType.F32, BitConverter.GetBytes(-0.75f)).Bytes);
+            Swipe(r, o);
+            Assert.That(o.Position, Is.EqualTo(-0.75f));
+            Swipe(r, o);
+            Assert.That(o.Position, Is.EqualTo(-0.75f), "kept until the next event");
+        }
+
+        [Test]
+        public void Swipe_Close_EachRiseCountsOnce()
+        {
+            using var r = NewSwipe();
+            var o = new SwipeOut();
+            r.Frame(Swipe(r, o));
+            Assert.That(r.Frame(Swipe(r, o, close: true)), Is.EqualTo(new[] { "SET 1 Close i32(1)" }));
+            Assert.That(r.Frame(Swipe(r, o, close: true)), Is.Empty, "held true: no second close");
+            Assert.That(r.Frame(Swipe(r, o, close: false)), Is.Empty);
+            Assert.That(r.Frame(Swipe(r, o, close: true)), Is.EqualTo(new[] { "SET 1 Close i32(2)" }));
+        }
+
+        [Test]
+        public void Swipe_UnchangedInputs_NoAllocation()
+        {
+            using var r = NewSwipe();
+            var o = new SwipeOut();
+            var left = Channel.Create(Unit.Default);
+            var icon = Icon();
+            for (int i = 0; i < 100; i++) Swipe(r, o, left, icon: icon);
+            Assert.That(Allocations.Fewest(() => Swipe(r, o, left, icon: icon)), Is.EqualTo(0));
         }
     }
 }

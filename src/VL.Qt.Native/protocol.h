@@ -255,11 +255,14 @@ enum vlqt_element_type {
                                        * SELECTION_MODE, SELECTION; EVENT_VIEW_SLOT, EVENT_VALUE i32 on a user change of the current row,
                                        * EVENT_VIEW_SELECTION, EVENT_VIEW_ACTIVATED */
     /* 69..73 are reserved for the other item views (GridView, TreeView, TableView, the two header views). */
-    /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge; 78 SwipeDelegate follows. */
+    /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge. */
     VLQT_ELEMENT_TYPE_ITEM_DELEGATE = 74,   /* QtQuick.Controls ItemDelegate: EVENT_CLICK like BUTTON */
     VLQT_ELEMENT_TYPE_CHECK_DELEGATE = 75,  /* QtQuick.Controls CheckDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
     VLQT_ELEMENT_TYPE_RADIO_DELEGATE = 76,  /* QtQuick.Controls RadioDelegate, not autoExclusive: EVENT_CLICK, checked through VALUE bool like RADIO_BUTTON */
-    VLQT_ELEMENT_TYPE_SWITCH_DELEGATE = 77  /* QtQuick.Controls SwitchDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
+    VLQT_ELEMENT_TYPE_SWITCH_DELEGATE = 77, /* QtQuick.Controls SwitchDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
+    /* QtQuick.Controls SwipeDelegate: LEFT_ACTION, RIGHT_ACTION, SWIPE_BEHAVIOR, CLOSE; EVENT_LEFT_ACTION, EVENT_RIGHT_ACTION when a swipe
+     * completes, EVENT_VALUE f32 the swipe position -1..1 */
+    VLQT_ELEMENT_TYPE_SWIPE_DELEGATE = 78
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -394,9 +397,18 @@ enum vlqt_property {
     /* ToolTip handler: TEXT (string, default empty), DELAY (f32 seconds until it shows on hover, default 0.5), VALUE (bool, shows or
      * hides it, default false) and TIMEOUT. */
     VLQT_PROPERTY_TIMEOUT = 779,          /* f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends) */
-    /* Delegate widgets 780..789 (ITEM_DELEGATE 74 .. SWITCH_DELEGATE 77); they also take TEXT, ENABLED, IMAGE (the icon, 0 = none) and VALUE. */
+    /* Delegate widgets 780..789 (ITEM_DELEGATE 74 .. SWIPE_DELEGATE 78); they also take TEXT, ENABLED, IMAGE (the icon, 0 = none) and VALUE
+     * (not SWIPE_DELEGATE). */
     VLQT_PROPERTY_HIGHLIGHTED = 780,      /* bool, delegates: the current row, its frame tinted with the TrackFill color (default false) */
-    /* 781..789 reserved for the delegate widgets */
+    /* string, SWIPE_DELEGATE: the label of the action behind the row on the left / right; empty = that side cannot be swiped (default
+     * empty). Swiping right reveals the left action. */
+    VLQT_PROPERTY_LEFT_ACTION = 781,
+    VLQT_PROPERTY_RIGHT_ACTION = 782,
+    /* i32 vlqt_swipe_behavior, SWIPE_DELEGATE: what the delegate does when a swipe completes (default STAY_OPEN) */
+    VLQT_PROPERTY_SWIPE_BEHAVIOR = 783,
+    /* i32 counter, SWIPE_DELEGATE: a new value closes the swipe (animated back to position 0) */
+    VLQT_PROPERTY_CLOSE = 784,
+    /* 785..789 reserved for the delegate widgets */
     /* 832 ... 855: keys of MULTI links, vlqt_multi_effect_key below; not settable by SET */
     /* 896.. ShaderEffect (it also takes SOURCE and AUTO_SIZE) */
     VLQT_PROPERTY_FRAGMENT_SHADER = 896,  /* u64 shader resource id (stage FRAGMENT), 0 = none */
@@ -617,7 +629,17 @@ enum vlqt_event {
      * selection (tap, keys), one record per poll with the latest selection */
     VLQT_EVENT_VIEW_SELECTION = 28,
     /* i32 row; ListView: a tap without Ctrl or Shift or Enter on a row, one record per activation */
-    VLQT_EVENT_VIEW_ACTIVATED = 29
+    VLQT_EVENT_VIEW_ACTIVATED = 29,
+    /* u32 count; SWIPE_DELEGATE: the swipe to the left / right action completed (Qt: swipe opened), one record per poll with the number
+     * since the last poll. The swipe position goes as EVENT_VALUE f32 -1..1 (negative = the right action shows). */
+    VLQT_EVENT_LEFT_ACTION = 30,
+    VLQT_EVENT_RIGHT_ACTION = 31
+};
+
+/* SWIPE_BEHAVIOR */
+enum vlqt_swipe_behavior {
+    VLQT_SWIPE_BEHAVIOR_STAY_OPEN = 0,        /* the delegate stays open until CLOSE or until the user swipes back */
+    VLQT_SWIPE_BEHAVIOR_CLOSE_AFTER_ACTION = 1 /* the delegate closes by itself right after the action event */
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */

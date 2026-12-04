@@ -437,6 +437,12 @@ namespace VL.Qt.Reconciliation
                     if (len < 4) return false;
                     feedback.SetActivated(index, r.ReadI32(0));
                     return true;
+                case Protocol.EventId.LeftAction or Protocol.EventId.RightAction:
+                    if (len < 4) return false;
+                    int swipes = (int)Math.Min(r.ReadU32(0), int.MaxValue);
+                    if (swipes > 0)
+                        feedback.AddSwipeActions(index, r.Event == Protocol.EventId.LeftAction, swipes);
+                    return true;
                 case Protocol.EventId.Error:
                     // Sent only on change (allocation is fine); empty = cleared.
                     feedback[index].Error = len == 0 ? null : Encoding.UTF8.GetString(r.Payload);
