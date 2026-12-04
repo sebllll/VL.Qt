@@ -41,6 +41,12 @@
         /// <summary>System dialogs, native where the platform has them: FileDialog, FolderDialog, ColorDialog, FontDialog, MessageDialog.</summary>
         internal const string WidgetDialogs = "Qt.Widgets.Dialogs";
 
+        /// <summary>Item views that build only the visible rows of a long list: ListView, GridView, TreeView (and FlattenTree in front of it).</summary>
+        internal const string WidgetViews = "Qt.Widgets.View";
+
+        /// <summary>Rows with text, icon and indicator for lists and alone: ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate.</summary>
+        internal const string WidgetDelegates = "Qt.Widgets.Delegate";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

@@ -14,13 +14,16 @@ namespace VL.Qt.Tests.Reconciliation
             typeof(TabBar), typeof(TabButton), typeof(SwipeView), typeof(StackView), typeof(Drawer),
             typeof(Popup), typeof(Dialog),
             typeof(Frame), typeof(Pane), typeof(GroupBox), typeof(Page), typeof(ScrollView), typeof(SplitView),
-            typeof(Menu), typeof(MenuItem), typeof(MenuBar), typeof(MenuSeparator), typeof(ToolSeparator) };
-        private static readonly Type[] s_resolveOnly = { typeof(Group), typeof(Row), typeof(Column), typeof(Grid), typeof(Flow) };
+            typeof(Menu), typeof(MenuItem), typeof(MenuBar), typeof(MenuSeparator), typeof(ToolSeparator),
+            typeof(ItemDelegate), typeof(CheckDelegate), typeof(RadioDelegate), typeof(SwitchDelegate), typeof(SwipeDelegate),
+            typeof(TreeView) };
+        private static readonly Type[] s_resolveOnly = { typeof(Group), typeof(Row), typeof(Column), typeof(Grid), typeof(Flow), typeof(ListView), typeof(GridView), typeof(TableView) };
 
         // Every other concrete element class passes the inherited style on. A new element class goes into one of the three lists.
         private static readonly Type[] s_passThrough =
             { typeof(Rectangle), typeof(Text), typeof(Image), typeof(Video), typeof(Shader), typeof(QmlElement), typeof(Shape), typeof(StylableElement),
-              typeof(FileDialog), typeof(FolderDialog), typeof(ColorDialog), typeof(FontDialog), typeof(MessageDialog) };
+              typeof(FileDialog), typeof(FolderDialog), typeof(ColorDialog), typeof(FontDialog), typeof(MessageDialog),
+              typeof(HorizontalHeaderView), typeof(VerticalHeaderView) };
         private static readonly Type[] s_baseStyle = { typeof(FileDialog), typeof(FolderDialog), typeof(ColorDialog), typeof(FontDialog), typeof(MessageDialog) };
 
         private static Element Create(Type type) => type == typeof(StylableElement)

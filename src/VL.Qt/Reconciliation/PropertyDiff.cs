@@ -76,6 +76,17 @@ namespace VL.Qt.Reconciliation
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
+        private static readonly ListView s_listView = new();
+        private static readonly GridView s_gridView = new();
+        private static readonly TreeView s_treeView = new();
+        private static readonly TableView s_tableView = new();
+        private static readonly HorizontalHeaderView s_horizontalHeaderView = new();
+        private static readonly VerticalHeaderView s_verticalHeaderView = new();
+        private static readonly ItemDelegate s_itemDelegate = new();
+        private static readonly CheckDelegate s_checkDelegate = new();
+        private static readonly RadioDelegate s_radioDelegate = new();
+        private static readonly SwitchDelegate s_switchDelegate = new();
+        private static readonly SwipeDelegate s_swipeDelegate = new();
 
         private static Element DefaultOf(ElementType type) => type switch
         {
@@ -131,6 +142,17 @@ namespace VL.Qt.Reconciliation
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
+            ElementType.ListView => s_listView,
+            ElementType.GridView => s_gridView,
+            ElementType.TreeView => s_treeView,
+            ElementType.TableView => s_tableView,
+            ElementType.HorizontalHeaderView => s_horizontalHeaderView,
+            ElementType.VerticalHeaderView => s_verticalHeaderView,
+            ElementType.ItemDelegate => s_itemDelegate,
+            ElementType.CheckDelegate => s_checkDelegate,
+            ElementType.RadioDelegate => s_radioDelegate,
+            ElementType.SwitchDelegate => s_switchDelegate,
+            ElementType.SwipeDelegate => s_swipeDelegate,
             _ => s_group,
         };
 
@@ -346,6 +368,17 @@ namespace VL.Qt.Reconciliation
                     DiffShader(id, (Shader)prev, (Shader)next);
                     break;
                 case ElementType.Shape: DiffShape(id, (Shape)prev, (Shape)next); break;
+                case ElementType.ListView: DiffListView(id, created, (ListView)prev, (ListView)next); break;
+                case ElementType.TreeView: DiffTreeView(id, created, (TreeView)prev, (TreeView)next); break;
+                case ElementType.GridView: DiffGridView(id, created, (GridView)prev, (GridView)next); break;
+                case ElementType.TableView: DiffTableView(id, created, (TableView)prev, (TableView)next); break;
+                case ElementType.HorizontalHeaderView or ElementType.VerticalHeaderView:
+                    DiffHeaderView(id, created, (HeaderView)prev, (HeaderView)next);
+                    break;
+                case ElementType.ItemDelegate or ElementType.CheckDelegate or ElementType.RadioDelegate or ElementType.SwitchDelegate
+                    or ElementType.SwipeDelegate:
+                    DiffDelegate(id, (DelegateBase)prev, (DelegateBase)next);
+                    break;
                 case ElementType.Qml:
                     DiffAutoSize(id, ((QmlElement)prev).AutoSize, ((QmlElement)next).AutoSize);
                     DiffQml(id, (QmlElement)prev, (QmlElement)next);
@@ -581,6 +614,52 @@ namespace VL.Qt.Reconciliation
             DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
             if (p.Checked != n.Checked)
                 _sink.SetBool(id, P.Value, n.Checked);
+        }
+
+        /// <summary>
+        /// ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate and SwipeDelegate: the same properties as the buttons plus the icon (the
+        /// id of its QtImage, 0 = none, as at <see cref="DiffImage"/>), HIGHLIGHTED and the checked state. The value is only sent after a
+        /// change (see <see cref="DiffToggle"/>); the one of Radio is the state the node decided. SwipeDelegate: the action labels, the
+        /// behavior and the close counter.
+        /// </summary>
+        private void DiffDelegate(uint id, DelegateBase p, DelegateBase n)
+        {
+            DiffAutoSize(id, p.AutoSize, n.AutoSize);
+            DiffTextEnabled(id, p.Text, n.Text, p.Enabled, n.Enabled);
+            ulong pi = p.Icon?.Id ?? 0, ni = n.Icon?.Id ?? 0;
+            if (pi != ni)
+                _sink.SetU64(id, P.Image, ni);
+            if (p.Highlighted != n.Highlighted)
+                _sink.SetBool(id, P.Highlighted, n.Highlighted);
+            switch (n)
+            {
+                case CheckDelegate c:
+                    DiffDelegateValue(id, ((CheckDelegate)p).Value, c.Value);
+                    break;
+                case SwitchDelegate s:
+                    DiffDelegateValue(id, ((SwitchDelegate)p).Value, s.Value);
+                    break;
+                case RadioDelegate r:
+                    DiffDelegateValue(id, ((RadioDelegate)p).Checked, r.Checked);
+                    break;
+                case SwipeDelegate w:
+                    var pw = (SwipeDelegate)p;
+                    if (!string.Equals(pw.LeftAction, w.LeftAction))
+                        _sink.SetString(id, P.LeftAction, w.LeftAction);
+                    if (!string.Equals(pw.RightAction, w.RightAction))
+                        _sink.SetString(id, P.RightAction, w.RightAction);
+                    if (pw.Behavior != w.Behavior)
+                        _sink.SetI32(id, P.SwipeBehavior, (int)w.Behavior);
+                    if (pw.Close != w.Close)
+                        _sink.SetI32(id, P.Close, w.Close);
+                    break;
+            }
+        }
+
+        private void DiffDelegateValue(uint id, bool previous, bool next)
+        {
+            if (previous != next)
+                _sink.SetBool(id, P.Value, next);
         }
 
         private void DiffDelayButton(uint id, DelayButton p, DelayButton n)
@@ -897,6 +976,98 @@ namespace VL.Qt.Reconciliation
         internal static int ToQtClosePolicy(ClosePolicy policy)
             => ((policy & ClosePolicy.Escape) != 0 ? qtCloseOnEscape : 0) | ((policy & ClosePolicy.ClickOutside) != 0 ? qtCloseOnPressOutside : 0);
 
+        /// <summary>ListView: ROW_HEIGHT, then what both item views have (<see cref="DiffItemView"/>).</summary>
+        private void DiffListView(uint id, bool created, ListView p, ListView n)
+        {
+            if (created || _rescale || p.RowHeight != n.RowHeight)
+                _sink.SetF32(id, P.RowHeight, _mapping.ToQt(n.RowHeight));
+            DiffItemView(id, created, p, n);
+        }
+
+        /// <summary>GridView: CELL_SIZE, FLOW, then what both item views have (<see cref="DiffItemView"/>).</summary>
+        private void DiffGridView(uint id, bool created, GridView p, GridView n)
+        {
+            if (created || _rescale || p.CellSize != n.CellSize)
+                _sink.SetVec2(id, P.CellSize, _mapping.ToQt(n.CellSize.X), _mapping.ToQt(n.CellSize.Y));
+            if (created ? n.Flow != FlowDirection.LeftToRight : p.Flow != n.Flow)
+                _sink.SetI32(id, P.Flow, (int)n.Flow);
+            DiffItemView(id, created, p, n);
+        }
+
+        /// <summary>TreeView: ROW_HEIGHT, INDENTATION, then what all item views have (<see cref="DiffItemView"/>), then EXPANDED, which
+        /// refers to the rows after the edits.</summary>
+        private void DiffTreeView(uint id, bool created, TreeView p, TreeView n)
+        {
+            if (created || _rescale || p.RowHeight != n.RowHeight)
+                _sink.SetF32(id, P.RowHeight, _mapping.ToQt(n.RowHeight));
+            if (created || _rescale || p.Indentation != n.Indentation)
+                _sink.SetF32(id, P.Indentation, Math.Max(0f, _mapping.ToQt(n.Indentation)));
+            DiffItemView(id, created, p, n);
+            if (created ? n.Expanded.Count > 0 : !SpreadEquality.SameContent(p.Expanded, n.Expanded))
+                _sink.SetI32List(id, P.Expanded, n.Expanded.AsSpan());
+        }
+
+        /// <summary>
+        /// TableView: VIEW_LINK, COLUMN_COUNT, COLUMN_WIDTHS (one per column, the missing ones at the default width), ROW_HEIGHT,
+        /// SELECTION_BEHAVIOR, then what all item views have (<see cref="DiffItemView"/>), on cells.
+        /// </summary>
+        private void DiffTableView(uint id, bool created, TableView p, TableView n)
+        {
+            if (created ? n.LinkKey != 0 : p.LinkKey != n.LinkKey)
+                _sink.SetI32(id, P.ViewLink, n.LinkKey);
+            if (created ? n.ColumnCount != 0 : p.ColumnCount != n.ColumnCount)
+                _sink.SetI32(id, P.ColumnCount, n.ColumnCount);
+            if (created ? n.ColumnCount > 0 : _rescale || p.ColumnCount != n.ColumnCount || !SpreadEquality.SameContent(p.ColumnWidths, n.ColumnWidths))
+            {
+                var widths = n.ColumnWidths.AsSpan();
+                var buffer = FloatBuffer(n.ColumnCount);
+                for (int i = 0; i < n.ColumnCount; i++)
+                    buffer[i] = i < widths.Length && widths[i] > 0 ? _mapping.ToQt(widths[i]) : _mapping.ToQt(TableView.DefaultColumnWidth);
+                _sink.SetF32Array(id, P.ColumnWidths, buffer.AsSpan(0, n.ColumnCount));
+            }
+            if (created || _rescale || p.RowHeight != n.RowHeight)
+                _sink.SetF32(id, P.RowHeight, _mapping.ToQt(Math.Max(n.RowHeight, 1e-3f)));
+            if (created ? n.SelectionBehavior != SelectionBehavior.Cell : p.SelectionBehavior != n.SelectionBehavior)
+                _sink.SetI32(id, P.SelectionBehavior, (int)n.SelectionBehavior);
+            DiffItemView(id, created, p, n);
+        }
+
+        /// <summary>HorizontalHeaderView and VerticalHeaderView: VIEW_LINK, COLUMN_COUNT (the sections) and HEADER_TITLES.</summary>
+        private void DiffHeaderView(uint id, bool created, HeaderView p, HeaderView n)
+        {
+            if (created ? n.LinkKey != 0 : p.LinkKey != n.LinkKey)
+                _sink.SetI32(id, P.ViewLink, n.LinkKey);
+            if (created ? n.Count != 0 : p.Count != n.Count)
+                _sink.SetI32(id, P.ColumnCount, n.Count);
+            if (created ? n.Titles.Count > 0 : !SpreadEquality.SameContent(p.Titles, n.Titles))
+                _sink.SetStringList(id, P.HeaderTitles, n.Titles.AsSpan());
+        }
+
+        /// <summary>
+        /// ListView, GridView, TableView and TreeView: SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the
+        /// version before, else a reset to the row count: a new element, or a frame the reconciler did not see; a TreeView adds the depths
+        /// of the rows they bring), then the current row and the selection, which refer to the rows after the edits.
+        /// </summary>
+        private void DiffItemView(uint id, bool created, ItemView p, ItemView n)
+        {
+            if (created ? n.SelectionMode != SelectionMode.Single : p.SelectionMode != n.SelectionMode)
+                _sink.SetI32(id, P.SelectionMode, (int)n.SelectionMode);
+            var tree = n as TreeView;
+            if (!created && n.ModelVersion == p.ModelVersion + 1)
+            {
+                _sink.SetModel(id, n.ModelEdits.AsSpan(), tree is null ? default : tree.ModelDepths.AsSpan());
+            }
+            else if (created || p.ModelVersion != n.ModelVersion)
+            {
+                var reset = ModelEdit.Reset(n.RowCount);
+                _sink.SetModel(id, new ReadOnlySpan<ModelEdit>(in reset), tree is null ? default : tree.Depths.AsSpan());
+            }
+            if (created ? n.CurrentIndex != -1 : p.CurrentIndex != n.CurrentIndex)
+                _sink.SetI32(id, P.Value, n.CurrentIndex);
+            if (created ? n.Selection.Count > 0 : !SpreadEquality.SameContent(p.Selection, n.Selection))
+                _sink.SetI32List(id, P.Selection, n.Selection.AsSpan());
+        }
+
         /// <summary>Frame, Pane, GroupBox, Page, ScrollView: PADDING in logical pixels, -1 when unset (the style's).</summary>
         private void DiffPadding(uint id, Optional<float> p, Optional<float> n)
         {
@@ -924,6 +1095,7 @@ namespace VL.Qt.Reconciliation
         /// <item>Page: HEADER and FOOTER (indices among the children) when they changed.</item>
         /// <item>ScrollView: VALUE (the scroll position) when it changed, so QtNative keeps it inside the content just placed.</item>
         /// <item>SplitView: SIZES when they changed and again when the number of children changed.</item>
+        /// <item>ListView, GridView, TreeView, TableView: SLOT_ROWS when they changed.</item>
         /// </list>
         /// </summary>
         public void WriteAfterChildren(uint id, Element? previous, Element next, in SpaceMapping mapping, bool rescale)
@@ -945,6 +1117,10 @@ namespace VL.Qt.Reconciliation
                     return;
                 case SplitView n:
                     WriteSizes(id, (SplitView)prev, n, mapping, rescale);
+                    return;
+                case ItemView n:
+                    if (!((ItemView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))
+                        _sink.SetI32List(id, P.SlotRows, n.SlotRows.AsSpan());
                     return;
             }
             if (!TryGetIndex(next, out int index))

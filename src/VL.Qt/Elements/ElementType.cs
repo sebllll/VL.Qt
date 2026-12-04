@@ -61,5 +61,16 @@ namespace VL.Qt.Elements
         Shader = Protocol.ElementType.Shader,
         Qml = Protocol.ElementType.Qml,
         Shape = Protocol.ElementType.Shape,
+        ListView = Protocol.ElementType.ListView,
+        GridView = Protocol.ElementType.GridView,
+        TreeView = Protocol.ElementType.TreeView,
+        TableView = Protocol.ElementType.TableView,
+        HorizontalHeaderView = Protocol.ElementType.HorizontalHeaderView,
+        VerticalHeaderView = Protocol.ElementType.VerticalHeaderView,
+        ItemDelegate = Protocol.ElementType.ItemDelegate,
+        CheckDelegate = Protocol.ElementType.CheckDelegate,
+        RadioDelegate = Protocol.ElementType.RadioDelegate,
+        SwitchDelegate = Protocol.ElementType.SwitchDelegate,
+        SwipeDelegate = Protocol.ElementType.SwipeDelegate,
     }
 }

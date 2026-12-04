@@ -49,6 +49,12 @@
  *               TAG_F32_LIST u32 count, count x (u32 tag, f32 value); TAG_U32_LIST u32 count, count x (u32 tag, u32 value);
  *               count at most VLQT_LIST_VALUE_MAX_COUNT, tag = OpenType tag packed big-endian ('w'<<24|'g'<<16|'h'<<8|'t',
  *               QFont::Tag::value()); a later duplicate tag wins. An empty list is a set value (no axes), unlike UNSET.
+ *   SET_MODEL   u32 id, u32 editCount (VLQT_SET_MODEL_FIELDS_SIZE bytes), then editCount edits of VLQT_MODEL_EDIT_SIZE bytes:
+ *               u32 kind (vlqt_model_edit), i32 a, i32 b, i32 c. The edits of an item view's row model in order, each on the
+ *               rows the edits before it left: RESET (a = row count), INSERT (a = at, b = count), REMOVE (a = at, b = count),
+ *               MOVE (a = from, b = to: the first moved row's index after the move, c = count); unused fields 0. TREE_VIEW only:
+ *               then u32 depthCount and depthCount x i32, the depths of the rows that RESET and INSERT bring, in the order of the
+ *               edits (a RESET brings all its rows); without it the command ends after the edits (ListView, GridView).
  *   SET_RICH_TEXT u32 id, u32 runCount (VLQT_RICH_TEXT_FIELDS_SIZE bytes), then runCount runs, each 4-byte aligned:
  *               u16 kind (vlqt_rich_text_run), u16 slot, u16 role (0 or vlqt_text_role), u16 0
  *               (VLQT_RICH_TEXT_RUN_HEADER_SIZE bytes), u32 textLen, text (UTF-8), padding to 4, u32 linkLen, link (UTF-8),
@@ -60,8 +66,8 @@
  *         u8 address V, 4 reserved bytes),
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
- *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links, and
- *         SET ITEMS and NAME_FILTERS with elemType STRING only):
+ *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links,
+ *         SET ITEMS and NAME_FILTERS with elemType STRING only, and SET SLOT_ROWS, SELECTION and EXPANDED with elemType I32 only):
  *         u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
  *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
  *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
@@ -86,7 +92,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 45
+#define VLQT_ABI_VERSION 46
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -108,6 +114,8 @@
 #define VLQT_TEXT_STYLE_ENTRY_HEADER_SIZE 8 /* entry of SET_TEXT_STYLES: u16 slot, u16 field, u8 valueType, 3 x u8 0 in front of the value */
 #define VLQT_TEXT_STYLE_UNSET 0 /* valueType of a SET_TEXT_STYLES entry whose field becomes unset; no value follows */
 #define VLQT_TEXT_STYLE_FIRST_SPAN_SLOT 13 /* first slot of SET_TEXT_STYLES for the styles of runs (SET_RICH_TEXT); 1..12 are the roles */
+#define VLQT_SET_MODEL_FIELDS_SIZE 8 /* SET_MODEL: u32 id, u32 editCount in front of the edits */
+#define VLQT_MODEL_EDIT_SIZE 16 /* edit of SET_MODEL: u32 kind, i32 a, i32 b, i32 c */
 #define VLQT_RICH_TEXT_FIELDS_SIZE 8 /* SET_RICH_TEXT: u32 id, u32 runCount in front of the runs */
 #define VLQT_RICH_TEXT_RUN_HEADER_SIZE 8 /* run of SET_RICH_TEXT: u16 kind, u16 slot, u16 role, u16 0 in front of text and link */
 #define VLQT_EFFECT_CHAIN_LINK_HEADER_SIZE 8 /* effect chain link: u16 kind, u16 count, u32 bodyLen in front of the body */
@@ -133,7 +141,8 @@ enum vlqt_op {
     VLQT_OP_SET_EFFECT_CHAIN = 17, /* effect chain of an element */
     VLQT_OP_SET_QML_PROPERTIES = 18, /* properties of a QmlElement's root by name */
     VLQT_OP_SET_TEXT_STYLES = 19, /* style table of a text element: field entries per slot */
-    VLQT_OP_SET_RICH_TEXT = 20 /* run list of a RICH_TEXT element */
+    VLQT_OP_SET_RICH_TEXT = 20, /* run list of a RICH_TEXT element */
+    VLQT_OP_SET_MODEL = 21 /* edits of the row model of an item view */
 };
 
 /* Value types of SET and of the entries of the list commands (u16) */
@@ -242,7 +251,32 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_FOLDER_DIALOG = 64,  /* FolderDialog: TITLE, CURRENT_FOLDER; selection LIST of one STRING */
     VLQT_ELEMENT_TYPE_COLOR_DIALOG = 65,   /* ColorDialog: TITLE, COLOR (start), SHOW_ALPHA; selection COLOR */
     VLQT_ELEMENT_TYPE_FONT_DIALOG = 66,    /* FontDialog: TITLE, FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, FONT_ITALIC (start); selection FONT */
-    VLQT_ELEMENT_TYPE_MESSAGE_DIALOG = 67  /* MessageDialog: TITLE, TEXT, INFORMATIVE_TEXT, DETAILED_TEXT, STANDARD_BUTTONS; no selection */
+    VLQT_ELEMENT_TYPE_MESSAGE_DIALOG = 67, /* MessageDialog: TITLE, TEXT, INFORMATIVE_TEXT, DETAILED_TEXT, STANDARD_BUTTONS; no selection */
+    /* Item views 68..73 (docs/design/item-views.md): the children are the contents of the delegate slots, child i in slot i. */
+    VLQT_ELEMENT_TYPE_LIST_VIEW = 68, /* QtQuick ListView with reused delegates: SET_MODEL, SLOT_ROWS, ROW_HEIGHT, VALUE i32 current row,
+                                       * SELECTION_MODE, SELECTION; EVENT_VIEW_SLOT, EVENT_VALUE i32 on a user change of the current row,
+                                       * EVENT_VIEW_SELECTION, EVENT_VIEW_ACTIVATED */
+    VLQT_ELEMENT_TYPE_GRID_VIEW = 69, /* QtQuick GridView with reused delegates, the ListView path: SET_MODEL, SLOT_ROWS, CELL_SIZE, FLOW,
+                                       * VALUE i32 current cell, SELECTION_MODE, SELECTION; the events of LIST_VIEW */
+    /* QtQuick TreeView with reused TreeViewDelegates, the ListView path on a tree built from the depths of SET_MODEL: rows are indices into the
+     * outline (also of hidden rows); SLOT_ROWS, ROW_HEIGHT, INDENTATION, EXPANDED, VALUE i32 current row, SELECTION_MODE, SELECTION, style;
+     * the events of LIST_VIEW and EVENT_VIEW_EXPANDED */
+    VLQT_ELEMENT_TYPE_TREE_VIEW = 70,
+    VLQT_ELEMENT_TYPE_TABLE_VIEW = 71, /* QtQuick TableView with reused delegates (one slot per cell), the ListView path on cells: the rows
+                                        * of SET_MODEL are the cells, which fill rows of COLUMN_COUNT (row-major); SLOT_ROWS (cells),
+                                        * COLUMN_COUNT, COLUMN_WIDTHS, ROW_HEIGHT, VIEW_LINK, VALUE i32 current cell, SELECTION_MODE,
+                                        * SELECTION_BEHAVIOR, SELECTION (cells); the events of LIST_VIEW with cell indices */
+    VLQT_ELEMENT_TYPE_HORIZONTAL_HEADER_VIEW = 72, /* QtQuick.Controls HorizontalHeaderView following the TABLE_VIEW of the same VIEW_LINK (syncView):
+                                                    * COLUMN_COUNT sections, HEADER_TITLES; no children */
+    VLQT_ELEMENT_TYPE_VERTICAL_HEADER_VIEW = 73, /* QtQuick.Controls VerticalHeaderView, like HORIZONTAL_HEADER_VIEW for the rows */
+    /* Delegate widgets 74..78 (protocol.md "Delegates"): TEXT, IMAGE (the icon), ENABLED, HIGHLIGHTED, no model knowledge; 78 SwipeDelegate. */
+    VLQT_ELEMENT_TYPE_ITEM_DELEGATE = 74,   /* QtQuick.Controls ItemDelegate: EVENT_CLICK like BUTTON */
+    VLQT_ELEMENT_TYPE_CHECK_DELEGATE = 75,  /* QtQuick.Controls CheckDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
+    VLQT_ELEMENT_TYPE_RADIO_DELEGATE = 76,  /* QtQuick.Controls RadioDelegate, not autoExclusive: EVENT_CLICK, checked through VALUE bool like RADIO_BUTTON */
+    VLQT_ELEMENT_TYPE_SWITCH_DELEGATE = 77, /* QtQuick.Controls SwitchDelegate: VALUE bool checked, EVENT_VALUE bool on a toggle by the user */
+    /* QtQuick.Controls SwipeDelegate: LEFT_ACTION, RIGHT_ACTION, SWIPE_BEHAVIOR, CLOSE; EVENT_LEFT_ACTION, EVENT_RIGHT_ACTION when a swipe
+     * completes, EVENT_VALUE f32 the swipe position -1..1 */
+    VLQT_ELEMENT_TYPE_SWIPE_DELEGATE = 78
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -295,7 +329,7 @@ enum vlqt_property {
     VLQT_PROPERTY_AUDIO_TAP = 677, /* u64 audio tap resource id (VLQT_RESOURCE_KIND_AUDIO_TAP), 0 = none (Qt's own output) */
     VLQT_PROPERTY_ENABLED = 704,
     VLQT_PROPERTY_AUTO_REPEAT = 705,
-    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32;
+    /* value of a value input (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView i32; ListView and GridView i32 current row, -1 = none;
      * CheckBox/Switch, Drawer, Popup, Dialog, Menu (open), MenuItem (checked) bool; Slider, Dial, ProgressBar f32; RangeSlider vec2;
      * ScrollView vec2 scroll position in logical pixels; TextField, TextArea string), no EVENT_VALUE echo */
     VLQT_PROPERTY_VALUE = 706,
@@ -352,6 +386,32 @@ enum vlqt_property {
     VLQT_PROPERTY_INFORMATIVE_TEXT = 751, /* string, MessageDialog: text below TEXT (default empty) */
     VLQT_PROPERTY_DETAILED_TEXT = 752,    /* string, MessageDialog: text behind a details button (default empty = no button) */
     /* 753..755 reserved for system dialogs */
+    /* Item views 756..767. LIST of I32, TreeView: the expanded items, indices into the outline, any order; an item without children or under a
+     * collapsed one is kept and shows expanded once it can (default none); no EVENT_VIEW_EXPANDED echo */
+    VLQT_PROPERTY_EXPANDED = 756,
+    /* LIST of I32, ListView and GridView: per slot the row its child was
+     * built for (-1 = none); a slot shows its child only while it shows that row */
+    VLQT_PROPERTY_SLOT_ROWS = 757,
+    /* f32 >= 0, ListView and TreeView: height of every row, logical pixels (default 40); 0 = each row is as high as its content */
+    VLQT_PROPERTY_ROW_HEIGHT = 758,
+    /* i32 vlqt_selection_mode, ListView and GridView: what taps and keys select (default SINGLE) */
+    VLQT_PROPERTY_SELECTION_MODE = 759,
+    /* LIST of I32, ListView and GridView: the selected rows, any order, rows outside the model ignored (default none); no EVENT_VIEW_SELECTION
+     * echo */
+    VLQT_PROPERTY_SELECTION = 760,
+    /* vec2 > 0, GridView: size of every cell, logical pixels (default 100 x 100) */
+    VLQT_PROPERTY_CELL_SIZE = 761,
+    /* i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom */
+    VLQT_PROPERTY_FLOW = 762,
+    /* 763 reserved for GridView, 765 for TreeView */
+    /* f32 >= 0, TreeView: the indentation of each level of depth, logical pixels (default 20) */
+    VLQT_PROPERTY_INDENTATION = 764,
+    /* i32 key, TABLE_VIEW, HORIZONTAL_HEADER_VIEW, VERTICAL_HEADER_VIEW: a table has the key it is found under, a header view the key of the
+     * table it follows (syncView); 0 = none. The keys are unique per process (C# counts them), the link is made when both exist. */
+    VLQT_PROPERTY_VIEW_LINK = 766,
+    /* i32 >= 0, TABLE_VIEW: number of columns (default 0); HORIZONTAL_HEADER_VIEW / VERTICAL_HEADER_VIEW: number of sections (columns /
+     * rows) it shows (default 0) */
+    VLQT_PROPERTY_COLUMN_COUNT = 767,
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -366,6 +426,26 @@ enum vlqt_property {
     /* ToolTip handler: TEXT (string, default empty), DELAY (f32 seconds until it shows on hover, default 0.5), VALUE (bool, shows or
      * hides it, default false) and TIMEOUT. */
     VLQT_PROPERTY_TIMEOUT = 779,          /* f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends) */
+    /* Delegate widgets 780..789 (ITEM_DELEGATE 74 .. SWIPE_DELEGATE 78); they also take TEXT, ENABLED, IMAGE (the icon, 0 = none) and VALUE
+     * (not SWIPE_DELEGATE). */
+    VLQT_PROPERTY_HIGHLIGHTED = 780,      /* bool, delegates: the current row, its frame tinted with the TrackFill color (default false) */
+    /* string, SWIPE_DELEGATE: the label of the action behind the row on the left / right; empty = that side cannot be swiped (default
+     * empty). Swiping right reveals the left action. */
+    VLQT_PROPERTY_LEFT_ACTION = 781,
+    VLQT_PROPERTY_RIGHT_ACTION = 782,
+    /* i32 vlqt_swipe_behavior, SWIPE_DELEGATE: what the delegate does when a swipe completes (default STAY_OPEN) */
+    VLQT_PROPERTY_SWIPE_BEHAVIOR = 783,
+    /* i32 counter, SWIPE_DELEGATE: a new value closes the swipe (animated back to position 0) */
+    VLQT_PROPERTY_CLOSE = 784,
+    /* 785..789 reserved for the delegate widgets */
+    /* 790..799 table views */
+    /* f32 array, TABLE_VIEW: width of each column in logical pixels, > 0 (a column without an entry has the default width of 100) */
+    VLQT_PROPERTY_COLUMN_WIDTHS = 790,
+    /* LIST of STRING, HORIZONTAL_HEADER_VIEW / VERTICAL_HEADER_VIEW: the title of each section (a section without an entry has an empty one) */
+    VLQT_PROPERTY_HEADER_TITLES = 791,
+    /* i32 vlqt_selection_behavior flags, TABLE_VIEW: the cells a tap selects (default CELL; 0 = CELL) */
+    VLQT_PROPERTY_SELECTION_BEHAVIOR = 792,
+    /* 793..799 reserved for table views */
     /* 832 ... 855: keys of MULTI links, vlqt_multi_effect_key below; not settable by SET */
     /* 896.. ShaderEffect (it also takes SOURCE and AUTO_SIZE) */
     VLQT_PROPERTY_FRAGMENT_SHADER = 896,  /* u64 shader resource id (stage FRAGMENT), 0 = none */
@@ -505,6 +585,30 @@ enum vlqt_text_style_field {
     VLQT_TEXT_STYLE_FIELD_FEATURES = 11       /* TAG_U32_LIST */
 };
 
+/* Kinds of a SET_MODEL edit (u32). */
+enum vlqt_model_edit {
+    VLQT_MODEL_EDIT_RESET = 1,  /* a = row count */
+    VLQT_MODEL_EDIT_INSERT = 2, /* a = at, b = count > 0 */
+    VLQT_MODEL_EDIT_REMOVE = 3, /* a = at, b = count > 0 */
+    VLQT_MODEL_EDIT_MOVE = 4    /* a = from, b = to (index of the first moved row after the move, != from), c = count > 0 */
+};
+
+/* SELECTION_MODE of an item view (i32): what taps and keys select. */
+enum vlqt_selection_mode {
+    VLQT_SELECTION_MODE_NONE = 0,    /* nothing; the selection from SELECTION is still kept */
+    VLQT_SELECTION_MODE_SINGLE = 1,  /* one row: a tap or a key move selects the current row */
+    VLQT_SELECTION_MODE_MULTI = 2,   /* a tap or Space toggles a row; key moves select nothing */
+    VLQT_SELECTION_MODE_EXTENDED = 3 /* a tap selects one row, Ctrl+tap toggles, Shift+tap or Shift+key selects the range from the anchor */
+};
+
+/* SELECTION_BEHAVIOR of a TABLE_VIEW (i32 flags): the cells a tap on a cell selects, combined with SELECTION_MODE as one row is in a list. */
+enum vlqt_selection_behavior {
+    VLQT_SELECTION_BEHAVIOR_CELL = 1,   /* the cell */
+    VLQT_SELECTION_BEHAVIOR_ROW = 2,    /* all cells of its row */
+    VLQT_SELECTION_BEHAVIOR_COLUMN = 4, /* all cells of its column (ROW | COLUMN: a cross) */
+    VLQT_SELECTION_BEHAVIOR_ALL = 7
+};
+
 /* Kinds of a SET_RICH_TEXT run (u16). */
 enum vlqt_rich_text_run {
     VLQT_RICH_TEXT_RUN_SPAN = 1,      /* text with its style, role and link */
@@ -562,7 +666,28 @@ enum vlqt_event {
     /* 25 reserved */
     /* u16 value type, u16 0, the value as in SET_QML_PROPERTIES; system dialogs: what the user picked, once per accepting close, before
      * its EVENT_DIALOG record. FileDialog + FolderDialog: LIST of STRING (local paths), ColorDialog: COLOR, FontDialog: FONT */
-    VLQT_EVENT_DIALOG_SELECTION = 26
+    VLQT_EVENT_DIALOG_SELECTION = 26,
+    /* i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView and GridView: a delegate slot shows another row, one record
+     * per slot that changed since the last poll (only the latest row) */
+    VLQT_EVENT_VIEW_SLOT = 27,
+    /* count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView and GridView: after a user change of the
+     * selection (tap, keys), one record per poll with the latest selection */
+    VLQT_EVENT_VIEW_SELECTION = 28,
+    /* i32 row; ListView and GridView: a tap without Ctrl or Shift or Enter on a row, one record per activation */
+    VLQT_EVENT_VIEW_ACTIVATED = 29,
+    /* u32 count; SWIPE_DELEGATE: the swipe to the left / right action completed (Qt: swipe opened), one record per poll with the number
+     * since the last poll. The swipe position goes as EVENT_VALUE f32 -1..1 (negative = the right action shows). */
+    VLQT_EVENT_LEFT_ACTION = 30,
+    VLQT_EVENT_RIGHT_ACTION = 31,
+    /* count x i32, the expanded items in ascending order, indices into the outline (count = payload length / 4, 0 = none); TreeView: after a
+     * user change (a tap on the indicator, the keys), one record per poll with the latest state */
+    VLQT_EVENT_VIEW_EXPANDED = 32
+};
+
+/* SWIPE_BEHAVIOR */
+enum vlqt_swipe_behavior {
+    VLQT_SWIPE_BEHAVIOR_STAY_OPEN = 0,        /* the delegate stays open until CLOSE or until the user swipes back */
+    VLQT_SWIPE_BEHAVIOR_CLOSE_AFTER_ACTION = 1 /* the delegate closes by itself right after the action event */
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */

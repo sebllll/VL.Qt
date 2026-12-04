@@ -124,6 +124,12 @@ target_sources(vlqt PRIVATE
     elements/type_system_dialogs.h
     elements/type_text.cpp
     elements/type_video.cpp
+    elements/type_views.cpp
+    elements/type_views.h
+    elements/type_tree_view.cpp
+    elements/type_tree_view.h
+    elements/type_table_view.cpp
+    elements/type_table_view.h
 
     # effects/ and user_qml/
     effects/effect_chain.cpp
@@ -245,6 +251,15 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/RoundButton.qml
         style/VLQt/ToolButton.qml
         style/VLQt/RadioButton.qml
+        style/VLQt/DelegateContent.qml
+        style/VLQt/DelegateBackground.qml
+        style/VLQt/ItemDelegate.qml
+        style/VLQt/CheckDelegate.qml
+        style/VLQt/RadioDelegate.qml
+        style/VLQt/SwitchDelegate.qml
+        style/VLQt/SwipeDelegate.qml
+        style/VLQt/TreeViewDelegate.qml
+        style/VLQt/DelegateAction.qml
         style/VLQt/DelayButton.qml
         style/VLQt/ComboBox.qml
         style/VLQt/Dial.qml
@@ -323,6 +338,18 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/ColorDialogElement.qml
         qml/elements/FontDialogElement.qml
         qml/elements/MessageDialogElement.qml
+        qml/elements/ItemViewSlot.qml
+        qml/elements/ListViewElement.qml
+        qml/elements/GridViewElement.qml
+        qml/elements/TreeViewElement.qml
+        qml/elements/TableViewElement.qml
+        qml/elements/HorizontalHeaderViewElement.qml
+        qml/elements/VerticalHeaderViewElement.qml
+        qml/elements/ItemDelegateElement.qml
+        qml/elements/CheckDelegateElement.qml
+        qml/elements/RadioDelegateElement.qml
+        qml/elements/SwitchDelegateElement.qml
+        qml/elements/SwipeDelegateElement.qml
         qml/effects/ChainRoot.qml
         qml/effects/MultiStage.qml
         qml/effects/PassStage.qml

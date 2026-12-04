@@ -254,6 +254,14 @@ namespace VL.Qt.Wire
             WriteStrings(ListValue(p, Protocol.ValueType.String, values.Length), values);
         }
 
+        /// <summary>LIST of I32, e.g. <see cref="Protocol.PropertyId.SlotRows"/>.</summary>
+        public void SetI32List(uint id, ushort prop, ReadOnlySpan<int> values)
+        {
+            CheckListCount(values.Length);
+            var p = BeginSet(id, prop, Protocol.ValueType.List, Protocol.ListValueHeaderSize + 4 * values.Length);
+            WriteI32s(ListValue(p, Protocol.ValueType.I32, values.Length), values);
+        }
+
         /// <summary>vec2, e.g. <see cref="Protocol.PropertyId.Size"/>.</summary>
         public void SetVec2(uint id, ushort prop, float x, float y)
         {
@@ -367,6 +375,36 @@ namespace VL.Qt.Wire
 
         /// <summary>Closes the SET_TEXT_STYLES: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndTextStyles() => EndList(Open.TextStyles, "SET_TEXT_STYLES", "EndTextStyles", "BeginTextStyles");
+
+        // --- SET_MODEL: u32 id, u32 editCount, edits (u32 kind, i32 a, i32 b, i32 c), TreeView: u32 depthCount, depths ---
+
+        public void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths)
+        {
+            long size = Protocol.SetModelFieldsSize + (long)Protocol.ModelEditSize * edits.Length + (depths.Length > 0 ? 4 + 4L * depths.Length : 0);
+            if (size > Protocol.MaxCommandPayload)
+                throw new ArgumentOutOfRangeException(nameof(edits), edits.Length, $"SET_MODEL exceeds {Protocol.MaxCommandPayload} bytes.");
+            var p = Begin(Protocol.Op.SetModel, (int)size);
+            WriteU32(p, id);
+            WriteU32(p.Slice(4), (uint)edits.Length);
+            var e = p.Slice(Protocol.SetModelFieldsSize);
+            foreach (var edit in edits)
+            {
+                WriteU32(e, edit.Kind);
+                BinaryPrimitives.WriteInt32LittleEndian(e.Slice(4), edit.A);
+                BinaryPrimitives.WriteInt32LittleEndian(e.Slice(8), edit.B);
+                BinaryPrimitives.WriteInt32LittleEndian(e.Slice(12), edit.C);
+                e = e.Slice(Protocol.ModelEditSize);
+            }
+            if (depths.Length == 0)
+                return;
+            WriteU32(e, (uint)depths.Length);
+            e = e.Slice(4);
+            foreach (int depth in depths)
+            {
+                BinaryPrimitives.WriteInt32LittleEndian(e, depth);
+                e = e.Slice(4);
+            }
+        }
 
         // --- SET_RICH_TEXT: u32 id, u32 runCount, runs (u16 kind, u16 slot, u16 role, u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4) ---
 

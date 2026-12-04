@@ -107,6 +107,30 @@ namespace VL.Qt.Elements
         /// <see cref="ElementFeedback.TakeDialogSelection"/>: Spread&lt;string&gt; of paths, Color4 or Font; null if none is pending.</summary>
         internal object? PendingDialogSelection { get; set; }
 
+        /// <summary>ListView: (slot, row) records not yet taken by <see cref="ElementFeedback.TakeSlotRecords"/>, in order of
+        /// arrival; null if none ever came.</summary>
+        internal List<(int Slot, int Row)>? PendingSlotRecords { get; set; }
+
+        /// <summary>Item view: the selection after the last user change (EVENT_VIEW_SELECTION, ascending rows) not yet taken by
+        /// <see cref="ElementFeedback.TakeSelection"/>; null if none is pending.</summary>
+        internal int[]? PendingSelection { get; set; }
+
+        /// <summary>Item view: the row of the last activation (EVENT_VIEW_ACTIVATED) not yet taken by
+        /// <see cref="ElementFeedback.TakeActivated"/>; -1 if none is pending.</summary>
+        internal int PendingActivated { get; set; } = -1;
+
+        /// <summary>TreeView: the expanded items after the last user change (EVENT_VIEW_EXPANDED, ascending indices) not yet taken by
+        /// <see cref="ElementFeedback.TakeExpanded"/>; null if none is pending.</summary>
+        internal int[]? PendingExpanded { get; set; }
+
+        /// <summary>SwipeDelegate: completed swipes to the left action (EVENT_LEFT_ACTION) not yet taken by
+        /// <see cref="ElementFeedback.TakeSwipeActions"/>.</summary>
+        internal int PendingLeftActions { get; set; }
+
+        /// <summary>SwipeDelegate: completed swipes to the right action (EVENT_RIGHT_ACTION) not yet taken by
+        /// <see cref="ElementFeedback.TakeSwipeActions"/>.</summary>
+        internal int PendingRightActions { get; set; }
+
         // --- Value input (router writes, the node takes it) ---
 
         /// <summary>

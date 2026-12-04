@@ -172,6 +172,30 @@ public static class ElementTableTest
             Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Text, Protocol.PropertyId.InformativeText,
             Protocol.PropertyId.DetailedText, Protocol.PropertyId.StandardButtons,
         ],
+        [Protocol.ElementType.ListView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight, Protocol.PropertyId.Value,
+            Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
+        [Protocol.ElementType.GridView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.CellSize, Protocol.PropertyId.Flow, Protocol.PropertyId.Value,
+            Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection],
+        [Protocol.ElementType.TreeView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.RowHeight, Protocol.PropertyId.Value,
+            Protocol.PropertyId.SelectionMode, Protocol.PropertyId.Selection, Protocol.PropertyId.Indentation, Protocol.PropertyId.Expanded],
+        [Protocol.ElementType.TableView] = [Protocol.PropertyId.SlotRows, Protocol.PropertyId.ViewLink,
+            Protocol.PropertyId.ColumnCount, Protocol.PropertyId.ColumnWidths, Protocol.PropertyId.RowHeight, Protocol.PropertyId.Value,
+            Protocol.PropertyId.SelectionMode, Protocol.PropertyId.SelectionBehavior, Protocol.PropertyId.Selection],
+        [Protocol.ElementType.HorizontalHeaderView] = [Protocol.PropertyId.ViewLink, Protocol.PropertyId.ColumnCount, Protocol.PropertyId.HeaderTitles],
+        [Protocol.ElementType.VerticalHeaderView] = [Protocol.PropertyId.ViewLink, Protocol.PropertyId.ColumnCount, Protocol.PropertyId.HeaderTitles],
+        [Protocol.ElementType.ItemDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.CheckDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.RadioDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.SwitchDelegate] =
+            [Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.Value, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.SwipeDelegate] =
+        [
+            Protocol.PropertyId.Text, Protocol.PropertyId.Enabled, Protocol.PropertyId.Image, Protocol.PropertyId.Highlighted, Protocol.PropertyId.AutoSize,
+            Protocol.PropertyId.LeftAction, Protocol.PropertyId.RightAction, Protocol.PropertyId.SwipeBehavior, Protocol.PropertyId.Close,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -293,6 +317,24 @@ public static class ElementTableTest
         [Protocol.PropertyId.ShapeTrimEnd] = Protocol.ValueType.F32,
         [Protocol.PropertyId.ShapeTrimOffset] = Protocol.ValueType.F32,
         [Protocol.PropertyId.ShapeFillRule] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.SlotRows] = Protocol.ValueType.List,
+        [Protocol.PropertyId.RowHeight] = Protocol.ValueType.F32,
+        [Protocol.PropertyId.SelectionMode] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Selection] = Protocol.ValueType.List,
+        [Protocol.PropertyId.CellSize] = Protocol.ValueType.Vec2,
+        [Protocol.PropertyId.Flow] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Expanded] = Protocol.ValueType.List,
+        [Protocol.PropertyId.Indentation] = Protocol.ValueType.F32,
+        [Protocol.PropertyId.ViewLink] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ColumnCount] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.ColumnWidths] = Protocol.ValueType.F32Array,
+        [Protocol.PropertyId.HeaderTitles] = Protocol.ValueType.List,
+        [Protocol.PropertyId.SelectionBehavior] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Highlighted] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.LeftAction] = Protocol.ValueType.String,
+        [Protocol.PropertyId.RightAction] = Protocol.ValueType.String,
+        [Protocol.PropertyId.SwipeBehavior] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.Close] = Protocol.ValueType.I32,
     };
 
     // Not element table properties: input handler properties (only on handler objects) and the keys of the effect chain
@@ -310,6 +352,7 @@ public static class ElementTableTest
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
                 || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog
                 || type == Protocol.ElementType.Menu || type == Protocol.ElementType.MenuItem
+                || type is >= Protocol.ElementType.CheckDelegate and <= Protocol.ElementType.SwitchDelegate
                 || type is >= Protocol.ElementType.FileDialog and <= Protocol.ElementType.MessageDialog)
             && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
@@ -585,7 +628,15 @@ public static class ElementTableTest
                 I(utf8.Length);
                 b.AddRange(utf8);
                 break;
+            case Protocol.ValueType.F32Array when prop == Protocol.PropertyId.ColumnWidths: I(2); F(10, 20); break; // widths must be > 0
             case Protocol.ValueType.F32Array: I(4); F(0, 0, 10, 10); break;
+            // LIST of I32: slot 0 built for row 0 (SLOT_ROWS), row 0 selected (SELECTION) or expanded (EXPANDED)
+            case Protocol.ValueType.List when prop == Protocol.PropertyId.SlotRows
+                || prop == Protocol.PropertyId.Selection || prop == Protocol.PropertyId.Expanded:
+                b.AddRange(BitConverter.GetBytes(Protocol.ValueType.I32));
+                b.AddRange(new byte[2]);
+                I(1, 0);
+                break;
             case Protocol.ValueType.List: // ITEMS: LIST of STRING, "a" and "b" (u32 length + UTF-8, padded to 4)
                 b.AddRange(BitConverter.GetBytes(Protocol.ValueType.String));
                 b.AddRange(new byte[2]);

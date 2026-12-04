@@ -50,6 +50,9 @@ namespace VL.Qt.Wire
         /// <summary>LIST of STRING (<see cref="Protocol.ValueType.List"/>), e.g. <see cref="Protocol.PropertyId.Items"/>; null = empty.</summary>
         void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values);
 
+        /// <summary>LIST of I32 (<see cref="Protocol.ValueType.List"/>), e.g. <see cref="Protocol.PropertyId.SlotRows"/>.</summary>
+        void SetI32List(uint id, ushort prop, ReadOnlySpan<int> values);
+
         /// <summary>vec2 (2 x f32), e.g. <see cref="Protocol.PropertyId.Size"/>.</summary>
         void SetVec2(uint id, ushort prop, float x, float y);
 
@@ -103,6 +106,10 @@ namespace VL.Qt.Wire
         /// <see cref="RichText.RunSlots"/> (<see cref="RichTextWriter"/> decides when).
         /// </summary>
         void SetRichText(uint id, RichText text);
+
+        /// <summary>SET_MODEL: the edits of the row model of the item view <paramref name="id"/>, in order; for a TreeView the
+        /// <paramref name="depths"/> of the rows the edits bring (empty for the other views).</summary>
+        void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths);
 
         /// <summary>
         /// SET_UNIFORMS: starts the command for the Shader <paramref name="id"/>, flags = <see cref="Protocol.UniformSet"/>

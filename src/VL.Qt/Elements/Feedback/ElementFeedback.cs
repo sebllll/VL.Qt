@@ -268,6 +268,88 @@ namespace VL.Qt.Elements
             return selection;
         }
 
+        /// <summary>Queues that a delegate slot of a ListView shows another row (EVENT_VIEW_SLOT); QtNative sends at most one record
+        /// per slot and poll, so the list stays as small as the number of slots.</summary>
+        internal void AddSlotRecord(int index, int slot, int row)
+        {
+            var s = this[index];
+            s.PendingSlotRecords ??= new List<(int Slot, int Row)>();
+            s.PendingSlotRecords.Add((slot, row));
+        }
+
+        /// <summary>
+        /// ListView node: appends the slot records that arrived since the last call to <paramref name="into"/>, in order, and
+        /// resets them (call once per Update). Allocates nothing once the lists have their size.
+        /// </summary>
+        internal void TakeSlotRecords(List<(int Slot, int Row)> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingSlotRecords is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
+        /// <summary>Item view: the selection after a user change (EVENT_VIEW_SELECTION); a later one replaces it.</summary>
+        internal void SetSelection(int index, int[] rows) => this[index].PendingSelection = rows;
+
+        /// <summary>Item view: the selected rows (ascending) after the last user change since the last call, and resets it; null if
+        /// there was none. Call once per Update.</summary>
+        internal int[]? TakeSelection(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingSelection is not { } rows)
+                return null;
+            s.PendingSelection = null;
+            return rows;
+        }
+
+        /// <summary>TreeView: the expanded items after a user change (EVENT_VIEW_EXPANDED); a later one replaces it.</summary>
+        internal void SetExpanded(int index, int[] items) => this[index].PendingExpanded = items;
+
+        /// <summary>TreeView: the expanded items (ascending) after the last user change since the last call, and resets it; null if
+        /// there was none. Call once per Update.</summary>
+        internal int[]? TakeExpanded(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingExpanded is not { } items)
+                return null;
+            s.PendingExpanded = null;
+            return items;
+        }
+
+        /// <summary>Item view: an activated row (EVENT_VIEW_ACTIVATED); of several between two takes the last counts.</summary>
+        internal void SetActivated(int index, int row) => this[index].PendingActivated = row;
+
+        /// <summary>Item view: the row activated last since the last call, and resets it; -1 if none. Call once per Update.</summary>
+        internal int TakeActivated(int index = 0)
+        {
+            if (!TryGet(index, out var s))
+                return -1;
+            int row = s.PendingActivated;
+            s.PendingActivated = -1;
+            return row;
+        }
+
+        /// <summary>SwipeDelegate: adds <paramref name="count"/> completed swipes to the left (<paramref name="left"/>) or right action.</summary>
+        internal void AddSwipeActions(int index, bool left, int count)
+        {
+            var s = this[index];
+            if (left)
+                s.PendingLeftActions = (int)Math.Min((long)s.PendingLeftActions + count, int.MaxValue);
+            else
+                s.PendingRightActions = (int)Math.Min((long)s.PendingRightActions + count, int.MaxValue);
+        }
+
+        /// <summary>SwipeDelegate: the completed swipes to the left and to the right action since the last call, and resets them. Call once
+        /// per Update.</summary>
+        internal void TakeSwipeActions(out int left, out int right, int index = 0)
+        {
+            left = right = 0;
+            if (!TryGet(index, out var s))
+                return;
+            left = s.PendingLeftActions;
+            right = s.PendingRightActions;
+            s.PendingLeftActions = s.PendingRightActions = 0;
+        }
+
         /// <summary>A point is down on the item (Point node).</summary>
         public bool IsActive(int index = 0) => TryGet(index, out var s) && s.IsActive;
 

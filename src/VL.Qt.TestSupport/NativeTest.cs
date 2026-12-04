@@ -44,6 +44,9 @@ namespace VL.Qt
         /// <summary>Synthetic mouse event (<see cref="Wire.TestProtocol.Mouse"/>), x/y in window DIP.</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Native.Result vlqt_test_send_mouse(SceneHandle w, int type, float x, float y);
+        /// <summary>Keyboard modifiers (Qt::KeyboardModifiers) that the following <see cref="vlqt_test_send_mouse"/> events carry; 0 = none.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_set_modifiers(SceneHandle w, int modifiers);
         /// <summary>Synthetic touch point event (<see cref="Wire.TestProtocol.Touch"/>) for point id, x/y in window DIP;
         /// <see cref="Native.Result.BadArgument"/> = unknown type or id state.</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]

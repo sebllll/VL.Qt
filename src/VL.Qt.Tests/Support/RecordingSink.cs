@@ -80,6 +80,10 @@ namespace VL.Qt.Tests.Support
         public void SetColor(uint id, ushort prop, float r, float g, float b, float a) => AddSet(id, prop, $"color({F(r)},{F(g)},{F(b)},{F(a)})");
         public void SetVec2(uint id, ushort prop, float x, float y) => AddSet(id, prop, $"vec2({F(x)},{F(y)})");
         public void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values) => AddSet(id, prop, "strings(" + string.Join(",", values.ToArray()) + ")");
+        public void SetI32List(uint id, ushort prop, ReadOnlySpan<int> values) => AddSet(id, prop, "ints(" + string.Join(",", values.ToArray()) + ")");
+        // A model edit list prints as "MODEL id Insert(0,1) Remove(5,2)".
+        public void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths)
+            => Add($"MODEL {id}" + string.Concat(edits.ToArray().Select(e => " " + e)) + (depths.Length > 0 ? " depths " + string.Join(",", depths.ToArray()) : ""));
         public void SetRect(uint id, ushort prop, float x, float y, float width, float height) => AddSet(id, prop, $"rect({F(x)},{F(y)},{F(width)},{F(height)})");
 
         public void SetMat4(uint id, ushort prop, in Matrix m)

@@ -27,6 +27,7 @@ namespace VL.Qt.Tests.Support
         public virtual void SetRef(uint id, ushort prop, uint refId) { }
         public virtual void SetU64(uint id, ushort prop, ulong value) { }
         public virtual void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values) { }
+        public virtual void SetI32List(uint id, ushort prop, ReadOnlySpan<int> values) { }
         public virtual void SetVec2(uint id, ushort prop, float x, float y) { }
         public virtual void SetIvec2(uint id, ushort prop, int x, int y) { }
         public virtual void BeginStyle(uint id, ushort flags) { }
@@ -44,6 +45,7 @@ namespace VL.Qt.Tests.Support
         public virtual void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features) { }
         public virtual void EndTextStyles() { }
         public virtual void SetRichText(uint id, RichText text) { }
+        public virtual void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths) { }
         public virtual void BeginUniforms(uint id, ushort flags) { }
         public virtual void UniformF32(ReadOnlySpan<char> name, float value) { }
         public virtual void UniformI32(ReadOnlySpan<char> name, int value) { }

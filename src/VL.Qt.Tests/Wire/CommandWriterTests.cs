@@ -41,6 +41,32 @@ namespace VL.Qt.Tests.Wire
         }
 
         [Test]
+        public void SetModel_EditsOfFourFields()
+        {
+            var edits = new[] { ModelEdit.Insert(2, 3), ModelEdit.Move(0, 4, 1) };
+            Assert.That(Hex(Write(w => w.SetModel(5, edits, default))),
+                Is.EqualTo(Hdr(Protocol.Op.SetModel, 8 + 2 * Protocol.ModelEditSize) + U32(5) + U32(2)
+                    + U32(Protocol.ModelEdit.Insert) + U32(2) + U32(3) + U32(0)
+                    + U32(Protocol.ModelEdit.Move) + U32(0) + U32(4) + U32(1)));
+        }
+
+        [Test]
+        public void SetModel_TreeDepthsAfterTheEdits()
+        {
+            var edits = new[] { ModelEdit.Insert(1, 2) };
+            Assert.That(Hex(Write(w => w.SetModel(5, edits, new[] { 1, 2 }))),
+                Is.EqualTo(Hdr(Protocol.Op.SetModel, 8 + Protocol.ModelEditSize + 12) + U32(5) + U32(1)
+                    + U32(Protocol.ModelEdit.Insert) + U32(1) + U32(2) + U32(0)
+                    + U32(2) + U32(1) + U32(2)));
+        }
+
+        [Test]
+        public void SetI32List_ListOfI32() =>
+            Assert.That(Hex(Write(w => w.SetI32List(1, Protocol.PropertyId.SlotRows, new[] { 3, -1 }))),
+                Is.EqualTo(SetHdr(16, 1, Protocol.PropertyId.SlotRows, Protocol.ValueType.List) + U16(Protocol.ValueType.I32) + U16(0) + U32(2)
+                    + U32(3) + "FFFFFFFF"));
+
+        [Test]
         public void Create() =>
             Assert.That(Hex(Write(w => w.Create(7, Protocol.ElementType.Rectangle))),
                 Is.EqualTo(Hdr(Protocol.Op.Create, 6) + U32(7) + U16(Protocol.ElementType.Rectangle) + "0000"));

@@ -44,7 +44,9 @@ struct Value {
     quint64 u = 0;             // u64 (resource id)
     QByteArray utf8;           // string (raw UTF-8, not copied: fromRawData)
     QObject* ref = nullptr;    // ref (resolved id; id 0 = nullptr, i.e. "no reference")
-    QStringList strings;       // list of string (SET ITEMS only; copied)
+    QStringList strings;       // list of string (SET ITEMS and NAME_FILTERS; copied)
+    const unsigned char* ints = nullptr; // list of i32 (SET SLOT_ROWS): intCount x i32, a view like floats
+    quint32 intCount = 0;
     // f32 array and path: views into the command buffer, not copied. The floats are 4-byte aligned within the buffer,
     // but the buffer itself has no guaranteed alignment: read them with std::memcpy, never through a float*.
     const unsigned char* floats = nullptr; // f32 array: floatCount x f32
@@ -181,6 +183,11 @@ TypeDef buttonType();     // type_controls.cpp
 TypeDef roundButtonType();   // type_controls.cpp
 TypeDef toolButtonType();    // type_controls.cpp
 TypeDef radioButtonType();   // type_controls.cpp
+TypeDef itemDelegateType();   // type_controls.cpp
+TypeDef checkDelegateType();  // type_controls.cpp
+TypeDef radioDelegateType();  // type_controls.cpp
+TypeDef switchDelegateType(); // type_controls.cpp
+TypeDef swipeDelegateType();  // type_controls.cpp
 TypeDef delayButtonType();   // type_controls.cpp
 TypeDef spinBoxType();    // type_controls.cpp
 TypeDef checkBoxType();   // type_controls.cpp
