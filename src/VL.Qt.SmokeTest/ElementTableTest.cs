@@ -154,6 +154,24 @@ public static class ElementTableTest
         [Protocol.ElementType.MenuBar] = [Protocol.PropertyId.Enabled, Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.MenuSeparator] = [Protocol.PropertyId.AutoSize],
         [Protocol.ElementType.ToolSeparator] = [Protocol.PropertyId.Orientation, Protocol.PropertyId.AutoSize],
+        [Protocol.ElementType.FileDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.FileMode, Protocol.PropertyId.NameFilters,
+            Protocol.PropertyId.CurrentFolder, Protocol.PropertyId.SelectedFile,
+        ],
+        [Protocol.ElementType.FolderDialog] = [Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.CurrentFolder],
+        [Protocol.ElementType.ColorDialog] =
+            [Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Color, Protocol.PropertyId.ShowAlpha],
+        [Protocol.ElementType.FontDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.FontFamily, Protocol.PropertyId.FontSize,
+            Protocol.PropertyId.FontWeight, Protocol.PropertyId.FontItalic,
+        ],
+        [Protocol.ElementType.MessageDialog] =
+        [
+            Protocol.PropertyId.Value, Protocol.PropertyId.Title, Protocol.PropertyId.Text, Protocol.PropertyId.InformativeText,
+            Protocol.PropertyId.DetailedText, Protocol.PropertyId.StandardButtons,
+        ],
         [Protocol.ElementType.Shader] =
         [
             Protocol.PropertyId.FragmentShader, Protocol.PropertyId.VertexShader, Protocol.PropertyId.Blending, Protocol.PropertyId.MeshResolution,
@@ -218,8 +236,8 @@ public static class ElementTableTest
         [Protocol.PropertyId.AutoRepeat] = Protocol.ValueType.Bool,
         [Protocol.PropertyId.Delay] = Protocol.ValueType.F32,
         // SpinBox, ComboBox, Tumbler, PageIndicator, TabBar, SwipeView, StackView I32 (the default here);
-        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog/Menu/MenuItem Bool, Slider/Dial/ProgressBar F32, RangeSlider/ScrollView Vec2,
-        // TextField/TextArea String
+        // CheckBox/Switch/RadioButton/Drawer/Popup/Dialog/Menu/MenuItem/system dialogs Bool, Slider/Dial/ProgressBar F32,
+        // RangeSlider/ScrollView Vec2, TextField/TextArea String
         [Protocol.PropertyId.Value] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Minimum] = Protocol.ValueType.I32, // SpinBox; Slider F32
         [Protocol.PropertyId.Maximum] = Protocol.ValueType.I32,
@@ -247,6 +265,13 @@ public static class ElementTableTest
         [Protocol.PropertyId.ScrollBarKind] = Protocol.ValueType.I32,
         [Protocol.PropertyId.Sizes] = Protocol.ValueType.F32Array,
         [Protocol.PropertyId.Checkable] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.FileMode] = Protocol.ValueType.I32,
+        [Protocol.PropertyId.NameFilters] = Protocol.ValueType.List,
+        [Protocol.PropertyId.CurrentFolder] = Protocol.ValueType.String,
+        [Protocol.PropertyId.SelectedFile] = Protocol.ValueType.String,
+        [Protocol.PropertyId.ShowAlpha] = Protocol.ValueType.Bool,
+        [Protocol.PropertyId.InformativeText] = Protocol.ValueType.String,
+        [Protocol.PropertyId.DetailedText] = Protocol.ValueType.String,
         [Protocol.PropertyId.FragmentShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.VertexShader] = Protocol.ValueType.U64,
         [Protocol.PropertyId.Blending] = Protocol.ValueType.Bool,
@@ -284,7 +309,8 @@ public static class ElementTableTest
             return Protocol.ValueType.Vec2; // column gap, row gap
         if ((type == Protocol.ElementType.CheckBox || type == Protocol.ElementType.Switch || type == Protocol.ElementType.RadioButton
                 || type == Protocol.ElementType.Drawer || type == Protocol.ElementType.Popup || type == Protocol.ElementType.Dialog
-                || type == Protocol.ElementType.Menu || type == Protocol.ElementType.MenuItem)
+                || type == Protocol.ElementType.Menu || type == Protocol.ElementType.MenuItem
+                || type is >= Protocol.ElementType.FileDialog and <= Protocol.ElementType.MessageDialog)
             && prop == Protocol.PropertyId.Value)
             return Protocol.ValueType.Bool;
         if ((type == Protocol.ElementType.TextField || type == Protocol.ElementType.TextArea) && prop == Protocol.PropertyId.Value)
@@ -539,6 +565,7 @@ public static class ElementTableTest
                     case Protocol.PropertyId.VisibleItemCount: I(5); break;
                     case Protocol.PropertyId.Count: I(3); break;
                     case Protocol.PropertyId.Edge: I(2); break; // Qt::LeftEdge
+                    case Protocol.PropertyId.StandardButtons: I(0x400); break; // Ok: the MessageDialog takes no empty set
                     case Protocol.PropertyId.Maximum: I(10); break;
                     case Protocol.PropertyId.Value: case Protocol.PropertyId.Step: I(1); break;
                     default: I(0); break; // enums: first value

@@ -103,6 +103,10 @@ namespace VL.Qt.Elements
         /// arrival; null if none ever came.</summary>
         internal List<DialogRecord>? PendingDialogRecords { get; set; }
 
+        /// <summary>System dialog: what the user picked last (EVENT_DIALOG_SELECTION) and not yet taken by
+        /// <see cref="ElementFeedback.TakeDialogSelection"/>: Spread&lt;string&gt; of paths, Color4 or Font; null if none is pending.</summary>
+        internal object? PendingDialogSelection { get; set; }
+
         // --- Value input (router writes, the node takes it) ---
 
         /// <summary>

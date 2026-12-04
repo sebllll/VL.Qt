@@ -38,6 +38,9 @@
         /// <summary>Lines between widgets: ToolSeparator, MenuSeparator.</summary>
         internal const string WidgetSeparator = "Qt.Widgets.Separator";
 
+        /// <summary>System dialogs, native where the platform has them: FileDialog, FolderDialog, ColorDialog, FontDialog, MessageDialog.</summary>
+        internal const string WidgetDialogs = "Qt.Widgets.Dialogs";
+
         /// <summary>Pointer, touch and wheel input attached to an element.</summary>
         internal const string Interaction = "Qt.Interaction";
 

@@ -68,6 +68,11 @@ namespace VL.Qt.Reconciliation
         private static readonly MenuBar s_menuBar = new();
         private static readonly MenuSeparator s_menuSeparator = new();
         private static readonly ToolSeparator s_toolSeparator = new();
+        private static readonly FileDialog s_fileDialog = new();
+        private static readonly FolderDialog s_folderDialog = new();
+        private static readonly ColorDialog s_colorDialog = new();
+        private static readonly FontDialog s_fontDialog = new();
+        private static readonly MessageDialog s_messageDialog = new();
         private static readonly Shader s_shader = new();
         private static readonly QmlElement s_qml = new();
         private static readonly Shape s_shape = new();
@@ -118,6 +123,11 @@ namespace VL.Qt.Reconciliation
             ElementType.MenuBar => s_menuBar,
             ElementType.MenuSeparator => s_menuSeparator,
             ElementType.ToolSeparator => s_toolSeparator,
+            ElementType.FileDialog => s_fileDialog,
+            ElementType.FolderDialog => s_folderDialog,
+            ElementType.ColorDialog => s_colorDialog,
+            ElementType.FontDialog => s_fontDialog,
+            ElementType.MessageDialog => s_messageDialog,
             ElementType.Shader => s_shader,
             ElementType.Qml => s_qml,
             ElementType.Shape => s_shape,
@@ -308,6 +318,10 @@ namespace VL.Qt.Reconciliation
                     DiffAutoSize(id, pts.AutoSize, nts.AutoSize);
                     if (pts.Orientation != nts.Orientation)
                         _sink.SetI32(id, P.Orientation, (int)nts.Orientation);
+                    break;
+                case ElementType.FileDialog or ElementType.FolderDialog or ElementType.ColorDialog or ElementType.FontDialog
+                    or ElementType.MessageDialog:
+                    DiffSystemDialog(id, created, (SystemDialog)prev, (SystemDialog)next);
                     break;
                 case ElementType.Row:
                     var pr = (Row)prev; var nr = (Row)next;
@@ -808,6 +822,63 @@ namespace VL.Qt.Reconciliation
                 _sink.SetBool(id, P.Value, n.Open);
         }
 
+        /// <summary>System dialogs: everything before VALUE, so an open in the same frame already has the new settings.</summary>
+        private void DiffSystemDialog(uint id, bool created, SystemDialog p, SystemDialog n)
+        {
+            if (!string.Equals(p.Title, n.Title))
+                _sink.SetString(id, P.Title, n.Title);
+            switch (n)
+            {
+                case FileDialog nf:
+                    var pf = (FileDialog)p;
+                    if (pf.FileMode != nf.FileMode)
+                        _sink.SetI32(id, P.FileMode, (int)nf.FileMode);
+                    DiffStringList(id, P.NameFilters, pf.NameFilters, nf.NameFilters);
+                    if (!string.Equals(pf.CurrentFolder, nf.CurrentFolder))
+                        _sink.SetString(id, P.CurrentFolder, nf.CurrentFolder);
+                    if (!string.Equals(pf.SelectedFile, nf.SelectedFile))
+                        _sink.SetString(id, P.SelectedFile, nf.SelectedFile);
+                    break;
+                case FolderDialog nd:
+                    if (!string.Equals(((FolderDialog)p).CurrentFolder, nd.CurrentFolder))
+                        _sink.SetString(id, P.CurrentFolder, nd.CurrentFolder);
+                    break;
+                case ColorDialog nc:
+                    var pc = (ColorDialog)p;
+                    if (pc.Color != nc.Color)
+                        _sink.SetColor(id, P.Color, nc.Color);
+                    if (pc.ShowAlpha != nc.ShowAlpha)
+                        _sink.SetBool(id, P.ShowAlpha, nc.ShowAlpha);
+                    break;
+                case FontDialog nt:
+                    var pt = ((FontDialog)p).Font;
+                    var font = nt.Font;
+                    if (!string.Equals(pt.Family, font.Family))
+                        _sink.SetString(id, P.FontFamily, font.Family);
+                    // Like Text: the size is in pixels of the current mapping, so it goes again on create and on a rescale.
+                    if (created || _rescale || _mapping.ToFontPixels(pt.Size) != _mapping.ToFontPixels(font.Size))
+                        _sink.SetF32(id, P.FontSize, _mapping.ToFontPixels(font.Size));
+                    if (pt.Weight != font.Weight)
+                        _sink.SetI32(id, P.FontWeight, font.Weight);
+                    if (pt.Italic != font.Italic)
+                        _sink.SetBool(id, P.FontItalic, font.Italic);
+                    break;
+                case MessageDialog nm:
+                    var pm = (MessageDialog)p;
+                    if (!string.Equals(pm.Text, nm.Text))
+                        _sink.SetString(id, P.Text, nm.Text);
+                    if (!string.Equals(pm.InformativeText, nm.InformativeText))
+                        _sink.SetString(id, P.InformativeText, nm.InformativeText);
+                    if (!string.Equals(pm.DetailedText, nm.DetailedText))
+                        _sink.SetString(id, P.DetailedText, nm.DetailedText);
+                    if (pm.StandardButtons != nm.StandardButtons)
+                        _sink.SetI32(id, P.StandardButtons, (int)nm.StandardButtons);
+                    break;
+            }
+            if (p.Open != n.Open)
+                _sink.SetBool(id, P.Value, n.Open);
+        }
+
         /// <summary>MenuItem: CHECKABLE before VALUE, so Qt keeps a checked state set in the same frame.</summary>
         private void DiffMenuItem(uint id, MenuItem p, MenuItem n)
         {
@@ -908,11 +979,14 @@ namespace VL.Qt.Reconciliation
         }
 
         /// <summary>Sends ITEMS if the entries differ; returns true if it did.</summary>
-        private bool DiffItems(uint id, Spread<string> p, Spread<string> n)
+        private bool DiffItems(uint id, Spread<string> p, Spread<string> n) => DiffStringList(id, P.Items, p, n);
+
+        /// <summary>Sends the string list <paramref name="prop"/> if the entries differ; returns true if it did.</summary>
+        private bool DiffStringList(uint id, ushort prop, Spread<string> p, Spread<string> n)
         {
             if (ReferenceEquals(p, n) || p.AsSpan().SequenceEqual(n.AsSpan()))
                 return false;
-            _sink.SetStringList(id, P.Items, n.AsSpan());
+            _sink.SetStringList(id, prop, n.AsSpan());
             return true;
         }
 

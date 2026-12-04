@@ -47,6 +47,9 @@ internal static class SmokeParameters
     /// </summary>
     public static int? RenderThreads => GetInt("RenderThreads");
 
+    /// <summary>system-dialogs: rounds of each close right after the open (default 2; 20 to check the wait for a native dialog's window).</summary>
+    public static int DialogRounds => GetInt("DialogRounds") ?? 2;
+
     /// <summary>overlay-cost: rounds of 120 pumps per mode (default 8).</summary>
     public static int OverlayCostRounds => GetInt("OverlayCostRounds") ?? 8;
 
@@ -69,7 +72,7 @@ internal static class SmokeParameters
                 yield return new(EnvName(name), v);
     }
 
-    private static readonly string[] s_names = { "SmokeDir", "OutDir", "StressSeconds", "StressSeed", "ScenarioTimeoutSeconds", "TearingArgs", "ReplayTrace", "ReplayArgs", "OverlayCostRounds", "PerfWarnOnly", "PerfFactor", "UpdateRefs", "DocsImages", "RenderThreads" };
+    private static readonly string[] s_names = { "SmokeDir", "OutDir", "StressSeconds", "StressSeed", "ScenarioTimeoutSeconds", "TearingArgs", "ReplayTrace", "ReplayArgs", "OverlayCostRounds", "DialogRounds", "PerfWarnOnly", "PerfFactor", "UpdateRefs", "DocsImages", "RenderThreads" };
 
     private static string EnvName(string name) => "VLQT_SMOKE_" + name.ToUpperInvariant();
 

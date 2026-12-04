@@ -69,6 +69,9 @@
 		<VLDocument link="Qt\HowTo Build a Menu Bar.vl" tags="menubar menu menuitem menuseparator submenu checkable file menu" />
 		<VLDocument link="Qt\HowTo Open a Menu.vl" tags="menu popup context open close policy overlay" />
 		<VLDocument link="Qt\HowTo Separate Tools with a ToolSeparator.vl" tags="toolseparator separator divider line toolbar row column" />
+		<VLDocument link="Qt\HowTo Open and Save Files.vl" tags="file dialog open save browse folder directory picker path system dialog" />
+		<VLDocument link="Qt\HowTo Pick a Color and a Font.vl" tags="color picker font picker choose colour typeface system dialog" />
+		<VLDocument link="Qt\HowTo Show a Message Box.vl" tags="message box alert confirm yes no ok system dialog" />
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />

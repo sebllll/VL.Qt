@@ -108,6 +108,10 @@ The push buttons and the radio button use the same parts as the widgets above, s
 | `MenuSeparator` | none | `Track` is the line (its `Thickness`) |
 | `ToolSeparator` | none | `Track` is the line (its `Thickness`) |
 
+## System dialogs
+
+`FileDialog`, `FolderDialog`, `ColorDialog`, `FontDialog` and `MessageDialog` (`Qt.Widgets.Dialogs`) have no Style pin: where the system has its own dialog (on Windows the file and folder dialogs), it has the look of the system. Where it has none, Qt's own dialog appears (on Windows in a window of its own) in the base style; a Group's style does not reach it. Its buttons, fields and lists are the VLQt widgets with the base style, its panel, bars and labels take the colors of the base style (Frame color for the panel and the bars, Border color for the lines, Text color for the labels, Track colors for list backgrounds and selections). The ColorDialog opens upright with an about square color field.
+
 ## Text of a widget
 
 The text of a widget (label, input text) is described by the same type as the text of the `Text` element: `TextStyle` (category `Qt.Text`, see [Text](text.md#style)). `SetText` takes one `TextStyle` in its `Style` pin and lays its set fields over the style at `Input` for every state in `States`; a field you do not set stays inherited.

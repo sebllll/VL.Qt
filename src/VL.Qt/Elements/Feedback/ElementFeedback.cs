@@ -253,6 +253,21 @@ namespace VL.Qt.Elements
             pending.Clear();
         }
 
+        /// <summary>System dialog: keeps what the user picked (EVENT_DIALOG_SELECTION); a later one replaces it.</summary>
+        internal void SetDialogSelection(int index, object selection) => this[index].PendingDialogSelection = selection;
+
+        /// <summary>
+        /// System dialog node: returns what the user picked since the last call and resets it, or null if nothing (call once per
+        /// Update, before the dialog records).
+        /// </summary>
+        internal object? TakeDialogSelection(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingDialogSelection is not { } selection)
+                return null;
+            s.PendingDialogSelection = null;
+            return selection;
+        }
+
         /// <summary>A point is down on the item (Point node).</summary>
         public bool IsActive(int index = 0) => TryGet(index, out var s) && s.IsActive;
 

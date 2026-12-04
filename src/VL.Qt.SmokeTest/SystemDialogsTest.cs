@@ -1,0 +1,461 @@
+﻿using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using Stride.Core.Mathematics;
+using VL.Lib.Collections;
+using VL.Qt;
+using VL.Qt.Interop;
+using VL.Qt.Wire;
+using Rec = WidgetRec;
+using Rig = WidgetRig;
+
+// The user's closes of the system dialogs (protocol.md "System dialogs") against QtNative on Windows, accepting and rejecting, with the
+// event order of the contract: EVENT_DIALOG_SELECTION (accepting close only, not MessageDialog), EVENT_DIALOG, EVENT_VALUE false; SET VALUE
+// never echoes (no EVENT_VALUE true in the sequences); SET VALUE false and DESTROY close without events, also right after the open. The
+// platform's own dialogs (FileDialog, FolderDialog) are driven through Win32 (the file name field, IDOK / IDCANCEL to the dialog window),
+// the dialogs Qt Quick draws in a window of its own (ColorDialog, FontDialog, MessageDialog) through a click on their button
+// (vlqt_test_dialog_click). SystemDialogsNativeTest checks which dialog is native, the frames while one is open and SET VALUE false.
+[TestFixture, NonParallelizable]
+public static class SystemDialogsTest
+{
+    /// <summary>Accept and reject of the five dialogs, the MessageDialog buttons, closes by SET VALUE false and DESTROY right after the open.</summary>
+    [Test, Category("system-dialogs")]
+    public static void AcceptAndReject() => Scenario.Run(Run);
+
+    private const uint WmCommand = 0x0111, WmSetText = 0x000C;
+    private const int IdOk = 1, IdCancel = 2;
+    private const int Ok = 0x400, Yes = 0x4000, No = 0x10000, Cancel = 0x400000;
+    private const string Win32DialogClass = "#" + "32770";
+
+    private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
+
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc proc, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumProc proc, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern int GetDlgCtrlID(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern IntPtr GetDlgItem(IntPtr hwnd, int id);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassNameW(IntPtr hwnd, StringBuilder text, int max);
+    [DllImport("user32.dll")] private static extern bool PostMessageW(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessageW(IntPtr hwnd, uint msg, IntPtr wParam, string lParam);
+
+    private static string Class(IntPtr h)
+    {
+        var cls = new StringBuilder(256);
+        GetClassNameW(h, cls, cls.Capacity);
+        return cls.ToString();
+    }
+
+    private static List<IntPtr> TopLevel()
+    {
+        var list = new List<IntPtr>();
+        uint self = (uint)Environment.ProcessId;
+        EnumWindows((h, _) =>
+        {
+            GetWindowThreadProcessId(h, out uint pid);
+            if (pid == self && IsWindowVisible(h))
+                list.Add(h);
+            return true;
+        }, IntPtr.Zero);
+        return list;
+    }
+
+    /// <summary>The file name field of a Win32 file dialog (edit control 1148 in the open dialog, 1001 in the save dialog).</summary>
+    private static IntPtr FileNameEdit(IntPtr dialog)
+    {
+        var found = IntPtr.Zero;
+        EnumChildWindows(dialog, (h, _) =>
+        {
+            if (Class(h) == "Edit" && GetDlgCtrlID(h) is 1148 or 1001)
+            {
+                found = h;
+                return false;
+            }
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    /// <summary>Events of one element and the picked values, as text: S (selection), D(button,result), V(value).</summary>
+    private sealed class Log
+    {
+        public readonly List<string> Parts = new();
+        public readonly List<object> Selections = new();
+        public double MaxPump;
+
+        public string Seq => string.Join(" ", Parts);
+
+        public void Add(IEnumerable<Rec> recs, uint handle)
+        {
+            foreach (var e in recs)
+            {
+                if (e.Handle != handle)
+                    continue;
+                if (e.Event == Protocol.EventId.DialogSelection)
+                {
+                    Parts.Add("S");
+                    if (QmlEventDecoder.TryReadValue(e.Payload.AsSpan(4), e.ValueType, SpaceMapping.Default, out var v, out _))
+                        Selections.Add(v);
+                }
+                else if (e.Event == Protocol.EventId.Dialog)
+                    Parts.Add($"D({e.U32:X},{System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(e.Payload.AsSpan(4))})");
+                else if (e.Event == Protocol.EventId.Value)
+                    Parts.Add($"V({(e.Bool ? 1 : 0)})");
+            }
+        }
+    }
+
+    private sealed class Dialogs
+    {
+        public readonly Scenario S;
+        public readonly Rig R;
+        private uint _next = 1;
+
+        public Dialogs(Scenario s)
+        {
+            S = s;
+            R = new Rig(s, "VL.Qt system dialogs");
+        }
+
+        /// <summary>Creates an element of type with its setup commands; returns its id (handle = 100 + id).</summary>
+        public uint Create(ushort type, Action<uint>? setup = null, bool dialog = true)
+        {
+            uint id = _next++;
+            R.Cmd.Create(id, type);
+            // Like the Reconciler: a system dialog takes the base style; a dialog Qt Quick draws follows it.
+            if (dialog)
+                VL.Qt.Styles.BaseStyle.Write(R.Cmd, id);
+            setup?.Invoke(id);
+            R.Cmd.Reparent(id, 0, 0);
+            R.Cmd.Bind(id, 100 + id);
+            R.Apply($"create {id}");
+            R.Frame(3);
+            return id;
+        }
+
+        public Log Frames(Log log, uint id, int frames)
+        {
+            for (int i = 0; i < frames; i++)
+                Pump(log, id);
+            return log;
+        }
+
+        private void Pump(Log log, uint id)
+        {
+            var sw = Stopwatch.StartNew();
+            var recs = R.Frame(1);
+            log.MaxPump = Math.Max(log.MaxPump, sw.Elapsed.TotalMilliseconds);
+            log.Add(recs, 100 + id);
+        }
+
+        /// <summary>Opens the dialog and pumps until the platform's dialog window is there; returns it.</summary>
+        public IntPtr OpenNative(uint id, Log log)
+        {
+            var before = TopLevel();
+            R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
+            R.Apply($"open {id}");
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 5000)
+            {
+                Pump(log, id);
+                foreach (var h in TopLevel())
+                    if (!before.Contains(h) && Class(h) == Win32DialogClass && GetDlgItem(h, IdOk) != IntPtr.Zero)
+                    {
+                        // The shell fills the dialog after it shows; a command before that is lost.
+                        Frames(log, id, 20);
+                        return h;
+                    }
+            }
+            S.Check(false, $"element {id}: the platform's dialog appears");
+            return IntPtr.Zero;
+        }
+
+        /// <summary>Opens the dialog and clicks its button once Qt Quick shows it; grabs the dialog window first into <paramref name="grab"/>
+        /// (a PNG in the output folder) and returns its size in logical pixels.</summary>
+        public Size2? OpenAndClick(uint id, int button, Log log, string? grab = null)
+        {
+            Size2? size = null;
+            R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
+            R.Apply($"open {id}");
+            var sw = Stopwatch.StartNew();
+            int rc = -1;
+            int frames = 0;
+            while (sw.ElapsedMilliseconds < 5000)
+            {
+                Pump(log, id);
+                // A few frames more: the button is not where it ends up while the dialog's enter transition runs.
+                if (++frames <= 20)
+                    continue;
+                if (grab != null && size == null
+                    && NativeTest.vlqt_test_dialog_grab(R.W, Path.Combine(S.OutDir, grab), out int w, out int h, out int top, out float dpr) == 0)
+                {
+                    size = new Size2(w, h);
+                    S.Info($"{grab}: {w} x {h} logical px, title bar {top} px, device pixel ratio {dpr}");
+                }
+                if ((rc = (int)NativeTest.vlqt_test_dialog_click(R.W, button)) == 0)
+                    break;
+            }
+            // The hook clicks only a button the user sees: visible, inside the dialog window, not drawn transparent.
+            S.Check(rc == 0, $"element {id}: button {button:X} of the dialog is visible and clicked ({rc}{(rc != 0 ? " " + Native.LastError() : "")})");
+            return size;
+        }
+
+        /// <summary>Pumps until the close's EVENT_VALUE came, then a few frames more.</summary>
+        public Log UntilClosed(uint id, Log log)
+        {
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 5000 && !log.Seq.Contains("V("))
+                Pump(log, id);
+            return Frames(log, id, 5);
+        }
+
+        public void SetValueFalse(uint id)
+        {
+            // The host sets its channel back to false after a close by the user, as the node does.
+            R.Cmd.SetBool(id, Protocol.PropertyId.Value, false);
+            R.Apply($"value false {id}");
+            R.Frame(3);
+        }
+    }
+
+    private static string Paths(Log log)
+        => string.Join(" | ", log.Selections.Select(o => o is Spread<string> sp ? string.Join(", ", sp) : o?.ToString()));
+
+    private static bool SamePaths(Log log, params string[] expected)
+        => log.Selections.Count == 1 && log.Selections[0] is Spread<string> sp && sp.Count == expected.Length
+            && sp.Select(p => Path.GetFullPath(p)).SequenceEqual(expected.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
+
+    private static void Run(Scenario s)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            // TODO: Linux (Qt's own dialogs in the window, no platform theme) is not driven yet.
+            s.Skip("system dialogs: Windows only");
+            return;
+        }
+        var dir = Path.Combine(Path.GetTempPath(), $"vlqt-dialogs-{Environment.ProcessId}");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "a.txt"), "a");
+        File.WriteAllText(Path.Combine(dir, "b.txt"), "b");
+        File.Delete(Path.Combine(dir, "saved.txt"));
+        try
+        {
+            var d = new Dialogs(s);
+            FileDialogs(d, dir);
+            FolderDialog(d, dir);
+            ColorDialog(d);
+            FontDialog(d);
+            MessageDialog(d);
+            QuickChanges(d);
+            d.R.Finish();
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    private static void Platform(Dialogs d, uint id, string what, Action<IntPtr>? fill, int command, string expected, Func<Log, bool>? selection = null)
+    {
+        var log = new Log();
+        var dlg = d.OpenNative(id, log);
+        if (dlg == IntPtr.Zero)
+            return;
+        fill?.Invoke(dlg);
+        PostMessageW(dlg, WmCommand, (IntPtr)command, GetDlgItem(dlg, command));
+        d.UntilClosed(id, log);
+        d.S.Check(log.Seq == expected, $"{what}: {expected} ({log.Seq})");
+        if (selection != null)
+            d.S.Check(selection(log), $"{what}: the selection ({Paths(log)})");
+        d.S.Check(!IsWindow(dlg), $"{what}: the dialog window is gone");
+        d.S.Check(log.MaxPump < 500, $"{what}: the frames go on while it is open (longest pump {log.MaxPump:0.0} ms)");
+        d.SetValueFalse(id);
+    }
+
+    private static void FileDialogs(Dialogs d, string dir)
+    {
+        string a = Path.Combine(dir, "a.txt"), b = Path.Combine(dir, "b.txt"), saved = Path.Combine(dir, "saved.txt");
+        // Save: the suggested name in the folder is taken as it is.
+        uint save = d.Create(Protocol.ElementType.FileDialog, id =>
+        {
+            d.R.Cmd.SetI32(id, Protocol.PropertyId.FileMode, 2);
+            d.R.Cmd.SetString(id, Protocol.PropertyId.CurrentFolder, dir);
+            d.R.Cmd.SetString(id, Protocol.PropertyId.SelectedFile, "saved.txt");
+        });
+        Platform(d, save, "FileDialog save, accepted", null, IdOk, "S D(0,1) V(0)", log => SamePaths(log, saved));
+        Platform(d, save, "FileDialog save, rejected", null, IdCancel, "D(0,2) V(0)");
+
+        // Open: the file typed into the name field.
+        uint open = d.Create(Protocol.ElementType.FileDialog, id => d.R.Cmd.SetString(id, Protocol.PropertyId.CurrentFolder, dir));
+        Platform(d, open, "FileDialog open, accepted", dlg => SendMessageW(FileNameEdit(dlg), WmSetText, IntPtr.Zero, "a.txt"), IdOk,
+            "S D(0,1) V(0)", log => SamePaths(log, a));
+        Platform(d, open, "FileDialog open, rejected", dlg => SendMessageW(FileNameEdit(dlg), WmSetText, IntPtr.Zero, "b.txt"), IdCancel,
+            "D(0,2) V(0)");
+
+        // Open Multiple: two files in the name field.
+        uint multi = d.Create(Protocol.ElementType.FileDialog, id =>
+        {
+            d.R.Cmd.SetI32(id, Protocol.PropertyId.FileMode, 1);
+            d.R.Cmd.SetString(id, Protocol.PropertyId.CurrentFolder, dir);
+        });
+        Platform(d, multi, "FileDialog open multiple, accepted",
+            dlg => SendMessageW(FileNameEdit(dlg), WmSetText, IntPtr.Zero, "\"a.txt\" \"b.txt\""), IdOk, "S D(0,1) V(0)",
+            log => SamePaths(log, a, b));
+    }
+
+    private static void FolderDialog(Dialogs d, string dir)
+    {
+        uint id = d.Create(Protocol.ElementType.FolderDialog, i => d.R.Cmd.SetString(i, Protocol.PropertyId.CurrentFolder, dir));
+        Platform(d, id, "FolderDialog, accepted", null, IdOk, "S D(0,1) V(0)", log => SamePaths(log, dir));
+        Platform(d, id, "FolderDialog, rejected", null, IdCancel, "D(0,2) V(0)");
+    }
+
+    private static Size2? Quick(Dialogs d, uint id, string what, int button, string expected, Func<Log, bool>? selection = null, string? grab = null)
+    {
+        var log = new Log();
+        var size = d.OpenAndClick(id, button, log, grab);
+        d.UntilClosed(id, log);
+        d.S.Check(log.Seq == expected, $"{what}: {expected} ({log.Seq})");
+        if (selection != null)
+            d.S.Check(selection(log), $"{what}: the selection ({string.Join(" | ", log.Selections)})");
+        d.S.Check(NativeTest.vlqt_test_dialog_click(d.R.W, button) == Native.Result.NoData, $"{what}: the dialog window is gone");
+        d.S.Check(log.MaxPump < 500, $"{what}: the frames go on while it is open (longest pump {log.MaxPump:0.0} ms)");
+        d.SetValueFalse(id);
+        return size;
+    }
+
+    private static void ColorDialog(Dialogs d)
+    {
+        var start = new Color4(0.25f, 0.5f, 0.75f, 1f);
+        uint id = d.Create(Protocol.ElementType.ColorDialog, i => d.R.Cmd.SetColor(i, Protocol.PropertyId.Color, start.R, start.G, start.B, start.A));
+        static bool Near(Color4 a, Color4 b) => Math.Abs(a.R - b.R) < 0.01f && Math.Abs(a.G - b.G) < 0.01f && Math.Abs(a.B - b.B) < 0.01f
+            && Math.Abs(a.A - b.A) < 0.01f;
+        Quick(d, id, "ColorDialog, accepted", Ok, "S D(0,1) V(0)", log => log.Selections.Count == 1 && log.Selections[0] is Color4 c && Near(c, start),
+            "color-dialog.png");
+        Quick(d, id, "ColorDialog, rejected", Cancel, "D(0,2) V(0)");
+        EyeDropper(d, id);
+    }
+
+    /// <summary>
+    /// The eye dropper of the ColorDialog (it works only because the dialog is not modal: a modal one blocked the events of the app's
+    /// window, through which Qt's eye dropper takes the mouse): a red square in the corner of the app's window, clicked with the mouse
+    /// of the window system after the eye dropper button; the color field takes the color the screen shows there. Cancel closes it.
+    /// </summary>
+    private static void EyeDropper(Dialogs d, uint id)
+    {
+        d.Create(Protocol.ElementType.Rectangle, i =>
+        {
+            d.R.Cmd.SetVec2(i, Protocol.PropertyId.Size, 40, 40);
+            d.R.Cmd.SetColor(i, Protocol.PropertyId.Color, 1, 0, 0, 1);
+        }, dialog: false);
+        var log = new Log();
+        d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
+        d.R.Apply("open for the eye dropper");
+        d.Frames(log, id, 25);
+        var rgba = new float[8];
+        var rc = NativeTest.vlqt_test_dialog_eyedropper(d.R.W, 20, 20, rgba);
+        d.Frames(log, id, 3);
+        // What the screen shows there: the red square, unless another window lies on top of the test window.
+        bool same = Enumerable.Range(0, 3).All(i => Math.Abs(rgba[i] - rgba[4 + i]) < 0.02f);
+        bool changed = Math.Abs(rgba[0] - 0.25f) > 0.02f || Math.Abs(rgba[1] - 0.5f) > 0.02f || Math.Abs(rgba[2] - 0.75f) > 0.02f;
+        string Rgb(int o) => string.Join(", ", rgba.Skip(o).Take(3).Select(v => v.ToString("0.00")));
+        d.S.Check(rc == 0 && same && changed, $"ColorDialog: the eye dropper picks the color on the screen ({rc}, picked {Rgb(0)}, screen {Rgb(4)})");
+        d.S.Check(NativeTest.vlqt_test_dialog_click(d.R.W, Cancel) == 0, "ColorDialog: Cancel after the eye dropper");
+        d.UntilClosed(id, log);
+        d.SetValueFalse(id);
+    }
+
+    private static void FontDialog(Dialogs d)
+    {
+        uint id = d.Create(Protocol.ElementType.FontDialog, i =>
+        {
+            d.R.Cmd.SetString(i, Protocol.PropertyId.FontFamily, "Arial");
+            d.R.Cmd.SetF32(i, Protocol.PropertyId.FontSize, 20);
+        });
+        Quick(d, id, "FontDialog, accepted", Ok, "S D(0,1) V(0)", log => log.Selections.Count == 1 && log.Selections[0] is VL.Qt.Elements.Font f
+            && f.Family == "Arial" && Math.Abs(f.Size - 0.2f) < 0.005f, "font-dialog.png");
+        Quick(d, id, "FontDialog, rejected", Cancel, "D(0,2) V(0)");
+    }
+
+    private static void MessageDialog(Dialogs d)
+    {
+        uint id = d.Create(Protocol.ElementType.MessageDialog, i =>
+        {
+            d.R.Cmd.SetString(i, Protocol.PropertyId.Text, "Accept?");
+            d.R.Cmd.SetI32(i, Protocol.PropertyId.StandardButtons, Ok | Cancel);
+        });
+        Quick(d, id, "MessageDialog Ok", Ok, "D(400,1) V(0)", grab: "message-dialog.png");
+        Quick(d, id, "MessageDialog Cancel", Cancel, "D(400000,2) V(0)");
+        d.R.Cmd.SetI32(id, Protocol.PropertyId.StandardButtons, Yes | No);
+        d.R.Apply("message yes/no");
+        Quick(d, id, "MessageDialog Yes", Yes, "D(4000,1) V(0)");
+        Quick(d, id, "MessageDialog No", No, "D(10000,2) V(0)");
+    }
+
+    /// <summary>
+    /// SET VALUE false and DESTROY close an open dialog without events, also right after the open: in the same apply, in the next apply
+    /// without a pump between, one pump and 30 pumps later. A native dialog closed before its window is there closes once it is
+    /// (type_system_dialogs.cpp: a close() before Qt had started the dialog's thread killed the process); SET VALUE false in the same apply
+    /// and one pump after the open run DialogRounds times (default 2; VLQT_SMOKE_DIALOGROUNDS=20 for a thorough check).
+    /// </summary>
+    private static void QuickChanges(Dialogs d)
+    {
+        (ushort Type, string Name)[] types =
+        {
+            (Protocol.ElementType.FileDialog, "FileDialog"), (Protocol.ElementType.FolderDialog, "FolderDialog"),
+            (Protocol.ElementType.ColorDialog, "ColorDialog"), (Protocol.ElementType.FontDialog, "FontDialog"),
+            (Protocol.ElementType.MessageDialog, "MessageDialog"),
+        };
+        var before = TopLevel();
+        bool Left() => TopLevel().Exists(h => !before.Contains(h));
+        foreach (var (type, name) in types)
+        {
+            foreach (bool destroy in new[] { false, true })
+            {
+                string how = destroy ? "DESTROY" : "SET VALUE false";
+                foreach (int pumps in new[] { -1, 0, 1, 30 })
+                {
+                    int rounds = !destroy && pumps is -1 or 1 ? SmokeParameters.DialogRounds : 1;
+                    var failures = new List<string>();
+                    for (int round = 0; round < rounds; round++)
+                    {
+                        uint id = d.Create(type);
+                        var log = new Log();
+                        d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
+                        if (pumps >= 0)
+                        {
+                            d.R.Apply($"{name} open");
+                            d.Frames(log, id, pumps);
+                        }
+                        if (destroy)
+                            d.R.Cmd.Destroy(id);
+                        else
+                            d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, false);
+                        d.R.Apply($"{name} {how}");
+                        // The dialog's window goes, at once or once a native one has come up.
+                        var sw = Stopwatch.StartNew();
+                        d.Frames(log, id, 5);
+                        while (sw.ElapsedMilliseconds < 5000 && Left())
+                            d.Frames(log, id, 1);
+                        if (log.Seq.Length != 0 || Left())
+                            failures.Add($"round {round}: events '{log.Seq}', window left {Left()}");
+                        if (!destroy)
+                        {
+                            d.R.Cmd.Destroy(id);
+                            d.R.Apply($"{name} destroy");
+                        }
+                    }
+                    string when = pumps < 0 ? "in the apply that opens it" : $"{pumps} pumps after the open";
+                    d.S.Check(failures.Count == 0,
+                        $"{name}: {how} {when} ({rounds}x): no events, the window goes ({string.Join("; ", failures)})");
+                }
+            }
+        }
+    }
+}

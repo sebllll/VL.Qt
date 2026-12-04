@@ -61,7 +61,8 @@
  *         f32 array (u32 count, count x f32), path (u32 verbCount, u32 pointCount, verbCount x u8, zero padding to 4 bytes,
  *         pointCount x 2 x f32; verbs: vlqt_path_verb),
  *         list (SET_QML_PROPERTIES, EVENT_QML_PROPERTY, EVENT_QML_SIGNAL, uniform arrays in SET_UNIFORMS and SHADER links, and
- *         SET ITEMS with elemType STRING only): u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
+ *         SET ITEMS and NAME_FILTERS with elemType STRING only):
+ *         u16 elemType, u16 0 (reserved), u32 count (0..VLQT_LIST_VALUE_MAX_COUNT), then count elements of elemType.
  *         QML elemType is F32, I32, BOOL, STRING, COLOR, RECTF, VEC2, VEC3, VEC4 or DATE_TIME (never LIST or FONT); uniform
  *         elemType is F32, I32, BOOL, VEC2, VEC3, VEC4, COLOR or MAT4 (MAT4 only in uniforms). A fixed-size element is
  *         encoded like its value type, without padding between the elements (BOOL: count x u8); a STRING element is u32 len
@@ -85,7 +86,7 @@
 
 /* One number for the command protocol (this file) and the C ABI (vlqt.h, vlqt_test.h): vlqt_app_get_abi_version() returns it.
  * Bump it on EVERY change to a constant, a struct layout or an exported signature (also additions); mirror it in Protocol.cs. */
-#define VLQT_ABI_VERSION 44
+#define VLQT_ABI_VERSION 45
 #define VLQT_COMMAND_ALIGN 4
 #define VLQT_HEADER_SIZE 8 /* command, poll record and resource record: u16 op/event, u16 flags (0), u32 len */
 #define VLQT_MAX_COMMAND_PAYLOAD 67108864 /* cap of payloadLen (64 MB) */
@@ -233,7 +234,15 @@ enum vlqt_element_type {
     VLQT_ELEMENT_TYPE_MENU_ITEM = 59,      /* QtQuick.Controls MenuItem in a Menu: EVENT_CLICK per trigger, EVENT_VALUE bool on a toggle by the user */
     VLQT_ELEMENT_TYPE_MENU_BAR = 60,       /* QtQuick.Controls MenuBar in the layout: children are its Menus, no events */
     VLQT_ELEMENT_TYPE_MENU_SEPARATOR = 61, /* QtQuick.Controls MenuSeparator in a Menu: display only */
-    VLQT_ELEMENT_TYPE_TOOL_SEPARATOR = 62  /* QtQuick.Controls ToolSeparator in the layout: display only */
+    VLQT_ELEMENT_TYPE_TOOL_SEPARATOR = 62, /* QtQuick.Controls ToolSeparator in the layout: display only */
+    /* System dialogs 63..67 (QtQuick.Dialogs; native where the platform has one, else Qt's own in the window overlay): hosts without a
+     * size like the Dialog, no children. VALUE bool open, EVENT_VALUE bool false on a close by the user, EVENT_DIALOG once per close,
+     * EVENT_DIALOG_SELECTION before an accepting close (protocol.md "System dialogs"). */
+    VLQT_ELEMENT_TYPE_FILE_DIALOG = 63,    /* FileDialog: TITLE, FILE_MODE, NAME_FILTERS, CURRENT_FOLDER, SELECTED_FILE; selection LIST of STRING */
+    VLQT_ELEMENT_TYPE_FOLDER_DIALOG = 64,  /* FolderDialog: TITLE, CURRENT_FOLDER; selection LIST of one STRING */
+    VLQT_ELEMENT_TYPE_COLOR_DIALOG = 65,   /* ColorDialog: TITLE, COLOR (start), SHOW_ALPHA; selection COLOR */
+    VLQT_ELEMENT_TYPE_FONT_DIALOG = 66,    /* FontDialog: TITLE, FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, FONT_ITALIC (start); selection FONT */
+    VLQT_ELEMENT_TYPE_MESSAGE_DIALOG = 67  /* MessageDialog: TITLE, TEXT, INFORMATIVE_TEXT, DETAILED_TEXT, STANDARD_BUTTONS; no selection */
 };
 
 /* Property ids of SET (u16). 1..255 common to all items; type-specific ids start at 256 and are looked up per type, so one id
@@ -316,9 +325,10 @@ enum vlqt_property {
     /* i32 QQuickPopup::ClosePolicy, Popup and Dialog: 0x10 CloseOnEscape | 0x01 CloseOnPressOutside (default 0x11), 0 = only VALUE closes */
     VLQT_PROPERTY_CLOSE_POLICY = 724,
     /* string, Dialog, GroupBox, Page: title in the header, empty = no header (default empty); Menu: its entry in a MenuBar or a Menu
-     * (default empty) */
+     * (default empty); system dialogs: window title, empty = the platform's */
     VLQT_PROPERTY_TITLE = 725,
-    /* i32 QPlatformDialogHelper::StandardButtons, Dialog: the buttons of the footer (default Ok | Cancel = 0x00400400), 0 = no footer */
+    /* i32 QPlatformDialogHelper::StandardButtons, Dialog: the buttons of the footer (default Ok | Cancel = 0x00400400), 0 = no footer;
+     * MessageDialog: its buttons (default Ok = 0x00000400) */
     VLQT_PROPERTY_STANDARD_BUTTONS = 726,
     VLQT_PROPERTY_HEADER = 727, /* i32, Page: index of the header among the element children, -1 = none (default -1) */
     VLQT_PROPERTY_FOOTER = 728, /* i32, Page: index of the footer among the element children, -1 = none (default -1) */
@@ -331,6 +341,17 @@ enum vlqt_property {
     VLQT_PROPERTY_SIZES = 732,
     VLQT_PROPERTY_CHECKABLE = 736, /* bool, MenuItem: a trigger toggles VALUE (bool checked) (default false) */
     /* 737..745 are reserved for the menu widgets */
+    /* System dialogs 746..755. They also take TITLE, STANDARD_BUTTONS (MessageDialog), TEXT (MessageDialog), COLOR (ColorDialog: start
+     * color, default opaque white) and FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, FONT_ITALIC (FontDialog: start font, as at Text). */
+    VLQT_PROPERTY_FILE_MODE = 746,        /* i32 FileDialog.FileMode: 0 OpenFile (default), 1 OpenFiles, 2 SaveFile */
+    /* LIST of STRING, FileDialog: name filters like "Images (*.png *.jpg)", the first is selected (default empty = all files) */
+    VLQT_PROPERTY_NAME_FILTERS = 747,
+    VLQT_PROPERTY_CURRENT_FOLDER = 748,   /* string, FileDialog + FolderDialog: local path of the start folder, empty = the platform's (default) */
+    VLQT_PROPERTY_SELECTED_FILE = 749,    /* string, FileDialog: local path or file name selected at the start (SaveFile: the suggested name) */
+    VLQT_PROPERTY_SHOW_ALPHA = 750,       /* bool, ColorDialog: alpha can be edited (ColorDialog.ShowAlphaChannel, default false) */
+    VLQT_PROPERTY_INFORMATIVE_TEXT = 751, /* string, MessageDialog: text below TEXT (default empty) */
+    VLQT_PROPERTY_DETAILED_TEXT = 752,    /* string, MessageDialog: text behind a details button (default empty = no button) */
+    /* 753..755 reserved for system dialogs */
     /* 768 is reserved */
     VLQT_PROPERTY_ACCEPTED_BUTTONS = 769, /* i32 Qt::MouseButtons, Tap + Point + Drag handler (default Qt::LeftButton; Point 0: hover) */
     VLQT_PROPERTY_ACCEPTED_DEVICES = 770, /* i32 QInputDevice::DeviceTypes, Tap + Point + Wheel + Drag + Touch Points + Pinch handler (default: Qt's = all) */
@@ -535,8 +556,13 @@ enum vlqt_event {
     VLQT_EVENT_KEY = 22,   /* i32 key (Qt::Key), u32 modifiers (Qt::KeyboardModifiers), u32 flags (vlqt_key_record); one record per key event */
     VLQT_EVENT_FOCUS = 23, /* u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change */
     /* u32 button (QPlatformDialogHelper::StandardButton, 0 = none: Escape or a press outside), u32 result (vlqt_dialog_result);
-     * Dialog: one record per button click and per close by Qt */
-    VLQT_EVENT_DIALOG = 24
+     * Dialog: one record per button click and per close by Qt; system dialogs: one record per close (MessageDialog: the clicked button,
+     * the others 0) */
+    VLQT_EVENT_DIALOG = 24,
+    /* 25 reserved */
+    /* u16 value type, u16 0, the value as in SET_QML_PROPERTIES; system dialogs: what the user picked, once per accepting close, before
+     * its EVENT_DIALOG record. FileDialog + FolderDialog: LIST of STRING (local paths), ColorDialog: COLOR, FontDialog: FONT */
+    VLQT_EVENT_DIALOG_SELECTION = 26
 };
 
 /* Flags of EVENT_WINDOW_GEOMETRY (u32 bit mask) */

@@ -256,8 +256,8 @@ int Scene::opSet(WireReader& r, std::string& err)
         err = "unknown value type " + std::to_string(v.type);
         return ApplyBadValue;
     }
-    // LIST goes into SET only for ITEMS (STRING elements); the other QML values only into SET_QML_PROPERTIES.
-    const bool items = v.type == VLQT_VALUE_TYPE_LIST && prop == VLQT_PROPERTY_ITEMS;
+    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements); the other QML values only into SET_QML_PROPERTIES.
+    const bool items = v.type == VLQT_VALUE_TYPE_LIST && (prop == VLQT_PROPERTY_ITEMS || prop == VLQT_PROPERTY_NAME_FILTERS);
     if ((v.type == VLQT_VALUE_TYPE_LIST && !items) || v.type == VLQT_VALUE_TYPE_DATE_TIME || v.type == VLQT_VALUE_TYPE_FONT) {
         err = "value type " + std::to_string(v.type) + " (a QML value) only goes into SET_QML_PROPERTIES";
         return ApplyBadValue;
@@ -270,7 +270,7 @@ int Scene::opSet(WireReader& r, std::string& err)
         if (const int rc = readListLength(counts, expected, err); rc != VLQT_OK)
             return rc;
         if (counts.peek<quint16>() != VLQT_VALUE_TYPE_STRING) {
-            err = "ITEMS takes a list of string, element type " + std::to_string(counts.peek<quint16>());
+            err = "ITEMS and NAME_FILTERS take a list of string, element type " + std::to_string(counts.peek<quint16>());
             return ApplyBadValue;
         }
     } else if (v.type == VLQT_VALUE_TYPE_STRING) {

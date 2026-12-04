@@ -1,11 +1,19 @@
 #include "scene/measure.h"
 #include "effects/effect_chain.h"
+#include "elements/type_system_dialogs.h"
 #include "user_qml/qml_item.h"
+#include "user_qml/qml_wire.h"
 #include "scene/scene.h"
 #include "wire.h"
 
 #include <QtCore/QByteArray>
+#include <QtCore/QStringList>
+#include <QtCore/QUrl>
+#include <QtGui/QFont>
+#include <QtGui/QFontInfo>
+#include <QtGui/QScreen>
 #include <QtGui/QVector2D>
+#include <QtQml/QJSValue>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 
@@ -56,6 +64,39 @@ void pushValue(Scene& scene, quint32 sink, const QVariant& v)
     }
     }
     scene.events.push(VLQT_EVENT_VALUE, sink, payload.constData(), payload.size());
+}
+
+/* EVENT_DIALOG_SELECTION of a system dialog: u16 value type, u16 0, the value in wire form (QML values). What the dialog's QML hands over
+ * (a url or a list of urls, a color, a font) goes out as local paths (LIST of STRING), COLOR or FONT; a font set in points gets the pixel size of
+ * the window's screen (logical DPI). Only on an accepting close, so the allocations are no per-frame cost. */
+void pushSelection(Scene& scene, const ElementEntry& n, QVariant v)
+{
+    if (v.metaType() == QMetaType::fromType<QJSValue>())
+        v = v.value<QJSValue>().toVariant();
+    const auto path = [](const QUrl& url) { return url.isLocalFile() ? url.toLocalFile() : url.toString(); };
+    if (v.typeId() == QMetaType::QUrl) {
+        v = QStringList{path(v.toUrl())};
+    } else if (v.metaType().id() != QMetaType::QString && v.canConvert<QVariantList>()) {
+        QStringList paths;
+        for (const QVariant& e : v.toList())
+            paths.push_back(e.typeId() == QMetaType::QUrl ? path(e.toUrl()) : e.toString());
+        v = paths;
+    } else if (v.typeId() == QMetaType::QFont) {
+        QFont font = v.value<QFont>();
+        if (font.pixelSize() <= 0) {
+            const QScreen* screen = n.item->window() ? n.item->window()->screen() : nullptr;
+            const qreal dpi = screen ? screen->logicalDotsPerInchY() : 96.0;
+            font.setPixelSize(qMax(1, qRound(font.pointSizeF() * dpi / 72.0)));
+        }
+        v = font;
+    }
+    QmlWireValue w;
+    if (!toWireValue(v, w))
+        return;
+    QByteArray payload;
+    WireWriter ww(payload);
+    ww.u16(w.type).u16(0).bytes(w.bytes);
+    scene.events.push(VLQT_EVENT_DIALOG_SELECTION, n.feedbackId, payload.constData(), payload.size());
 }
 
 /* QmlElement (protocol.h "QmlElement"): the changes of the root since the last poll as EVENT_QML_PROPERTY (one per
@@ -172,6 +213,7 @@ void bindNode(Scene& scene, ElementEntry& node, quint32 handle)
         scene.elements.takeUserValue(node, dropped); // same for a user change of a value input
         QVariantList droppedRecords;
         scene.elements.takeDialogRecords(node, droppedRecords); // and for the clicks of a dialog
+        scene.elements.takeSelection(node, dropped); // and for what the user picked in a system dialog (no selection without its record)
     }
     node.feedbackId = handle;
 }
@@ -233,6 +275,8 @@ void collectMeasurements(Scene& scene)
         n.polledStamp = scene.measure.pollStamp;
         if (n.type == VLQT_ELEMENT_TYPE_QML)
             collectQml(scene, n); // QML root changes and signals
+        if (n.type >= VLQT_ELEMENT_TYPE_FILE_DIALOG && n.type <= VLQT_ELEMENT_TYPE_MESSAGE_DIALOG)
+            pollSystemDialog(n); // a close that waits for the dialog window
         if (n.feedbackId == 0)
             continue;
         SentState& s = n.sent;
@@ -260,7 +304,11 @@ void collectMeasurements(Scene& scene)
 
         // Value inputs: the value of the last user change, captured at the signal (protocol.h EVENT_VALUE).
         QVariant uv;
-        // Dialog: the button clicks and closes in order (EVENT_DIALOG), before the EVENT_VALUE of the close they caused.
+        // Dialog: the button clicks and closes in order (EVENT_DIALOG), before the EVENT_VALUE of the close they caused. A system dialog
+        // reports what the user picked (EVENT_DIALOG_SELECTION) before its close.
+        QVariant selection;
+        if (scene.elements.takeSelection(n, selection))
+            pushSelection(scene, n, selection);
         QVariantList records;
         if (scene.elements.takeDialogRecords(n, records))
             for (qsizetype i = 0; i + 1 < records.size(); i += 2) {

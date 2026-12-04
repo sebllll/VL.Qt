@@ -351,6 +351,12 @@ namespace VL.Qt.Reconciliation
         {
             if (!StylableElements.ResolvesStyle(next))
             {
+                if (StylableElements.TakesBaseStyle(next))
+                {
+                    // Writes nothing after the first time.
+                    StyleWriter.Write(_sink, item.Id, BaseStyle.Default, item.SentStyle);
+                    item.SentStyle = BaseStyle.Default;
+                }
                 item.InheritedStyle = inherited;
                 return inherited;
             }
