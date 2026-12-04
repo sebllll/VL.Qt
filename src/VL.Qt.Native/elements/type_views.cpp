@@ -5,6 +5,7 @@
 #include "elements/element_types.h"
 #include "elements/elements.h"
 #include "elements/geometry.h"
+#include "elements/type_table_view.h"
 
 #include <algorithm>
 #include <climits>
@@ -219,6 +220,80 @@ void ItemViewModel::setBuiltRows(const unsigned char* ints, quint32 count)
     updateHeights();
 }
 
+void ItemViewModel::setBuiltColumns(const unsigned char* ints, quint32 count)
+{
+    if (_slots.size() < count)
+        _slots.resize(count);
+    for (quint32 i = 0; i < _slots.size(); ++i) {
+        Slot& s = _slots[i];
+        qint32 built = -1;
+        if (i < count)
+            std::memcpy(&built, ints + size_t(i) * 4, sizeof built);
+        if (s.builtColumn == built)
+            continue;
+        s.builtColumn = built;
+        if (s.delegate)
+            s.delegate->setProperty("vlqtBuiltColumn", built);
+    }
+}
+
+void ItemViewModel::setColumnCount(int count)
+{
+    _columnCount = std::max(0, count);
+    if (_column >= _columnCount)
+        _column = -1;
+}
+
+void ItemViewModel::setCurrentColumn(int column)
+{
+    _column = column >= 0 && column < _columnCount ? column : -1;
+}
+
+void ItemViewModel::userColumn(int column)
+{
+    if (column == _column)
+        return;
+    _column = column;
+    _columnChanged = true;
+}
+
+void ItemViewModel::tappedColumn(int column)
+{
+    if (column >= 0 && column < _columnCount)
+        userColumn(column);
+}
+
+void ItemViewModel::slotColumn(int slot, int column)
+{
+    if (slot >= 0 && size_t(slot) < _slots.size())
+        _slots[size_t(slot)].column = column;
+}
+
+bool ItemViewModel::takeColumnRecords(std::vector<qint32>& out)
+{
+    out.clear();
+    if (!_table)
+        return false;
+    for (size_t i = 0; i < _slots.size(); ++i) {
+        Slot& s = _slots[i];
+        if (s.column == s.reportedColumn || (s.reportedColumn == -3 && s.column == -1 && !s.delegate))
+            continue;
+        s.reportedColumn = s.column;
+        out.push_back(qint32(i));
+        out.push_back(qint32(s.column));
+    }
+    return !out.empty();
+}
+
+bool ItemViewModel::takeCurrentColumn(qint32& column)
+{
+    if (!_columnChanged)
+        return false;
+    _columnChanged = false;
+    column = _column;
+    return true;
+}
+
 void ItemViewModel::setRowHeight(qreal height)
 {
     if (_rowHeight == height)
@@ -309,6 +384,7 @@ int ItemViewModel::slotCreated(QQuickItem* delegate, int row)
     Slot& s = _slots[i];
     s.delegate = delegate;
     s.row = row;
+    s.column = -1; // a table's delegate reports its column right after (slotColumn)
     delegate->setProperty("vlqtBuiltRow", s.built);
     // Reuse places the delegate at its new row or cell.
     connect(delegate, &QQuickItem::xChanged, this, &ItemViewModel::viewMoved);
@@ -331,6 +407,7 @@ void ItemViewModel::slotDestroyed(int slot)
     Slot& s = _slots[size_t(slot)];
     s.delegate = nullptr;
     s.row = -2;
+    s.column = -1;
     place(s); // parked before Qt deletes the delegate with its holder
 }
 
@@ -357,8 +434,10 @@ bool ItemViewModel::takeRecords(std::vector<qint32>& out)
 
 void ItemViewModel::resetReported()
 {
-    for (Slot& s : _slots)
+    for (Slot& s : _slots) {
         s.reported = -3;
+        s.reportedColumn = -3;
+    }
 }
 
 int ItemViewModel::current() const
@@ -402,7 +481,11 @@ void ItemViewModel::setCurrent(int row)
 
 void ItemViewModel::scrollTo(int row)
 {
-    QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4)); // ListView.Contain
+    // ListView.Contain and GridView.Contain are 4; a TableView scrolls through the function of its QML (TableViewElement.qml).
+    if (_table)
+        QMetaObject::invokeMethod(_view, "vlqtPositionRow", Q_ARG(QVariant, row));
+    else
+        QMetaObject::invokeMethod(_view, "positionViewAtIndex", Q_ARG(int, row), Q_ARG(int, 4));
 }
 
 void ItemViewModel::selectRange(int a, int b, QItemSelectionModel::SelectionFlags flags)
@@ -505,6 +588,12 @@ bool ItemViewModel::keyPressed(int key, int modifiers)
     switch (key) {
     case Qt::Key_Left:
     case Qt::Key_Right:
+        if (_table) {
+            // The current column moves, the current row stays (a table selects rows, not cells).
+            if (_columnCount > 0)
+                userColumn(_column < 0 ? 0 : std::clamp(_column + (key == Qt::Key_Right ? 1 : -1), 0, _columnCount - 1));
+            return true;
+        }
         if (!_grid)
             return false;
         [[fallthrough]];
@@ -557,16 +646,40 @@ bool ItemViewModel::takeActivated(std::vector<qint32>& out)
 
 ItemViewModel* itemViewModel(const ElementEntry& n, bool make)
 {
-    if (n.type != VLQT_ELEMENT_TYPE_LIST_VIEW && n.type != VLQT_ELEMENT_TYPE_GRID_VIEW && n.type != VLQT_ELEMENT_TYPE_TREE_VIEW)
+    if (n.type != VLQT_ELEMENT_TYPE_LIST_VIEW && n.type != VLQT_ELEMENT_TYPE_GRID_VIEW && n.type != VLQT_ELEMENT_TYPE_TREE_VIEW
+        && n.type != VLQT_ELEMENT_TYPE_TABLE_VIEW)
         return nullptr;
     auto* m = qobject_cast<ItemViewModel*>(n.item->property("vlqtSlots").value<QObject*>());
     if (!m && make) {
         m = n.type == VLQT_ELEMENT_TYPE_TREE_VIEW ? new TreeViewModel(n.item, n.xf)
                                                   : new ItemViewModel(n.item, n.xf, n.type == VLQT_ELEMENT_TYPE_GRID_VIEW);
         n.item->setProperty("vlqtSlots", QVariant::fromValue<QObject*>(m));
-        n.item->setProperty("model", QVariant::fromValue<QObject*>(m));
+        if (n.type == VLQT_ELEMENT_TYPE_TABLE_VIEW) {
+            m->setTable(true);
+            tableModelFor(n, m); // the table's model wraps the rows (type_table_view.cpp)
+        } else {
+            n.item->setProperty("model", QVariant::fromValue<QObject*>(m));
+        }
     }
     return m;
+}
+
+Setter itemViewSetter(quint16 property)
+{
+    switch (property) {
+    case VLQT_PROPERTY_SLOT_ROWS: return setSlotRows;
+    case VLQT_PROPERTY_VALUE: return setCurrentRow;
+    case VLQT_PROPERTY_SELECTION_MODE: return setSelectionModeProp;
+    case VLQT_PROPERTY_SELECTION: return setSelectionProp;
+    default: return nullptr;
+    }
+}
+
+void configureItemViewType(TypeDef& t)
+{
+    t.container = true; // the debug overlay measures its children
+    t.attachChild = attachSlotContent;
+    t.detachChild = detachSlotContent;
 }
 
 TypeDef listViewType()

@@ -289,6 +289,37 @@ namespace VL.Qt.Elements
             pending.Clear();
         }
 
+        /// <summary>Queues that a cell slot of a TableView shows another column (EVENT_VIEW_SLOT_COLUMN, sent before the row record of the slot).</summary>
+        internal void AddSlotColumnRecord(int index, int slot, int column)
+        {
+            var s = this[index];
+            s.PendingSlotColumnRecords ??= new List<(int Slot, int Column)>();
+            s.PendingSlotColumnRecords.Add((slot, column));
+        }
+
+        /// <summary>TableView node: appends the slot column records that arrived since the last call to <paramref name="into"/>, in order,
+        /// and resets them (call once per Update, with <see cref="TakeSlotRecords"/>).</summary>
+        internal void TakeSlotColumnRecords(List<(int Slot, int Column)> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingSlotColumnRecords is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
+        /// <summary>TableView: the current column after a user change (EVENT_VIEW_CURRENT_COLUMN); a later one replaces it.</summary>
+        internal void SetCurrentColumn(int index, int column) => this[index].PendingCurrentColumn = column;
+
+        /// <summary>TableView: the column the user made current since the last call, and resets it; -1 if none. Call once per Update.</summary>
+        internal int TakeCurrentColumn(int index = 0)
+        {
+            if (!TryGet(index, out var s))
+                return -1;
+            int column = s.PendingCurrentColumn;
+            s.PendingCurrentColumn = -1;
+            return column;
+        }
+
         /// <summary>Item view: the selection after a user change (EVENT_VIEW_SELECTION); a later one replaces it.</summary>
         internal void SetSelection(int index, int[] rows) => this[index].PendingSelection = rows;
 

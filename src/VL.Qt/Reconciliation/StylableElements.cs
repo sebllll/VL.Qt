@@ -10,7 +10,7 @@ namespace VL.Qt.Reconciliation
     internal static class StylableElements
     {
         /// <summary>
-        /// Elements that resolve a style: a <see cref="Container"/> (Group, Row, Column, Grid, Flow, ListView, GridView, TreeView) merges its own
+        /// Elements that resolve a style: a <see cref="Container"/> (Group, Row, Column, Grid, Flow, ListView, GridView, TableView, TreeView) merges its own
         /// style over the inherited one and passes the result on; a widget does so and also sends it to QtNative. Every
         /// other element passes the inherited style on.
         /// </summary>

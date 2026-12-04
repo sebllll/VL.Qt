@@ -12,6 +12,8 @@
 #include <QtCore/QtTypes>
 #include <QtQuick/QQuickItem>
 
+#include "elements/element_types.h"
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -42,6 +44,16 @@ public:
     virtual void endEdits() {}
     // SLOT_ROWS: per slot the row its content was built for (count x i32, unaligned).
     void setBuiltRows(const unsigned char* ints, quint32 count);
+    // TableView (type_table_view.cpp), additive to the above: a slot is a cell (row, column). SLOT_COLUMNS: per slot the column its
+    // content was built for; the number of columns (the Left and Right keys stop there); CURRENT_COLUMN without an echo.
+    void setTable(bool table) { _table = table; }
+    void setBuiltColumns(const unsigned char* ints, quint32 count);
+    void setColumnCount(int count);
+    void setCurrentColumn(int column);
+    // (slot, column) of the slots whose column changed since the last call, latest only; false if none.
+    bool takeColumnRecords(std::vector<qint32>& out);
+    // EVENT_VIEW_CURRENT_COLUMN: the column if the user changed it since the last call; false if not.
+    bool takeCurrentColumn(qint32& column);
     // ROW_HEIGHT in logical pixels; 0 = each row takes the height of its content (updateHeights).
     void setRowHeight(qreal height);
     // SELECTION_MODE (vlqt_selection_mode).
@@ -73,6 +85,9 @@ public:
     Q_INVOKABLE int slotCreated(QQuickItem* delegate, int row);
     Q_INVOKABLE void slotRow(int slot, int row);
     Q_INVOKABLE void slotDestroyed(int slot);
+    // Table: the delegate of a slot shows another column (-1 = pooled) / the user tapped a cell in this column.
+    Q_INVOKABLE void slotColumn(int slot, int column);
+    Q_INVOKABLE void tappedColumn(int column);
     // A tap on a row (modifiers: Qt::KeyboardModifiers of the tap) and a key press while the view has the focus; true = used.
     Q_INVOKABLE void tapped(int row, int modifiers);
     Q_INVOKABLE virtual bool keyPressed(int key, int modifiers);
@@ -113,6 +128,9 @@ private:
         int row = -2;           // -1 pooled, -2 no delegate
         int reported = -3;      // row last sent to C#
         int built = -1;         // row the content was built for (SLOT_ROWS)
+        int column = -1;        // table: column the delegate shows
+        int reportedColumn = -3; // column last sent to C#
+        int builtColumn = -1;   // column the content was built for (SLOT_COLUMNS)
     };
 
     void place(Slot& s);
@@ -121,6 +139,11 @@ private:
     void select(int row, QItemSelectionModel::SelectionFlags flags);
 
     bool _grid;
+    bool _table = false;
+    int _column = -1;       // table: the current column
+    int _columnCount = 0;
+    bool _columnChanged = false; // by the user since the last takeCurrentColumn
+    void userColumn(int column);
     std::shared_ptr<TransformState> _xf;
     QPointer<QQuickItem> _park;
     std::vector<Slot> _slots;
@@ -137,5 +160,10 @@ ItemViewModel* itemViewModel(const ElementEntry& n, bool make);
 
 TypeDef listViewType();
 TypeDef gridViewType();
+
+// For the other views on the same model (type_table_view.cpp): the setter of an item view property shared by all views (SLOT_ROWS, VALUE,
+// SELECTION_MODE, SELECTION), and the hooks that place the slot contents.
+Setter itemViewSetter(quint16 property);
+void configureItemViewType(TypeDef& t);
 
 } // namespace vlqt

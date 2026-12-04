@@ -111,6 +111,14 @@ namespace VL.Qt.Elements
         /// arrival; null if none ever came.</summary>
         internal List<(int Slot, int Row)>? PendingSlotRecords { get; set; }
 
+        /// <summary>TableView: (slot, column) records not yet taken by <see cref="ElementFeedback.TakeSlotColumnRecords"/>, in order of
+        /// arrival; null if none ever came.</summary>
+        internal List<(int Slot, int Column)>? PendingSlotColumnRecords { get; set; }
+
+        /// <summary>TableView: the column of the last user change (EVENT_VIEW_CURRENT_COLUMN) not yet taken by
+        /// <see cref="ElementFeedback.TakeCurrentColumn"/>; -1 if none is pending.</summary>
+        internal int PendingCurrentColumn { get; set; } = -1;
+
         /// <summary>Item view: the selection after the last user change (EVENT_VIEW_SELECTION, ascending rows) not yet taken by
         /// <see cref="ElementFeedback.TakeSelection"/>; null if none is pending.</summary>
         internal int[]? PendingSelection { get; set; }

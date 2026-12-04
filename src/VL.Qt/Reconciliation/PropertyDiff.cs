@@ -79,6 +79,9 @@ namespace VL.Qt.Reconciliation
         private static readonly ListView s_listView = new();
         private static readonly GridView s_gridView = new();
         private static readonly TreeView s_treeView = new();
+        private static readonly TableView s_tableView = new();
+        private static readonly HorizontalHeaderView s_horizontalHeaderView = new();
+        private static readonly VerticalHeaderView s_verticalHeaderView = new();
         private static readonly ItemDelegate s_itemDelegate = new();
         private static readonly CheckDelegate s_checkDelegate = new();
         private static readonly RadioDelegate s_radioDelegate = new();
@@ -142,6 +145,9 @@ namespace VL.Qt.Reconciliation
             ElementType.ListView => s_listView,
             ElementType.GridView => s_gridView,
             ElementType.TreeView => s_treeView,
+            ElementType.TableView => s_tableView,
+            ElementType.HorizontalHeaderView => s_horizontalHeaderView,
+            ElementType.VerticalHeaderView => s_verticalHeaderView,
             ElementType.ItemDelegate => s_itemDelegate,
             ElementType.CheckDelegate => s_checkDelegate,
             ElementType.RadioDelegate => s_radioDelegate,
@@ -365,6 +371,10 @@ namespace VL.Qt.Reconciliation
                 case ElementType.ListView: DiffListView(id, created, (ListView)prev, (ListView)next); break;
                 case ElementType.TreeView: DiffTreeView(id, created, (TreeView)prev, (TreeView)next); break;
                 case ElementType.GridView: DiffGridView(id, created, (GridView)prev, (GridView)next); break;
+                case ElementType.TableView: DiffTableView(id, created, (TableView)prev, (TableView)next); break;
+                case ElementType.HorizontalHeaderView or ElementType.VerticalHeaderView:
+                    DiffHeaderView(id, created, (HeaderView)prev, (HeaderView)next);
+                    break;
                 case ElementType.ItemDelegate or ElementType.CheckDelegate or ElementType.RadioDelegate or ElementType.SwitchDelegate
                     or ElementType.SwipeDelegate:
                     DiffDelegate(id, (DelegateBase)prev, (DelegateBase)next);
@@ -998,7 +1008,43 @@ namespace VL.Qt.Reconciliation
         }
 
         /// <summary>
-        /// ListView, GridView and TreeView: SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the
+        /// TableView: VIEW_LINK, COLUMN_COUNT, COLUMN_WIDTHS (one per column, the missing ones at the default width), ROW_HEIGHT, then
+        /// what all item views have (<see cref="DiffItemView"/>) and the current column.
+        /// </summary>
+        private void DiffTableView(uint id, bool created, TableView p, TableView n)
+        {
+            if (created ? n.LinkKey != 0 : p.LinkKey != n.LinkKey)
+                _sink.SetI32(id, P.ViewLink, n.LinkKey);
+            if (created ? n.ColumnCount != 0 : p.ColumnCount != n.ColumnCount)
+                _sink.SetI32(id, P.ColumnCount, n.ColumnCount);
+            if (created ? n.ColumnCount > 0 : _rescale || p.ColumnCount != n.ColumnCount || !SpreadEquality.SameContent(p.ColumnWidths, n.ColumnWidths))
+            {
+                var widths = n.ColumnWidths.AsSpan();
+                var buffer = FloatBuffer(n.ColumnCount);
+                for (int i = 0; i < n.ColumnCount; i++)
+                    buffer[i] = i < widths.Length && widths[i] > 0 ? _mapping.ToQt(widths[i]) : _mapping.ToQt(TableView.DefaultColumnWidth);
+                _sink.SetF32Array(id, P.ColumnWidths, buffer.AsSpan(0, n.ColumnCount));
+            }
+            if (created || _rescale || p.RowHeight != n.RowHeight)
+                _sink.SetF32(id, P.RowHeight, _mapping.ToQt(Math.Max(n.RowHeight, 1e-3f)));
+            DiffItemView(id, created, p, n);
+            if (created ? n.CurrentColumn != -1 : p.CurrentColumn != n.CurrentColumn)
+                _sink.SetI32(id, P.CurrentColumn, n.CurrentColumn);
+        }
+
+        /// <summary>HorizontalHeaderView and VerticalHeaderView: VIEW_LINK, COLUMN_COUNT (the sections) and HEADER_TITLES.</summary>
+        private void DiffHeaderView(uint id, bool created, HeaderView p, HeaderView n)
+        {
+            if (created ? n.LinkKey != 0 : p.LinkKey != n.LinkKey)
+                _sink.SetI32(id, P.ViewLink, n.LinkKey);
+            if (created ? n.Count != 0 : p.Count != n.Count)
+                _sink.SetI32(id, P.ColumnCount, n.Count);
+            if (created ? n.Titles.Count > 0 : !SpreadEquality.SameContent(p.Titles, n.Titles))
+                _sink.SetStringList(id, P.HeaderTitles, n.Titles.AsSpan());
+        }
+
+        /// <summary>
+        /// ListView, GridView, TableView and TreeView: SELECTION_MODE, SET_MODEL when the model changed (the node's edits if this mirror saw the
         /// version before, else a reset to the row count: a new element, or a frame the reconciler did not see; a TreeView adds the depths
         /// of the rows they bring), then the current row and the selection, which refer to the rows after the edits.
         /// </summary>
@@ -1049,7 +1095,7 @@ namespace VL.Qt.Reconciliation
         /// <item>Page: HEADER and FOOTER (indices among the children) when they changed.</item>
         /// <item>ScrollView: VALUE (the scroll position) when it changed, so QtNative keeps it inside the content just placed.</item>
         /// <item>SplitView: SIZES when they changed and again when the number of children changed.</item>
-        /// <item>ListView, GridView: SLOT_ROWS when they changed.</item>
+        /// <item>ListView, GridView: SLOT_ROWS when they changed; TableView: SLOT_COLUMNS and SLOT_ROWS.</item>
         /// </list>
         /// </summary>
         public void WriteAfterChildren(uint id, Element? previous, Element next, in SpaceMapping mapping, bool rescale)
@@ -1071,6 +1117,12 @@ namespace VL.Qt.Reconciliation
                     return;
                 case SplitView n:
                     WriteSizes(id, (SplitView)prev, n, mapping, rescale);
+                    return;
+                case TableView n:
+                    if (!((TableView)prev).SlotColumns.AsSpan().SequenceEqual(n.SlotColumns.AsSpan()))
+                        _sink.SetI32List(id, P.SlotColumns, n.SlotColumns.AsSpan());
+                    if (!((TableView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))
+                        _sink.SetI32List(id, P.SlotRows, n.SlotRows.AsSpan());
                     return;
                 case ItemView n:
                     if (!((ItemView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))

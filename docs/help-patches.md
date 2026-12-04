@@ -71,6 +71,7 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Open a Drawer` — a side panel on an Open channel shared with a CheckBox, Edge, Modal and Interactive
 - `HowTo Show a ToolTip` — a hint on a Button and a Rectangle through the Interaction pin: Text, Delay, Timeout, and Visible as a channel shared with a pad
 - `HowTo Show a Long List with ListView` — experimental (item-views spike): 10 000 numbers in a ListView whose region builds one Button per row; Slot Count shows that only the rows in view run
+- `HowTo Show a Table with TableView` — experimental: a TableView of 10 000 rows and 4 columns with a HorizontalHeaderView above and a VerticalHeaderView beside it; Column Widths, a Button per cell, Slot Count shows that only the cells in view run, Current Index and Current Column channels
 - `HowTo Show Items in a GridView` — experimental: 10 000 numbers as the cells of a GridView, a Button per cell; Cell Size and Flow, Slot Count shows that only the cells in view run, Current Index and Selection channels
 - `HowTo Show a Tree with TreeView` — experimental: an outline of 9 items (Items + Depth) in a TreeView, an ItemDelegate per row; the indicator expands and collapses, Expanded and Current Index channels, Selection Mode Extended
 - `HowTo Use Delegate Widgets` — the rows of a list as standalone widgets: ItemDelegate with an icon and Highlighted, CheckDelegate and SwitchDelegate on value channels, RadioDelegates of one group on a shared channel, a SwipeDelegate with a left and a right action and its position

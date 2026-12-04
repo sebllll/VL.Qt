@@ -258,10 +258,12 @@ int Scene::opSet(WireReader& r, std::string& err)
         err = "unknown value type " + std::to_string(v.type);
         return ApplyBadValue;
     }
-    // LIST goes into SET only for ITEMS and NAME_FILTERS (STRING elements) and SLOT_ROWS, SELECTION and EXPANDED (I32 elements); the other
-    // QML values only into SET_QML_PROPERTIES.
+    // LIST goes into SET only for ITEMS, NAME_FILTERS and HEADER_TITLES (STRING elements) and SLOT_ROWS, SLOT_COLUMNS, SELECTION and
+    // EXPANDED (I32 elements); the other QML values only into SET_QML_PROPERTIES.
     const quint16 listElem = prop == VLQT_PROPERTY_ITEMS || prop == VLQT_PROPERTY_NAME_FILTERS ? quint16(VLQT_VALUE_TYPE_STRING)
-        : prop == VLQT_PROPERTY_SLOT_ROWS || prop == VLQT_PROPERTY_SELECTION || prop == VLQT_PROPERTY_EXPANDED ? quint16(VLQT_VALUE_TYPE_I32)
+        : prop == VLQT_PROPERTY_HEADER_TITLES                                                 ? quint16(VLQT_VALUE_TYPE_STRING)
+        : prop == VLQT_PROPERTY_SLOT_ROWS || prop == VLQT_PROPERTY_SELECTION                  ? quint16(VLQT_VALUE_TYPE_I32)
+        : prop == VLQT_PROPERTY_SLOT_COLUMNS || prop == VLQT_PROPERTY_EXPANDED                ? quint16(VLQT_VALUE_TYPE_I32)
                                                                                               : quint16(0);
     const bool items = v.type == VLQT_VALUE_TYPE_LIST && listElem != 0;
     if ((v.type == VLQT_VALUE_TYPE_LIST && !items) || v.type == VLQT_VALUE_TYPE_DATE_TIME || v.type == VLQT_VALUE_TYPE_FONT) {
