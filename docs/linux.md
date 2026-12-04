@@ -104,6 +104,10 @@ On a real Linux machine it is the same: copy the folder, install the packages (`
 
 VL.Qt sets no font family, so Qt takes the system default via fontconfig (DejaVu Sans on Ubuntu/WSL). Install a font package on the target, e.g. `sudo apt install fontconfig fonts-dejavu-core`. A minimal or kiosk system without any font would render all text as empty boxes (tofu): in that case VL.Qt logs a warning (category `vlqt.font`) and falls back to the DejaVu Sans Regular in the bundle (`fonts/DejaVuSans.ttf`, only used when no system font exists). Other fonts used by your content have to be installed on the target, or shipped with the export: put the files in a `fonts/` folder next to the patch and load them with `LoadFont`, see [Exporting an app](export.md#fonts). `fonts/` is copied next to the executable and works the same on Linux. Without the font, Qt substitutes another one and VL.Qt logs the missing family once (category `vlqt.font`). Check the license of a font before shipping it.
 
+## Several windows with VSync
+
+On X11 each window with `VSync` on would wait a whole refresh for its own present, one after the other, so two windows would run at half the refresh rate and vvvv's main loop with them. VL.Qt therefore lets only one of them wait for the refresh in each frame; the others present without waiting, and all run at the refresh rate. Those windows may tear when they are on a monitor with another refresh rate, or when the window manager does not composite (not checked yet). Under Wayland and on Windows the rate is not divided, and nothing changes there. Details: [Timing](design/timing.md#several-vsync-windows-on-linux).
+
 ## Other Linux systems (not tested)
 
 Only WSL2 with WSLg was tested. What to expect elsewhere, from how the platforms work:

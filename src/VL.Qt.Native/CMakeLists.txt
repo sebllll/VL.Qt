@@ -422,12 +422,13 @@ if(WIN32)
 else()
     target_sources(vlqt PRIVATE
         # platform/: WSLg GPU default and its OpenGL check (runs vlqt-glprobe, below), display check, fallback font,
-        # borderless, unload hook
+        # borderless, one VSync window per pump on X11, unload hook
         platform/platform_linux.cpp
-        # offscreen/: X geometry of the offscreen platform's GLX drawable for window grabs. Uses the X11 headers that Qt's
-        # OpenGL dependency brings (libgl-dev); libX11/libGL are looked up at run time, not linked.
-        offscreen/offscreen_glx.cpp
-        offscreen/offscreen_glx.h)
+        # GLX calls on the current drawable: X geometry for the offscreen platform's window grabs, swap interval of xcb
+        # windows. Uses the X11 headers that Qt's OpenGL dependency brings (libgl-dev); libX11/libGL are looked up at run
+        # time, not linked.
+        platform/glx.cpp
+        platform/glx.h)
     # vlqt-glprobe (tools/glprobe.c): the OpenGL check under WSLg as a process of its own, next to libvlqt.so. Plain C,
     # no Qt; libX11/libGL are looked up at run time, not linked.
     enable_language(C)

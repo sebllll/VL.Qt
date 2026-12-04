@@ -1,7 +1,8 @@
 #pragma once
 
-// Linux, Qt's offscreen platform with OpenGL (GLX) only. Separate from the Qt sources: X11 headers define macros
-// (None, Bool, Status, ...) that clash with Qt's headers.
+// Linux, OpenGL through GLX: calls on the current GLX drawable for the offscreen platform (window grabs) and for windows
+// on xcb (swap interval). libX11 and libGL are looked up in the loaded libraries at run time, not linked. Separate from
+// the Qt sources: X11 headers define macros (None, Bool, Status, ...) that clash with Qt's headers.
 namespace vlqt::glx {
 
 // Qt's offscreen platform renders every surface of a GL context into one hidden X window of the context (created
@@ -21,5 +22,16 @@ bool invalidateCurrentDrawable();
 
 // X geometry of the current GLX drawable (width, height), or -1, -1.
 void currentDrawableSize(int* width, int* height);
+
+// Sets the swap interval of the current GLX drawable (0 = the swap does not wait, 1 = it waits for the refresh) from its
+// next swap on: glXSwapIntervalEXT on the drawable, else glXSwapIntervalMESA (current drawable), as Qt's GLX context
+// does in makeCurrent (QGLXContext::makeCurrent). Qt sets the format's interval again at the window's makeCurrent
+// (seen with NVIDIA's GLX: every frame), so a value set here holds only until then. Returns false if there is no current
+// GLX drawable or the driver has neither extension (Qt on EGL: xcb_egl).
+bool setCurrentSwapInterval(int interval);
+
+// The swap interval of the current GLX drawable as the driver has it (glXQueryDrawable, GLX_SWAP_INTERVAL_EXT), or -1
+// without a current GLX drawable or GLX_EXT_swap_control.
+int currentSwapInterval();
 
 } // namespace vlqt::glx

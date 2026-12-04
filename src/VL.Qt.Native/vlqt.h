@@ -312,7 +312,9 @@ VLQT_API int       vlqt_scene_get_host_pump_stats(vlqt_scene* scene, vlqt_host_p
  *                  on Windows (D3D11): Qt runs one VBlank thread per monitor (qdxgivsyncservice) that posts the update
  *                  requests, and each window waits in its own QRhi::beginFrame. Condition: the host dispatches the Win32
  *                  messages of its thread between the pumps (vvvv does); otherwise a request renders one pump later.
- *                  Linux not measured yet.
+ *                  X11 (xcb, OpenGL): each VSync window's swap waits a whole refresh, one after the other, so only one
+ *                  VSync window per pump waits and QtNative swaps the others with interval 0 (app/render_gate.h); they
+ *                  may tear (on a monitor with another refresh rate; without a compositor). Wayland does not divide.
  * Wayland: clients cannot place their windows, the position (and centering) is ignored there, only the size applies.
  * Free it with vlqt_scene_destroy. */
 VLQT_API vlqt_scene* vlqt_window_create(float x, float y, int width, int height, const char* title, int swapInterval);

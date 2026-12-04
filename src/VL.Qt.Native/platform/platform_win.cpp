@@ -83,6 +83,22 @@ void endFramesLikePresent(QQuickWindow&)
 {
 }
 
+// D3D11: each window waits in its own beginFrame for the same refresh (docs/design/timing.md), nothing divides.
+bool oneVsyncWaiterPerPump()
+{
+    return false;
+}
+
+bool setSwapInterval(QQuickWindow&, int)
+{
+    return false;
+}
+
+int swapInterval(QQuickWindow&)
+{
+    return -1;
+}
+
 // QWindow::setGeometry does not work right after setFlags (Qt still has the old frame margins and a stale cached
 // geometry; frame on: the new style only takes effect later, the outer rect stays = old client rect). So the outer
 // rect for the unchanged client rect is computed from the new style (AdjustWindowRectExForDpi, includes the invisible
