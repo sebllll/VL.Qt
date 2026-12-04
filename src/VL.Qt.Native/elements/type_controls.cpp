@@ -1,5 +1,6 @@
 #include "elements/element_types.h"
 #include "elements/geometry.h"
+#include "resources/qt_image_item.h"
 
 #include <QtCore/QMetaObject>
 #include <QtCore/QVariant>
@@ -47,6 +48,54 @@ std::vector<PropDef> radioButtonProps()
         {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
         {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_BOOL, setQmlBool, "checked"},
     };
+}
+
+// Delegates: ItemDelegate, CheckDelegate, RadioDelegate and SwitchDelegate, the rows of a list that also work alone (docs/design/item-views.md).
+// Text, ENABLED and HIGHLIGHTED are QML properties; VALUE (checked) of the last three like CheckBox/Switch (toggled = user only, EVENT_VALUE) and
+// RadioButton (not autoExclusive, a click is EVENT_CLICK, the group is decided in C#); ItemDelegate clicks like Button. The icon is IMAGE, an image
+// resource drawn by a QtImageItem that the setter makes on the first icon and puts into the style's `vlqtIconHost` (style/VLQt/DelegateContent.qml);
+// 0 hides it. The style draws HIGHLIGHTED as a tint (DelegateBackground.qml).
+
+constexpr const char* kItemDelegateQml = "qrc:/vlqt/qml/elements/ItemDelegateElement.qml";
+constexpr const char* kCheckDelegateQml = "qrc:/vlqt/qml/elements/CheckDelegateElement.qml";
+constexpr const char* kRadioDelegateQml = "qrc:/vlqt/qml/elements/RadioDelegateElement.qml";
+constexpr const char* kSwitchDelegateQml = "qrc:/vlqt/qml/elements/SwitchDelegateElement.qml";
+
+bool setDelegateIcon(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
+{
+    auto* host = n.item->findChild<QQuickItem*>(QStringLiteral("vlqtIconHost"));
+    if (!host) {
+        err = "the delegate's style has no icon host";
+        return false;
+    }
+    auto* icon = host->findChild<QtImageItem*>(QString(), Qt::FindDirectChildrenOnly);
+    if (!icon) {
+        if (v.u == 0)
+            return true;
+        icon = new QtImageItem(host);
+        icon->setFillMode(VLQT_FILL_MODE_FIT);
+        const auto fit = [host, icon] { icon->setSize(host->size()); };
+        QObject::connect(host, &QQuickItem::widthChanged, icon, fit);
+        QObject::connect(host, &QQuickItem::heightChanged, icon, fit);
+        fit();
+    }
+    if (!icon->setResource(v.u, err))
+        return false;
+    host->setVisible(v.u != 0);
+    return true;
+}
+
+std::vector<PropDef> delegateProps(bool checked)
+{
+    std::vector<PropDef> p = {
+        {VLQT_PROPERTY_TEXT, VLQT_VALUE_TYPE_STRING, setQmlString, "text"},
+        {VLQT_PROPERTY_ENABLED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "enabled"},
+        {VLQT_PROPERTY_IMAGE, VLQT_VALUE_TYPE_U64, setDelegateIcon, nullptr},
+        {VLQT_PROPERTY_HIGHLIGHTED, VLQT_VALUE_TYPE_BOOL, setQmlBool, "highlighted"},
+    };
+    if (checked)
+        p.push_back({VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_BOOL, setQmlBool, "checked"});
+    return p;
 }
 
 // DelayButton: not checkable. activated (the hold reached progress 1) = EVENT_CLICK, once per hold; progress goes out
@@ -358,6 +407,26 @@ TypeDef toolButtonType()
 TypeDef radioButtonType()
 {
     return control(VLQT_ELEMENT_TYPE_RADIO_BUTTON, "RADIO_BUTTON", kRadioButtonQml, radioButtonProps());
+}
+
+TypeDef itemDelegateType()
+{
+    return control(VLQT_ELEMENT_TYPE_ITEM_DELEGATE, "ITEM_DELEGATE", kItemDelegateQml, delegateProps(false));
+}
+
+TypeDef checkDelegateType()
+{
+    return control(VLQT_ELEMENT_TYPE_CHECK_DELEGATE, "CHECK_DELEGATE", kCheckDelegateQml, delegateProps(true));
+}
+
+TypeDef radioDelegateType()
+{
+    return control(VLQT_ELEMENT_TYPE_RADIO_DELEGATE, "RADIO_DELEGATE", kRadioDelegateQml, delegateProps(true));
+}
+
+TypeDef switchDelegateType()
+{
+    return control(VLQT_ELEMENT_TYPE_SWITCH_DELEGATE, "SWITCH_DELEGATE", kSwitchDelegateQml, delegateProps(true));
 }
 
 TypeDef delayButtonType()

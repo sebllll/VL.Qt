@@ -325,6 +325,20 @@ namespace VL.Qt.Wire
             /// contents of the delegate slots, child i in slot i. <see cref="PropertyId.ModelEdits"/>, <see cref="PropertyId.SlotRows"/>,
             /// <see cref="PropertyId.RowHeight"/>; <see cref="EventId.ViewSlot"/>.</summary>
             public const ushort ListView = 68;
+            // 69..73 are reserved for the other item views.
+            /// <summary>Delegate widget (docs/contributing/protocol.md "Delegates"): QtQuick.Controls ItemDelegate, <see cref="EventId.Click"/>
+            /// like <see cref="Button"/>. The delegates take <see cref="PropertyId.Text"/>, <see cref="PropertyId.Image"/> (the icon),
+            /// <see cref="PropertyId.Enabled"/> and <see cref="PropertyId.Highlighted"/>.</summary>
+            public const ushort ItemDelegate = 74;
+            /// <summary>QtQuick.Controls CheckDelegate: <see cref="PropertyId.Value"/> bool checked, <see cref="EventId.Value"/> bool on a
+            /// toggle by the user.</summary>
+            public const ushort CheckDelegate = 75;
+            /// <summary>QtQuick.Controls RadioDelegate, not auto-exclusive: <see cref="EventId.Click"/>, checked through
+            /// <see cref="PropertyId.Value"/> bool like <see cref="RadioButton"/>.</summary>
+            public const ushort RadioDelegate = 76;
+            /// <summary>QtQuick.Controls SwitchDelegate: <see cref="PropertyId.Value"/> bool checked, <see cref="EventId.Value"/> bool on a
+            /// toggle by the user.</summary>
+            public const ushort SwitchDelegate = 77;
         }
 
         /// <summary>
@@ -507,6 +521,9 @@ namespace VL.Qt.Wire
             /// <summary>f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends). The ToolTip
             /// handler also takes <see cref="Text"/>, <see cref="Delay"/> (default 0.5) and <see cref="Value"/> (bool visible).</summary>
             public const ushort Timeout = 779;
+            // Delegate widgets 780..789: ItemDelegate .. SwitchDelegate also take Text, Image (the icon), Enabled and Value.
+            /// <summary>bool, delegates: draws the delegate as the current row, its frame tinted with the TrackFill color (default false).</summary>
+            public const ushort Highlighted = 780;
             /// <summary>u64 shader resource id (<see cref="ResourceKind.Shader"/>, stage fragment), 0 = none.</summary>
             public const ushort FragmentShader = 896;
             /// <summary>u64 shader resource id (stage vertex), 0 = Qt's default vertex shader.</summary>

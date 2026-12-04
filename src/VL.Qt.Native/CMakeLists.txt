@@ -247,6 +247,12 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/RoundButton.qml
         style/VLQt/ToolButton.qml
         style/VLQt/RadioButton.qml
+        style/VLQt/DelegateContent.qml
+        style/VLQt/DelegateBackground.qml
+        style/VLQt/ItemDelegate.qml
+        style/VLQt/CheckDelegate.qml
+        style/VLQt/RadioDelegate.qml
+        style/VLQt/SwitchDelegate.qml
         style/VLQt/DelayButton.qml
         style/VLQt/ComboBox.qml
         style/VLQt/Dial.qml
@@ -326,6 +332,10 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/elements/FontDialogElement.qml
         qml/elements/MessageDialogElement.qml
         qml/elements/ListViewElement.qml
+        qml/elements/ItemDelegateElement.qml
+        qml/elements/CheckDelegateElement.qml
+        qml/elements/RadioDelegateElement.qml
+        qml/elements/SwitchDelegateElement.qml
         qml/effects/ChainRoot.qml
         qml/effects/MultiStage.qml
         qml/effects/PassStage.qml

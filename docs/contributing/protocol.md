@@ -52,7 +52,7 @@ Property ids `1..255` are common to all items; the type-specific blocks start at
 | 608, 800 | reserved (removed elements), keep unused |
 | 640 | `AUTO_SIZE` of containers (Item/Group, Row, Column, Grid, Flow) and ShaderEffect; others `-6` |
 | 672 | Video |
-| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), `TITLE` 725 and 727..732 on the layout containers ([Layout containers](#layout-containers)), `CHECKABLE` 736 on the menu widgets (737..745 reserved for them; [Menu](#menu)), 746..752 (753..755 reserved) on the system dialogs ([System dialogs](#system-dialogs)), 756..758 (759..767 reserved) on the item views ([Item views](#item-views)) |
+| 704 | Controls: the buttons (`TEXT` and `AUTO_SIZE` are shared; `AUTO_SIZE` on, the default, takes the implicit size from the text); from 706 the value inputs (`VALUE` also on RadioButton), `DELAY` 713 on DelayButton, 714..717 on the input widgets ([Input widgets](#input-widgets)), 718..721 on the indicators ([Indicators](#indicators)), `INTERACTIVE` 721, `EDGE` 722 and `MODAL` 723 on the navigation widgets ([Navigation](#navigation)), `MODAL` 723, `CLOSE_POLICY` 724, `TITLE` 725 and `STANDARD_BUTTONS` 726 on the popup widgets ([Popup](#popup)), `TITLE` 725 and 727..732 on the layout containers ([Layout containers](#layout-containers)), `CHECKABLE` 736 on the menu widgets (737..745 reserved for them; [Menu](#menu)), 746..752 (753..755 reserved) on the system dialogs ([System dialogs](#system-dialogs)), 756..758 (759..767 reserved) on the item views ([Item views](#item-views)), `HIGHLIGHTED` 780 (781..789 reserved) on the delegate widgets ([Delegates](#delegates)) |
 | 768 | input handlers, only on handler objects (others `-6`); 768 itself is reserved: positions come from the Point handler only. The ToolTip handler also takes `TEXT`, `DELAY` and `VALUE` ([Popup](#popup)) |
 | 832 | keys of `MULTI` links, not settable by `SET` (`-6`) |
 | 896 | ShaderEffect (it also takes `SOURCE` and `AUTO_SIZE`) |
@@ -329,6 +329,16 @@ FileDialog (63), FolderDialog (64), ColorDialog (65), FontDialog (66) and Messag
 ### Item views
 
 Types 68..72 are the item views (spike, [design note](../design/item-views.md)). ListView (68) is a QtQuick ListView with reused delegates; its element children are the contents of the delegate slots, child i in slot i. `MODEL_EDITS` 756 (`f32_array` of (op, at, count) triples in order: op 0 reset to count rows, 1 insert, 2 remove; integers as f32, exact up to 2^24 rows), `SLOT_ROWS` 757 (`f32_array`, per slot the row its child was built for, -1 = none; a slot shows its child only while it shows that row), `ROW_HEIGHT` 758 (`f32` > 0, logical pixels, default 40); 759..767 are reserved. A slot that shows another row sends `EVENT_VIEW_SLOT` 27, at most one record per slot and poll.
+
+### Delegates
+
+ItemDelegate (74), CheckDelegate (75), RadioDelegate (76) and SwitchDelegate (77) are QtQuick.Controls delegates that work alone and, later, inside the slots of an item view (78 is reserved for SwipeDelegate). Controls types: they take `SET_STYLE` and `SET_TEXT_STYLES`. They take `TEXT` 512, `ENABLED`, `AUTO_SIZE`, `IMAGE` 547 (the icon: `u64` image resource id, 0 = none, as at Image) and `HIGHLIGHTED` 780 (`bool`, default false); CheckDelegate, RadioDelegate and SwitchDelegate also `VALUE` (`bool`, the checked state). The events are those of their siblings:
+
+- **ItemDelegate:** `EVENT_CLICK` for every bound element (release over it; disabled: none), like Button.
+- **CheckDelegate, SwitchDelegate:** `toggled` (click, Space) is `EVENT_VALUE` `bool` after a user change only; `SET VALUE` never echoes, like CheckBox and Switch.
+- **RadioDelegate:** not auto-exclusive and not checkable by the user. A click is `EVENT_CLICK` only; C# decides the group and sends the state as `VALUE`, like RadioButton.
+
+**Icon.** The first `IMAGE` makes an image item inside the style's icon host (`DelegateContent.qml`); the icon is a square, 1.5 times the text size (at least 16 logical pixels), fitted, left of the text; `IMAGE` 0 hides it, an unknown resource id is `-7` and keeps the icon. The reference rules of an Image apply (the new image shows when it is Ready). **Highlighted.** The style tints the frame inside its border with the `TrackFill` color (40 % opacity); it is no style state and sends no event. The indicator of Check, Radio and Switch sits at the right edge, the text left of it.
 
 ## SET_STYLE
 
