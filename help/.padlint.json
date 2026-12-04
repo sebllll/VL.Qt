@@ -86,6 +86,12 @@
       "reason": ""
     },
     {
+      "patch": "Qt/HowTo Show a Tree with TreeView.vl",
+      "id": "JFiECLx335mOjX93aFSALq",
+      "rule": "stretched-node",
+      "reason": ""
+    },
+    {
       "patch": "Qt/HowTo Show progress with ProgressBar and BusyIndicator.vl",
       "id": "nZZufDjWiPsR674Fv3Fh5u",
       "rule": "default-iobox",
