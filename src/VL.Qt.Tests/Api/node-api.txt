@@ -1285,6 +1285,7 @@ VL.Qt | VL.Qt.Nodes.CheckBoxNode | method Update | pin Transform | in Stride.Cor
 VL.Qt | VL.Qt.Nodes.CheckBoxNode | method Update | pin Value | out bool | (value)
 VL.Qt | VL.Qt.Nodes.CheckBoxNode | type sealed class
 VL.Qt | VL.Qt.Nodes.CheckDelegateNode | attr ProcessNode(Name = "CheckDelegate", Category = "Qt.Widgets.Delegate", Tags = "row, list, item, check box")
+VL.Qt | VL.Qt.Nodes.CheckDelegateNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.CheckDelegateNode | ctor | new
 VL.Qt | VL.Qt.Nodes.CheckDelegateNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.CheckDelegateNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -2307,6 +2308,7 @@ VL.Qt | VL.Qt.Nodes.InnerShadowNode | method Update | pin Radius | in float = 10
 VL.Qt | VL.Qt.Nodes.InnerShadowNode | method Update | pin Spread | in float | Pin(Visibility = PinVisibility.Optional) | (spread)
 VL.Qt | VL.Qt.Nodes.InnerShadowNode | type sealed class
 VL.Qt | VL.Qt.Nodes.ItemDelegateNode | attr ProcessNode(Name = "ItemDelegate", Category = "Qt.Widgets.Delegate", Tags = "row, list, item, click")
+VL.Qt | VL.Qt.Nodes.ItemDelegateNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.ItemDelegateNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ItemDelegateNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.ItemDelegateNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -3180,6 +3182,7 @@ VL.Qt | VL.Qt.Nodes.RadioButtonNode | method Update | pin Transform | in Stride.
 VL.Qt | VL.Qt.Nodes.RadioButtonNode | method Update | pin Value | in VL.Lib.Reactive.IChannel<int> = null | (value)
 VL.Qt | VL.Qt.Nodes.RadioButtonNode | type sealed class
 VL.Qt | VL.Qt.Nodes.RadioDelegateNode | attr ProcessNode(Name = "RadioDelegate", Category = "Qt.Widgets.Delegate", Tags = "row, list, item, radio, choice")
+VL.Qt | VL.Qt.Nodes.RadioDelegateNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.RadioDelegateNode | ctor | new
 VL.Qt | VL.Qt.Nodes.RadioDelegateNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.RadioDelegateNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -3754,6 +3757,7 @@ VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Transform | in S
 VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | method Update | pin Value | out int | (value)
 VL.Qt | VL.Qt.Nodes.StackViewSpectralNode | type sealed class
 VL.Qt | VL.Qt.Nodes.SwipeDelegateNode | attr ProcessNode(Name = "SwipeDelegate", Category = "Qt.Widgets.Delegate", Tags = "row, list, item, swipe, action, delete")
+VL.Qt | VL.Qt.Nodes.SwipeDelegateNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.SwipeDelegateNode | ctor | new
 VL.Qt | VL.Qt.Nodes.SwipeDelegateNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.SwipeDelegateNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -3847,6 +3851,7 @@ VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Transform | in S
 VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | method Update | pin Value | out int | (value)
 VL.Qt | VL.Qt.Nodes.SwipeViewSpectralNode | type sealed class
 VL.Qt | VL.Qt.Nodes.SwitchDelegateNode | attr ProcessNode(Name = "SwitchDelegate", Category = "Qt.Widgets.Delegate", Tags = "row, list, item, switch")
+VL.Qt | VL.Qt.Nodes.SwitchDelegateNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.SwitchDelegateNode | ctor | new
 VL.Qt | VL.Qt.Nodes.SwitchDelegateNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.SwitchDelegateNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)

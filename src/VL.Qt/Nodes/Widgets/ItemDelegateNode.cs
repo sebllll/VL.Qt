@@ -19,6 +19,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls ItemDelegate, style VLQt.</remarks>
     [ProcessNode(Name = "ItemDelegate", Category = Categories.WidgetDelegates, Tags = "row, list, item, click")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class ItemDelegateNode : IDisposable
     {
         internal readonly record struct Props(string Text, QtImage? Icon, bool Highlighted, bool Enabled, bool AutoSize, Style? Style);

@@ -20,6 +20,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls RadioDelegate, style VLQt.</remarks>
     [ProcessNode(Name = "RadioDelegate", Category = Categories.WidgetDelegates, Tags = "row, list, item, radio, choice")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class RadioDelegateNode : IDisposable
     {
         internal readonly record struct Props(string Text, QtImage? Icon, bool Checked, bool Highlighted, bool Enabled, bool AutoSize, Style? Style);

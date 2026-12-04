@@ -97,7 +97,7 @@ A `TreeView` removes the row together with its subtree, and only when `Depth Cha
 
 ## TableView
 
-Experimental, like the header views: pins and behaviour can still change.
+Experimental, like the header views, `TreeView`, `FlattenTree` and the delegate widgets: pins and behaviour can still change.
 
 `TableView` puts one item into each cell, row by row in `Column Count` columns, like `GridSpread`: item i is in row i / `Column Count` and column i % `Column Count`. The table has as many rows as the items fill; the cells past the end of `Items` in the last row stay empty. The region runs once per cell with `Item`, `Index`, `Row` and `Column`. `Current Index`, `Selection`, `On Activated` and `On Removed` are cell indices into `Items`, as in a `GridView`. Left and Right move the current cell inside its row, Up and Down by a row.
 
@@ -149,7 +149,7 @@ Inside a view, remember [the row is a slot](#the-row-is-a-slot): the `Channel` o
 
 ## Limits
 
-- Experimental: pins and behaviour can still change before the nodes lose the flag ([versioning.md](versioning.md)).
+- Experimental: `TableView`, the header views, `TreeView`, `FlattenTree` and the five delegate widgets; pins and behaviour can still change before the nodes lose the flag ([versioning.md](versioning.md)).
 - A row that comes into view is empty for one frame; `Row Height` 0 can make rows below move once.
 - `TableView` has one height per row and one width per column; merged cells, sorting and dragging a column are not offered.
 - `Items` of any type, but the indices in the way back are `Items` indices: after a sort or filter outside the view, set `Current Index`, `Selection` and `Expanded` yourself.

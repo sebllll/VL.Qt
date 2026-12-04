@@ -19,6 +19,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls SwitchDelegate, style VLQt.</remarks>
     [ProcessNode(Name = "SwitchDelegate", Category = Categories.WidgetDelegates, Tags = "row, list, item, switch")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class SwitchDelegateNode : IDisposable
     {
         internal readonly record struct Props(string Text, QtImage? Icon, bool Value, bool Highlighted, bool Enabled, bool AutoSize, Style? Style);

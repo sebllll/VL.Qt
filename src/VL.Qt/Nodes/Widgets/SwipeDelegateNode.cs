@@ -21,6 +21,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls SwipeDelegate, style VLQt.</remarks>
     [ProcessNode(Name = "SwipeDelegate", Category = Categories.WidgetDelegates, Tags = "row, list, item, swipe, action, delete")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class SwipeDelegateNode : IDisposable
     {
         internal readonly record struct Props(string Text, QtImage? Icon, bool Highlighted, bool Enabled, bool AutoSize, string LeftAction, string RightAction,
