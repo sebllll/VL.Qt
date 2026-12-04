@@ -478,6 +478,65 @@ public static class NavigationWidgetsTest
         s.Check(Shown("value 9") == 2, "VALUE 9 is clamped to the last page");
         s.Check(NoValues(events), $"the StackView sends no events ({S(events)})");
 
+        // VALUE changes while a transition runs (a user clicking faster than 400 ms): every step ends on the page of the last
+        // VALUE, alone, without a page left half slid in or hidden.
+        void Rapid(string tag, int expect, params int[] values)
+        {
+            foreach (int v in values)
+            {
+                r.Cmd.SetI32(V, Protocol.PropertyId.Value, v);
+                r.Apply($"stack view rapid {v}");
+                events.AddRange(r.Frame(4));
+            }
+            events.AddRange(r.Frame(60));
+            s.Check(Shown(tag) == expect, $"rapid {tag}: page {expect} shows whole");
+        }
+
+        Value(0, "rapid start");
+        Rapid("push push", 2, 1, 2);
+        Rapid("pop pop", 0, 1, 0);
+        Rapid("push pop", 0, 1, 0);
+        Rapid("pop push", 2, 2, 1, 2);
+        Rapid("back and forth", 1, 0, 1, 0, 1, 2, 1, 0, 1);
+        Rapid("in the middle of each", 2, 2, 0, 2, 0, 2);
+
+        // The VALUE that comes during a transition waits for its end: the running slide is never cut, the third page comes after.
+        Value(0, "wait start");
+        r.Cmd.SetI32(V, Protocol.PropertyId.Value, 1);
+        r.Apply("stack view wait 1");
+        events.AddRange(r.Frame(4));
+        r.Cmd.SetI32(V, Protocol.PropertyId.Value, 2);
+        r.Apply("stack view wait 2");
+        var seen = new List<string>();
+        bool early = false;
+        for (int i = 0; i < 6; i++)
+        {
+            events.AddRange(r.Frame(3));
+            using var a = s.Grab(r.W, "stack-view.png");
+            int left = PageAt(a, 110, 200), centre = PageAt(a, 250, 200), right = PageAt(a, 390, 200);
+            seen.Add($"{left}/{centre}/{right}");
+            early |= left == 2 || centre == 2 || right == 2;
+        }
+        s.Check(!early, $"the third page waits until the second has slid in ({string.Join(" ", seen)})");
+        events.AddRange(r.Frame(60));
+        s.Check(Shown("wait end") == 2, "then the third page slides in");
+
+        // Pages that change during a transition rebuild the stack at once; the next VALUE slides again.
+        Value(0, "rebuild start");
+        r.Cmd.SetI32(V, Protocol.PropertyId.Value, 1);
+        r.Apply("stack view rebuild 1");
+        events.AddRange(r.Frame(4));
+        r.Cmd.Reparent(4, V, 1); // the third page to 1, below the waiting top 1
+        r.Apply("stack view rebuild move");
+        events.AddRange(r.Frame(4));
+        s.Check(Shown("rebuild during transition") == 2, "a page moved during the transition: the page now at 1 is the top");
+        Value(2, "after rebuild");
+        s.Check(Shown("after rebuild") == 1, "the next VALUE after the rebuild pushes (the view is not stuck busy)");
+        r.Cmd.Reparent(4, V, 2); // back to the order 0, 1, 2
+        r.Apply("stack view rebuild back");
+        events.AddRange(r.Frame(4));
+        s.Check(Shown("order back") == 2, "the page order back: VALUE 2 shows the third page");
+
         // Children change: the stack is set again to the pages 0..VALUE without a transition.
         Value(1, "back to 1");
         Page(r, 5, V, 3, 3); // above the top: parked
