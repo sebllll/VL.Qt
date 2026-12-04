@@ -14,8 +14,8 @@
 namespace vlqt {
 namespace {
 
-/* EVENT_VALUE: u16 value type, u16 0, value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8, vec2 2 x f32). The
- * value type follows the QML type of vlqtUserValue (int, real, bool, string, vector2d); others are not sent. Only on user
+/* EVENT_VALUE: u16 value type, u16 0, value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8, vec2 2 x f32, f32 array u32 count + floats). The
+ * value type follows the QML type of vlqtUserValue (int, real, bool, string, vector2d, var holding an array of numbers); others are not sent. Only on user
  * changes, so the string copy does not allocate per frame. */
 void pushValue(Scene& scene, quint32 sink, const QVariant& v)
 {
@@ -27,6 +27,7 @@ void pushValue(Scene& scene, quint32 sink, const QVariant& v)
     case QMetaType::Bool: vt = VLQT_VALUE_TYPE_BOOL; break;
     case QMetaType::QString: vt = VLQT_VALUE_TYPE_STRING; break;
     case QMetaType::QVector2D: vt = VLQT_VALUE_TYPE_VEC2; break;
+    case QMetaType::QVariantList: vt = VLQT_VALUE_TYPE_F32_ARRAY; break;
     default: return;
     }
     QByteArray payload;
@@ -39,6 +40,13 @@ void pushValue(Scene& scene, quint32 sink, const QVariant& v)
     case VLQT_VALUE_TYPE_VEC2: {
         const QVector2D vec = v.value<QVector2D>();
         w.f32(vec.x()).f32(vec.y());
+        break;
+    }
+    case VLQT_VALUE_TYPE_F32_ARRAY: {
+        const QVariantList list = v.toList();
+        w.u32(quint32(list.size()));
+        for (const QVariant& e : list)
+            w.f32(e.toFloat());
         break;
     }
     default: {

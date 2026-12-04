@@ -198,6 +198,12 @@ TypeDef stackViewType();  // type_navigation.cpp
 TypeDef drawerType();     // type_navigation.cpp
 TypeDef popupType();      // type_popup.cpp
 TypeDef dialogType();     // type_popup.cpp
+TypeDef frameType();      // type_layout_containers.cpp
+TypeDef paneType();       // type_layout_containers.cpp
+TypeDef groupBoxType();   // type_layout_containers.cpp
+TypeDef pageType();       // type_layout_containers.cpp
+TypeDef scrollViewType(); // type_layout_containers.cpp
+TypeDef splitViewType();  // type_layout_containers.cpp
 TypeDef shaderType();     // type_shader.cpp
 TypeDef qmlType();        // type_qml.cpp
 TypeDef shapeType();      // type_shape.cpp

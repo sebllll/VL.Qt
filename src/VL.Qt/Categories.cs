@@ -11,7 +11,8 @@
         /// <summary>Visual building blocks of a designed scene: shapes, text, media, layout containers, effects.</summary>
         internal const string Elements = "Qt.Elements";
 
-        /// <summary>Layout containers: Row, Column, Grid, Flow and their Spectral variants.</summary>
+        /// <summary>Layout containers: Row, Column, Grid, Flow, Frame, Pane, GroupBox, Page, ScrollView, SplitView and their Spectral
+        /// variants.</summary>
         internal const string Layout = "Qt.Elements.Layout";
 
         /// <summary>Controls for status/debug panels (like ImGui) that are clicked or toggled: Button, RoundButton, ToolButton,

@@ -1,6 +1,6 @@
 # Styles
 
-All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer, Popup, Dialog) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
+All widgets (Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, TabButton, SwipeView, StackView, Drawer, Popup, Dialog) and the layout containers (Frame, Pane, GroupBox, Page, ScrollView, SplitView) are drawn in VL.Qt's own base style **VLQt**: flat, neutral, the same on Windows and Linux. Every widget and every `Group [Qt]` has a `Style` pin to change it:
 
 - A style only holds what you set; everything else is inherited. It is resolved top-down: base style → each Group on the way → the widget's own Style pin.
 - A Group passes its style to everything inside, also to Row/Column and nested Groups. A Style on a single widget overrides only its set fields.
@@ -70,8 +70,8 @@ The push buttons and the radio button use the same parts as the widgets above, s
 |---|---|---|
 | `TabBar` | background behind the tabs | `Track` is the line under the tabs (its `Thickness`) |
 | `TabButton` | background of the tab; `Checked` is the current tab | text; `Indicator` colors the mark under the current tab (only while checked); the mark is as high as `Track` `Thickness`, like the line of the TabBar (`Indicator` `Size` is not used) |
-| `SwipeView` | background behind the pages (transparent in the base style) | none |
-| `StackView` | background behind the pages (transparent in the base style) | none |
+| `SwipeView` | background and border behind the pages (opaque in the base style) | none |
+| `StackView` | background and border behind the pages (opaque in the base style) | none |
 | `Drawer` | the panel (`Radius` rounds the corners away from the edge) | `Track` colors the dimming of the window while modal; `Border` is the line along the open side |
 
 ## Popup
@@ -82,6 +82,19 @@ The push buttons and the radio button use the same parts as the widgets above, s
 |---|---|---|
 | `Popup` | the panel | `Track` colors the dimming of the window while modal |
 | `Dialog` | the panel; the title uses the text style of the widget | `Track` colors the dimming of the window while modal; the buttons of the bar are drawn like `Button` |
+
+## Layout containers
+
+`Frame`, `Pane`, `GroupBox`, `Page`, `ScrollView` and `SplitView` (category `Qt.Elements.Layout`) use the same parts. Like a Group they pass their resolved style on to their children, so a Style on a Pane styles the widgets in it. `PaddingX` and `PaddingY` of `Frame` are their padding unless the node's `Padding` pin is set; a `SplitView` has none (its panes fill it).
+
+| Widget | Frame | Other parts |
+|---|---|---|
+| `Frame` | background and border | none |
+| `Pane` | background (a Pane draws no border, `Border` and `Border Width` have no effect) | none |
+| `GroupBox` | background and border below the title; the title uses the text style of the widget | none |
+| `Page` | background behind header, content and footer | none |
+| `ScrollView` | background and border behind the content (opaque like the others in the base style) | `Track` and `Indicator` are the groove and the handle of the scroll bars or the indicators |
+| `SplitView` | background and border behind the panes (opaque in the base style) | `Indicator` is the handle between two panes; `Pressed` while it is dragged |
 
 ## Text of a widget
 

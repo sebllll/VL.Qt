@@ -39,6 +39,10 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Layout with Grid and Flow` — cells with columns and rows, wrapping lines with alignment
 - `HowTo Layout a Spread with Grid and Flow (Spectral)` — keypad/gallery and tag cloud from a spread of elements
 - `HowTo Label an Element` — label left or above any element, shared Label Width for aligned panels
+- `HowTo Frame Content` — Frame, Pane and GroupBox around one content Column: Padding, Title, with and without a border
+- `HowTo Build a Page` — Page with Header, content and Footer; a page with only a footer and a Padding
+- `HowTo Scroll Content` — ScrollView with a Scroll Position channel, Value and Has Changed; bar policies per axis and the Indicator kind
+- `HowTo Split an Area` — SplitView with a Sizes channel and horizontal panes, a vertical one with natural sizes
 
 ## Interaction
 
