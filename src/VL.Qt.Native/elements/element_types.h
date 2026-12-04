@@ -101,6 +101,7 @@ struct TypeDef {
     void (*applyImplicitSize)(ElementEntry& n) = nullptr;       // Flow: sets width and height itself while auto-sized (applySize)
     void (*beforeDestroy)(QQuickItem* item) = nullptr;          // Video: stop the player, release the audio tap; called by the Scene
     void (*applySize)(ElementEntry& n) = nullptr;               // replaces the generic SIZE / AUTO_SIZE handling (Drawer: the size goes to the panel)
+    void (*applyAnchor)(ElementEntry& n) = nullptr;             // after a change of ANCHOR (Popup: the anchor goes to the panel, the host has no size)
     // Hosts that place their children themselves (TabBar, SwipeView, StackView, Drawer; type_navigation.cpp): Scene::reparent
     // calls attachChild in place of setParentItem and the sibling stacking (a child already attached to the host is moved to
     // `index`), detachChild before a child leaves the host (REPARENT elsewhere, DESTROY of the child or the host, RESET).

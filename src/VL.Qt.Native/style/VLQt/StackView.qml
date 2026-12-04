@@ -1,4 +1,4 @@
-// VL.Qt base style: StackView. Frame = background behind the pages (transparent in the base style). AUTO_SIZE: the size of the
+// VL.Qt base style: StackView. Frame = background behind the pages (the frame colour of the base style). AUTO_SIZE: the size of the
 // page on top. The transitions are Qt's own slide (Basic style). Values from the attached VlStyle (see Button.qml).
 import QtQuick
 import QtQuick.Templates as T

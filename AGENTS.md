@@ -21,7 +21,7 @@ First build and scripts: [development.md](docs/contributing/development.md). How
 - the unit tests and the SmokeTest pass; they include the drift tests of `protocol.h` and `vlqt.h` ([Change the protocol](docs/contributing/development.md#typical-workflows));
 - the node-API snapshot `src/VL.Qt.Tests/Api/node-api.txt` is regenerated if a node, pin or type changed (`VLQT_UPDATE_SNAPSHOT=1` rewrites it; the author of the change does it);
 - `python tools/check-source-rules.py` passes (its header lists the rules);
-- the affected help patch passes `python tools/vl-patch-check.py "<patch>"` (no argument: all help patches of the three packages) and `tools/vvvvc.ps1 -File "<patch>"` (run `dotnet build src/VL.Qt -c Release` first);
+- the affected help patch passes `python tools/vl-patch-check.py "<patch>"` (no argument: all help patches of the three packages; with `--strict` for a patch written or rearranged outside vvvv) and `tools/vvvvc.ps1 -File "<patch>"` (run `dotnet build src/VL.Qt -c Release` first);
 - the docs page of the changed behavior under `docs/` is updated;
 - encoding is right ([Encoding](#encoding)).
 

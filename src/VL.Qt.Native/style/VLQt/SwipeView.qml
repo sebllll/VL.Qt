@@ -1,4 +1,4 @@
-// VL.Qt base style: SwipeView. Frame = background behind the pages (transparent in the base style); the view clips its pages.
+// VL.Qt base style: SwipeView. Frame = background behind the pages (the frame colour of the base style); the view clips its pages.
 // "Pressed" = the view is being swiped. Values from the attached VlStyle (see Button.qml).
 import QtQuick
 import QtQuick.Templates as T
