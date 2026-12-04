@@ -946,7 +946,7 @@ namespace VL.Qt.Reconciliation
             => ((policy & ClosePolicy.Escape) != 0 ? qtCloseOnEscape : 0) | ((policy & ClosePolicy.ClickOutside) != 0 ? qtCloseOnPressOutside : 0);
 
         /// <summary>
-        /// ListView: ROW_HEIGHT, and MODEL_EDITS when the model changed: the node's edits if this mirror saw the version before,
+        /// ListView: ROW_HEIGHT, and SET_MODEL when the model changed: the node's edits if this mirror saw the version before,
         /// else a reset to the row count (a new element, or a frame the reconciler did not see).
         /// </summary>
         private void DiffListView(uint id, bool created, ListView p, ListView n)
@@ -957,23 +957,11 @@ namespace VL.Qt.Reconciliation
                 return;
             if (!created && n.ModelVersion == p.ModelVersion + 1)
             {
-                SendInts(id, P.ModelEdits, n.ModelEdits.AsSpan());
+                _sink.SetModel(id, n.ModelEdits.AsSpan());
                 return;
             }
-            var buffer = FloatBuffer(3);
-            buffer[0] = 0;
-            buffer[1] = 0;
-            buffer[2] = n.RowCount;
-            _sink.SetF32Array(id, P.ModelEdits, buffer.AsSpan(0, 3));
-        }
-
-        /// <summary>Integers as f32_array (exact up to 2^24; the spike's stand-in for an i32 list).</summary>
-        private void SendInts(uint id, ushort prop, ReadOnlySpan<int> values)
-        {
-            var buffer = FloatBuffer(values.Length);
-            for (int i = 0; i < values.Length; i++)
-                buffer[i] = values[i];
-            _sink.SetF32Array(id, prop, buffer.AsSpan(0, values.Length));
+            var reset = ModelEdit.Reset(n.RowCount);
+            _sink.SetModel(id, new ReadOnlySpan<ModelEdit>(in reset));
         }
 
         /// <summary>Frame, Pane, GroupBox, Page, ScrollView: PADDING in logical pixels, -1 when unset (the style's).</summary>
@@ -1028,7 +1016,7 @@ namespace VL.Qt.Reconciliation
                     return;
                 case ListView n:
                     if (!((ListView)prev).SlotRows.AsSpan().SequenceEqual(n.SlotRows.AsSpan()))
-                        SendInts(id, P.SlotRows, n.SlotRows.AsSpan());
+                        _sink.SetI32List(id, P.SlotRows, n.SlotRows.AsSpan());
                     return;
             }
             if (!TryGetIndex(next, out int index))

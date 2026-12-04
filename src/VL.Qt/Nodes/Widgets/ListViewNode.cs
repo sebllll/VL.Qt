@@ -10,6 +10,7 @@ using VL.Lib.Collections;
 using VL.Lib.Mathematics;
 using VL.Model;
 using VL.Qt.Elements;
+using VL.Qt.Wire;
 
 namespace VL.Qt.Nodes
 {
@@ -19,15 +20,15 @@ namespace VL.Qt.Nodes
     /// its own state, so a Button in a row is its own Button; when a row scrolls out, Qt hands its slot to the row that scrolls
     /// in, and the slot's state goes with it. Connect to Renderer [Qt] or a Group.
     /// </summary>
-    /// <remarks>Spike (docs/design/item-views.md): QtQuick ListView with reused delegates. A row that comes into view
-    /// is empty for one frame until its content is built.</remarks>
+    /// <remarks>QtQuick ListView with reused delegates (docs/design/item-views.md). A row that comes into view is empty for one
+    /// frame until its content is built.</remarks>
     [ProcessNode(Name = "ListView", Category = Categories.WidgetViews, Tags = "list, items, rows, delegate, virtual, scroll")]
     [Region(SupportedBorderControlPoints = ControlPointType.Border)]
     [Smell(SymbolSmell.Experimental)]
     public sealed class ListViewNode<T> : IRegion<IListViewDelegate<T>>, IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, float RowHeight, int RowCount, int ModelVersion,
-            ImmutableArray<int> ModelEdits, ImmutableArray<int> SlotRows);
+            ImmutableArray<ModelEdit> ModelEdits, ImmutableArray<int> SlotRows);
 
         // A slot without content yet (or whose row returned nothing): an empty Group keeps child i in slot i.
         private static readonly Group s_empty = new();
@@ -43,13 +44,14 @@ namespace VL.Qt.Nodes
         private readonly ElementNodeCore<ListView, Props> _node;
         private readonly List<Slot> _slots = new();
         private readonly List<(int Slot, int Row)> _records = new();
-        private readonly List<int> _edits = new();
+        private readonly List<ModelEdit> _edits = new();
+        private readonly ListModelDiff _diff = new();
         private readonly Dictionary<InputDescription, object?> _inputs = new();
         private readonly Dictionary<OutputDescription, object?> _outputs = new();
         private Func<IListViewDelegate<T>>? _factory;
         private Spread<T> _items = Spread<T>.Empty;
         private int _version;
-        private ImmutableArray<int> _modelEdits = ImmutableArray<int>.Empty;
+        private ImmutableArray<ModelEdit> _modelEdits = ImmutableArray<ModelEdit>.Empty;
         private ImmutableArray<Element> _children = ImmutableArray<Element>.Empty;
         private ImmutableArray<int> _slotRows = ImmutableArray<int>.Empty;
 
@@ -92,7 +94,8 @@ namespace VL.Qt.Nodes
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='transform']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='anchor']"/>
         /// <param name="rowHeight">Height of every row in units of the renderer's Space; the content of a row is placed in it
-        /// like in a Group.</param>
+        /// like in a Group. 0: each row reaches down to the bottom of its content (its translation is a margin above it), known one
+        /// frame after the row comes into view; the rows below may move once then.</param>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='opacity']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='debug']"/>
         /// <include file="../CommonPins.xml" path="docs/set[@name='element']/param[@name='interaction']"/>
@@ -148,9 +151,8 @@ namespace VL.Qt.Nodes
         }
 
         /// <summary>
-        /// Model edits from the last items to these: the common head and tail stay, the rows between are removed and inserted
-        /// (none when only their content changed: the content lives here, not in Qt). The bounded diff of the design note is
-        /// left to the ListView issue.
+        /// Model edits from the last items to these (<see cref="ListModelDiff"/>). The same spread or a new one with the same items
+        /// costs one compare and allocates nothing; edits allocate only in frames that change the rows.
         /// </summary>
         private void UpdateModel(Spread<T> items)
         {
@@ -158,30 +160,11 @@ namespace VL.Qt.Nodes
                 return;
             var old = _items;
             _items = items;
-            var cmp = EqualityComparer<T>.Default;
-            int n = Math.Min(old.Count, items.Count);
-            int head = 0;
-            while (head < n && cmp.Equals(old[head], items[head]))
-                head++;
-            int tail = 0;
-            while (tail < n - head && cmp.Equals(old[old.Count - 1 - tail], items[items.Count - 1 - tail]))
-                tail++;
-            int removed = old.Count - head - tail, inserted = items.Count - head - tail;
-            if (removed == inserted)
+            if (SpreadEquality.SameContent(old, items))
                 return;
-            _edits.Clear();
-            if (removed > 0)
-            {
-                _edits.Add(2);
-                _edits.Add(head);
-                _edits.Add(removed);
-            }
-            if (inserted > 0)
-            {
-                _edits.Add(1);
-                _edits.Add(head);
-                _edits.Add(inserted);
-            }
+            _diff.Diff(old.AsSpan(), items.AsSpan(), _edits);
+            if (_edits.Count == 0)
+                return;
             _modelEdits = ImmutableArray.CreateRange(_edits);
             _version++;
         }

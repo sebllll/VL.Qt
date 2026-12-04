@@ -5,54 +5,46 @@
 #include "elements/elements.h"
 #include "elements/geometry.h"
 
+#include <algorithm>
+#include <climits>
 #include <cmath>
 #include <cstring>
 
 namespace vlqt {
 
-// ListView (spike, docs/design/item-views.md). The QML (qml/elements/ListViewElement.qml) is a ListView with
-// reuseItems on and a plain delegate: an Item of ROW_HEIGHT with a holder item for the content. Every delegate Qt makes
-// takes the lowest free slot number and keeps it until Qt destroys it; a pooled delegate keeps its slot (row -1). The
-// content of slot i (child i of the element) sits in the holder and is shown only while the delegate shows the row the
-// content was built for (SLOT_ROWS), so a reused delegate is empty for the frame until C# sends the new row's content, never
-// wrong. A slot without delegate parks its content hidden under the view.
+// ListView (docs/design/item-views.md). The QML (qml/elements/ListViewElement.qml) is a ListView with reuseItems on and a
+// plain delegate: an Item of height vlqtHeight with a holder item for the content. Every delegate Qt makes takes the lowest
+// free slot number and keeps it until Qt destroys it; a pooled delegate keeps its slot (row -1). The content of slot i (child
+// i of the element) sits in the holder and is shown only while the delegate shows the row the content was built for
+// (SLOT_ROWS), so a reused delegate is empty for the frame until C# sends the new row's content, never wrong. A slot without
+// delegate parks its content hidden under the view. The row model changes only through SET_MODEL (applyEdit), so Qt keeps
+// the scroll position over inserts, removes and moves.
 
 namespace {
 
 constexpr const char* kListViewQml = "qrc:/vlqt/qml/elements/ListViewElement.qml";
 
-int intAt(const unsigned char* floats, quint32 i)
-{
-    float f;
-    std::memcpy(&f, floats + size_t(i) * 4, sizeof f); // the buffer has no guaranteed alignment
-    return std::isfinite(f) ? int(f) : -1;
-}
-
-bool setModelEdits(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
-{
-    return listViewModel(n, true)->applyEdits(v.floats, v.floatCount, err);
-}
-
 bool setSlotRows(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
-    listViewModel(n, true)->setBuiltRows(v.floats, v.floatCount);
+    listViewModel(n, true)->setBuiltRows(v.ints, v.intCount);
     return true;
 }
 
-bool setRowHeight(Elements&, ElementEntry& n, const ResolvedProp& rp, const Value& v, std::string& err)
+bool setRowHeight(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string& err)
 {
-    if (!std::isfinite(v.f[0]) || v.f[0] <= 0) {
-        err = "row height must be > 0";
+    if (!std::isfinite(v.f[0]) || v.f[0] < 0) {
+        err = "row height must be >= 0";
         return false;
     }
-    return writeQml(n.item, rp, qreal(v.f[0]), err);
+    listViewModel(n, true)->setRowHeight(qreal(v.f[0]));
+    return true;
 }
 
 void attachSlotContent(Elements& els, ElementEntry& host, ElementEntry& child, quint32 index)
 {
     child.navHost = host.item;
     child.xf->inLayout = false;
-    listViewModel(host, true)->attach(child.item, index);
+    listViewModel(host, true)->attach(child.item, child.xf, index);
     els.placeAfterReparent(child); // x/y = -anchor, like in a Group
 }
 
@@ -63,60 +55,127 @@ void detachSlotContent(Elements&, ElementEntry& host, ElementEntry& child)
     child.item->setParentItem(nullptr);
 }
 
+QQuickItem* holderOf(QQuickItem* delegate)
+{
+    return delegate ? delegate->property("vlqtHolder").value<QQuickItem*>() : nullptr;
+}
+
 } // namespace
 
-ListViewModel::ListViewModel(QQuickItem* view)
+ListViewModel::ListViewModel(QQuickItem* view, std::shared_ptr<TransformState> xf)
     : QAbstractListModel(view)
     , _view(view)
+    , _xf(std::move(xf))
 {
+    // Scrolling moves the contentItem of the Flickable, not the slot contents: their scene bounds change without a signal
+    // of their own (scene/measure.cpp).
+    connect(view, SIGNAL(contentXChanged()), this, SLOT(viewMoved()));
+    connect(view, SIGNAL(contentYChanged()), this, SLOT(viewMoved()));
 }
 
 int ListViewModel::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : _count; }
 
 QVariant ListViewModel::data(const QModelIndex&, int) const { return {}; }
 
-bool ListViewModel::applyEdits(const unsigned char* floats, quint32 count, std::string& err)
+bool ListViewModel::applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::string& err)
 {
-    if (count % 3 != 0) {
-        err = "model edits must be (op, at, count) triples";
+    const qint64 at = a, n = b;
+    switch (kind) {
+    case VLQT_MODEL_EDIT_RESET:
+        if (a < 0)
+            break;
+        beginResetModel();
+        _count = a;
+        endResetModel();
+        return true;
+    case VLQT_MODEL_EDIT_INSERT:
+        if (at < 0 || at > _count || n <= 0 || _count + n > INT_MAX)
+            break;
+        beginInsertRows(QModelIndex(), a, a + b - 1);
+        _count += b;
+        endInsertRows();
+        return true;
+    case VLQT_MODEL_EDIT_REMOVE:
+        if (at < 0 || n <= 0 || at + n > _count)
+            break;
+        beginRemoveRows(QModelIndex(), a, a + b - 1);
+        _count -= b;
+        endRemoveRows();
+        return true;
+    case VLQT_MODEL_EDIT_MOVE: {
+        // b is the index of the first moved row after the move; Qt wants the row in front of which they go, before the move.
+        const qint64 to = b, count = c;
+        if (at < 0 || to < 0 || count <= 0 || at + count > _count || to + count > _count || to == at)
+            break;
+        const int destination = to > at ? b + c : b;
+        if (!beginMoveRows(QModelIndex(), a, a + c - 1, QModelIndex(), destination))
+            break;
+        endMoveRows();
+        return true;
+    }
+    default:
+        err = "unknown kind " + std::to_string(kind);
         return false;
     }
-    for (quint32 i = 0; i < count; i += 3) {
-        const int op = intAt(floats, i), at = intAt(floats, i + 1), n = intAt(floats, i + 2);
-        if (op == 0 && n >= 0) {
-            beginResetModel();
-            _count = n;
-            endResetModel();
-        } else if (op == 1 && at >= 0 && at <= _count && n > 0) {
-            beginInsertRows(QModelIndex(), at, at + n - 1);
-            _count += n;
-            endInsertRows();
-        } else if (op == 2 && at >= 0 && n > 0 && at + n <= _count) {
-            beginRemoveRows(QModelIndex(), at, at + n - 1);
-            _count -= n;
-            endRemoveRows();
-        } else {
-            err = "bad model edit (" + std::to_string(op) + ", " + std::to_string(at) + ", " + std::to_string(n) + ") at "
-                + std::to_string(_count) + " rows";
-            return false;
-        }
-    }
-    return true;
+    err = "kind " + std::to_string(kind) + " (" + std::to_string(a) + ", " + std::to_string(b) + ", " + std::to_string(c)
+        + ") does not fit " + std::to_string(_count) + " rows";
+    return false;
 }
 
-void ListViewModel::setBuiltRows(const unsigned char* floats, quint32 count)
+void ListViewModel::setBuiltRows(const unsigned char* ints, quint32 count)
 {
     if (_slots.size() < count)
         _slots.resize(count);
     for (quint32 i = 0; i < _slots.size(); ++i) {
         Slot& s = _slots[i];
-        const int built = i < count ? intAt(floats, i) : -1;
+        qint32 built = -1;
+        if (i < count)
+            std::memcpy(&built, ints + size_t(i) * 4, sizeof built); // the buffer has no guaranteed alignment
         if (s.built == built)
             continue;
         s.built = built;
         if (s.delegate)
             s.delegate->setProperty("vlqtBuiltRow", built);
     }
+    // The contents of this frame are set (SETs of the children come before SLOT_ROWS): Qt lays out with their heights.
+    updateHeights();
+}
+
+void ListViewModel::setRowHeight(qreal height)
+{
+    if (_rowHeight == height)
+        return;
+    _rowHeight = height;
+    for (Slot& s : _slots)
+        updateHeight(s);
+}
+
+void ListViewModel::updateHeights()
+{
+    if (_rowHeight > 0)
+        return; // fixed rows: set by setRowHeight and slotCreated
+    for (Slot& s : _slots)
+        updateHeight(s);
+}
+
+void ListViewModel::updateHeight(Slot& s)
+{
+    QQuickItem* holder = holderOf(s.delegate);
+    if (!holder)
+        return;
+    qreal height = _rowHeight;
+    if (height <= 0) {
+        height = _estimate;
+        // The content stays placed like in a Group (its translation is a margin above it); the slot reaches down to the bottom
+        // of the content's own bounds (an auto-sized Group may start above its origin).
+        if (s.content && s.contentXf && s.built >= 0 && s.built == s.row) {
+            const QRectF r = s.content->mapRectToItem(holder, itemBounds(*s.contentXf, s.content));
+            // At least one pixel: rows without height would make Qt create a delegate for every row.
+            height = std::max<qreal>(1, r.bottom());
+            _estimate = height;
+        }
+    }
+    s.delegate->setProperty("vlqtHeight", height);
 }
 
 QQuickItem* ListViewModel::park()
@@ -133,26 +192,31 @@ void ListViewModel::place(Slot& s)
 {
     if (!s.content)
         return;
-    QQuickItem* holder = s.delegate ? s.delegate->property("vlqtHolder").value<QQuickItem*>() : nullptr;
+    QQuickItem* holder = holderOf(s.delegate);
     s.content->setParentItem(holder ? holder : park());
 }
 
-void ListViewModel::attach(QQuickItem* content, quint32 slot)
+void ListViewModel::attach(QQuickItem* content, std::shared_ptr<TransformState> xf, quint32 slot)
 {
     for (Slot& s : _slots)
-        if (s.content == content)
+        if (s.content == content) {
             s.content = nullptr; // moved to another slot
+            s.contentXf.reset();
+        }
     if (_slots.size() <= slot)
         _slots.resize(size_t(slot) + 1);
     _slots[slot].content = content;
+    _slots[slot].contentXf = std::move(xf);
     place(_slots[slot]);
 }
 
 void ListViewModel::detach(QQuickItem* content)
 {
     for (Slot& s : _slots)
-        if (s.content == content)
+        if (s.content == content) {
             s.content = nullptr;
+            s.contentXf.reset();
+        }
 }
 
 int ListViewModel::slotCreated(QQuickItem* delegate, int row)
@@ -166,7 +230,9 @@ int ListViewModel::slotCreated(QQuickItem* delegate, int row)
     s.delegate = delegate;
     s.row = row;
     delegate->setProperty("vlqtBuiltRow", s.built);
+    connect(delegate, &QQuickItem::yChanged, this, &ListViewModel::viewMoved); // reuse places the delegate at its new row
     place(s);
+    updateHeight(s);
     return int(i);
 }
 
@@ -184,6 +250,12 @@ void ListViewModel::slotDestroyed(int slot)
     s.delegate = nullptr;
     s.row = -2;
     place(s); // parked before Qt deletes the delegate with its holder
+}
+
+void ListViewModel::viewMoved()
+{
+    if (_xf)
+        markGeometry(*_xf);
 }
 
 bool ListViewModel::takeRecords(std::vector<qint32>& out)
@@ -213,7 +285,7 @@ ListViewModel* listViewModel(const ElementEntry& n, bool make)
         return nullptr;
     auto* m = qobject_cast<ListViewModel*>(n.item->property("vlqtSlots").value<QObject*>());
     if (!m && make) {
-        m = new ListViewModel(n.item);
+        m = new ListViewModel(n.item, n.xf);
         n.item->setProperty("vlqtSlots", QVariant::fromValue<QObject*>(m));
         n.item->setProperty("model", QVariant::fromValue<QObject*>(m));
     }
@@ -224,9 +296,8 @@ TypeDef listViewType()
 {
     TypeDef t{VLQT_ELEMENT_TYPE_LIST_VIEW, "LIST_VIEW", kListViewQml,
         {
-            {VLQT_PROPERTY_MODEL_EDITS, VLQT_VALUE_TYPE_F32_ARRAY, setModelEdits, nullptr},
-            {VLQT_PROPERTY_SLOT_ROWS, VLQT_VALUE_TYPE_F32_ARRAY, setSlotRows, nullptr},
-            {VLQT_PROPERTY_ROW_HEIGHT, VLQT_VALUE_TYPE_F32, setRowHeight, "vlqtRowHeight"},
+            {VLQT_PROPERTY_SLOT_ROWS, VLQT_VALUE_TYPE_LIST, setSlotRows, nullptr},
+            {VLQT_PROPERTY_ROW_HEIGHT, VLQT_VALUE_TYPE_F32, setRowHeight, nullptr},
         }};
     t.container = true; // the debug overlay measures its children
     t.attachChild = attachSlotContent;

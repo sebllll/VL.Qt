@@ -1,19 +1,21 @@
 #pragma once
-// Item views (docs/design/item-views.md, spike): ListView with reused delegates. The row model holds only the
-// number of rows (no data, no roles): the patch builds the content of each delegate slot. QtNative makes the delegates
-// (Qt decides how many and which row each shows), numbers them as slots and reports slot -> row to C# (EVENT_VIEW_SLOT);
-// the children of the view element are the slot contents, child i in slot i (TypeDef::attachChild).
+// Item views (docs/design/item-views.md): ListView with reused delegates. The row model holds only the number of rows (no
+// data, no roles): the patch builds the content of each delegate slot. QtNative makes the delegates (Qt decides how many and
+// which row each shows), numbers them as slots and reports slot -> row to C# (EVENT_VIEW_SLOT); the children of the view
+// element are the slot contents, child i in slot i (TypeDef::attachChild).
 #include <QtCore/QAbstractListModel>
 #include <QtCore/QPointer>
 #include <QtCore/QtTypes>
 #include <QtQuick/QQuickItem>
 
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace vlqt {
 
 struct ElementEntry;
+struct TransformState;
 struct TypeDef;
 
 // The row model of one ListView and its delegate slots. A QObject child of the view's item (dies with it); the view's QML
@@ -22,19 +24,24 @@ class ListViewModel : public QAbstractListModel
 {
     Q_OBJECT
 public:
-    explicit ListViewModel(QQuickItem* view);
+    ListViewModel(QQuickItem* view, std::shared_ptr<TransformState> xf);
 
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index, int role) const override;
 
-    // MODEL_EDITS: (op, at, count) triples, op 0 reset, 1 insert, 2 remove; false + err on a bad edit (nothing after it applies).
-    bool applyEdits(const unsigned char* floats, quint32 count, std::string& err);
-    // SLOT_ROWS: per slot the row its content was built for.
-    void setBuiltRows(const unsigned char* floats, quint32 count);
+    // One edit of SET_MODEL (protocol.h vlqt_model_edit); false + err if it does not fit the rows (nothing changes then).
+    bool applyEdit(quint32 kind, qint32 a, qint32 b, qint32 c, std::string& err);
+    // SLOT_ROWS: per slot the row its content was built for (count x i32, unaligned).
+    void setBuiltRows(const unsigned char* ints, quint32 count);
+    // ROW_HEIGHT in logical pixels; 0 = each row takes the height of its content (updateHeights).
+    void setRowHeight(qreal height);
 
     // Child i of the view element goes into slot i; parked hidden while the slot has no delegate.
-    void attach(QQuickItem* content, quint32 slot);
+    void attach(QQuickItem* content, std::shared_ptr<TransformState> xf, quint32 slot);
     void detach(QQuickItem* content);
+
+    // Row Height 0: sets the height of every slot from the bounds of its content (called by the poll and after SLOT_ROWS).
+    void updateHeights();
 
     // (slot, row) of the slots whose row changed since the last call, latest row only; false if none.
     bool takeRecords(std::vector<qint32>& out);
@@ -46,22 +53,31 @@ public:
     Q_INVOKABLE void slotRow(int slot, int row);
     Q_INVOKABLE void slotDestroyed(int slot);
 
+private slots:
+    // The view scrolled or a delegate moved: the slot contents moved in the scene without an x/y change of their own.
+    void viewMoved();
+
 private:
     struct Slot {
         QPointer<QQuickItem> delegate;
         QPointer<QQuickItem> content;
+        std::shared_ptr<TransformState> contentXf; // geometry state of the content element (its bounds)
         int row = -2;           // -1 pooled, -2 no delegate
         int reported = -3;      // row last sent to C#
         int built = -1;         // row the content was built for (SLOT_ROWS)
     };
 
     void place(Slot& s);
+    void updateHeight(Slot& s);
     QQuickItem* park();
 
     QQuickItem* _view;
+    std::shared_ptr<TransformState> _xf;
     QPointer<QQuickItem> _park;
     std::vector<Slot> _slots;
     int _count = 0;
+    qreal _rowHeight = 40;  // 0 = from the content
+    qreal _estimate = 40;   // Row Height 0: height of a slot whose content is not built for its row (the last measured one)
 };
 
 // The model of a ListView element, made on first use; nullptr for other types.
