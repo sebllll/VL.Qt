@@ -1,3 +1,5 @@
+// Windows part of platform/platform.h. Qt private API (list: elements/elements.h): QD3D11SwapChain
+// (qrhid3d11_p.h) and QQuickWindowPrivate::swapchain (qquickwindow_p.h) in hookFrames.
 #include "platform/platform.h"
 #include "app/log.h"
 #include "app/render_gate.h"
@@ -9,8 +11,10 @@
 #include <QtCore/QString>
 #include <QtGui/QGuiApplication>
 #include <QtGui/QWindow>
+#include <QtGui/private/qrhid3d11_p.h>
 #include <QtQuick/QQuickWindow>
 #include <QtQuick/QSGRendererInterface>
+#include <QtQuick/private/qquickwindow_p.h>
 
 #include <windows.h>
 
@@ -78,9 +82,27 @@ bool testSyntheticInputOnly()
     return GetEnvironmentVariableW(L"VLQT_TEST_SYNTHETIC_INPUT", v, 4) == 1 && v[0] == L'1';
 }
 
-// The D3D11 swap chain presents every frame.
-void endFramesLikePresent(QQuickWindow&)
+// QRhiD3D11 waits up to 1 s for the frame latency waitable object in beginFrame, and always in the first frame after
+// createOrResize (lastFrameLatencyWaitSlot = -1, qrhid3d11.cpp). While a border is dragged every step resizes; after
+// one or two seconds of a drag that wait timed out at every resize (presumably ResizeBuffers drops queued frames whose
+// releases of the object never come), so the pump stood 1 s per step and the window frame followed the mouse once a
+// second. With QT_D3D_MAX_FRAME_LATENCY=0 (no object) the drag was smooth. The first frame after a resize therefore
+// only takes a release that is there and renders without waiting; the next frames wait as usual, for the frame
+// presented before them. The D3D11 swap chain presents every frame itself.
+void hookFrames(QQuickWindow& window)
 {
+    // beforeFrameBegin comes after createOrResize and right before beginFrame (qsgrenderloop.cpp, basic loop).
+    QObject::connect(&window, &QQuickWindow::beforeFrameBegin, &window, [w = &window] {
+        QRhi* rhi = w->rhi();
+        QRhiSwapChain* swapChain = QQuickWindowPrivate::get(w)->swapchain;
+        if (!rhi || rhi->backend() != QRhi::D3D11 || !swapChain)
+            return;
+        auto* d3d = static_cast<QD3D11SwapChain*>(swapChain);
+        if (!d3d->frameLatencyWaitableObject || d3d->lastFrameLatencyWaitSlot != -1)
+            return;
+        WaitForSingleObjectEx(d3d->frameLatencyWaitableObject, 0, TRUE);
+        d3d->lastFrameLatencyWaitSlot = d3d->currentFrameSlot;
+    }, Qt::DirectConnection);
 }
 
 // D3D11: each window waits in its own beginFrame for the same refresh (docs/design/timing.md), nothing divides.

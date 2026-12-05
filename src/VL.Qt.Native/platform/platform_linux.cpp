@@ -247,7 +247,7 @@ void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize&
 // An image switched every frame grew the process by one 4K texture (32 MB) per frame. The flush hands the
 // frame to the driver as a present would; xcb and Wayland present themselves. In the basic loop afterFrameEnd comes
 // on the GUI thread with the window's context current; makeThreadLocalNativeContextCurrent makes sure of it.
-void endFramesLikePresent(QQuickWindow& window)
+void hookFrames(QQuickWindow& window)
 {
     if (QGuiApplication::platformName() != QLatin1String("offscreen"))
         return;

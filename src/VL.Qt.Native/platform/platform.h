@@ -31,10 +31,11 @@ void setFrameless(QQuickWindow& window, bool on, bool keepClientRect);
 // fullscreen. Linux: resize first, then the position, so the last request to the window manager is frame inclusive.
 void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize& size);
 
-// Ends every frame of an on-screen window like a present would, at creation and for the window swap. Linux: on Qt's
-// offscreen platform with OpenGL a glFlush after each frame, since that platform's swapBuffers does nothing (see
-// platform_linux.cpp). Windows: nothing, the swap chain presents.
-void endFramesLikePresent(QQuickWindow& window);
+// Hooks into the frames of an on-screen window, at creation and for the window swap. Linux: on Qt's offscreen platform
+// with OpenGL a glFlush after each frame, since that platform's swapBuffers does nothing (see platform_linux.cpp).
+// Windows: the first frame after a resize of the swap chain does not wait up to 1 s for the frame latency object
+// (see platform_win.cpp).
+void hookFrames(QQuickWindow& window);
 
 // True if, of the windows with VSync, only one may wait for the refresh in a pump (app/render_gate.h). Linux: Qt's xcb
 // platform with OpenGL, where each window's swap waits a whole refresh, one window after the other, so N VSync windows
