@@ -33,7 +33,7 @@ public static class SizeMoveTest
     private struct Msg { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public int x, y; public uint priv; }
 
     private const uint SwpNoMove = 0x2, SwpNoZOrder = 0x4, SwpNoActivate = 0x10;
-    private const uint WmEnterSizeMove = 0x0231, WmExitSizeMove = 0x0232, WmNcLButtonDown = 0x00A1;
+    private const uint WmEnterSizeMove = 0x0231, WmExitSizeMove = 0x0232, WmNcLButtonDown = 0x00A1, WmLButtonUp = 0x0202;
     private const int HtBottomRight = 17;
     private const uint PmRemove = 1;
 
@@ -103,8 +103,11 @@ public static class SizeMoveTest
         s.Pump(1);
         var held = PeekMessage(out var press, hwnd, WmNcLButtonDown, WmNcLButtonDown, PmRemove);
         s.Check(held && press.wParam == HtBottomRight, "a press on the border inside the pump is posted again after the pump");
-        // A host that dispatches only in the pump: the posted press passes in the next pump.
+        // A host that dispatches only in the pump: the posted press passes in the next pump. It starts Windows' size loop,
+        // which waits for the next mouse message even with the button up (the test hung until the mouse moved); the
+        // posted button release behind the press ends the loop at once.
         PostMessage(hwnd, WmNcLButtonDown, HtBottomRight, IntPtr.Zero);
+        PostMessage(hwnd, WmLButtonUp, IntPtr.Zero, IntPtr.Zero);
         s.Pump(1);
         s.Check(!PeekMessage(out _, hwnd, WmNcLButtonDown, WmNcLButtonDown, PmRemove), "the posted press passes in the next pump");
 
