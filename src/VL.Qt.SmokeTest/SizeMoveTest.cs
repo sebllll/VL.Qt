@@ -15,6 +15,8 @@ using QtRect = VL.Qt.Elements.Rectangle;
 // renders in the next pump instead of inside the window procedure, where QRhi D3D11 waited up to 1 s for the frame
 // latency object and the frame stood still. Outside the loop the same Expose still renders directly. The loop is
 // simulated with WM_ENTERSIZEMOVE / WM_EXITSIZEMOVE around SetWindowPos and the dispatch of the Win32 messages.
+// A press on a window border that the pump dispatches is held back and posted again after the pump, so the drag runs in
+// the host's message loop; in the next pump it passes.
 [TestFixture, NonParallelizable]
 public static class SizeMoveTest
 {
@@ -22,6 +24,7 @@ public static class SizeMoveTest
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] private static extern bool UpdateWindow(IntPtr h);
     [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] private static extern bool PeekMessage(out Msg m, IntPtr h, uint min, uint max, uint remove);
     [DllImport("user32.dll")] private static extern bool TranslateMessage(ref Msg m);
     [DllImport("user32.dll")] private static extern IntPtr DispatchMessage(ref Msg m);
@@ -30,7 +33,9 @@ public static class SizeMoveTest
     private struct Msg { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public int x, y; public uint priv; }
 
     private const uint SwpNoMove = 0x2, SwpNoZOrder = 0x4, SwpNoActivate = 0x10;
-    private const uint WmEnterSizeMove = 0x0231, WmExitSizeMove = 0x0232;
+    private const uint WmEnterSizeMove = 0x0231, WmExitSizeMove = 0x0232, WmNcLButtonDown = 0x00A1;
+    private const int HtBottomRight = 17;
+    private const uint PmRemove = 1;
 
     /// <summary>Expose during Windows' size/move loop renders in the next pump.</summary>
     [Test, Category("size-move")]
@@ -91,6 +96,17 @@ public static class SizeMoveTest
 
         var after = StepThenPump();
         s.Check(after.Outside >= 1, $"after the size loop the Expose renders directly again ({after.Outside} frame(s) outside the pump)");
+
+        // The press is taken out of the queue again before the host would dispatch it: with the button up the size loop
+        // would end at once, but nothing of it is needed here.
+        PostMessage(hwnd, WmNcLButtonDown, HtBottomRight, IntPtr.Zero);
+        s.Pump(1);
+        var held = PeekMessage(out var press, hwnd, WmNcLButtonDown, WmNcLButtonDown, PmRemove);
+        s.Check(held && press.wParam == HtBottomRight, "a press on the border inside the pump is posted again after the pump");
+        // A host that dispatches only in the pump: the posted press passes in the next pump.
+        PostMessage(hwnd, WmNcLButtonDown, HtBottomRight, IntPtr.Zero);
+        s.Pump(1);
+        s.Check(!PeekMessage(out _, hwnd, WmNcLButtonDown, WmNcLButtonDown, PmRemove), "the posted press passes in the next pump");
 
         Native.vlqt_scene_destroy(w);
         s.Pump(3);

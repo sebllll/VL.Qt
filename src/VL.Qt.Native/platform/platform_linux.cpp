@@ -211,6 +211,11 @@ void initAfterApp(QGuiApplication&)
     emitLog(1, "vlqt.font", "Fallback font registered: " + families.first().toUtf8());
 }
 
+// Window managers on Linux move and resize windows in their own process, not in a loop of the host thread.
+void afterPump()
+{
+}
+
 // xcb: the window manager re-frames asynchronously; client geometry requested frame exclusive.
 // QWindow::setGeometry returns early for an unchanged rect, so the platform window would never see it. offscreen
 // (CI) recomputes its frame margins (2 px) only in QOffscreenWindow::setGeometry (no setWindowFlags), so the

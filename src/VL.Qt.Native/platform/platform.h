@@ -21,6 +21,10 @@ void prepareBeforeApp();
 // navigation (WM_GETDLGCODE). Linux: registers the bundled DejaVu Sans as the app font when the system has no font.
 void initAfterApp(QGuiApplication& app);
 
+// After each pump (app/app.cpp). Windows: posts again a press on the title bar or a border of a Qt window that the pump
+// held back, so the drag runs in the host's message loop and not inside the pump (platform_win.cpp). Linux: nothing.
+void afterPump();
+
 // True if VLQT_TEST_SYNTHETIC_INPUT=1 in the process environment (Windows: also when the .NET host set it at run time).
 bool testSyntheticInputOnly();
 

@@ -20,6 +20,14 @@
 
 namespace {
 
+bool isQtWindow(HWND hwnd)
+{
+    for (QWindow* w : QGuiApplication::topLevelWindows())
+        if (w->handle() && reinterpret_cast<HWND>(w->winId()) == hwnd)
+            return true;
+    return false;
+}
+
 // vvvv's main thread runs a WinForms message loop. Its PreTranslateMessage hands every key message for a
 // non-WinForms HWND (our Qt windows) to IsDialogMessage(root), which takes Enter, Tab, Escape and the arrow keys for
 // dialog navigation unless the window asks for them via WM_GETDLGCODE. Qt answers 0 (DefWindowProc), so Enter never
@@ -30,15 +38,10 @@ public:
     bool nativeEventFilter(const QByteArray&, void* message, qintptr* result) override
     {
         const auto* msg = static_cast<const MSG*>(message);
-        if (msg->message != WM_GETDLGCODE)
+        if (msg->message != WM_GETDLGCODE || !isQtWindow(msg->hwnd))
             return false;
-        for (QWindow* w : QGuiApplication::topLevelWindows()) {
-            if (w->handle() && reinterpret_cast<HWND>(w->winId()) == msg->hwnd) {
-                *result = DLGC_WANTALLKEYS | DLGC_WANTARROWS | DLGC_WANTTAB | DLGC_WANTCHARS;
-                return true;
-            }
-        }
-        return false;
+        *result = DLGC_WANTALLKEYS | DLGC_WANTARROWS | DLGC_WANTTAB | DLGC_WANTCHARS;
+        return true;
     }
 };
 
@@ -54,6 +57,46 @@ public:
             vlqt::RenderGate::setSizeMove(m == WM_ENTERSIZEMOVE);
         return false;
     }
+};
+
+// A press on the title bar or a border of a Qt window starts Windows' modal size/move loop in DefWindowProc, which
+// returns only when the drag ends. Dispatched by processEvents, the drag ran inside the pump: vvvv stood still and the
+// content kept its last frame, while the same press dispatched by vvvv's message loop lets vvvv's frames go on. Inside
+// the pump the press is held back and posted again after it (platform::afterPump), so vvvv's loop dispatches it a few
+// milliseconds later; a drag of a press released meanwhile ends at once. A host whose messages reach Qt only in the
+// pump gets the posted press in the next pump, and there it passes.
+class FrameDragFilter : public QAbstractNativeEventFilter
+{
+public:
+    bool nativeEventFilter(const QByteArray&, void* message, qintptr*) override
+    {
+        const auto* msg = static_cast<const MSG*>(message);
+        if (msg->message != WM_NCLBUTTONDOWN || !startsDrag(msg->wParam))
+            return false;
+        if (msg->hwnd == s_posted.hwnd && msg->wParam == s_posted.wParam && msg->lParam == s_posted.lParam) {
+            s_posted = {};
+            return false;
+        }
+        if (!vlqt::RenderGate::inPump() || !isQtWindow(msg->hwnd))
+            return false;
+        s_held = *msg;
+        return true;
+    }
+
+    static void postHeld()
+    {
+        if (!s_held.hwnd)
+            return;
+        if (PostMessageW(s_held.hwnd, s_held.message, s_held.wParam, s_held.lParam))
+            s_posted = s_held;
+        s_held = {};
+    }
+
+private:
+    static bool startsDrag(WPARAM hit) { return hit == HTCAPTION || (hit >= HTLEFT && hit <= HTBOTTOMRIGHT); }
+
+    static inline MSG s_held = {};   // held back in this pump
+    static inline MSG s_posted = {}; // posted after the pump, passes once
 };
 
 } // namespace
@@ -72,7 +115,14 @@ void initAfterApp(QGuiApplication& app)
     app.installNativeEventFilter(&dialogCodeFilter);
     static SizeMoveFilter sizeMoveFilter;
     app.installNativeEventFilter(&sizeMoveFilter);
+    static FrameDragFilter frameDragFilter;
+    app.installNativeEventFilter(&frameDragFilter);
     vlqt::sizemove::install(app);
+}
+
+void afterPump()
+{
+    FrameDragFilter::postHeld();
 }
 
 // The Win32 process environment, not the CRT copy (qgetenv): the .NET host sets the variable at run time.
