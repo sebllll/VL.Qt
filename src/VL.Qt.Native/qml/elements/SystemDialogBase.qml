@@ -27,9 +27,11 @@ Item {
   // Start size of that dialog in logical pixels, set by the type's file; 0 x 0 = Qt's own. The width grows to what the dialog needs.
   property size vlqtQuickDialogSize: Qt.size(0, 0)
   // Windows FileDialog and FolderDialog (set by type_system_dialogs.cpp): a close() before Qt has started the dialog's thread killed the
-  // process, so after open() a close waits until the poll has seen the dialog window (vlqtDialogStarted).
+  // process, so after open() a close waits until the poll has seen the dialog window visible (vlqtDialogStarted). vlqtOpenPending: Qt has not
+  // started that thread yet (type_system_dialogs.cpp setOpen, closeBeforeDestroy).
   property bool vlqtWaitForWindow: false
   property bool vlqtWaitingForWindow: false
+  property bool vlqtOpenPending: false
   // False when the type has no selection at an accepting close (MessageDialog).
   property bool vlqtHasSelection: true
 
