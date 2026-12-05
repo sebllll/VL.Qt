@@ -194,6 +194,7 @@ VLQT_API int vlqt_app_process_events_for(vlqt_scene* const* windows, int count)
         QCoreApplication::processEvents(QEventLoop::AllEvents);
         RenderGate::endPump();
         vlqt::sizemove::pumpEnd();
+        vlqt::platform::afterPump(); // Windows: a held-back press on a window frame, see platform.h
         // Every window frame of this pump has ended: no lock may outlive it (device.h, lock order).
         vlqt::device::releaseFrameLocks();
         vlqt::res::endFrame(); // frees resources without references, never in a worker

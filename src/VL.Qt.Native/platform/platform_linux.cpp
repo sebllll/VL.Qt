@@ -211,6 +211,11 @@ void initAfterApp(QGuiApplication&)
     emitLog(1, "vlqt.font", "Fallback font registered: " + families.first().toUtf8());
 }
 
+// Window managers on Linux move and resize windows in their own process, not in a loop of the host thread.
+void afterPump()
+{
+}
+
 // xcb: the window manager re-frames asynchronously; client geometry requested frame exclusive.
 // QWindow::setGeometry returns early for an unchanged rect, so the platform window would never see it. offscreen
 // (CI) recomputes its frame margins (2 px) only in QOffscreenWindow::setGeometry (no setWindowFlags), so the
@@ -247,7 +252,7 @@ void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize&
 // An image switched every frame grew the process by one 4K texture (32 MB) per frame. The flush hands the
 // frame to the driver as a present would; xcb and Wayland present themselves. In the basic loop afterFrameEnd comes
 // on the GUI thread with the window's context current; makeThreadLocalNativeContextCurrent makes sure of it.
-void endFramesLikePresent(QQuickWindow& window)
+void hookFrames(QQuickWindow& window)
 {
     if (QGuiApplication::platformName() != QLatin1String("offscreen"))
         return;

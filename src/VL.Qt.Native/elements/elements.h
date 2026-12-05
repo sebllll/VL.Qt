@@ -21,7 +21,11 @@
  *       (elements/positioner_align.cpp). Public way: no.
  *   QtQuick/private/qquickwindow_p.h        QQuickWindowPrivate: dirtyItemList (app/scene_change.cpp),
  *       deliveryAgentPrivate() (app/input_delivery.cpp), itemsToPolish (scene/scene.cpp), renderControl (device/device.cpp),
- *       rhi, graphicsConfig, ensureCustomRenderTarget (offscreen/offscreen_scene.cpp, offscreen_binding.cpp). Public way: no.
+ *       rhi, graphicsConfig, ensureCustomRenderTarget (offscreen/offscreen_scene.cpp, offscreen_binding.cpp), swapchain
+ *       (platform/platform_win.cpp). Public way: no.
+ *   QtGui/private/qrhid3d11_p.h             QD3D11SwapChain: frameLatencyWaitableObject, lastFrameLatencyWaitSlot,
+ *       currentFrameSlot, so the first frame after a swap chain resize does not wait 1 s (platform/platform_win.cpp
+ *       hookFrames). Public way: no; QT_D3D_MAX_FRAME_LATENCY=0 drops the object, and with it the VSync wait.
  *   QtQuick/private/qquickdeliveryagent_p_p.h   QQuickDeliveryAgentPrivate::delayedTouch and
  *       deliverDelayedTouchEvent(): input at the frame start (app/input_delivery.cpp). Public way: no; the most fragile
  *       entry (a _p_p header).

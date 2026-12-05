@@ -21,6 +21,10 @@ void prepareBeforeApp();
 // navigation (WM_GETDLGCODE). Linux: registers the bundled DejaVu Sans as the app font when the system has no font.
 void initAfterApp(QGuiApplication& app);
 
+// After each pump (app/app.cpp). Windows: posts again a press on the title bar or a border of a Qt window that the pump
+// held back, so the drag runs in the host's message loop and not inside the pump (platform_win.cpp). Linux: nothing.
+void afterPump();
+
 // True if VLQT_TEST_SYNTHETIC_INPUT=1 in the process environment (Windows: also when the .NET host set it at run time).
 bool testSyntheticInputOnly();
 
@@ -31,10 +35,11 @@ void setFrameless(QQuickWindow& window, bool on, bool keepClientRect);
 // fullscreen. Linux: resize first, then the position, so the last request to the window manager is frame inclusive.
 void setFrameGeometry(QQuickWindow& window, const QPoint& framePos, const QSize& size);
 
-// Ends every frame of an on-screen window like a present would, at creation and for the window swap. Linux: on Qt's
-// offscreen platform with OpenGL a glFlush after each frame, since that platform's swapBuffers does nothing (see
-// platform_linux.cpp). Windows: nothing, the swap chain presents.
-void endFramesLikePresent(QQuickWindow& window);
+// Hooks into the frames of an on-screen window, at creation and for the window swap. Linux: on Qt's offscreen platform
+// with OpenGL a glFlush after each frame, since that platform's swapBuffers does nothing (see platform_linux.cpp).
+// Windows: the first frame after a resize of the swap chain does not wait up to 1 s for the frame latency object
+// (see platform_win.cpp).
+void hookFrames(QQuickWindow& window);
 
 // True if, of the windows with VSync, only one may wait for the refresh in a pump (app/render_gate.h). Linux: Qt's xcb
 // platform with OpenGL, where each window's swap waits a whole refresh, one window after the other, so N VSync windows
