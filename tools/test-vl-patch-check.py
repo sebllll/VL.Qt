@@ -442,6 +442,9 @@ def test_unshown_value():
     shown = popup.replace(' DefaultValue="True"', '') + pad('PModal', 'True', 'Modal')
     expect(findings(document(features + shown, [('PModal', 'UModal')]), 'unshown-value') == [], 'unshown-value: Modal shown by an IOBox is fine')
     expect(findings(document(popup, []), 'unshown-value') == [], 'unshown-value: no features comment, no finding')
+    in_place = popup.replace(' DefaultValue="True" />',
+                             ' DefaultValue="True">\n          <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>\n        </Pin>')
+    expect(findings(document(features + in_place, []), 'unshown-value') == [], 'unshown-value: Modal shown in the patch ("Show in patch") is fine')
 
 
 def main():

@@ -40,7 +40,8 @@ Hints (exit code stays 0, 1 with --strict):
                       draws a node at least as wide as its pins, 20 per pin, and its name need).
   title-width         a title comment (font size 20 or more) is narrower than its text: vvvv cuts the title off.
   unshown-value       a pin of a node the features comment presents (its first line, `Dialog [Qt]`) is named in the
-                      features, but its value sits in the pin (DefaultValue) instead of an IOBox: the reader cannot see it.
+                      features, but its value sits in the pin (DefaultValue) and is neither in an IOBox nor shown in
+                      the patch ("Show in patch", ShowValueInPlace): the reader cannot see it.
 
 Considered: only nodes found in the catalog; only real IOBoxes (isIOBox="true"); never slot pads (SlotId) or other
 pads. default-iobox, forbidden-iobox and iobox-offset look at IOBoxes linked to exactly one pin. iobox-offset looks at
@@ -324,6 +325,11 @@ def node_label(node):
     return names[-1] if names else 'node'
 
 
+def shows_value_in_place(pin):
+    """True if the editor shows the pin's value at the node ("Show in patch")."""
+    return any(child.tag == '{property}ShowValueInPlace' and (child.text or '').strip().lower() == 'true' for child in pin)
+
+
 def check_comments(root, nodes, sources):
     """title-width and unshown-value."""
     findings = []
@@ -352,7 +358,7 @@ def check_comments(root, nodes, sources):
             spec = info.spec(pin)
             value = pin.get('DefaultValue')
             if (spec is None or spec['direction'] != 'in' or value is None or not info.visible(pin)
-                    or sources.get(pin.get('Id')) or api.is_default(value, spec) is not False):
+                    or sources.get(pin.get('Id')) or shows_value_in_place(pin) or api.is_default(value, spec) is not False):
                 continue
             if re.search(r'(?<!\w)' + re.escape(spec['name']) + r'(?!\w)', features):
                 findings.append(Finding('unshown-value', info.name, spec['name'], pin.get('Id'),

@@ -58,7 +58,7 @@ Test base of the nodes; full rules: [help-patches.md](docs/contributing/help-pat
 
 - Every patch is listed in `help/Help.xml`; add, rename or delete the line with the patch.
 - A `.vl` written directly keeps vvvv's format (new unique `Id`s, CRLF, BOM) and gets the label `manual-check` until someone has looked at it in vvvv. `help/*.props` are written by vvvv, never by hand.
-- An IOBox on a pin only where its value differs from the default; never on `Interaction`.
+- An IOBox on a pin only where its value differs from the default and the patch is about it; a value of lesser weight (a color of the scenery) is shown at the pin with "Show in patch". Never an IOBox on `Interaction`.
 - Renamed nodes and pins reach the patches only through `tools/vl-patch-mapping.txt` and `tools/vl-patch-migrate.py`, never by hand.
 
 ## Encoding
