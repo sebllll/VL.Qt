@@ -227,7 +227,7 @@ namespace VL.Qt.Wire
             var p = BeginSet(id, prop, Protocol.ValueType.Path, 8 + paddedVerbs + 8 * pointCount);
             WriteU32(p, (uint)verbs.Length);
             WriteU32(p.Slice(4), (uint)pointCount);
-            // The padding bytes are already zero (Begin clears the reserved area).
+            // The padding bytes are already zero (Begin clears the payload).
             verbs.CopyTo(p.Slice(8));
             var pts = p.Slice(8 + paddedVerbs);
             for (int i = 0; i < points.Length; i++)
@@ -246,7 +246,23 @@ namespace VL.Qt.Wire
             BinaryPrimitives.WriteUInt64LittleEndian(BeginSet(id, prop, Protocol.ValueType.U64, 8), value);
         }
 
-        /// <summary>ivec2, e.g. <see cref="Protocol.PropertyId.MeshResolution"/>.</summary>
+        /// <summary>LIST of STRING (<see cref="WriteStrings"/>), e.g. <see cref="Protocol.PropertyId.Items"/>.</summary>
+        public void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values)
+        {
+            CheckListCount(values.Length);
+            var p = BeginSet(id, prop, Protocol.ValueType.List, Protocol.ListValueHeaderSize + StringsSize(values));
+            WriteStrings(ListValue(p, Protocol.ValueType.String, values.Length), values);
+        }
+
+        /// <summary>LIST of I32, e.g. <see cref="Protocol.PropertyId.SlotRows"/>.</summary>
+        public void SetI32List(uint id, ushort prop, ReadOnlySpan<int> values)
+        {
+            CheckListCount(values.Length);
+            var p = BeginSet(id, prop, Protocol.ValueType.List, Protocol.ListValueHeaderSize + 4 * values.Length);
+            WriteI32s(ListValue(p, Protocol.ValueType.I32, values.Length), values);
+        }
+
+        /// <summary>vec2, e.g. <see cref="Protocol.PropertyId.Size"/>.</summary>
         public void SetVec2(uint id, ushort prop, float x, float y)
         {
             var p = BeginSet(id, prop, Protocol.ValueType.Vec2, 8);
@@ -360,6 +376,36 @@ namespace VL.Qt.Wire
         /// <summary>Closes the SET_TEXT_STYLES: writes the entry count and the payload length (entries incl. their padding).</summary>
         public void EndTextStyles() => EndList(Open.TextStyles, "SET_TEXT_STYLES", "EndTextStyles", "BeginTextStyles");
 
+        // --- SET_MODEL: u32 id, u32 editCount, edits (u32 kind, i32 a, i32 b, i32 c), TreeView: u32 depthCount, depths ---
+
+        public void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths)
+        {
+            long size = Protocol.SetModelFieldsSize + (long)Protocol.ModelEditSize * edits.Length + (depths.Length > 0 ? 4 + 4L * depths.Length : 0);
+            if (size > Protocol.MaxCommandPayload)
+                throw new ArgumentOutOfRangeException(nameof(edits), edits.Length, $"SET_MODEL exceeds {Protocol.MaxCommandPayload} bytes.");
+            var p = Begin(Protocol.Op.SetModel, (int)size);
+            WriteU32(p, id);
+            WriteU32(p.Slice(4), (uint)edits.Length);
+            var e = p.Slice(Protocol.SetModelFieldsSize);
+            foreach (var edit in edits)
+            {
+                WriteU32(e, edit.Kind);
+                BinaryPrimitives.WriteInt32LittleEndian(e.Slice(4), edit.A);
+                BinaryPrimitives.WriteInt32LittleEndian(e.Slice(8), edit.B);
+                BinaryPrimitives.WriteInt32LittleEndian(e.Slice(12), edit.C);
+                e = e.Slice(Protocol.ModelEditSize);
+            }
+            if (depths.Length == 0)
+                return;
+            WriteU32(e, (uint)depths.Length);
+            e = e.Slice(4);
+            foreach (int depth in depths)
+            {
+                BinaryPrimitives.WriteInt32LittleEndian(e, depth);
+                e = e.Slice(4);
+            }
+        }
+
         // --- SET_RICH_TEXT: u32 id, u32 runCount, runs (u16 kind, u16 slot, u16 role, u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4) ---
 
         public void SetRichText(uint id, RichText text)
@@ -372,7 +418,6 @@ namespace VL.Qt.Wire
             if (size > Protocol.MaxCommandPayload)
                 throw new ArgumentOutOfRangeException(nameof(text), size, $"SET_RICH_TEXT exceeds {Protocol.MaxCommandPayload} bytes.");
             var p = Begin(Protocol.Op.SetRichText, (int)size);
-            p.Clear(); // the padding after text and link
             WriteU32(p, id);
             WriteU32(p.Slice(4), (uint)runs.Length);
             int o = Protocol.RichTextFieldsSize;
@@ -560,21 +605,7 @@ namespace VL.Qt.Wire
 
         /// <summary>list of string: each u32 byte length + UTF-8, zero padded to 4 (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListString(ReadOnlySpan<char> name, ReadOnlySpan<string> values)
-        {
-            int size = 0;
-            foreach (var s in values)
-                size += Align(4 + Encoding.UTF8.GetByteCount(s ?? string.Empty));
-            var p = QmlPropertyList(name, Protocol.ValueType.String, values.Length, size);
-            int offset = 0;
-            foreach (var s in values)
-            {
-                var text = (s ?? string.Empty).AsSpan();
-                int byteCount = Encoding.UTF8.GetByteCount(text);
-                WriteU32(p.Slice(offset), (uint)byteCount);
-                Encoding.UTF8.GetBytes(text, p.Slice(offset + 4));
-                offset += Align(4 + byteCount);
-            }
-        }
+            => WriteStrings(QmlPropertyList(name, Protocol.ValueType.String, values.Length, StringsSize(values)), values);
 
         /// <summary>list of dates, i64 each (<see cref="QmlPropertyListF32"/>).</summary>
         public void QmlPropertyListDateTime(ReadOnlySpan<char> name, ReadOnlySpan<long> values)
@@ -599,6 +630,29 @@ namespace VL.Qt.Wire
             WriteU16(value, elementType);
             WriteU32(value.Slice(4), (uint)count);
             return value.Slice(Protocol.ListValueHeaderSize);
+        }
+
+        /// <summary>Byte size of the STRING elements of a list: each u32 byte length + UTF-8, zero padded to 4; null = empty.</summary>
+        private static int StringsSize(ReadOnlySpan<string> values)
+        {
+            int size = 0;
+            foreach (var s in values)
+                size += Align(4 + Encoding.UTF8.GetByteCount(s ?? string.Empty));
+            return size;
+        }
+
+        /// <summary>Writes the STRING elements measured by <see cref="StringsSize"/>; the padding is already zero.</summary>
+        private static void WriteStrings(Span<byte> p, ReadOnlySpan<string> values)
+        {
+            int offset = 0;
+            foreach (var s in values)
+            {
+                var text = (s ?? string.Empty).AsSpan();
+                int byteCount = Encoding.UTF8.GetByteCount(text);
+                WriteU32(p.Slice(offset), (uint)byteCount);
+                Encoding.UTF8.GetBytes(text, p.Slice(offset + 4));
+                offset += Align(4 + byteCount);
+            }
         }
 
         private static void CheckListCount(int count)
@@ -815,7 +869,7 @@ namespace VL.Qt.Wire
             return p.Slice(Protocol.SetFieldsSize);
         }
 
-        /// <summary>Writes the header, reserves payload + padding (zeroed) and returns the payload span.</summary>
+        /// <summary>Writes the header, reserves payload + padding (both zeroed) and returns the payload span.</summary>
         private Span<byte> Begin(ushort op, int payloadLen)
         {
             if (_open != Open.None)
@@ -828,10 +882,11 @@ namespace VL.Qt.Wire
 
             var cmd = new Span<byte>(_buffer, _length, total);
             WriteU16(cmd, op);
-            // Flags (reserved, 0): written explicitly, the buffer is reused and only the padding is cleared.
+            // Flags (reserved, 0): written explicitly. The payload is cleared below, the buffer is reused.
             WriteU16(cmd.Slice(2), 0);
             WriteU32(cmd.Slice(4), (uint)payloadLen);
-            cmd.Slice(Protocol.HeaderSize + payloadLen).Clear(); // padding
+            // Payload and padding: reserved fields and the padding inside values (list strings, path verbs) stay zero.
+            cmd.Slice(Protocol.HeaderSize).Clear();
             _length += total;
             _count++;
             return cmd.Slice(Protocol.HeaderSize, payloadLen);

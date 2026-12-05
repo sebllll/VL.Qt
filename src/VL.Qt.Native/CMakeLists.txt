@@ -20,7 +20,7 @@ set(VLQT_RID "${_vlqt_default_rid}" CACHE STRING "Target runtime identifier")
 set(VLQT_OUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../runtimes/${VLQT_RID}/native" CACHE PATH "Deployment folder")
 cmake_path(NORMAL_PATH VLQT_OUT_DIR)
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick QuickPrivate QuickControls2 Multimedia ShaderTools ShaderToolsPrivate QuickShapes QuickShapesPrivate)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick QuickPrivate QuickControls2 QuickDialogs2 QuickDialogs2QuickImplPrivate QuickTemplates2Private Multimedia ShaderTools ShaderToolsPrivate QuickShapes QuickShapesPrivate)
 qt_standard_project_setup()
 
 add_library(vlqt SHARED)
@@ -111,13 +111,25 @@ target_sources(vlqt PRIVATE
     elements/type_controls.cpp
     elements/type_image.cpp
     elements/type_layout.cpp
+    elements/type_layout_containers.cpp
+    elements/type_menu.cpp
+    elements/type_navigation.cpp
+    elements/type_popup.cpp
     elements/type_qml.cpp
     elements/type_rich_text.cpp
     elements/type_rectangle.cpp
     elements/type_shader.cpp
     elements/type_shape.cpp
+    elements/type_system_dialogs.cpp
+    elements/type_system_dialogs.h
     elements/type_text.cpp
     elements/type_video.cpp
+    elements/type_views.cpp
+    elements/type_views.h
+    elements/type_tree_view.cpp
+    elements/type_tree_view.h
+    elements/type_table_view.cpp
+    elements/type_table_view.h
 
     # effects/ and user_qml/
     effects/effect_chain.cpp
@@ -212,6 +224,7 @@ target_sources(vlqt PRIVATE
     diagnostics/sizemove_trace.h
 
     # test/: the test exports of vlqt_test.h are in every build; only the SmokeTest and the unit tests call them
+    test/test_dialogs.cpp
     test/test_hooks.h
     test/test_input.cpp
     test/test_probes.cpp
@@ -234,7 +247,46 @@ qt_add_resources(vlqt "vlqt_style"
         style/VLQt/CheckBox.qml
         style/VLQt/Switch.qml
         style/VLQt/SpinBox.qml
-        style/VLQt/TextField.qml)
+        style/VLQt/TextField.qml
+        style/VLQt/RoundButton.qml
+        style/VLQt/ToolButton.qml
+        style/VLQt/RadioButton.qml
+        style/VLQt/DelegateContent.qml
+        style/VLQt/DelegateBackground.qml
+        style/VLQt/ItemDelegate.qml
+        style/VLQt/CheckDelegate.qml
+        style/VLQt/RadioDelegate.qml
+        style/VLQt/SwitchDelegate.qml
+        style/VLQt/SwipeDelegate.qml
+        style/VLQt/TreeViewDelegate.qml
+        style/VLQt/DelegateAction.qml
+        style/VLQt/DelayButton.qml
+        style/VLQt/ComboBox.qml
+        style/VLQt/Dial.qml
+        style/VLQt/RangeSlider.qml
+        style/VLQt/Tumbler.qml
+        style/VLQt/ProgressBar.qml
+        style/VLQt/BusyIndicator.qml
+        style/VLQt/PageIndicator.qml
+        style/VLQt/TabBar.qml
+        style/VLQt/TabButton.qml
+        style/VLQt/SwipeView.qml
+        style/VLQt/StackView.qml
+        style/VLQt/Drawer.qml
+        style/VLQt/Popup.qml
+        style/VLQt/Dialog.qml
+        style/VLQt/DialogButtonBox.qml
+        style/VLQt/Frame.qml
+        style/VLQt/Pane.qml
+        style/VLQt/GroupBox.qml
+        style/VLQt/Page.qml
+        style/VLQt/SplitView.qml
+        style/VLQt/Menu.qml
+        style/VLQt/MenuItem.qml
+        style/VLQt/MenuBar.qml
+        style/VLQt/MenuBarItem.qml
+        style/VLQt/MenuSeparator.qml
+        style/VLQt/ToolSeparator.qml)
 # Built-in QML: the QML of the element types (qml/elements), the effect chain stages (qml/effects), the input handlers
 # (qml/handlers) and the perf overlay (qml/perf), loaded as qrc:/vlqt/qml/<folder>/<File>.qml (TypeDef::qmlUrl, effects/effect_chain.cpp,
 # scene/handlers.cpp, diagnostics/perf_monitor.cpp). Files of elements and handlers end in "Element": a file Button.qml with
@@ -244,12 +296,60 @@ qt_add_resources(vlqt "vlqt_qml"
     PREFIX "/vlqt"
     FILES
         qml/elements/ButtonElement.qml
+        qml/elements/ComboBoxElement.qml
+        qml/elements/DialElement.qml
+        qml/elements/RangeSliderElement.qml
+        qml/elements/TextAreaElement.qml
+        qml/elements/TumblerElement.qml
+        qml/elements/ProgressBarElement.qml
+        qml/elements/BusyIndicatorElement.qml
+        qml/elements/PageIndicatorElement.qml
+        qml/elements/TabBarElement.qml
+        qml/elements/TabButtonElement.qml
+        qml/elements/SwipeViewElement.qml
+        qml/elements/StackViewElement.qml
+        qml/elements/DrawerElement.qml
+        qml/elements/PopupElement.qml
+        qml/elements/MenuElement.qml
+        qml/elements/MenuItemElement.qml
+        qml/elements/MenuBarElement.qml
+        qml/elements/MenuSeparatorElement.qml
+        qml/elements/ToolSeparatorElement.qml
+        qml/elements/DialogElement.qml
+        qml/elements/FrameElement.qml
+        qml/elements/PaneElement.qml
+        qml/elements/GroupBoxElement.qml
+        qml/elements/PageElement.qml
+        qml/elements/ScrollViewElement.qml
+        qml/elements/SplitViewElement.qml
+        qml/elements/DelayButtonElement.qml
+        qml/elements/RadioButtonElement.qml
+        qml/elements/RoundButtonElement.qml
+        qml/elements/ToolButtonElement.qml
         qml/elements/CheckBoxElement.qml
         qml/elements/SliderElement.qml
         qml/elements/SpinBoxElement.qml
         qml/elements/SwitchElement.qml
         qml/elements/TextFieldElement.qml
         qml/elements/VideoElement.qml
+        qml/elements/SystemDialogBase.qml
+        qml/elements/FileDialogElement.qml
+        qml/elements/FolderDialogElement.qml
+        qml/elements/ColorDialogElement.qml
+        qml/elements/FontDialogElement.qml
+        qml/elements/MessageDialogElement.qml
+        qml/elements/ItemViewSlot.qml
+        qml/elements/ListViewElement.qml
+        qml/elements/GridViewElement.qml
+        qml/elements/TreeViewElement.qml
+        qml/elements/TableViewElement.qml
+        qml/elements/HorizontalHeaderViewElement.qml
+        qml/elements/VerticalHeaderViewElement.qml
+        qml/elements/ItemDelegateElement.qml
+        qml/elements/CheckDelegateElement.qml
+        qml/elements/RadioDelegateElement.qml
+        qml/elements/SwitchDelegateElement.qml
+        qml/elements/SwipeDelegateElement.qml
         qml/effects/ChainRoot.qml
         qml/effects/MultiStage.qml
         qml/effects/PassStage.qml
@@ -259,6 +359,7 @@ qt_add_resources(vlqt "vlqt_qml"
         qml/handlers/PinchHandlerElement.qml
         qml/handlers/PointHandlerElement.qml
         qml/handlers/TapHandlerElement.qml
+        qml/handlers/ToolTipHandlerElement.qml
         qml/handlers/WheelHandlerElement.qml
         qml/perf/perf_overlay.qml)
 # Default window icon: PNGs in several sizes (scaled from docs/icon/icon.png) embedded as
@@ -287,8 +388,10 @@ if(VLQT_SANITIZE)
     target_link_options(vlqt PRIVATE -fsanitize=${VLQT_SANITIZE})
 endif()
 # GuiPrivate: QRhi (GPU timestamps). QuickPrivate: QQuickRectangle, QQuickText (elements/type_*.cpp), QQuickPointerDeviceHandler (scene/touch_handler.h); the list of private classes is the head comment of elements/elements.h, check on Qt updates.
-# QuickControls2: QQuickStyle. Multimedia: QAudioBufferOutput of the audio tap (deployed for the Video element anyway).
-target_link_libraries(vlqt PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate Qt6::QuickControls2 Qt6::Multimedia)
+# QuickControls2: QQuickStyle. QuickDialogs2: the QML module QtQuick.Dialogs of the system dialogs (elements/type_system_dialogs.cpp); the QML
+# files import it and windeployqt deploys it with its plugins. QuickDialogs2QuickImplPrivate (and QuickTemplates2Private, which its
+# headers include): the dialog Qt Quick draws for a system dialog (elements/type_system_dialogs.cpp styleQuickDialog, listed in elements/elements.h). Multimedia: QAudioBufferOutput of the audio tap (deployed for the Video element anyway).
+target_link_libraries(vlqt PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::QuickDialogs2QuickImplPrivate Qt6::QuickTemplates2Private Qt6::Multimedia)
 # ShaderToolsPrivate: QShaderBaker (runtime bake of ShaderEffect sources). rhi/qshaderbaker.h lies only in the
 # versioned include dir (include/QtShaderTools/<ver>/QtShaderTools), which just the Private target adds (RHI API,
 # limited compatibility guarantees: check on Qt updates). Qt6ShaderTools is deployed next to QtNative.

@@ -465,7 +465,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="dAS4YFtvvjQ5Ct7q2gKnnh" Bounds="85,1070,1041,154" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Keys go to the element that has the keyboard focus, and a key the node reports goes no further. A press on an element with a Key node gives it the focus; Focus On Press turns that off.&#xD;&#xA;- A press outside the element, or another element taking the focus, ends it. Esc is a key like any other. The keys of the renderer (Enable Keyboard Shortcuts: F2, F5 to F7, F11) never arrive.&#xD;&#xA;- Auto Repeat repeats On Key Down while a key is held. Typed text is not reported; use Input (String) for text.&#xD;&#xA;- Values arrive one frame later.">
+          <Pad Id="dAS4YFtvvjQ5Ct7q2gKnnh" Bounds="85,1070,1041,154" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Keys go to the element that has the keyboard focus, and a key the node reports goes no further. A press on an element with a Key node gives it the focus; Focus On Press turns that off.&#xD;&#xA;- A press outside the element, or another element taking the focus, ends it. Esc is a key like any other. The keys of the renderer (Enable Keyboard Shortcuts: F2, F5 to F7, F11) never arrive.&#xD;&#xA;- Auto Repeat repeats On Key Down while a key is held. Typed text is not reported; use TextField for text.&#xD;&#xA;- Values arrive one frame later.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

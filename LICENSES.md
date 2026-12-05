@@ -19,6 +19,7 @@ Status: Qt 6.12.0. Checked with every Qt update (`tools/check-licenses.ps1`, on 
 | Component | Version | License | Linking / form | Source |
 |---|---|---|---|---|
 | Qt Core, Gui, Network, OpenGL, Qml (+QmlMeta, QmlModels, QmlWorkerScript), Quick, QuickShapes | 6.12.0 | LGPL-3.0 | dynamic (DLL), unmodified | <https://download.qt.io/archive/qt/6.12/6.12.0/submodules/> |
+| Qt Quick Dialogs (`Qt6QuickDialogs2`, `Qt6QuickDialogs2QuickImpl`, `Qt6QuickDialogs2Utils`; QML modules `QtQuick.Dialogs`, `QtQuick.Dialogs.quickimpl`), Qt Labs Folder List Model (`Qt6LabsFolderListModel`, QML module `Qt.labs.folderlistmodel`), QuickLayouts, QuickEffects | 6.12.0 | LGPL-3.0 | dynamic, unmodified (system dialogs: FileDialog, FolderDialog, ColorDialog, FontDialog, MessageDialog) | as above (`qtdeclarative-everywhere-src-6.12.0.tar.xz`) |
 | Qt Svg (+ plugins `qsvg`, `qsvgicon`) | 6.12.0 | LGPL-3.0 | dynamic, unmodified (omitted with `trim-deploy.ps1 -DropSvg`) | as above |
 | Qt plugins `platforms/qwindows`, `imageformats/*` | 6.12.0 | LGPL-3.0 | dynamic (plugin), unmodified | as above |
 | QML modules `QtQml`, `QtQuick`, `QtQuick.Shapes` and others | 6.12.0 | LGPL-3.0 | dynamic (plugin), unmodified | as above |

@@ -71,9 +71,11 @@ namespace VL.Qt.Elements
         /// <summary>
         /// Value input: takes the last user change (EVENT_VALUE) since the last call, and resets it. Returns
         /// false if there is none or its value type does not match <typeparamref name="T"/> (int = i32, float = f32,
-        /// bool, string); a mismatching change is dropped. Call once per Update. No allocation.
+        /// bool, string, Vector2 = vec2, Spread&lt;float&gt; = f32 array); a mismatching change is dropped. With
+        /// <paramref name="lengths"/> a vec2 or f32 array is a length in logical pixels and comes back in units (ScrollView,
+        /// SplitView). Call once per Update. No allocation except for an f32 array.
         /// </summary>
-        public bool TakeValue<T>(out T value, int index = 0)
+        public bool TakeValue<T>(out T value, int index = 0, bool lengths = false)
         {
             value = default!;
             if (!TryGet(index, out var s) || !s.HasPendingValue)
@@ -82,6 +84,9 @@ namespace VL.Qt.Elements
             int bits = s.PendingValue;
             var str = s.PendingString;
             s.PendingString = null;
+            var floats = s.PendingFloats;
+            s.PendingFloats = null;
+            float unit = lengths && s.PendingUnitScale > 0 ? s.PendingUnitScale : 1f;
             switch (s.PendingValueType)
             {
                 case Protocol.ValueType.I32 when typeof(T) == typeof(int):
@@ -98,6 +103,18 @@ namespace VL.Qt.Elements
                 case Protocol.ValueType.String when typeof(T) == typeof(string):
                     str ??= string.Empty;
                     value = Unsafe.As<string, T>(ref str);
+                    return true;
+                case Protocol.ValueType.Vec2 when typeof(T) == typeof(Vector2):
+                    var v = new Vector2(BitConverter.Int32BitsToSingle(bits), BitConverter.Int32BitsToSingle(s.PendingValueY)) / unit;
+                    value = Unsafe.As<Vector2, T>(ref v);
+                    return true;
+                case Protocol.ValueType.F32Array when typeof(T) == typeof(Spread<float>):
+                    var builder = new SpreadBuilder<float>(floats?.Length ?? 0);
+                    if (floats is not null)
+                        foreach (var x in floats)
+                            builder.Add(x / unit);
+                    var spread = builder.ToSpread();
+                    value = Unsafe.As<Spread<float>, T>(ref spread);
                     return true;
                 default:
                     return false;
@@ -210,6 +227,127 @@ namespace VL.Qt.Elements
                 return;
             into.AddRange(pending);
             pending.Clear();
+        }
+
+        /// <summary>Most dialog records kept for a node that does not take them; further ones are dropped.</summary>
+        internal const int MaxPendingDialogRecords = 4096;
+
+        /// <summary>Queues a button click or close of a Dialog (EVENT_DIALOG); dropped beyond <see cref="MaxPendingDialogRecords"/>.</summary>
+        internal void AddDialogRecord(int index, DialogRecord record)
+        {
+            var s = this[index];
+            s.PendingDialogRecords ??= new List<DialogRecord>();
+            if (s.PendingDialogRecords.Count < MaxPendingDialogRecords)
+                s.PendingDialogRecords.Add(record);
+        }
+
+        /// <summary>
+        /// Dialog node: appends the records that arrived since the last call to <paramref name="into"/>, in order, and resets them
+        /// (call once per Update). Allocates nothing once the lists have their size.
+        /// </summary>
+        internal void TakeDialogRecords(List<DialogRecord> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingDialogRecords is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
+        /// <summary>System dialog: keeps what the user picked (EVENT_DIALOG_SELECTION); a later one replaces it.</summary>
+        internal void SetDialogSelection(int index, object selection) => this[index].PendingDialogSelection = selection;
+
+        /// <summary>
+        /// System dialog node: returns what the user picked since the last call and resets it, or null if nothing (call once per
+        /// Update, before the dialog records).
+        /// </summary>
+        internal object? TakeDialogSelection(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingDialogSelection is not { } selection)
+                return null;
+            s.PendingDialogSelection = null;
+            return selection;
+        }
+
+        /// <summary>Queues that a delegate slot of a ListView shows another row (EVENT_VIEW_SLOT); QtNative sends at most one record
+        /// per slot and poll, so the list stays as small as the number of slots.</summary>
+        internal void AddSlotRecord(int index, int slot, int row)
+        {
+            var s = this[index];
+            s.PendingSlotRecords ??= new List<(int Slot, int Row)>();
+            s.PendingSlotRecords.Add((slot, row));
+        }
+
+        /// <summary>
+        /// ListView node: appends the slot records that arrived since the last call to <paramref name="into"/>, in order, and
+        /// resets them (call once per Update). Allocates nothing once the lists have their size.
+        /// </summary>
+        internal void TakeSlotRecords(List<(int Slot, int Row)> into, int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingSlotRecords is not { Count: > 0 } pending)
+                return;
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
+        /// <summary>Item view: the selection after a user change (EVENT_VIEW_SELECTION); a later one replaces it.</summary>
+        internal void SetSelection(int index, int[] rows) => this[index].PendingSelection = rows;
+
+        /// <summary>Item view: the selected rows (ascending) after the last user change since the last call, and resets it; null if
+        /// there was none. Call once per Update.</summary>
+        internal int[]? TakeSelection(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingSelection is not { } rows)
+                return null;
+            s.PendingSelection = null;
+            return rows;
+        }
+
+        /// <summary>TreeView: the expanded items after a user change (EVENT_VIEW_EXPANDED); a later one replaces it.</summary>
+        internal void SetExpanded(int index, int[] items) => this[index].PendingExpanded = items;
+
+        /// <summary>TreeView: the expanded items (ascending) after the last user change since the last call, and resets it; null if
+        /// there was none. Call once per Update.</summary>
+        internal int[]? TakeExpanded(int index = 0)
+        {
+            if (!TryGet(index, out var s) || s.PendingExpanded is not { } items)
+                return null;
+            s.PendingExpanded = null;
+            return items;
+        }
+
+        /// <summary>Item view: an activated row (EVENT_VIEW_ACTIVATED); of several between two takes the last counts.</summary>
+        internal void SetActivated(int index, int row) => this[index].PendingActivated = row;
+
+        /// <summary>Item view: the row activated last since the last call, and resets it; -1 if none. Call once per Update.</summary>
+        internal int TakeActivated(int index = 0)
+        {
+            if (!TryGet(index, out var s))
+                return -1;
+            int row = s.PendingActivated;
+            s.PendingActivated = -1;
+            return row;
+        }
+
+        /// <summary>SwipeDelegate: adds <paramref name="count"/> completed swipes to the left (<paramref name="left"/>) or right action.</summary>
+        internal void AddSwipeActions(int index, bool left, int count)
+        {
+            var s = this[index];
+            if (left)
+                s.PendingLeftActions = (int)Math.Min((long)s.PendingLeftActions + count, int.MaxValue);
+            else
+                s.PendingRightActions = (int)Math.Min((long)s.PendingRightActions + count, int.MaxValue);
+        }
+
+        /// <summary>SwipeDelegate: the completed swipes to the left and to the right action since the last call, and resets them. Call once
+        /// per Update.</summary>
+        internal void TakeSwipeActions(out int left, out int right, int index = 0)
+        {
+            left = right = 0;
+            if (!TryGet(index, out var s))
+                return;
+            left = s.PendingLeftActions;
+            right = s.PendingRightActions;
+            s.PendingLeftActions = s.PendingRightActions = 0;
         }
 
         /// <summary>A point is down on the item (Point node).</summary>

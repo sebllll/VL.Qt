@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Reactive;
+using System.Reflection;
 using NUnit.Framework;
 using Stride.Core.Mathematics;
+using VL.Core.Import;
 using VL.Lib.Collections;
 using VL.Lib.Mathematics;
 using VL.Lib.Reactive;
@@ -265,9 +267,11 @@ namespace VL.Qt.Tests.Nodes.Interaction
 
         // --- Interaction pin at every element node (pkg 03) ---
 
+        // The system dialogs (Qt.Widgets.Dialogs) have no Interaction pin: their item has no size and no hit area.
         private static IEnumerable<Type> ElementNodeTypes() => typeof(RectangleNode).Assembly.GetTypes()
             .Where(t => t.IsPublic && t.Name.EndsWith("Node", StringComparison.Ordinal)
-                && t.GetMethod("Update") is { } m && m.ReturnType == typeof(IElement));
+                && t.GetMethod("Update") is { } m && m.ReturnType == typeof(IElement)
+                && t.GetCustomAttribute<ProcessNodeAttribute>()?.Category != Categories.WidgetDialogs);
 
         [Test]
         public void ElementNodes_AllHaveInteractionPin_NoIsHoveredPins()
@@ -283,7 +287,9 @@ namespace VL.Qt.Tests.Nodes.Interaction
                 var names = t.GetMethod("Update")!.GetParameters().Select(p => p.Name).ToList();
                 Assert.That(names, Does.Contain("interaction"), t.Name);
                 Assert.That(names, Does.Not.Contain("isHovered").And.Not.Contain("isPressed").And.Not.Contain("pointerPosition"), t.Name);
-                Assert.That(names.Contains("onClick"), Is.EqualTo(t == typeof(ButtonNode)), t.Name + ": On Click only at the Button");
+                Assert.That(names.Contains("onClick"), Is.EqualTo(t == typeof(ButtonNode) || t == typeof(RoundButtonNode) || t == typeof(ToolButtonNode) || t == typeof(ItemDelegateNode)),
+                    t.Name + ": On Click only at the Button, RoundButton, ToolButton and ItemDelegate");
+                Assert.That(names.Contains("onActivated"), Is.EqualTo(t == typeof(DelayButtonNode)), t.Name + ": On Activated only at the DelayButton");
             }
         }
 

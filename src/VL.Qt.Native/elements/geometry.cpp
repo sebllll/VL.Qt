@@ -16,6 +16,10 @@ namespace vlqt {
 // Types without the autoSize trait (Rectangle, Text, Image) always take SIZE, also 0 (not drawn, not clickable).
 void applySize(ElementEntry& n)
 {
+    if (n.def->applySize) {
+        n.def->applySize(n);
+        return;
+    }
     if (n.def->applyAutoSize)
         n.def->applyAutoSize(n.item, n.autoSize);
     if (isAutoSized(n) && n.def->applyImplicitSize) {
@@ -290,6 +294,8 @@ void Elements::setAnchor(ElementEntry& node, float fx, float fy)
     node.xf->fx = fx;
     node.xf->fy = fy;
     placeItem(*node.xf, node.item);
+    if (node.def->applyAnchor)
+        node.def->applyAnchor(node);
     if (node.type == VLQT_ELEMENT_TYPE_GROUP)
         static_cast<GroupItem*>(node.item)->syncEffectBounds(); // Auto Size off: the bounds move with the anchor
     if (node.transform)

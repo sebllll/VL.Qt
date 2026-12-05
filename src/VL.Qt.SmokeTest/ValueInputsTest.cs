@@ -8,7 +8,7 @@ using VL.Qt.Interop;
 using VL.Qt.Wire;
 using VL.Qt;
 
-// Value inputs: QtQuick.Controls CheckBox and Switch (Toggle, bool), Slider (f32) and TextField
+// Value inputs: QtQuick.Controls CheckBox and Switch (bool), Slider (f32) and TextField
 // (string), style Basic, raw protocol against QtNative. Same guarantees as SpinBox: EVENT_VALUE only after user
 // changes (click/Space, press/drag/wheel/arrow keys, Enter/focus loss with changed text), never for SET, the user value
 // captured at the signal survives a stale SET before the poll, several changes in one frame = one event, a rebind drops
@@ -115,7 +115,7 @@ public static class ValueInputsTest
             return i >= 0 ? recs[i] : null;
         }
 
-        // --- Toggle: CheckBox and Switch, no text. AUTO_SIZE default on -> indicator + padding; SET VALUE no echo.
+        // --- CheckBox and Switch, no text. AUTO_SIZE default on -> indicator + padding; SET VALUE no echo.
         cmd.Clear();
         cmd.Create(C, Protocol.ElementType.CheckBox);
         VL.Qt.Styles.BaseStyle.Write(cmd, C); // like the Reconciler

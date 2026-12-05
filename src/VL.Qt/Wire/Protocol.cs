@@ -11,7 +11,7 @@ namespace VL.Qt.Wire
     internal static class Protocol
     {
         /// <summary>Version of the command protocol and the C ABI of vlqt.h; QtApp refuses a vlqt.dll with another one.</summary>
-        public const int AbiVersion = 37;
+        public const int AbiVersion = 46;
         public const int CommandAlign = 4;
         /// <summary>Header of a command, a poll record and a resource record: u16 op/event, u16 flags (0, reserved), u32 length.</summary>
         public const int HeaderSize = 8;
@@ -47,6 +47,10 @@ namespace VL.Qt.Wire
         public const byte TextStyleUnset = 0;
         /// <summary>First slot of SET_TEXT_STYLES for the styles of runs (SET_RICH_TEXT); 1..12 are the roles.</summary>
         public const ushort TextStyleFirstSpanSlot = 13;
+        /// <summary>SET_MODEL: u32 id, u32 editCount in front of the edits.</summary>
+        public const int SetModelFieldsSize = 8;
+        /// <summary>Edit of SET_MODEL: u32 kind (<see cref="ModelEdit"/>), i32 a, i32 b, i32 c.</summary>
+        public const int ModelEditSize = 16;
         /// <summary>SET_RICH_TEXT: u32 id, u32 runCount in front of the runs.</summary>
         public const int RichTextFieldsSize = 8;
         /// <summary>Run of SET_RICH_TEXT: u16 kind, u16 slot, u16 role, u16 0 in front of text and link.</summary>
@@ -102,6 +106,11 @@ namespace VL.Qt.Wire
             /// u16 0, u32 textLen, text, pad 4, u32 linkLen, link, pad 4).
             /// </summary>
             public const ushort SetRichText = 20;
+            /// <summary>
+            /// Edits of the row model of an item view: u32 id, u32 editCount, edits (u32 <see cref="ModelEdit"/> kind, i32 a, i32 b,
+            /// i32 c), each on the rows the edits before it left.
+            /// </summary>
+            public const ushort SetModel = 21;
         }
 
         /// <summary>Value types of SET (u16).</summary>
@@ -177,11 +186,11 @@ namespace VL.Qt.Wire
             public const ushort Column = 7;
             public const ushort Video = 9;
             public const ushort Button = 10;
-            /// <summary>QtQuick.Controls SpinBox (Input (Int)): EVENT_VALUE i32 on user changes.</summary>
+            /// <summary>QtQuick.Controls SpinBox (SpinBox): EVENT_VALUE i32 on user changes.</summary>
             public const ushort SpinBox = 11;
-            /// <summary>QtQuick.Controls CheckBox (Toggle, look Checkbox): EVENT_VALUE bool on user changes.</summary>
+            /// <summary>QtQuick.Controls CheckBox: EVENT_VALUE bool on user changes.</summary>
             public const ushort CheckBox = 12;
-            /// <summary>QtQuick.Controls Switch (Toggle, look Switch): EVENT_VALUE bool on user changes.</summary>
+            /// <summary>QtQuick.Controls Switch: EVENT_VALUE bool on user changes.</summary>
             public const ushort Switch = 13;
             /// <summary>QtQuick.Controls Slider: EVENT_VALUE f32 on user changes.</summary>
             public const ushort Slider = 14;
@@ -192,6 +201,18 @@ namespace VL.Qt.Wire
             public const ushort Grid = 17;
             /// <summary>Qt Flow positioner: wraps at its width (or height), line alignment.</summary>
             public const ushort Flow = 18;
+            /// <summary>QtQuick.Controls RadioButton, not auto-exclusive: <see cref="EventId.Click"/>; checked through
+            /// <see cref="PropertyId.Value"/> (bool).</summary>
+            public const ushort RadioButton = 19;
+            /// <summary>QtQuick.Controls RoundButton: <see cref="EventId.Click"/> like <see cref="Button"/>.</summary>
+            public const ushort RoundButton = 20;
+            /// <summary>QtQuick.Controls ToolButton (flat): <see cref="EventId.Click"/> like <see cref="Button"/>.</summary>
+            public const ushort ToolButton = 21;
+            /// <summary>QtQuick.Controls DelayButton, not checkable: <see cref="EventId.Click"/> on activation,
+            /// <see cref="EventId.Value"/> (f32) with the progress 0..1.</summary>
+            public const ushort DelayButton = 22;
+            /// <summary>QtQuick.Controls TextArea (multi-line) in a ScrollView: <see cref="EventId.Value"/> (string).</summary>
+            public const ushort TextArea = 23;
             /// <summary>Own item with .qsb shaders, uniforms by name through <see cref="Op.SetUniforms"/>.</summary>
             public const ushort Shader = 24;
             /// <summary>Loads a user .qml file; properties by name through <see cref="Op.SetQmlProperties"/>, events
@@ -202,8 +223,18 @@ namespace VL.Qt.Wire
             /// <summary>Own item owning a text document (Html), drawn by Qt's text node: the <see cref="Text"/> properties and
             /// <see cref="PropertyId.TextFormat"/>.</summary>
             public const ushort RichText = 27;
+            /// <summary>QtQuick.Controls ComboBox, not editable: model from <see cref="PropertyId.Items"/>,
+            /// <see cref="EventId.Value"/> (i32 index) on activated.</summary>
+            public const ushort ComboBox = 28;
+            /// <summary>QtQuick.Controls Dial: <see cref="EventId.Value"/> (f32) on moved.</summary>
+            public const ushort Dial = 29;
+            /// <summary>QtQuick.Controls RangeSlider: <see cref="EventId.Value"/> (vec2: first, second) on moved of either handle.</summary>
+            public const ushort RangeSlider = 30;
+            /// <summary>QtQuick.Controls Tumbler: model from <see cref="PropertyId.Items"/>, <see cref="EventId.Value"/>
+            /// (i32 index) on a user move.</summary>
+            public const ushort Tumbler = 31;
             /// <summary>
-            /// Input handlers from 32: protocol objects attached to an element by REPARENT (index ignored).
+            /// Input handlers 32..40: protocol objects attached to an element by REPARENT (index ignored).
             /// </summary>
             public const ushort HoverHandler = 32;
             /// <summary>Qt TapHandler (ReleaseWithinBounds): <see cref="EventId.Press"/>, <see cref="EventId.Click"/>,
@@ -223,6 +254,129 @@ namespace VL.Qt.Wire
             public const ushort LinkHandler = 39;
             /// <summary>Own QtNative handler (event filter at the item, makes it focusable): <see cref="EventId.Key"/>, <see cref="EventId.Focus"/>.</summary>
             public const ushort KeyHandler = 40;
+            // Elements again from 41.
+            /// <summary>QtQuick.Controls ProgressBar: display only, no events.</summary>
+            public const ushort ProgressBar = 41;
+            /// <summary>QtQuick.Controls BusyIndicator: display only, no events.</summary>
+            public const ushort BusyIndicator = 42;
+            /// <summary>QtQuick.Controls PageIndicator: <see cref="EventId.Value"/> (i32 index) on a click, only while
+            /// <see cref="PropertyId.Interactive"/>.</summary>
+            public const ushort PageIndicator = 43;
+            // Navigation widgets 44..48: widgets with element children, attached by QtNative per type.
+            /// <summary>QtQuick.Controls TabBar: the children are the tabs; <see cref="PropertyId.Value"/> i32 current index,
+            /// <see cref="EventId.Value"/> (i32) on a user change.</summary>
+            public const ushort TabBar = 44;
+            /// <summary>QtQuick.Controls TabButton: a tab of a TabBar, no events of its own.</summary>
+            public const ushort TabButton = 45;
+            /// <summary>QtQuick.Controls SwipeView: the children are the pages; <see cref="PropertyId.Value"/> i32 current index,
+            /// <see cref="EventId.Value"/> (i32) on a swipe.</summary>
+            public const ushort SwipeView = 46;
+            /// <summary>QtQuick.Controls StackView: the children are the pages; <see cref="PropertyId.Value"/> i32 = depth - 1
+            /// (push/pop), no events.</summary>
+            public const ushort StackView = 47;
+            /// <summary>QtQuick.Controls Drawer, a popup in the window overlay: the children are the content;
+            /// <see cref="PropertyId.Value"/> bool open, <see cref="EventId.Value"/> (bool) on a user open/close.</summary>
+            public const ushort Drawer = 48;
+            // Popup widgets 49..50: hosts like the Drawer, drawn in the window overlay.
+            /// <summary>QtQuick.Controls Popup at the place of its item: the children are the content; <see cref="PropertyId.Value"/>
+            /// bool open, <see cref="EventId.Value"/> (bool) on a close by Qt.</summary>
+            public const ushort Popup = 49;
+            /// <summary>QtQuick.Controls Dialog centered in the window: the children are the content; <see cref="PropertyId.Value"/>
+            /// bool open, <see cref="EventId.Value"/> (bool) on a close by Qt, <see cref="EventId.Dialog"/> per button click and close.</summary>
+            public const ushort Dialog = 50;
+            /// <summary>Input handler (like 32..40): QtQuick.Controls ToolTip at the item, shown on hover; <see cref="EventId.Value"/>
+            /// (bool visible) on change.</summary>
+            public const ushort ToolTipHandler = 51;
+            // Layout containers 52..57: hosts whose element children lie free in them like in a Group.
+            /// <summary>QtQuick.Controls Frame: the children are the content, <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort Frame = 52;
+            /// <summary>QtQuick.Controls Pane: the children are the content, <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort Pane = 53;
+            /// <summary>QtQuick.Controls GroupBox: the children are the content, <see cref="PropertyId.Title"/>,
+            /// <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort GroupBox = 54;
+            /// <summary>QtQuick.Controls Page: the children are the content, the header and the footer (<see cref="PropertyId.Header"/>,
+            /// <see cref="PropertyId.Footer"/>), <see cref="PropertyId.Title"/>, <see cref="PropertyId.Padding"/>.</summary>
+            public const ushort Page = 55;
+            /// <summary>QtQuick.Controls ScrollView: the children are the content; <see cref="PropertyId.Value"/> vec2 scroll position,
+            /// <see cref="EventId.Value"/> (vec2) on a scroll by the user.</summary>
+            public const ushort ScrollView = 56;
+            /// <summary>QtQuick.Controls SplitView: the children are the panes; <see cref="PropertyId.Sizes"/>, <see cref="EventId.Value"/>
+            /// (f32 array) on a handle drag.</summary>
+            public const ushort SplitView = 57;
+            // Menu widgets 58..62.
+            /// <summary>QtQuick.Controls Menu: a host like the <see cref="Popup"/>, or a submenu of a Menu, or a menu of a MenuBar; the
+            /// children are its items; <see cref="PropertyId.Value"/> bool open, <see cref="EventId.Value"/> (bool) on an open or close by Qt.</summary>
+            public const ushort Menu = 58;
+            /// <summary>QtQuick.Controls MenuItem in a Menu: <see cref="EventId.Click"/> per trigger, <see cref="EventId.Value"/> (bool
+            /// checked) on a toggle by the user.</summary>
+            public const ushort MenuItem = 59;
+            /// <summary>QtQuick.Controls MenuBar in the layout: the children are its Menus; no events.</summary>
+            public const ushort MenuBar = 60;
+            /// <summary>QtQuick.Controls MenuSeparator in a Menu: display only.</summary>
+            public const ushort MenuSeparator = 61;
+            /// <summary>QtQuick.Controls ToolSeparator in the layout: display only.</summary>
+            public const ushort ToolSeparator = 62;
+            // System dialogs 63..67 (QtQuick.Dialogs, native where the platform has one): hosts without a size, no children;
+            // PropertyId.Value bool open, EventId.Value (bool false) on a close by the user, EventId.Dialog once per close,
+            // EventId.DialogSelection before an accepting close.
+            /// <summary>FileDialog: selection list of local paths.</summary>
+            public const ushort FileDialog = 63;
+            /// <summary>FolderDialog: selection list of one local path.</summary>
+            public const ushort FolderDialog = 64;
+            /// <summary>ColorDialog: selection color.</summary>
+            public const ushort ColorDialog = 65;
+            /// <summary>FontDialog: selection font.</summary>
+            public const ushort FontDialog = 66;
+            /// <summary>MessageDialog: no selection, the clicked button in <see cref="EventId.Dialog"/>.</summary>
+            public const ushort MessageDialog = 67;
+            /// <summary>Item view (docs/design/item-views.md): QtQuick ListView with reused delegates; the children are the
+            /// contents of the delegate slots, child i in slot i. <see cref="Op.SetModel"/>, <see cref="PropertyId.SlotRows"/>,
+            /// <see cref="PropertyId.RowHeight"/>, <see cref="PropertyId.Value"/> i32 current row, <see cref="PropertyId.SelectionMode"/>,
+            /// <see cref="PropertyId.Selection"/>; <see cref="EventId.ViewSlot"/>, <see cref="EventId.Value"/> i32 on a user change of the
+            /// current row, <see cref="EventId.ViewSelection"/>, <see cref="EventId.ViewActivated"/>.</summary>
+            public const ushort ListView = 68;
+            /// <summary>Item view: QtQuick GridView with reused delegates, the <see cref="ListView"/> path. <see cref="Op.SetModel"/>,
+            /// <see cref="PropertyId.SlotRows"/>, <see cref="PropertyId.CellSize"/>, <see cref="PropertyId.Flow"/>,
+            /// <see cref="PropertyId.Value"/> i32 current cell, <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>;
+            /// the events of <see cref="ListView"/>.</summary>
+            public const ushort GridView = 69;
+            /// <summary>Item view: QtQuick TreeView with reused TreeViewDelegates, the <see cref="ListView"/> path on a tree built from the
+            /// depths of <see cref="Op.SetModel"/>; rows are indices into the outline (Items), also of hidden rows. <see cref="PropertyId.SlotRows"/>,
+            /// <see cref="PropertyId.RowHeight"/>, <see cref="PropertyId.Indentation"/>, <see cref="PropertyId.Expanded"/>,
+            /// <see cref="PropertyId.Value"/> i32 current row, <see cref="PropertyId.SelectionMode"/>, <see cref="PropertyId.Selection"/>, style;
+            /// the events of <see cref="ListView"/> and <see cref="EventId.ViewExpanded"/>.</summary>
+            public const ushort TreeView = 70;
+            /// <summary>Item view: QtQuick TableView with reused delegates, one slot per cell, the <see cref="ListView"/> path on
+            /// cells: the rows of <see cref="Op.SetModel"/> are the cells, which fill rows of <see cref="PropertyId.ColumnCount"/>
+            /// (row-major); <see cref="PropertyId.SlotRows"/> (cells), <see cref="PropertyId.ColumnWidths"/>, <see cref="PropertyId.RowHeight"/>,
+            /// <see cref="PropertyId.ViewLink"/>, <see cref="PropertyId.Value"/> i32 current cell, <see cref="PropertyId.SelectionMode"/>,
+            /// <see cref="PropertyId.SelectionBehavior"/>, <see cref="PropertyId.Selection"/> (cells); the events of
+            /// <see cref="ListView"/> with cell indices.</summary>
+            public const ushort TableView = 71;
+            /// <summary>QtQuick.Controls HorizontalHeaderView that follows the <see cref="TableView"/> of the same
+            /// <see cref="PropertyId.ViewLink"/> (syncView): <see cref="PropertyId.ColumnCount"/> sections and
+            /// <see cref="PropertyId.HeaderTitles"/>; no children.</summary>
+            public const ushort HorizontalHeaderView = 72;
+            /// <summary>QtQuick.Controls VerticalHeaderView, like <see cref="HorizontalHeaderView"/> for the rows.</summary>
+            public const ushort VerticalHeaderView = 73;
+            /// <summary>Delegate widget (docs/contributing/protocol.md "Delegates"): QtQuick.Controls ItemDelegate, <see cref="EventId.Click"/>
+            /// like <see cref="Button"/>. The delegates take <see cref="PropertyId.Text"/>, <see cref="PropertyId.Image"/> (the icon),
+            /// <see cref="PropertyId.Enabled"/> and <see cref="PropertyId.Highlighted"/>.</summary>
+            public const ushort ItemDelegate = 74;
+            /// <summary>QtQuick.Controls CheckDelegate: <see cref="PropertyId.Value"/> bool checked, <see cref="EventId.Value"/> bool on a
+            /// toggle by the user.</summary>
+            public const ushort CheckDelegate = 75;
+            /// <summary>QtQuick.Controls RadioDelegate, not auto-exclusive: <see cref="EventId.Click"/>, checked through
+            /// <see cref="PropertyId.Value"/> bool like <see cref="RadioButton"/>.</summary>
+            public const ushort RadioDelegate = 76;
+            /// <summary>QtQuick.Controls SwitchDelegate: <see cref="PropertyId.Value"/> bool checked, <see cref="EventId.Value"/> bool on a
+            /// toggle by the user.</summary>
+            public const ushort SwitchDelegate = 77;
+            /// <summary>QtQuick.Controls SwipeDelegate: <see cref="PropertyId.LeftAction"/>, <see cref="PropertyId.RightAction"/>,
+            /// <see cref="PropertyId.SwipeBehavior"/>, <see cref="PropertyId.Close"/>; <see cref="EventId.LeftAction"/> and
+            /// <see cref="EventId.RightAction"/> when a swipe completes, <see cref="EventId.Value"/> (f32) the swipe position -1..1.</summary>
+            public const ushort SwipeDelegate = 78;
         }
 
         /// <summary>
@@ -268,6 +422,7 @@ namespace VL.Qt.Wire
             /// <summary>u64 image resource id, 0 = no image.</summary>
             public const ushort Image = 547;
             public const ushort Spacing = 576;
+            /// <summary>f32, Row, Column, Grid, Flow (default 0); Frame, Pane, GroupBox, Page, ScrollView: &lt; 0 = the style's (default -1).</summary>
             public const ushort Padding = 577;
             public const ushort ChildAlignment = 578;
             /// <summary>i32, Grid: column count, &lt;= 0 = from <see cref="Rows"/> and the child count (default 3).</summary>
@@ -286,20 +441,117 @@ namespace VL.Qt.Wire
             public const ushort AudioTap = 677;
             public const ushort Enabled = 704;
             public const ushort AutoRepeat = 705;
-            /// <summary>Value of a value input in the element's value type (SpinBox i32, CheckBox/Switch bool, Slider f32, TextField string).</summary>
+            /// <summary>Value of a value input in the element's value type (SpinBox, ComboBox, Tumbler, PageIndicator, TabBar,
+            /// SwipeView, StackView i32; CheckBox/Switch, Drawer, Popup, Dialog, Menu (open), MenuItem (checked) bool; Slider, Dial,
+            /// ProgressBar f32; RangeSlider vec2; ScrollView vec2 scroll position in logical pixels; TextField, TextArea string).</summary>
             public const ushort Value = 706;
-            /// <summary>SpinBox i32 (default int.MinValue), Slider f32 (default 0).</summary>
+            /// <summary>SpinBox i32 (default int.MinValue), Slider, Dial, RangeSlider, ProgressBar (from) f32 (default 0).</summary>
             public const ushort Minimum = 707;
-            /// <summary>SpinBox i32 (default int.MaxValue), Slider f32 (default 1).</summary>
+            /// <summary>SpinBox i32 (default int.MaxValue), Slider, Dial, RangeSlider, ProgressBar (to) f32 (default 1).</summary>
             public const ushort Maximum = 708;
-            /// <summary>SpinBox i32 (default 1), Slider f32 (default 0 = continuous).</summary>
+            /// <summary>SpinBox i32 (default 1), Slider, Dial, RangeSlider f32 (default 0 = continuous).</summary>
             public const ushort Step = 709;
-            /// <summary>bool, SpinBox: the value can be typed; TextField: not read-only (default true).</summary>
+            /// <summary>bool, SpinBox: the value can be typed; TextField, TextArea: not read-only (default true).</summary>
             public const ushort Editable = 710;
-            /// <summary>i32 Qt::Orientation, Slider: 1 horizontal (default), 2 vertical.</summary>
+            /// <summary>i32 Qt::Orientation, Slider, RangeSlider, SwipeView, SplitView: 1 horizontal (default), 2 vertical; ToolSeparator:
+            /// default 2 vertical.</summary>
             public const ushort Orientation = 711;
-            /// <summary>string, TextField placeholder text shown while empty (default empty).</summary>
+            /// <summary>string, TextField, TextArea placeholder text shown while empty (default empty).</summary>
             public const ushort Placeholder = 712;
+            /// <summary>f32 seconds, DelayButton: hold time until activation (default 0.3).</summary>
+            public const ushort Delay = 713;
+            /// <summary>bool, TextArea: wrap at word boundaries or anywhere (default true); Dial: wrap past Max (default false);
+            /// Tumbler: wrap (default true).</summary>
+            public const ushort Wrap = 714;
+            /// <summary>i32 Dial input mode: 0 circular (default), 1 horizontal, 2 vertical.</summary>
+            public const ushort InputMode = 715;
+            /// <summary><see cref="ValueType.List"/> of <see cref="ValueType.String"/>, ComboBox and Tumbler model (default empty);
+            /// the current index follows as <see cref="Value"/>.</summary>
+            public const ushort Items = 716;
+            /// <summary>i32 &gt;= 1, Tumbler (default 5).</summary>
+            public const ushort VisibleItemCount = 717;
+            /// <summary>bool, ProgressBar: busy animation instead of the value (default false).</summary>
+            public const ushort Indeterminate = 718;
+            /// <summary>bool, BusyIndicator: shown and animated (default true).</summary>
+            public const ushort Running = 719;
+            /// <summary>i32 &gt;= 0, PageIndicator: number of pages (default 0).</summary>
+            public const ushort Count = 720;
+            /// <summary>bool, PageIndicator: a click on a dot sends <see cref="EventId.Value"/> (default false); SwipeView:
+            /// swiping (default true); Drawer: edge drag and close on Escape or a press outside (default true).</summary>
+            public const ushort Interactive = 721;
+            /// <summary>i32 Qt::Edge, Drawer: 1 top, 2 left (default), 4 right, 8 bottom.</summary>
+            public const ushort Edge = 722;
+            /// <summary>bool, dims the window and blocks input below it: Drawer and Dialog (default true), Popup (default false).</summary>
+            public const ushort Modal = 723;
+            /// <summary>i32 Qt Popup closePolicy, Popup and Dialog: 0x10 close on Escape | 0x01 close on a press outside
+            /// (default 0x11), 0 = only <see cref="Value"/> closes.</summary>
+            public const ushort ClosePolicy = 724;
+            /// <summary>string, Dialog, GroupBox, Page: title in the header, empty = no header (default empty); Menu: its entry in a
+            /// MenuBar or a Menu (default empty); system dialogs: window title, empty = the platform's.</summary>
+            public const ushort Title = 725;
+            /// <summary>i32 Qt standard buttons (<see cref="Elements.DialogButton"/> values), Dialog: the buttons of the footer
+            /// (default Ok | Cancel), 0 = no footer; MessageDialog: its buttons (default Ok).</summary>
+            public const ushort StandardButtons = 726;
+            /// <summary>i32, Page: index of the header among the element children, -1 = none (default -1).</summary>
+            public const ushort Header = 727;
+            /// <summary>i32, Page: index of the footer among the element children, -1 = none (default -1).</summary>
+            public const ushort Footer = 728;
+            /// <summary>i32 Qt::ScrollBarPolicy, ScrollView: 0 as needed (default), 1 always off, 2 always on.</summary>
+            public const ushort HorizontalScrollBar = 729;
+            /// <summary>i32 Qt::ScrollBarPolicy, ScrollView: 0 as needed (default), 1 always off, 2 always on.</summary>
+            public const ushort VerticalScrollBar = 730;
+            /// <summary>i32, ScrollView: 0 ScrollBar (default), 1 ScrollIndicator.</summary>
+            public const ushort ScrollBarKind = 731;
+            /// <summary>f32 array, SplitView: preferred size of each pane in child order along <see cref="Orientation"/> (logical pixels);
+            /// a missing entry or one &lt;= 0 = Qt's (implicit size, the last pane fills); empty = Qt's distribution (default).</summary>
+            public const ushort Sizes = 732;
+            /// <summary>bool, MenuItem: a trigger toggles <see cref="Value"/> (bool checked) (default false).</summary>
+            public const ushort Checkable = 736;
+            // 737..745 are reserved for the menu widgets.
+            // System dialogs 746..755; they also take Title, StandardButtons, Text, Color (start color) and the font properties
+            // (start font). 753..755 are reserved.
+            /// <summary>i32, FileDialog: 0 open one file (default), 1 open several files, 2 save.</summary>
+            public const ushort FileMode = 746;
+            /// <summary><see cref="ValueType.List"/> of <see cref="ValueType.String"/>, FileDialog: name filters like
+            /// "Images (*.png *.jpg)", the first is selected (default empty = all files).</summary>
+            public const ushort NameFilters = 747;
+            /// <summary>string, FileDialog and FolderDialog: local path of the start folder, empty = the platform's (default).</summary>
+            public const ushort CurrentFolder = 748;
+            /// <summary>string, FileDialog: local path or file name selected at the start (save: the suggested name).</summary>
+            public const ushort SelectedFile = 749;
+            /// <summary>bool, ColorDialog: alpha can be edited (default false).</summary>
+            public const ushort ShowAlpha = 750;
+            /// <summary>string, MessageDialog: text below <see cref="Text"/> (default empty).</summary>
+            public const ushort InformativeText = 751;
+            /// <summary>string, MessageDialog: text behind a details button (default empty = no button).</summary>
+            public const ushort DetailedText = 752;
+            // Item views 756..767.
+            /// <summary>LIST of I32, TreeView: the expanded items, indices into the outline, any order; an item without children or under a
+            /// collapsed one is kept and shows expanded once it can (default none); no <see cref="EventId.ViewExpanded"/> echo.</summary>
+            public const ushort Expanded = 756;
+            /// <summary>LIST of I32, ListView and GridView: per slot the row its child was built for (-1 = none); a slot shows its child only
+            /// while it shows that row.</summary>
+            public const ushort SlotRows = 757;
+            /// <summary>f32 &gt;= 0, ListView and TreeView: height of every row, logical pixels (default 40); 0 = each row is as high as its content.</summary>
+            public const ushort RowHeight = 758;
+            /// <summary>i32 <see cref="Protocol.SelectionMode"/>, ListView and GridView: what taps and keys select (default Single).</summary>
+            public const ushort SelectionMode = 759;
+            /// <summary>LIST of I32, ListView and GridView: the selected rows, any order, rows outside the model ignored (default none); no
+            /// <see cref="EventId.ViewSelection"/> echo.</summary>
+            public const ushort Selection = 760;
+            /// <summary>vec2 &gt; 0, GridView: size of every cell, logical pixels (default 100 x 100).</summary>
+            public const ushort CellSize = 761;
+            /// <summary>i32, GridView: 0 fills rows from left to right (default), 1 fills columns from top to bottom.</summary>
+            public const ushort Flow = 762;
+            // 763 is reserved for GridView, 765 for TreeView.
+            /// <summary>f32 &gt;= 0, TreeView: the indentation of each level of depth, logical pixels (default 20).</summary>
+            public const ushort Indentation = 764;
+            /// <summary>i32 key, TableView and the header views: a table has the key it is found under, a header view the key of the table
+            /// it follows (syncView); 0 = none. The keys are unique per process, the link is made when both exist.</summary>
+            public const ushort ViewLink = 766;
+            /// <summary>i32 &gt;= 0, TableView: number of columns (default 0); header views: number of sections (columns or rows) they
+            /// show (default 0).</summary>
+            public const ushort ColumnCount = 767;
             // 768 (ReportPosition, Hover handler position) is reserved: positions come from the Point handler only.
             /// <summary>i32 Qt::MouseButtons, Tap + Point + Drag handler (default left button).</summary>
             public const ushort AcceptedButtons = 769;
@@ -321,6 +573,31 @@ namespace VL.Qt.Wire
             public const ushort FocusOnPress = 777;
             /// <summary>bool, Key handler: the change from false to true gives the item the keyboard focus (default false).</summary>
             public const ushort TakeFocus = 778;
+            /// <summary>f32 seconds, ToolTip handler: hides the tip after this time (default 0 = until the hover ends). The ToolTip
+            /// handler also takes <see cref="Text"/>, <see cref="Delay"/> (default 0.5) and <see cref="Value"/> (bool visible).</summary>
+            public const ushort Timeout = 779;
+            // Delegate widgets 780..789: ItemDelegate .. SwipeDelegate also take Text, Image (the icon), Enabled and (not SwipeDelegate) Value.
+            /// <summary>bool, delegates: draws the delegate as the current row, its frame tinted with the TrackFill color (default false).</summary>
+            public const ushort Highlighted = 780;
+            /// <summary>string, SwipeDelegate: the label of the action behind the row on the left (revealed by swiping right); empty =
+            /// that side cannot be swiped (default empty).</summary>
+            public const ushort LeftAction = 781;
+            /// <summary>string, SwipeDelegate: the label of the action behind the row on the right (revealed by swiping left); empty =
+            /// that side cannot be swiped (default empty).</summary>
+            public const ushort RightAction = 782;
+            /// <summary>i32 <see cref="Protocol.SwipeBehavior"/>, SwipeDelegate: what the delegate does when a swipe completes (default
+            /// StayOpen).</summary>
+            public const ushort SwipeBehavior = 783;
+            /// <summary>i32 counter, SwipeDelegate: a new value closes the swipe (animated back to position 0).</summary>
+            public const ushort Close = 784;
+            // Table views 790..799; 793..799 are reserved.
+            /// <summary>f32 array, TableView: width of each column in logical pixels, &gt; 0 (a column without an entry has the default
+            /// width of 100).</summary>
+            public const ushort ColumnWidths = 790;
+            /// <summary>LIST of STRING, header views: the title of each section (a section without an entry has an empty one).</summary>
+            public const ushort HeaderTitles = 791;
+            /// <summary>i32 <see cref="Protocol.SelectionBehavior"/> flags, TableView: the cells a tap selects (default Cell; 0 = Cell).</summary>
+            public const ushort SelectionBehavior = 792;
             /// <summary>u64 shader resource id (<see cref="ResourceKind.Shader"/>, stage fragment), 0 = none.</summary>
             public const ushort FragmentShader = 896;
             /// <summary>u64 shader resource id (stage vertex), 0 = Qt's default vertex shader.</summary>
@@ -507,6 +784,55 @@ namespace VL.Qt.Wire
             public const ushort Features = 11;
         }
 
+        /// <summary>Kinds of a SET_MODEL edit (u32).</summary>
+        internal static class ModelEdit
+        {
+            /// <summary>a = row count.</summary>
+            public const uint Reset = 1;
+            /// <summary>a = at, b = count &gt; 0.</summary>
+            public const uint Insert = 2;
+            /// <summary>a = at, b = count &gt; 0.</summary>
+            public const uint Remove = 3;
+            /// <summary>a = from, b = to (index of the first moved row after the move, != from), c = count &gt; 0.</summary>
+            public const uint Move = 4;
+        }
+
+        /// <summary>SELECTION_MODE of an item view (i32): what taps and keys select.</summary>
+        internal static class SelectionMode
+        {
+            /// <summary>Nothing; the selection from <see cref="PropertyId.Selection"/> is still kept.</summary>
+            public const int None = 0;
+            /// <summary>One row: a tap or a key move selects the current row.</summary>
+            public const int Single = 1;
+            /// <summary>A tap or Space toggles a row; key moves select nothing.</summary>
+            public const int Multi = 2;
+            /// <summary>A tap selects one row, Ctrl+tap toggles, Shift+tap or Shift+key selects the range from the anchor.</summary>
+            public const int Extended = 3;
+        }
+
+        /// <summary>SELECTION_BEHAVIOR of a TableView (i32 flags): the cells a tap on a cell selects, combined with
+        /// <see cref="SelectionMode"/> as one row is in a list.</summary>
+        internal static class SelectionBehavior
+        {
+            /// <summary>The cell.</summary>
+            public const int Cell = 1;
+            /// <summary>All cells of its row.</summary>
+            public const int Row = 2;
+            /// <summary>All cells of its column (Row | Column: a cross).</summary>
+            public const int Column = 4;
+            /// <summary>All flags.</summary>
+            public const int All = 7;
+        }
+
+        /// <summary>SWIPE_BEHAVIOR of a SwipeDelegate (i32): what it does when a swipe completes.</summary>
+        internal static class SwipeBehavior
+        {
+            /// <summary>The delegate stays open until <see cref="PropertyId.Close"/> or until the user swipes back.</summary>
+            public const int StayOpen = 0;
+            /// <summary>The delegate closes by itself right after the action event.</summary>
+            public const int CloseAfterAction = 1;
+        }
+
         /// <summary>Kinds of a SET_RICH_TEXT run (u16).</summary>
         internal static class RichTextRun
         {
@@ -563,7 +889,8 @@ namespace VL.Qt.Wire
             public const ushort TouchPoints = 15;
             /// <summary>6 x f32 scale, rotation (degrees, clockwise), translation x, y, pivot x, y (parent space); Pinch handler.</summary>
             public const ushort Pinch = 16;
-            /// <summary>User change of a value input: u16 value type (<see cref="ValueType"/>), u16 0, value encoded like SET.</summary>
+            /// <summary>User change of a value input: u16 value type (<see cref="ValueType"/>: I32, F32, Bool, String, Vec2 or F32Array), u16 0,
+            /// value encoded like SET.</summary>
             public const ushort Value = 17;
             /// <summary>A root property that QML changed: u16 name length, u16 value type, name, padding to 4, value like SET (the types of
             /// <see cref="Op.SetQmlProperties"/>, <see cref="ValueType.List"/> included).</summary>
@@ -579,6 +906,42 @@ namespace VL.Qt.Wire
             public const ushort Key = 22;
             /// <summary>u8 0/1: the item (or an item inside it) has the keyboard focus of a focused window or scene; on change; Key handler.</summary>
             public const ushort Focus = 23;
+            /// <summary>u32 button (Qt standard button, 0 = none: Escape or a press outside), u32 result (<see cref="DialogResult"/>);
+            /// Dialog: one record per button click and per close by Qt; system dialogs: one record per close (MessageDialog: the
+            /// clicked button, the others 0).</summary>
+            public const ushort Dialog = 24;
+            // 25 is reserved.
+            /// <summary>u16 value type, u16 0, the value as in <see cref="Op.SetQmlProperties"/>; system dialogs: what the user picked,
+            /// once per accepting close, before its <see cref="Dialog"/> record. FileDialog, FolderDialog: list of strings (local
+            /// paths); ColorDialog: color; FontDialog: font.</summary>
+            public const ushort DialogSelection = 26;
+            /// <summary>i32 slot, i32 row (-1 = pooled, -2 = the slot's delegate is gone); ListView and GridView: a delegate slot shows another row,
+            /// one record per slot that changed since the last poll (only the latest row).</summary>
+            public const ushort ViewSlot = 27;
+            /// <summary>count x i32, the selected rows in ascending order (count = payload length / 4, 0 = none); ListView and GridView: after a
+            /// user change of the selection (tap, keys), one record per poll with the latest selection.</summary>
+            public const ushort ViewSelection = 28;
+            /// <summary>i32 row; ListView and GridView: a tap without Ctrl or Shift or Enter on a row, one record per activation.</summary>
+            public const ushort ViewActivated = 29;
+            /// <summary>u32 count; SwipeDelegate: the swipe to the left action completed (Qt: swipe opened), one record per poll with the
+            /// number since the last poll. The swipe position goes as <see cref="Value"/> f32 -1..1 (negative = the right action shows).</summary>
+            public const ushort LeftAction = 30;
+            /// <summary>u32 count; SwipeDelegate: the swipe to the right action completed, like <see cref="LeftAction"/>.</summary>
+            public const ushort RightAction = 31;
+            /// <summary>count x i32, the expanded items in ascending order, indices into the outline (count = payload length / 4, 0 = none);
+            /// TreeView: after a user change (a tap on the indicator, the keys), one record per poll with the latest state.</summary>
+            public const ushort ViewExpanded = 32;
+        }
+
+        /// <summary>Result of an <see cref="EventId.Dialog"/> record (u32).</summary>
+        internal static class DialogResult
+        {
+            /// <summary>The dialog stays open (Apply, Reset, Help, Discard).</summary>
+            public const uint None = 0;
+            /// <summary>Closed by a button of the accept or yes role (Ok, Save, Yes, Retry, Ignore).</summary>
+            public const uint Accepted = 1;
+            /// <summary>Closed by a button of the reject or no role (Cancel, Close, No, Abort), Escape or a press outside.</summary>
+            public const uint Rejected = 2;
         }
 
         /// <summary>Flags of an <see cref="EventId.Key"/> record (u32 bit mask); a press without flags is the first press of a key.</summary>

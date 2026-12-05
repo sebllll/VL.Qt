@@ -14,21 +14,29 @@
  *   VlStyle.value(VlStyle.<Field>, state)   one value for a part with a state of its own (SpinBox arrows), see
  *                                 revision; Field = the protocol's style field ids as a Q_ENUM (VlStyle.IndicatorRadius)
  *   VlStyle.revision              int, counts table changes (NOTIFY), for bindings on value()
+ *   VlStyle.source                the VlStyle of another object to take the whole table and the text styles from, now and at every change
+ *                                 of it (the buttons of the Dialog bar follow the Dialog); the own state stays the own
  * The groups hold the values for the current state. Unset (field, state) -> (field, NORMAL) -> 0 / transparent. The text
  * styles have no fallback here: the sender (C# StyleWriter.WriteText) puts the complete style of each state into its slot.
  * Signals only on a real change; nothing is allocated per frame (cells are compared before they are written).
- * Attached per object, never inherited by children (C# resolves the inheritance). */
+ * Attached per object, never inherited by children (C# resolves the inheritance). The one exception is a style scope
+ * (setScope): the items Qt itself creates under its root (the Qt Quick dialogs of the system dialogs) get no SET_STYLE, so a
+ * VlStyle of such an item that nothing was written to and that has no source takes the scope's style as its source, also
+ * for an item created later (a delegate): VLQt controls there would otherwise draw transparent. */
 #pragma once
 
 #include "protocol.h"
 #include "elements/text_style.h"
 
 #include <QtCore/QObject>
+#include <QtCore/QPointer>
 #include <QtCore/QString>
 #include <QtCore/QVariant>
 #include <QtGui/QColor>
 #include <QtGui/QFont>
 #include <QtQml/qqml.h>
+
+class QQuickItem;
 
 #include <array>
 #include <optional>
@@ -129,6 +137,7 @@ class VlStyle : public QObject
     Q_OBJECT
     Q_PROPERTY(int state READ state WRITE setState NOTIFY stateChanged)
     Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
+    Q_PROPERTY(vlqt::VlStyle* source READ source WRITE setSource NOTIFY sourceChanged)
     Q_PROPERTY(vlqt::VlStyleFrame* frame READ frame CONSTANT)
     Q_PROPERTY(vlqt::VlStyleText* text READ text CONSTANT)
     Q_PROPERTY(vlqt::VlStyleIndicator* indicator READ indicator CONSTANT)
@@ -186,6 +195,8 @@ public:
     int state() const { return m_state; }
     void setState(int state);
     int revision() const { return m_revision; }
+    VlStyle* source() const { return m_source; }
+    void setSource(VlStyle* source);
     VlStyleFrame* frame() { return &m_frame; }
     VlStyleText* text() { return &m_text; }
     VlStyleIndicator* indicator() { return &m_indicator; }
@@ -203,11 +214,18 @@ public:
     /* The font of one state (test hook vlqt_test_widget_font). */
     const QFont& fontOf(int state) const;
 
+    /* Makes root a style scope that follows source: every unstyled VlStyle of an item under root, now or later, takes
+     * source as its source (see the head comment). Qt GUI thread. */
+    static void setScope(QQuickItem* root, VlStyle* source);
+
 signals:
     void stateChanged();
     void revisionChanged();
+    void sourceChanged();
 
 private:
+    void followSource(); // copies the table and the text styles of m_source
+    void adoptScope();   // an unstyled VlStyle under a scope root takes the scope's style as its source
     struct Cell {
         bool set = false;
         float f[4] = {};  // color (rgba) or f32 (f[0])
@@ -225,6 +243,8 @@ private:
     std::array<qreal, size_t(Slot::Count)> m_numbers{};
     std::array<QFont, stateCount> m_fonts{};      // per state, from SET_TEXT_STYLES
     std::array<QColor, stateCount> m_textColors{}; // per state, transparent = unset
+    QPointer<VlStyle> m_source;
+    QPointer<VlStyle> m_scope; // set on the VlStyle of a scope root (setScope)
     QFont m_font;
     QColor m_textColor{Qt::transparent};
     VlStyleFrame m_frame;

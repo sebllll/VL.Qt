@@ -20,7 +20,7 @@ namespace VL.Qt.Nodes
     /// (children with Opacity 0 keep theirs). Ctrl+/Ctrl- adds/removes inputs.
     /// Lengths in units of the renderer's space (DIPTopLeft: 1 unit = 100 DIP).
     /// </summary>
-    [ProcessNode(Name = "Grid", Category = Categories.Elements)]
+    [ProcessNode(Name = "Grid", Category = Categories.Layout)]
     public sealed class GridNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, int Columns, int Rows, FlowDirection Direction, Vector2 Spacing,

@@ -3,7 +3,7 @@
 namespace VL.Qt.Elements
 {
     /// <summary>
-    /// Check box without text (QtQuick.Controls CheckBox, style Basic). The Toggle node with look Checkbox.
+    /// Check box without text (QtQuick.Controls CheckBox, style Basic). The CheckBox node.
     /// User changes come from Qt's <c>toggled</c> as EVENT_VALUE (bool) into <see cref="Element.Feedback"/>; SET VALUE is never echoed.
     /// </summary>
     internal sealed class CheckBox : Element

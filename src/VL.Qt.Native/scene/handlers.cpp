@@ -3,6 +3,7 @@
 #include "scene/key_handler.h"
 #include "scene/touch_handler.h"
 #include "elements/rich_text_item.h"
+#include "wire.h"
 
 #include <QtCore/QByteArray>
 #include <QtCore/QLoggingCategory>
@@ -16,6 +17,7 @@
 #include <QtQuick/QQuickWindow>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace vlqt {
@@ -31,6 +33,7 @@ constexpr const char* kPointUrl = "qrc:/vlqt/qml/handlers/PointHandlerElement.qm
 constexpr const char* kWheelUrl = "qrc:/vlqt/qml/handlers/WheelHandlerElement.qml";
 constexpr const char* kDragUrl = "qrc:/vlqt/qml/handlers/DragHandlerElement.qml";
 constexpr const char* kPinchUrl = "qrc:/vlqt/qml/handlers/PinchHandlerElement.qml";
+constexpr const char* kToolTipUrl = "qrc:/vlqt/qml/handlers/ToolTipHandlerElement.qml";
 // EVENT_TOUCH_POINTS: at most this many points (a count of fingers, not a length limit).
 constexpr int kMaxTouchPoints = 64;
 
@@ -39,6 +42,15 @@ QMetaProperty metaProperty(const QObject* o, const char* name)
     const QMetaObject* mo = o->metaObject();
     const int i = mo->indexOfProperty(name);
     return i >= 0 ? mo->property(i) : QMetaProperty();
+}
+
+/* EVENT_VALUE with a bool (protocol.h: u16 value type, u16 0, u8 value). */
+void pushBoolValue(Scene& scene, quint32 sink, bool value)
+{
+    QByteArray payload;
+    WireWriter w(payload);
+    w.u16(VLQT_VALUE_TYPE_BOOL).u16(0).u8(value ? 1 : 0);
+    scene.events.push(VLQT_EVENT_VALUE, sink, payload.constData(), payload.size());
 }
 
 /* The sink loses the handler (new handle, DESTROY): flags that were 1 go back to 0, wheel motion ends with (0, 0).
@@ -61,6 +73,8 @@ void resetSent(Scene& scene, HandlerEntry& hn)
             scene.events.push(VLQT_EVENT_LINK_HOVERED, hn.feedbackId, nullptr, 0);
         if (sent.focus)
             scene.events.pushFlag(VLQT_EVENT_FOCUS, hn.feedbackId, false);
+        if (sent.tip)
+            pushBoolValue(scene, hn.feedbackId, false);
         if (sent.touch.size() > 4) { // points were sent: the old sink sees them go
             const quint32 zero = 0;
             scene.events.push(VLQT_EVENT_TOUCH_POINTS, hn.feedbackId, &zero, sizeof zero);
@@ -86,7 +100,7 @@ constexpr quint32 handlerBit(int type)
 {
     return 1u << (type - VLQT_ELEMENT_TYPE_HOVER_HANDLER);
 }
-static_assert(VLQT_ELEMENT_TYPE_KEY_HANDLER - VLQT_ELEMENT_TYPE_HOVER_HANDLER < 32, "handler types fit HandlerProp::types");
+static_assert(VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER - VLQT_ELEMENT_TYPE_HOVER_HANDLER < 32, "handler types fit HandlerProp::types");
 
 /* The properties of the input handlers: one row per property. setHandler checks a SET against this table (handler
  * type, value type), then applies it in one switch. A new property adds its id to protocol.h and Protocol.cs, one row
@@ -102,6 +116,7 @@ constexpr quint32 kButtonHandlers = handlerBit(VLQT_ELEMENT_TYPE_TAP_HANDLER) | 
 constexpr quint32 kDrag = handlerBit(VLQT_ELEMENT_TYPE_DRAG_HANDLER);
 constexpr quint32 kPinch = handlerBit(VLQT_ELEMENT_TYPE_PINCH_HANDLER);
 constexpr quint32 kKey = handlerBit(VLQT_ELEMENT_TYPE_KEY_HANDLER);
+constexpr quint32 kToolTip = handlerBit(VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER);
 
 // 768 (the former REPORT_POSITION of the Hover handler) is reserved: unknown like any other id.
 constexpr HandlerProp kHandlerProps[] = {
@@ -116,6 +131,10 @@ constexpr HandlerProp kHandlerProps[] = {
     {VLQT_PROPERTY_OCCLUSION, VLQT_VALUE_TYPE_BOOL, handlerBit(VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER)},
     {VLQT_PROPERTY_FOCUS_ON_PRESS, VLQT_VALUE_TYPE_BOOL, kKey},
     {VLQT_PROPERTY_TAKE_FOCUS, VLQT_VALUE_TYPE_BOOL, kKey},
+    {VLQT_PROPERTY_TEXT, VLQT_VALUE_TYPE_STRING, kToolTip},
+    {VLQT_PROPERTY_DELAY, VLQT_VALUE_TYPE_F32, kToolTip},
+    {VLQT_PROPERTY_TIMEOUT, VLQT_VALUE_TYPE_F32, kToolTip},
+    {VLQT_PROPERTY_VALUE, VLQT_VALUE_TYPE_BOOL, kToolTip},
 };
 
 /* The row of prop if handler type takes it, else nullptr. */
@@ -199,7 +218,7 @@ void raisePassiveHandlers(Scene& scene, const ElementEntry& owner, quint32 excep
         QObject* obj = it->second.objects.object;
         // QQuickPointerHandler::parent (setParentItem): remove from the item, add again in front of the list.
         if (!obj->setProperty("parent", QVariant::fromValue<QQuickItem*>(nullptr))
-            || !obj->setProperty("parent", QVariant::fromValue(owner.item)))
+            || !obj->setProperty("parent", QVariant::fromValue(inputItemOf(owner))))
             qCWarning(lcEvents, "passive handler %u could not be re-attached to its item", unsigned(id));
     }
 }
@@ -406,6 +425,11 @@ QObject* Handlers::createHandler(quint16 type, QQuickItem* item)
     case VLQT_ELEMENT_TYPE_KEY_HANDLER:
         obj = new KeyHandler(item); // no QML type: own C++ handler (scene/key_handler.h)
         break;
+    case VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER: // a HoverHandler with a ToolTip
+        obj = create(component(HandlerComponent::ToolTip), kToolTipUrl, item);
+        if (obj && !props.tipVisible.isValid())
+            props.tipVisible = metaProperty(obj, "vlqtVisible");
+        break;
     default:
         return nullptr;
     }
@@ -475,7 +499,8 @@ bool isHandlerType(quint16 type)
 {
     return type == VLQT_ELEMENT_TYPE_HOVER_HANDLER || type == VLQT_ELEMENT_TYPE_TAP_HANDLER || type == VLQT_ELEMENT_TYPE_POINT_HANDLER
         || type == VLQT_ELEMENT_TYPE_WHEEL_HANDLER || type == VLQT_ELEMENT_TYPE_DRAG_HANDLER || type == VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER
-        || type == VLQT_ELEMENT_TYPE_PINCH_HANDLER || type == VLQT_ELEMENT_TYPE_LINK_HANDLER || type == VLQT_ELEMENT_TYPE_KEY_HANDLER;
+        || type == VLQT_ELEMENT_TYPE_PINCH_HANDLER || type == VLQT_ELEMENT_TYPE_LINK_HANDLER || type == VLQT_ELEMENT_TYPE_KEY_HANDLER
+        || type == VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER;
 }
 
 int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quint32 parentId, std::string& err)
@@ -505,7 +530,7 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
             + " is not one";
         return ApplyInvalid;
     }
-    QObject* obj = scene.handlers.createHandler(handler.type, owner.item);
+    QObject* obj = scene.handlers.createHandler(handler.type, inputItemOf(owner));
     if (!obj) {
         err = "input handler of type " + std::to_string(handler.type) + " could not be created (see log)";
         return ApplyInvalid;
@@ -525,7 +550,7 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
         qt.tap = tap;
     }
     if (handler.type == VLQT_ELEMENT_TYPE_LINK_HANDLER) {
-        auto* link = new LinkState(obj, owner.item);
+        auto* link = new LinkState(obj, inputItemOf(owner));
         QObject::connect(obj, SIGNAL(pressedChanged()), link, SLOT(onPressedChanged()));
         QObject::connect(obj, SIGNAL(tapped(QEventPoint, Qt::MouseButton)), link, SLOT(onTapped()));
         qt.link = link;
@@ -545,13 +570,22 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
         if (config.takeFocus)
             key->takeFocus();
     }
+    if (handler.type == VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER) {
+        obj->setProperty("vlqtText", config.text);
+        obj->setProperty("vlqtDelay", config.delayMs);
+        obj->setProperty("vlqtTimeout", config.timeoutMs);
+        if (config.open) {
+            handler.sent.tip = true; // set, not happened: no event for it
+            QMetaObject::invokeMethod(obj, "vlqtSetOpen", Q_ARG(QVariant, true));
+        }
+    }
     if (handler.type == VLQT_ELEMENT_TYPE_PINCH_HANDLER) {
         if (config.minimumPointCount)
             applyPointCount(obj, VLQT_PROPERTY_MINIMUM_POINT_COUNT, *config.minimumPointCount);
         if (config.maximumPointCount)
             applyPointCount(obj, VLQT_PROPERTY_MAXIMUM_POINT_COUNT, *config.maximumPointCount);
         // Internal point counter: keeps the gesture running while the finger count changes (PinchState, scene/touch_handler.h).
-        auto* tracker = new TouchPointsHandler(owner.item);
+        auto* tracker = new TouchPointsHandler(inputItemOf(owner));
         tracker->setOcclusion(false);
         if (config.acceptedDevices)
             applyAccepted(tracker, VLQT_PROPERTY_ACCEPTED_DEVICES, *config.acceptedDevices);
@@ -567,7 +601,7 @@ int reparentHandler(Scene& scene, HandlerEntry& handler, quint32 handlerId, quin
     }
     qt.object = obj;
     handler.owner = parentId;
-    syncPointHover(scene, handler, owner.item);
+    syncPointHover(scene, handler, inputItemOf(owner));
     if (!isPassiveHandler(handler.type))
         raisePassiveHandlers(scene, owner, handlerId);
     owner.handlers.push_back(handlerId);
@@ -630,6 +664,30 @@ int setHandler(Scene& scene, HandlerEntry& handler, quint16 prop, const Value& v
             key->takeFocus();
         return ApplyOk;
     }
+    case VLQT_PROPERTY_TEXT:
+        config.text = QString::fromUtf8(v.utf8.constData(), v.utf8.size());
+        if (qt.object)
+            qt.object->setProperty("vlqtText", config.text);
+        return ApplyOk;
+    case VLQT_PROPERTY_DELAY:
+    case VLQT_PROPERTY_TIMEOUT: {
+        if (v.f[0] < 0) {
+            err = "tip " + std::string(prop == VLQT_PROPERTY_DELAY ? "delay" : "timeout") + " " + std::to_string(v.f[0]) + " is negative";
+            return ApplyBadValue;
+        }
+        const int ms = int(std::lround(double(v.f[0]) * 1000.0));
+        (prop == VLQT_PROPERTY_DELAY ? config.delayMs : config.timeoutMs) = ms;
+        if (qt.object)
+            qt.object->setProperty(prop == VLQT_PROPERTY_DELAY ? "vlqtDelay" : "vlqtTimeout", ms);
+        return ApplyOk;
+    }
+    case VLQT_PROPERTY_VALUE:
+        config.open = v.b;
+        if (qt.object) {
+            handler.sent.tip = v.b; // what the SET caused is not reported; the QML shows nothing for an empty text, which the poll then reports
+            QMetaObject::invokeMethod(qt.object, "vlqtSetOpen", Q_ARG(QVariant, v.b));
+        }
+        return ApplyOk;
     case VLQT_PROPERTY_MINIMUM_POINT_COUNT:
     case VLQT_PROPERTY_MAXIMUM_POINT_COUNT: {
         // Not checked against each other: the host sets them one by one (Qt never activates while min > max).
@@ -659,7 +717,7 @@ int setHandler(Scene& scene, HandlerEntry& handler, quint16 prop, const Value& v
         applyAccepted(qt.pinchTracker, prop, v.i);
     auto oit = scene.nodes.find(handler.owner);
     if (oit != scene.nodes.end())
-        syncPointHover(scene, handler, oit->second.item);
+        syncPointHover(scene, handler, inputItemOf(oit->second));
     return ApplyOk;
 }
 
@@ -881,6 +939,17 @@ void collectKey(Scene& scene, HandlerEntry& hn)
     }
 }
 
+/* ToolTip: EVENT_VALUE when the tip shows or hides, but not for what SET VALUE did (setHandler puts the state in sent.tip); the last state of
+ * several changes between two polls. */
+void collectToolTip(Scene& scene, HandlerEntry& hn)
+{
+    const bool visible = scene.handlers.isTipVisible(hn.objects.object);
+    if (visible != hn.sent.tip) {
+        hn.sent.tip = visible;
+        pushBoolValue(scene, hn.feedbackId, visible);
+    }
+}
+
 } // namespace
 
 /* Events of the input handlers, only while bound. */
@@ -900,6 +969,7 @@ void collectHandlers(Scene& scene)
         case VLQT_ELEMENT_TYPE_TOUCH_POINTS_HANDLER: collectTouchPoints(scene, hn); break;
         case VLQT_ELEMENT_TYPE_PINCH_HANDLER: collectPinch(scene, hn); break;
         case VLQT_ELEMENT_TYPE_KEY_HANDLER: collectKey(scene, hn); break;
+        case VLQT_ELEMENT_TYPE_TOOL_TIP_HANDLER: collectToolTip(scene, hn); break;
         default: break;
         }
     }

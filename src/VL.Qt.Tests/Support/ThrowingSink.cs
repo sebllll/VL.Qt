@@ -59,6 +59,8 @@ namespace VL.Qt.Tests.Support
         public void SetPath(uint id, ushort prop, ReadOnlySpan<byte> verbs, ReadOnlySpan<float> points) { Tick(); _inner.SetPath(id, prop, verbs, points); }
         public void SetRef(uint id, ushort prop, uint refId) { Tick(); _inner.SetRef(id, prop, refId); }
         public void SetU64(uint id, ushort prop, ulong value) { Tick(); _inner.SetU64(id, prop, value); }
+        public void SetStringList(uint id, ushort prop, ReadOnlySpan<string> values) { Tick(); _inner.SetStringList(id, prop, values); }
+        public void SetI32List(uint id, ushort prop, ReadOnlySpan<int> values) { Tick(); _inner.SetI32List(id, prop, values); }
         public void SetVec2(uint id, ushort prop, float x, float y) { Tick(); _inner.SetVec2(id, prop, x, y); }
         public void SetIvec2(uint id, ushort prop, int x, int y) { Tick(); _inner.SetIvec2(id, prop, x, y); }
 
@@ -77,6 +79,7 @@ namespace VL.Qt.Tests.Support
         public void TextStyleFeatures(ushort slot, ushort field, ReadOnlySpan<FontFeature> features) => _inner.TextStyleFeatures(slot, field, features);
         public void EndTextStyles() => _inner.EndTextStyles();
         public void SetRichText(uint id, RichText text) { Tick(); _inner.SetRichText(id, text); }
+        public void SetModel(uint id, ReadOnlySpan<ModelEdit> edits, ReadOnlySpan<int> depths) { Tick(); _inner.SetModel(id, edits, depths); }
 
         public void BeginUniforms(uint id, ushort flags) { Tick(); _inner.BeginUniforms(id, flags); }
         public void UniformF32(ReadOnlySpan<char> name, float value) => _inner.UniformF32(name, value);

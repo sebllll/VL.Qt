@@ -41,6 +41,32 @@ namespace VL.Qt.Tests.Wire
         }
 
         [Test]
+        public void SetModel_EditsOfFourFields()
+        {
+            var edits = new[] { ModelEdit.Insert(2, 3), ModelEdit.Move(0, 4, 1) };
+            Assert.That(Hex(Write(w => w.SetModel(5, edits, default))),
+                Is.EqualTo(Hdr(Protocol.Op.SetModel, 8 + 2 * Protocol.ModelEditSize) + U32(5) + U32(2)
+                    + U32(Protocol.ModelEdit.Insert) + U32(2) + U32(3) + U32(0)
+                    + U32(Protocol.ModelEdit.Move) + U32(0) + U32(4) + U32(1)));
+        }
+
+        [Test]
+        public void SetModel_TreeDepthsAfterTheEdits()
+        {
+            var edits = new[] { ModelEdit.Insert(1, 2) };
+            Assert.That(Hex(Write(w => w.SetModel(5, edits, new[] { 1, 2 }))),
+                Is.EqualTo(Hdr(Protocol.Op.SetModel, 8 + Protocol.ModelEditSize + 12) + U32(5) + U32(1)
+                    + U32(Protocol.ModelEdit.Insert) + U32(1) + U32(2) + U32(0)
+                    + U32(2) + U32(1) + U32(2)));
+        }
+
+        [Test]
+        public void SetI32List_ListOfI32() =>
+            Assert.That(Hex(Write(w => w.SetI32List(1, Protocol.PropertyId.SlotRows, new[] { 3, -1 }))),
+                Is.EqualTo(SetHdr(16, 1, Protocol.PropertyId.SlotRows, Protocol.ValueType.List) + U16(Protocol.ValueType.I32) + U16(0) + U32(2)
+                    + U32(3) + "FFFFFFFF"));
+
+        [Test]
         public void Create() =>
             Assert.That(Hex(Write(w => w.Create(7, Protocol.ElementType.Rectangle))),
                 Is.EqualTo(Hdr(Protocol.Op.Create, 6) + U32(7) + U16(Protocol.ElementType.Rectangle) + "0000"));
@@ -94,6 +120,49 @@ namespace VL.Qt.Tests.Wire
         public void SetVec2_Size() =>
             Assert.That(Hex(Write(w => w.SetVec2(3, Protocol.PropertyId.Size, 300, 400))),
                 Is.EqualTo(SetHdr(8, 3, Protocol.PropertyId.Size, Protocol.ValueType.Vec2) + F32(300) + F32(400)));
+
+        [Test]
+        public void SetStringList_Items_IsAListOfStrings()
+        {
+            // LIST value: u16 element type, u16 0, u32 count, then each string as u32 byte length + UTF-8 padded to 4.
+            var elements = U32(1) + "61000000" + U32(3) + "68C3A400" + U32(0) + U32(0);
+            Assert.That(Hex(Write(w => w.SetStringList(3, Protocol.PropertyId.Items, new[] { "a", "hä", "", null! }))),
+                Is.EqualTo(SetHdr(8 + elements.Length / 2, 3, Protocol.PropertyId.Items, Protocol.ValueType.List)
+                    + U16(Protocol.ValueType.String) + U16(0) + U32(4) + elements));
+        }
+
+        [Test]
+        public void SetStringList_Empty_IsAListWithCountZero() =>
+            Assert.That(Hex(Write(w => w.SetStringList(3, Protocol.PropertyId.Items, ReadOnlySpan<string>.Empty))),
+                Is.EqualTo(SetHdr(8, 3, Protocol.PropertyId.Items, Protocol.ValueType.List) + U16(Protocol.ValueType.String) + U16(0) + U32(0)));
+
+        [Test]
+        public void ReusedDirtyBuffer_WritesTheSameBytesAsAFreshOne()
+        {
+            // Clear() keeps the buffer: reserved fields and the padding inside values must be written, not left over.
+            byte[] Command(CommandWriter w)
+            {
+                w.SetStringList(3, Protocol.PropertyId.Items, new[] { "a", "hä", "", "abcde" });
+                w.SetPath(3, Protocol.PropertyId.ShapePath, new byte[] { 0, 1, 1 }, new float[] { 0, 0, 1, 1, 2, 2 });
+                w.SetString(3, 257, "ab");
+                return w.Written.ToArray();
+            }
+
+            var fresh = Command(new CommandWriter());
+            var reused = new CommandWriter();
+            // The buffer is full of 'z' (0x7A) and a length of 70000 (a non-zero u16 where a list has its reserved field) before it is reused.
+            reused.SetString(3, 257, new string('z', 70_000));
+            reused.Clear();
+            Assert.That(Command(reused), Is.EqualTo(fresh));
+        }
+
+        [Test]
+        public void SetStringList_MoreThanTheMaximum_ThrowsAndWritesNothing()
+        {
+            var w = new CommandWriter();
+            Assert.Throws<ArgumentException>(() => w.SetStringList(3, Protocol.PropertyId.Items, new string[Protocol.ListValueMaxCount + 1]));
+            Assert.That(w.Written.Length, Is.EqualTo(0));
+        }
 
         [Test]
         public void SetMat4_RowMajorLikeStride()

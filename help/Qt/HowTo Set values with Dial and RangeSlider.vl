@@ -1,0 +1,453 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document xmlns:p="property" xmlns:r="reflection" Id="5HzNoefHxEZwKHDgHcNbJV" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+  <NugetDependency Id="zU5RAQKVzxcn1I3b7jM5nr" Location="VL.CoreLib" />
+  <DocumentDependency Id="DKqAfTYu5htmHAPVLnYdLU" Location="../../VL.Qt.vl" />
+  <Patch Id="4wIJ3qc92Vy871qnBdRhFt">
+    <Canvas Id="STg67i1rPmMjSRzgUl7ofn" DefaultCategory="Main" BordersChecked="false" CanvasType="FullCategory" />
+    <!--
+
+    ************************ Application ************************
+
+-->
+    <Node Name="Application" Bounds="100,100" Id="NEesiH35UYEuS9lrTlOqgl">
+      <p:NodeReference>
+        <Choice Kind="ContainerDefinition" Name="Process" />
+        <CategoryReference Kind="Category" Name="Primitive" />
+      </p:NodeReference>
+      <Patch Id="KqJAvHKMm4oVxYxMVvsKN9">
+        <Canvas Id="ocRhjwH2MTLytjYhoBUVyk" CanvasType="Group">
+          <Pad Id="FmZIPl9aOqxg3WcEavmt7n" Bounds="85,16,801,52" ShowValueBox="true" isIOBox="true" Value="How To Set values with Dial and RangeSlider">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">25</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="J1nrBCpm7hjJ8qJAA8Ubii" Bounds="85,85,830,103" ShowValueBox="true" isIOBox="true" Value="Dial (Float), RangeSlider [Qt]&#xD;&#xA;- Dial (Float): a rotary knob. Min, Max, Step, Wrap and Input Mode (Circular, Horizontal, Vertical)&#xD;&#xA;- RangeSlider: two handles, Value is a Vector2 (X = From, Y = To). Min, Max, Step, Orientation&#xD;&#xA;- Channel: binds the value, the user writes back (IOBox = start value)&#xD;&#xA;- Dragging, the arrow keys and the mouse wheel change the value at once; Has Changed: true for one frame after a change by the user">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="fC4H74k0Rtlw0AnfGpq8lS" Bounds="100,250,250,27" ShowValueBox="true" isIOBox="true" Value="1  Dial (Float): 0..1, here at 0.3">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="ZhaEAQWwuF6aXyxdEda6dS" Bounds="360,250,301,74" ShowValueBox="true" isIOBox="true" Value="2  Dial: 0..12 in steps of 1, turns past the end (Wrap),&#xD;&#xA;Input Mode Vertical: drag up and down">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="fMEeYsS1F4VcFBIzLdo59J" Bounds="686,250,250,27" ShowValueBox="true" isIOBox="true" Value="3  RangeSlider: from 0.2 to 0.7">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="itek2vJ1qUfZU9srXHkxaa" Bounds="989,250,300,27" ShowValueBox="true" isIOBox="true" Value="4  RangeSlider: vertical, 0..100 in steps of 10">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="100,400,65,19" Id="DTV2ZfFotYcuNdvpO1lMFB">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Dial (Float)" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="RmAzMNQX1wLHEQviYZy3Ev" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="75rjSxljNvG0Y5oOZXsXJO" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="yYFleurzqYEgrJrE1El8kt" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="cyp4lSg9pB7xnNL1fbJwEu" Name="Transform" Kind="InputPin" />
+            <Pin Id="pzYi6BddOzDI0yiEx5BrF9" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="l92BBoyIwmzfQXFJ4UjfG4" Name="Channel" Kind="InputPin" />
+            <Pin Id="F0ai8Hwh7cnN0WfZEtDfFf" Name="Min" Kind="InputPin" />
+            <Pin Id="Y6a4o9Z7tQNknrxniuogKk" Name="Max" Kind="InputPin" />
+            <Pin Id="1uQw1Y31lRBvsMWNM9AGP5" Name="Step" Kind="InputPin" IsHidden="true" />
+            <Pin Id="wpExC83PfzfJwfg9Kd1V97" Name="Wrap" Kind="InputPin" IsHidden="true" />
+            <Pin Id="2BU8FB3Z0lrHSUMksu8SK3" Name="Input Mode" Kind="InputPin" IsHidden="true" />
+            <Pin Id="8vxy1JQZJi8n0NeFVvuclP" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="MB4klsCHnfliTUDMIeBZtn" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="YyzS97xFpy6u0vgVDFscJ3" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ww7tZbsmbntqPTthOTSDqY" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="hGQlGPJzqak0kvPEE71grL" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BLuVPvEm5Ih5U1J6AY8kQG" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="QFEIwMmTNlO31Z93avQO8M" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="gy52rZVMddiri7xSYvF7Lt" Name="Output" Kind="OutputPin" />
+            <Pin Id="rAYfyJeLZ5sglmZP2qRIU3" Name="Value" Kind="OutputPin" />
+            <Pin Id="ajJ235zrVbMXDNSV0pmUly" Name="Has Changed" Kind="OutputPin" />
+            <Pin Id="h9VkkMRZYIsJBr0HTQgAw3" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="dv8tUK6VQ7da4eF0MJUq4p" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="400,400,125,19" Id="qSGv838yPAsTiLp3GaaGQh">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Dial (Float)" />
+            </p:NodeReference>
+            <Pin Id="qfHHbATH1JFYiV0CfsdI1Y" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ENe3qgSOOKU9CwVATWEnq9" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Kl4P6l6D8ZeFZwdXXwIbPH" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BbyTGlx6CTTtwGu5H86JXy" Name="Transform" Kind="InputPin" />
+            <Pin Id="3nnd6PlLubTYO40Eizs7VM" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="0KZltbS3BpCnpkxnH7xgcy" Name="Channel" Kind="InputPin" />
+            <Pin Id="UCuHKJsNvAt3ylYtgO60lL" Name="Min" Kind="InputPin" DefaultValue="0" />
+            <Pin Id="3FiemX0bs1IUyoP9WuZAJe" Name="Max" Kind="InputPin" DefaultValue="12" />
+            <Pin Id="Flh3gJI6DNfPbzetg05yM8" Name="Step" Kind="InputPin" DefaultValue="1" />
+            <Pin Id="6c0GHeGLzZP9C7hXp7fIvp" Name="Wrap" Kind="InputPin" DefaultValue="True" />
+            <Pin Id="PEwWysxCDQwxPBlLGSKsMC" Name="Input Mode" Kind="InputPin" DefaultValue="Vertical" />
+            <Pin Id="TVO53hHequYHSXtQ7tO7cl" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Hl9IRh13xm9Kqlc8RzZjAs" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="aiEuHJJKqYrYziba6ZhcfH" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="S8ykrHJf6x0rlKQfHhzzKy" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="s0US35oMLXBS9G2ZS9Il6p" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="T58mMK7ArhbKYepdqaP295" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="81BaXq9ME1miusvcMXwguA" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="xGTWA4nChb0u6bPI8w0oMe" Name="Output" Kind="OutputPin" />
+            <Pin Id="7Ldzzgx3dyfzu6K0y73UJA" Name="Value" Kind="OutputPin" />
+            <Pin Id="sbn4oy4jgRYroddLFufdJT" Name="Has Changed" Kind="OutputPin" />
+            <Pin Id="BhSokP4tVc4UO0jAksFQwp" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="RNKRARR6u2CuynhIhsDrVm" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="700,400,85,19" Id="cOxAEIujz0L3ravpRujTiG">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="RangeSlider" />
+            </p:NodeReference>
+            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
+            <Pin Id="p6tXs2qwud8lmlmjY4gTO0" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="n2VipFT8GiIslVfpMX9GRw" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ba0CyyQ7YeHNcBP6Gnzspe" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="lFYGAm4SSIMM7BFFSBzxdf" Name="Transform" Kind="InputPin" />
+            <Pin Id="zOIfr1fIY9H3Qj6tXmOPQ8" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BJTwXWQIx0ErPU9snGe8mW" Name="Channel" Kind="InputPin" />
+            <Pin Id="DZtQRWsINauOyg4gE1Mi1g" Name="Min" Kind="InputPin" />
+            <Pin Id="wuQymNnX0QMaOqgxYbnsSw" Name="Max" Kind="InputPin" />
+            <Pin Id="L4kqZVYXumxLBzgv63htuK" Name="Step" Kind="InputPin" IsHidden="true" />
+            <Pin Id="fmHqvnxYHuGJfUbg6AcFkN" Name="Orientation" Kind="InputPin" />
+            <Pin Id="JJ1rdMJ4z3UBxrN8wRFrz0" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KrZKp8LEx7jjmLhAcrshFe" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="qD0D7h6oO8EhNMdfx1gCHw" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="cQats2VWNKzhXiz5DxelFa" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="J9TS7CKg7OHRcUn8bu5L82" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ZXe2ZiS8ycxQhOxEWoYCqk" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="lWACd8Irl38uv5koQliwQa" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="9BxxI8t7547f91360qd09j" Name="Output" Kind="OutputPin" />
+            <Pin Id="XlxIGi5Knp7PRfd6nULfJt" Name="Value" Kind="OutputPin" />
+            <Pin Id="iHzdpgEgtXX91F33rYnt6G" Name="Has Changed" Kind="OutputPin" />
+            <Pin Id="fR219FJOsWGh4nEhOryEv8" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="MINohDXxIQX0tEDome51ZT" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="1000,400,125,19" Id="9a1idV9Ajl3wuclLAlRgw4">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="RangeSlider" />
+            </p:NodeReference>
+            <Pin Id="ZFxEZeLXBm58AAg5BxVRSp" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="fMBb500iV7NBCespXrNwD1" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="jWV5aL4xcwOE5IsDWYcCdD" Name="Size" Kind="InputPin" DefaultValue="0.28, 1.2" />
+            <Pin Id="mynH5ZTv5DW3m1vZy792gk" Name="Transform" Kind="InputPin" />
+            <Pin Id="lyC9ZCYezttWwmJf7OG6VW" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="679LJUHDKWw7lIE4sCZhSD" Name="Channel" Kind="InputPin" />
+            <Pin Id="8kuZJtQDnUITGSIhyVTDc1" Name="Min" Kind="InputPin" DefaultValue="0" />
+            <Pin Id="4kIvMg3So3VqnLZQTrxyXr" Name="Max" Kind="InputPin" DefaultValue="100" />
+            <Pin Id="bpJIXF6mK2gVZ2Lsx7sYjV" Name="Step" Kind="InputPin" DefaultValue="10" />
+            <Pin Id="SsyYRWuu7uaPMgLfrACsib" Name="Orientation" Kind="InputPin" DefaultValue="Vertical" />
+            <Pin Id="wxX8InCtBblCJfpgtspmkt" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="YFvLJxNW6zZALymYgw7ZAY" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="8nmIdQRKoPAtfAfv5KSrLN" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="plWyhebqjmMWZqdmQEa4CA" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="TlyfIzVRX5SnfkEZzqNIMH" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="cVwBg9d3UZzk0BcOEg0KML" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="e37usaIaCKXDLq1cbAiU9d" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="lRJtH53ztkLNQca2lqdOEZ" Name="Output" Kind="OutputPin" />
+            <Pin Id="Cp89hlDJyBQBWq0zidSO0z" Name="Value" Kind="OutputPin" />
+            <Pin Id="01FtSXz7gcWsooemc3Dbn4" Name="Has Changed" Kind="OutputPin" />
+            <Pin Id="uxqQIxQgSgV2ubEBvSuoBA" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="GT0U8HHljrzTjjIKw4GxW8" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Pad Id="9OT3VDc4pt9uHq6jNjtATm" Comment="Channel" Bounds="122,370,35,15" ShowValueBox="true" isIOBox="true" Value="0.3">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="6OPkO364qFpeFm0naiFRz9" Comment="Channel" Bounds="422,370,35,15" ShowValueBox="true" isIOBox="true" Value="3">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="Kjth6KwSu92juedyy8ur7J" Comment="Channel" Bounds="721,357,35,28" ShowValueBox="true" isIOBox="true" Value="0.2, 0.7">
+            <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Vector2" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="5QRUHZ8PCKMAro40LJhWTA" Comment="Channel" Bounds="1042,357,35,28" ShowValueBox="true" isIOBox="true" Value="20, 80">
+            <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Vector2" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="FlUNyuyNMulA64NGnYWsvt" Comment="Value" Bounds="132,450,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="3nvd5VjbSa8hHLTyainRnC" Comment="Value" Bounds="461,450,35,15" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="EzMGfj6cH1xgnMld2EUEz9" Comment="Value" Bounds="742,450,35,28" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Vector2" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="5quL875pdBupbCAD2YAOai" Comment="Value" Bounds="1062,450,35,28" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Vector2" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="100,490,85,19" Id="uvVSiPDJi8qr6fXqhw7JhH">
+            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Labeled" />
+            </p:NodeReference>
+            <Pin Id="wjufbT5TSg1XNz28JuS6DB" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="P7Mng5cyPoTrtWC9W5FoHj" Name="Input" Kind="InputPin" />
+            <Pin Id="YVFdm4f9vyNTwWNH4UPBQD" Name="Text" Kind="InputPin" DefaultValue="Dial" />
+            <Pin Id="Vwv7LufIHUXRrjs8nGPCCK" Name="Label Position" Kind="InputPin" DefaultValue="Top" />
+            <Pin Id="r1WrenWntzm3rEi1CpDpay" Name="Label Width" Kind="InputPin" />
+            <Pin Id="rxh3Xit3gCnj024ki8EUsk" Name="Label Height" Kind="InputPin" IsHidden="true" />
+            <Pin Id="q7ta1c6gk83pogEYBflXf9" Name="Spacing" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ib5PgcYUSmLJBG9uxP4b15" Name="Transform" Kind="InputPin" />
+            <Pin Id="HUqsdlPQA42N9R5DlWl6G3" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="jhBeBOr1NBXykTeteJsEin" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Sp60lfRrtrWOZER2a8ZmPZ" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="E72PHpQpMZwOcWp3M5FyFD" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="QRboDaUSlQRoVXZGxfWxJD" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="HwcoTQFUTFofekScL4NmZC" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="JV2k8PXg9oTq25z7xPtiK4" Name="Output" Kind="OutputPin" />
+            <Pin Id="eqqyOL64qzWmg7w0FDovfc" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="ttMkkCQH0hghUczPhzhzMa" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="P5Akgz3Q2gfNb6iRlnLiDd" Name="Enabled" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="400,490,85,19" Id="W6KL7yPBtQjlFxzU8OoaBl">
+            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Labeled" />
+            </p:NodeReference>
+            <Pin Id="d1xyo3I8KHutDbTHEtpvwk" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="RufJcqJ0GMXoScwIj2mA5b" Name="Input" Kind="InputPin" />
+            <Pin Id="YvwjJ3qTvehJkZBbZjYSss" Name="Text" Kind="InputPin" DefaultValue="Dial (steps)" />
+            <Pin Id="VPi9fi5ZYFkF2pFgTF5ix7" Name="Label Position" Kind="InputPin" DefaultValue="Top" />
+            <Pin Id="mZ8HtUoj72wbU51FUAWVSs" Name="Label Width" Kind="InputPin" />
+            <Pin Id="pyC2aWYJh2wyfLN32j3erQ" Name="Label Height" Kind="InputPin" IsHidden="true" />
+            <Pin Id="cksYbnJbW0Lriczs6pQXGm" Name="Spacing" Kind="InputPin" IsHidden="true" />
+            <Pin Id="jpgYl1wZus2L1XUOME8pMG" Name="Transform" Kind="InputPin" />
+            <Pin Id="zpEpLkPaStPOpNhIxXvd2J" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="mdYrAcTIye5QVNr0xNSo1E" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AVVVe8wPp4TPMYD3X8p21F" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GN7o2bGWflFL5VaFNPvGGH" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="dKPkLEP0ysB2oVijO4y2bN" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="oOVVmnH4vjPtfX2K0iTBBo" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="sg8sVu1WRa0TsJjiEL4wFm" Name="Output" Kind="OutputPin" />
+            <Pin Id="rIgDyJJf9rPNG3gWBhNcQa" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="QO8Jsrn556hdpZYTxzZyYO" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="LtvmhkpxHrBOabwsHdTx9U" Name="Enabled" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="700,490,85,19" Id="Mraa1sNU53ycmJrrHbjjq8">
+            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Labeled" />
+            </p:NodeReference>
+            <Pin Id="ZW2PdlHdDtRoEU5tOYBkI4" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="2MIQGnHLrcQgGZ2mqOT5WU" Name="Input" Kind="InputPin" />
+            <Pin Id="UqzGarhepgT9TcwFGKdFDW" Name="Text" Kind="InputPin" DefaultValue="RangeSlider" />
+            <Pin Id="b9vJ2SbXJWTf6SwWIeJ8YL" Name="Label Position" Kind="InputPin" DefaultValue="Top" />
+            <Pin Id="lUpcteIvYgPEK34nnQV6b5" Name="Label Width" Kind="InputPin" />
+            <Pin Id="YM1iKOhguLZ0MBwNnNfcQU" Name="Label Height" Kind="InputPin" IsHidden="true" />
+            <Pin Id="0BPK2pqxYFJCFX16kch4pR" Name="Spacing" Kind="InputPin" IsHidden="true" />
+            <Pin Id="P4socWmIZJSRpH0KN3iu2l" Name="Transform" Kind="InputPin" />
+            <Pin Id="sfmx2rSyVj8rBWn96lH85e" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ymfPAa1jmIspP8ga8aBP3o" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Vq2Q8fLzkWzMJgLOGfkeoD" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="S57MKopIxTcQa1hiLOUop6" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="6R7qbmKaGa23ok3phaOe5z" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="hRDN26KUwyOGBJ3UPYBpWx" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="3r6grG0jLNi5iDuKBRXOiw" Name="Output" Kind="OutputPin" />
+            <Pin Id="JAgz04uGnfuFcgo87fZ6vr" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="I3Gh0gILMcwKJtzF5sGrzD" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="DQehIn12wiNMxTMR7xwZOs" Name="Enabled" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="1000,490,85,19" Id="qxYlFKuObjuCeowKedwIIM">
+            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Labeled" />
+            </p:NodeReference>
+            <Pin Id="I2jQo4yHWYEvH1Ev9JrWCs" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UTO87diiVLYJqQQT1KcggP" Name="Input" Kind="InputPin" />
+            <Pin Id="5Wv2Ubfz4ddAc3b9TCXMpZ" Name="Text" Kind="InputPin" DefaultValue="RangeSlider (steps)" />
+            <Pin Id="n9uWZ7K6jXNzFcf0Lj3I2v" Name="Label Position" Kind="InputPin" DefaultValue="Top" />
+            <Pin Id="loHCLwI3gqi1IMWl7XSz0Q" Name="Label Width" Kind="InputPin" />
+            <Pin Id="NXnN54aASWcU9ErFnPOcsB" Name="Label Height" Kind="InputPin" IsHidden="true" />
+            <Pin Id="qpxlTjvyajJ8Mz2viYsBgy" Name="Spacing" Kind="InputPin" IsHidden="true" />
+            <Pin Id="fVBUbL2E7tJIyHqUNks5zl" Name="Transform" Kind="InputPin" />
+            <Pin Id="1pr8ww0mAoKta6QmPHI4Q4" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="PKKAtgsyzXoLfZKkIZg55a" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AGKLvA1qhCDPHhnfhPkdRw" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="OCDVVCed9szOR9zqDGayPG" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="oJ9vXUEXlPc2cGbIOrNuBr" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="HT3b53xd5OWJFN2EoBU06j" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="XixWkbTZrszAN60ni64meo" Name="Output" Kind="OutputPin" />
+            <Pin Id="1CRUINgRrUwl6hFQB8J1ZK" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="yHwyacMYzr5u3Juazyck6c" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="TVBgZS5ioRFLLl1Z2EL58Y" Name="Enabled" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="100,549,905,19" Id="Vj7Y7zCDpqNBzx3iWf59vt">
+            <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Row" />
+            </p:NodeReference>
+            <Pin Id="SQBtq7Kj3G25R1P3ZAXW55" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GefxhpIkuu4NvjbmjS8Oaf" Name="Input" Kind="InputPin" />
+            <Pin Id="U3xvydkXvEqm8pDKu6aJCQ" Name="Input 2" Kind="InputPin" />
+            <Pin Id="Pqulmv5lhDEXkCfh9OOArI" Name="Input 3" Kind="InputPin" />
+            <Pin Id="9eMjNZHEIUPewp12CBczYv" Name="Input 4" Kind="InputPin" />
+            <Pin Id="3mhi0iJ2ukqHOgH2ameOOO" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UrfqqxgtDk7DCjHw6mbREm" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="o6NtzHjTrABSUocpJ2PDEw" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UMPS3GlnPvf1YvWtaT6kMJ" Name="Anchor" Kind="InputPin" IsHidden="true" />
+            <Pin Id="d4o8pGqYeKL5Rb0fYwXJ7i" Name="Spacing" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AOgdPXZecuR89Lze4b2An1" Name="Padding" Kind="InputPin" IsHidden="true" />
+            <Pin Id="zwQb6XVNLLAufQnrT8x1vr" Name="Child Alignment" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ZN8DMHmIIB7HAIKKIQA81K" Name="Opacity" Kind="InputPin" IsHidden="true" />
+            <Pin Id="tyN36HMzo7CklHDe0olEJc" Name="Clip" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ytpDF6FpJ165QTJzrnOhp8" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ZxgzyiLl2d6S42ijfiA4RA" Name="Interaction" Kind="InputPin" IsHidden="true" />
+            <Pin Id="mJQov18BsBRYHFfSq6F9LW" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="btX8bmVfVUXcu4edR3RL5m" Name="Output" Kind="OutputPin" />
+            <Pin Id="llT4I2F59dm8wzxDED5BqO" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="HKKckNUnOyijVVmREpBgtS" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="CyGXHulWqWzPplolnojkT0" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KDsBMiSrHp4QeADhmw4u2k" Name="Enabled" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="100,608,85,19" Id="Yl7q8ZtRVpcz2wn8l3ucqO">
+            <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Renderer" />
+            </p:NodeReference>
+            <Pin Id="FI5OX3biAxgey1qfpPsWP3" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="mIx2PjYYm55hzqeKbzxVBW" Name="Bounds" Kind="InputPin" DefaultValue="825, 231, 581, 195" IsHidden="true" />
+            <Pin Id="yISQA1sLe8khOgDDZZpd8q" Name="VSync" Kind="InputPin" IsHidden="true" />
+            <Pin Id="hDnrxxtZyvwCvUllkPkxPv" Name="Bound To Document" Kind="InputPin" IsHidden="true" />
+            <Pin Id="zpcHf9A4FGJgK6xiytVegu" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
+            <Pin Id="QE0869AtOa0zfnPcCiMx7f" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Ae7NxonF7OIvYT3GiV6DZC" Name="Input" Kind="InputPin" />
+            <Pin Id="FfQjOnxbgROxia3c0CVA3D" Name="Space" Kind="InputPin" />
+            <Pin Id="uLYQ5jDECObsYRgowT2Ug3" Name="Clear Color" Kind="InputPin" />
+            <Pin Id="XuDn0fYckQbekzmkjfe3Zy" Name="Clear" Kind="InputPin" IsHidden="true" />
+            <Pin Id="6JBhedAtQu7vzsqdiqwnFy" Name="Enabled" Kind="InputPin" />
+            <Pin Id="83lqOqLnUf9hIgqtpta6sZ" Name="Title" Kind="InputPin" DefaultValue="HowTo Set values with Dial and RangeSlider" />
+            <Pin Id="vTxQCCo7CychWtpSqdHdjd" Name="Borderless" Kind="InputPin" IsHidden="true" />
+            <Pin Id="kh4B4zZ7Xh7eeAhr1Ban7n" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
+            <Pin Id="0XyH8irWJnJN8C1cJNL6mO" Name="Debug" Kind="InputPin" IsHidden="true" />
+            <Pin Id="IrpOVIO3mvoXzBy8YGNsu2" Name="Window" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KrculbBWPQvCpfuYuvqNqI" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="V5lL5Q93lYik8X9clVbxjm" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="AeSpGJhfVMABgEpPrJ2p6e" Name="Perf" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="01Kj1aRXKrsLXjUc0FsbNK" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="FTPvKoiiaT0ODtwln5NDUx" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Pad Id="FNsRUvbn2nXfpReFCMHkFW" Bounds="85,695,830,103" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- A plain value or an IOBox on Channel is the start value and sets the value from the patch whenever it changes. If the patch and the user change it in the same frame, the user wins.&#xD;&#xA;- Dial: Min and Max fall back to the Min/Max attributes of the channel, then to 0..1. With a Step the value snaps to multiples of it, also while dragging.&#xD;&#xA;- Dial Wrap on: turning past Max continues at Min and the other way round. Off: the dial stops at both ends. Input Mode Circular follows the pointer around the dial; Horizontal and Vertical turn it by dragging along that axis.&#xD;&#xA;- RangeSlider: both ends are clamped to Min..Max and From never goes above To; Step snaps both handles. Orientation Vertical puts Min at the bottom.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+        </Canvas>
+        <Link Id="5002PO21Pke2NX1amDoUZd" Ids="9OT3VDc4pt9uHq6jNjtATm,l92BBoyIwmzfQXFJ4UjfG4" />
+        <Link Id="G8gn2lmdktTG3zPEUsprDK" Ids="6OPkO364qFpeFm0naiFRz9,0KZltbS3BpCnpkxnH7xgcy" />
+        <Link Id="1sXOkskGHtbMp9sM3SOUf4" Ids="Kjth6KwSu92juedyy8ur7J,BJTwXWQIx0ErPU9snGe8mW" />
+        <Link Id="ydNY9s6kiYl36BAK9bwcRD" Ids="5QRUHZ8PCKMAro40LJhWTA,679LJUHDKWw7lIE4sCZhSD" />
+        <Link Id="TKxIF40F2JfoIAxMm7TlAS" Ids="rAYfyJeLZ5sglmZP2qRIU3,FlUNyuyNMulA64NGnYWsvt" />
+        <Link Id="NNUPGMkT8caBofTP2WSsJ5" Ids="7Ldzzgx3dyfzu6K0y73UJA,3nvd5VjbSa8hHLTyainRnC" />
+        <Link Id="rPuc8Ig0RKNlAwdpq1Y1K9" Ids="XlxIGi5Knp7PRfd6nULfJt,EzMGfj6cH1xgnMld2EUEz9" />
+        <Link Id="lB524L6x0xoo71sqmyBK0G" Ids="Cp89hlDJyBQBWq0zidSO0z,5quL875pdBupbCAD2YAOai" />
+        <Link Id="KNW6KFErWIuO8Ycj40LkK8" Ids="gy52rZVMddiri7xSYvF7Lt,P7Mng5cyPoTrtWC9W5FoHj" />
+        <Link Id="udvjJtbbzNngsqWZ1Rs0sD" Ids="xGTWA4nChb0u6bPI8w0oMe,RufJcqJ0GMXoScwIj2mA5b" />
+        <Link Id="F8MVQDA0xpp6x0KVTftFgQ" Ids="9BxxI8t7547f91360qd09j,2MIQGnHLrcQgGZ2mqOT5WU" />
+        <Link Id="wZgbisv5ThieMcY9AaVsAU" Ids="lRJtH53ztkLNQca2lqdOEZ,UTO87diiVLYJqQQT1KcggP" />
+        <Link Id="CXl8C3vDksHeigKzPOss0u" Ids="JV2k8PXg9oTq25z7xPtiK4,GefxhpIkuu4NvjbmjS8Oaf" />
+        <Link Id="wOuSjymOD6cqVFaGFbVGYu" Ids="sg8sVu1WRa0TsJjiEL4wFm,U3xvydkXvEqm8pDKu6aJCQ" />
+        <Link Id="96xCVpEm5MH9wxSQ2QrLvh" Ids="3r6grG0jLNi5iDuKBRXOiw,Pqulmv5lhDEXkCfh9OOArI" />
+        <Link Id="acZ7mWq2THIPi0a1FgyCbL" Ids="XixWkbTZrszAN60ni64meo,9eMjNZHEIUPewp12CBczYv" />
+        <Link Id="Pe7xisXN0uDnxLQplrERaC" Ids="btX8bmVfVUXcu4edR3RL5m,Ae7NxonF7OIvYT3GiV6DZC" />
+        <Patch Id="Aa3yJS7U7jGVTRoPRMohAL" Name="Create" />
+        <Patch Id="UfiGPjHCiRoDs9qHi0WFGL" Name="Update" />
+        <ProcessDefinition Id="DjLkVuOtILaWttDkorMfWN">
+          <Fragment Id="MZAnjDeLvj9XIRHDl5Zh4K" Patch="Aa3yJS7U7jGVTRoPRMohAL" Enabled="true" />
+          <Fragment Id="vuzyS3WtkvaCG8xGxmORUQ" Patch="UfiGPjHCiRoDs9qHi0WFGL" Enabled="true" />
+        </ProcessDefinition>
+      </Patch>
+    </Node>
+  </Patch>
+</Document>

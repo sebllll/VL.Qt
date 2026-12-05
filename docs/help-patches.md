@@ -39,6 +39,10 @@ How to write and register a help patch: [Writing help patches](contributing/help
 - `HowTo Layout with Grid and Flow` — cells with columns and rows, wrapping lines with alignment
 - `HowTo Layout a Spread with Grid and Flow (Spectral)` — keypad/gallery and tag cloud from a spread of elements
 - `HowTo Label an Element` — label left or above any element, shared Label Width for aligned panels
+- `HowTo Frame Content` — Frame, Pane and GroupBox around one content Column: Padding, Title, with and without a border
+- `HowTo Build a Page` — Page with Header, content and Footer; a page with only a footer and a Padding
+- `HowTo Scroll Content` — ScrollView with a Scroll Position channel, Value and Has Changed; bar policies per axis and the Indicator kind
+- `HowTo Split an Area` — SplitView with a Sizes channel and horizontal panes, a vertical one with natural sizes
 
 ## Interaction
 
@@ -54,12 +58,44 @@ How to write and register a help patch: [Writing help patches](contributing/help
 ## Widgets and Styles
 
 - `HowTo Use a Button` — click as Bang and channel
-- `HowTo Use a Toggle`, `HowTo Use a Slider`, `HowTo Use Input (String)`, `HowTo Use Input (Int)` — input widgets with value channels
+- `HowTo Use a CheckBox and a Switch`, `HowTo Use a Slider`, `HowTo Use a TextField`, `HowTo Use a SpinBox` — input widgets with value channels
+- `HowTo Choose with RadioButtons` — one choice out of several: the radios of a group share one Channel and each has its own Index
+- `HowTo Use a RoundButton, a ToolButton and a DelayButton` — round and flat push buttons, and a button that fires after a hold, with Progress
+- `HowTo Set values with Dial and RangeSlider` — a rotary knob and a two-handle range slider: Min, Max, Step, Wrap, Input Mode, Orientation, the range as a Vector2
+- `HowTo Choose from a list with ComboBox and Tumbler` — Items as a Spread of strings, the chosen index as Channel and Value, Selected Item as text
+- `HowTo Enter several lines with TextArea` — multi-line text with Wrap, Editable and Placeholder; the text counts when the area loses focus
+- `HowTo Show progress with ProgressBar and BusyIndicator` — a bar with Value, From and To, the indeterminate busy animation, and a spinner with Running; display only
+- `HowTo Show pages with PageIndicator` — dots for Count pages, the index as Channel and Value, Interactive for clicks, Has Changed, Enabled
+- `HowTo Navigate Pages with TabBar and SwipeView` — tabs (TabButton) and swipeable pages on one Current Index channel, Interactive, Orientation, Value and Has Changed
+- `HowTo Step through Pages with StackView` — pages pushed and popped by the index, driven by Next and Back buttons and a CounterClamp
+- `HowTo Open a Drawer` — a side panel on an Open channel shared with a CheckBox, Edge, Modal and Interactive
+- `HowTo Show a ToolTip` — a hint on a Button and a Rectangle through the Interaction pin: Text, Delay, Timeout, and Visible as a channel shared with a pad
+- `HowTo Show a Long List with ListView` — experimental: 10 000 numbers in a ListView whose region builds one Button per row; Slot Count shows that only the rows in view run, Current Index and Selection channels
+- `HowTo Show a Table with TableView` — experimental: a TableView of numbers, one per cell in 4 columns, with a HorizontalHeaderView above and a VerticalHeaderView beside it; Column Widths, a Button per cell, Slot Count shows that only the cells in view run, Current Index and Selection channels, Selection Behavior Row | Column selects a cross
+- `HowTo Show Items in a GridView` — experimental: 10 000 numbers as the cells of a GridView, a Button per cell; Cell Size and Flow, Slot Count shows that only the cells in view run, Current Index and Selection channels
+- `HowTo Show a Tree with TreeView` — experimental: an outline of 9 items (Items + Depth) in a TreeView, an ItemDelegate per row; the indicator expands and collapses, Expanded and Current Index channels, Selection Mode Extended
+- `HowTo Use Delegate Widgets` — the rows of a list as standalone widgets: ItemDelegate with an icon and Highlighted, CheckDelegate and SwitchDelegate on value channels, RadioDelegates of one group on a shared channel, a SwipeDelegate with a left and a right action and its position
+- `HowTo Open a Popup` — a panel that opens below a CheckBox on a shared Open channel; Escape or a click outside closes it, a modal popup that only the patch closes, Has Changed
+- `HowTo Ask with a Dialog` — Ok and Cancel (and Save, Discard, Cancel) with Title and content; Result, Clicked Button and Has Changed show the answer
+- `HowTo Build a Menu Bar` — a MenuBar with two Menus: MenuItems with Text, a checkable one on a Checked channel, a MenuSeparator and a submenu; Bang counted
+- `HowTo Open a Menu` — a Menu outside a MenuBar opened by a CheckBox on a shared Open channel, Close Policy None, Has Changed
+- `HowTo Separate Tools with a ToolSeparator` — a vertical line in a Row and a horizontal one in a Column of ToolButtons, Orientation
+- `HowTo Open and Save Files` — FileDialog (Open, Save, Open Multiple, with Name Filters) and FolderDialog on an Open channel shared with a CheckBox; Path, Paths, Result and Has Changed
+- `HowTo Pick a Color and a Font` — ColorDialog (Color, Show Alpha) and FontDialog; the Selected Color fills a Rectangle, the Selected Font shows in an IOBox
+- `HowTo Show a Message Box` — MessageDialog with Title, Text, Informative Text, Detailed Text and Standard Buttons; Clicked Button, Result and Has Changed
 - `HowTo Style a Widget` — chain style nodes into the Style pin, per state
-- `HowTo Style Control Parts` — indicator and track of Toggle/Slider, Merge with a preset
+- `HowTo Style Control Parts` — indicator and track of CheckBox/Switch/Slider, Merge with a preset
 - `HowTo Style Widgets with a Group` — one style for everything inside a Group, overrides per widget
 - `HowTo Read and Set Style Values` — the single setters and getters of Frame, Indicator, Track and Text (Advanced), and the nodes that read a whole part
 - `HowTo Patch a Stylable Widget` — own widget (XY slider) via IStylable that follows the surrounding style
+
+The navigation widgets (`Qt.Widgets.Navigation`: TabBar with TabButton, SwipeView, StackView, Drawer) hold the pages or the content as element inputs, like a Group. Their state is a channel pin: `Current Index` (TabBar, SwipeView, StackView) or `Open` (Drawer). An IOBox on the pin is the start value; the same channel on two widgets keeps them in step, and when the user changes it (a tab click, a swipe, an edge drag, Escape) the channel follows, so the other widgets on it follow too. `Value` is the clamped index (the open state of a Drawer) and `Has Changed` is true for one frame after a change by the user. StackView has no `Has Changed`, because only the patch moves it.
+
+The popup widgets (`Qt.Widgets.Popup`: Popup, Dialog, ToolTip) are drawn over the whole window, above the scene. `Popup` and `Dialog` hold their content as element inputs, like a Group, and have an `Open` channel that works like the Drawer's: an IOBox is the start value, a close by the user (Escape or a click outside as the `Close Policy` says, a button of a Dialog) writes false into it, and `Value` and `Has Changed` report it. A `Popup` stands in the scene like any element and opens at its place (`Transform` and `Anchor` as in a Group), modeless by default. A `Dialog` is centered in the window and modal by default; its `Standard Buttons` are a set (Ok and Cancel by default), the optional channels `Result` (Accepted or Rejected) and `Clicked Button` receive every click, and the outputs of the same names hold the last one. Ok, Save, Yes, Retry and Ignore close it as Accepted; Cancel, Close, No, Abort, Escape and a click outside as Rejected; Apply, Reset, Discard and Help leave it open. `ToolTip` is an interaction node, not an element: it is connected to the `Interaction` pin of any element, shows its `Text` after `Delay` seconds of hover, hides after `Timeout` seconds (0: when the pointer leaves) and has an optional `Visible` channel that shows and hides it from the patch.
+
+The menu widgets (`Qt.Widgets.Menu`: MenuBar, Menu, MenuItem) hold their entries as element inputs, like a Group. A `MenuBar` is an ordinary element in the layout whose `Input` are Menus; a `Menu` in a MenuBar is an entry of the bar and its `Title` the label, a `Menu` inside a `Menu` is a submenu, and a `Menu` anywhere else opens at its place in the tree like a Popup, with the `Open` channel and `Close Policy` of the popups. A `MenuItem` has `Text`, `Enabled`, `Checkable` and the optional `Checked` channel; `Bang` is true for one frame when it is triggered, and a trigger closes the menus. `MenuSeparator` (`Qt.Widgets.Separator`) is a line between the items of a Menu, `ToolSeparator` a line between tools in a Row or Column, turned with `Orientation`.
+
+The system dialogs (`Qt.Widgets.Dialogs`: FileDialog, FolderDialog, ColorDialog, FontDialog, MessageDialog) are elements without size, connected to the Renderer or a Group like any element, so they know their window. They share the `Open` channel of the Dialog: a CheckBox on the same `Channel` node opens one, a close by the user writes false into it. Each shows the dialog of the system where there is one (on Windows the file and folder dialogs), else Qt's own dialog (on Windows in a window of its own); the window keeps rendering meanwhile. The choice comes out when the user accepts (`Path` and `Paths`, `Selected Color`, `Selected Font`, `Clicked Button`), a cancel keeps the last one, and `Result` (Accepted or Rejected) and `Has Changed` report every close.
 
 See [Styles](styles.md).
 

@@ -1,10 +1,20 @@
 #include "scene/measure.h"
 #include "effects/effect_chain.h"
+#include "elements/type_system_dialogs.h"
+#include "elements/type_views.h"
 #include "user_qml/qml_item.h"
+#include "user_qml/qml_wire.h"
 #include "scene/scene.h"
 #include "wire.h"
 
 #include <QtCore/QByteArray>
+#include <QtCore/QStringList>
+#include <QtCore/QUrl>
+#include <QtGui/QFont>
+#include <QtGui/QFontInfo>
+#include <QtGui/QScreen>
+#include <QtGui/QVector2D>
+#include <QtQml/QJSValue>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 
@@ -13,8 +23,8 @@
 namespace vlqt {
 namespace {
 
-/* EVENT_VALUE: u16 value type, u16 0, value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8). The
- * value type follows the QML type of vlqtUserValue (int, real, bool, string); others are not sent. Only on user
+/* EVENT_VALUE: u16 value type, u16 0, value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8, vec2 2 x f32, f32 array u32 count + floats). The
+ * value type follows the QML type of vlqtUserValue (int, real, bool, string, vector2d, var holding an array of numbers); others are not sent. Only on user
  * changes, so the string copy does not allocate per frame. */
 void pushValue(Scene& scene, quint32 sink, const QVariant& v)
 {
@@ -25,6 +35,8 @@ void pushValue(Scene& scene, quint32 sink, const QVariant& v)
     case QMetaType::Float: vt = VLQT_VALUE_TYPE_F32; break;
     case QMetaType::Bool: vt = VLQT_VALUE_TYPE_BOOL; break;
     case QMetaType::QString: vt = VLQT_VALUE_TYPE_STRING; break;
+    case QMetaType::QVector2D: vt = VLQT_VALUE_TYPE_VEC2; break;
+    case QMetaType::QVariantList: vt = VLQT_VALUE_TYPE_F32_ARRAY; break;
     default: return;
     }
     QByteArray payload;
@@ -34,6 +46,18 @@ void pushValue(Scene& scene, quint32 sink, const QVariant& v)
     case VLQT_VALUE_TYPE_I32: w.i32(v.toInt()); break;
     case VLQT_VALUE_TYPE_F32: w.f32(float(v.toDouble())); break;
     case VLQT_VALUE_TYPE_BOOL: w.u8(v.toBool() ? 1 : 0); break;
+    case VLQT_VALUE_TYPE_VEC2: {
+        const QVector2D vec = v.value<QVector2D>();
+        w.f32(vec.x()).f32(vec.y());
+        break;
+    }
+    case VLQT_VALUE_TYPE_F32_ARRAY: {
+        const QVariantList list = v.toList();
+        w.u32(quint32(list.size()));
+        for (const QVariant& e : list)
+            w.f32(e.toFloat());
+        break;
+    }
     default: {
         const QByteArray utf8 = v.toString().toUtf8();
         w.u32(quint32(utf8.size())).bytes(utf8);
@@ -41,6 +65,39 @@ void pushValue(Scene& scene, quint32 sink, const QVariant& v)
     }
     }
     scene.events.push(VLQT_EVENT_VALUE, sink, payload.constData(), payload.size());
+}
+
+/* EVENT_DIALOG_SELECTION of a system dialog: u16 value type, u16 0, the value in wire form (QML values). What the dialog's QML hands over
+ * (a url or a list of urls, a color, a font) goes out as local paths (LIST of STRING), COLOR or FONT; a font set in points gets the pixel size of
+ * the window's screen (logical DPI). Only on an accepting close, so the allocations are no per-frame cost. */
+void pushSelection(Scene& scene, const ElementEntry& n, QVariant v)
+{
+    if (v.metaType() == QMetaType::fromType<QJSValue>())
+        v = v.value<QJSValue>().toVariant();
+    const auto path = [](const QUrl& url) { return url.isLocalFile() ? url.toLocalFile() : url.toString(); };
+    if (v.typeId() == QMetaType::QUrl) {
+        v = QStringList{path(v.toUrl())};
+    } else if (v.metaType().id() != QMetaType::QString && v.canConvert<QVariantList>()) {
+        QStringList paths;
+        for (const QVariant& e : v.toList())
+            paths.push_back(e.typeId() == QMetaType::QUrl ? path(e.toUrl()) : e.toString());
+        v = paths;
+    } else if (v.typeId() == QMetaType::QFont) {
+        QFont font = v.value<QFont>();
+        if (font.pixelSize() <= 0) {
+            const QScreen* screen = n.item->window() ? n.item->window()->screen() : nullptr;
+            const qreal dpi = screen ? screen->logicalDotsPerInchY() : 96.0;
+            font.setPixelSize(qMax(1, qRound(font.pointSizeF() * dpi / 72.0)));
+        }
+        v = font;
+    }
+    QmlWireValue w;
+    if (!toWireValue(v, w))
+        return;
+    QByteArray payload;
+    WireWriter ww(payload);
+    ww.u16(w.type).u16(0).bytes(w.bytes);
+    scene.events.push(VLQT_EVENT_DIALOG_SELECTION, n.feedbackId, payload.constData(), payload.size());
 }
 
 /* QmlElement (protocol.h "QmlElement"): the changes of the root since the last poll as EVENT_QML_PROPERTY (one per
@@ -155,6 +212,13 @@ void bindNode(Scene& scene, ElementEntry& node, quint32 handle)
         scene.elements.takeClicks(node); // Button clicks not yet polled belonged to the old sink
         QVariant dropped;
         scene.elements.takeUserValue(node, dropped); // same for a user change of a value input
+        QVariantList droppedRecords;
+        scene.elements.takeDialogRecords(node, droppedRecords); // and for the clicks of a dialog
+        scene.elements.takeSelection(node, dropped); // and for what the user picked in a system dialog (no selection without its record)
+        quint32 droppedLeft = 0, droppedRight = 0;
+        scene.elements.takeSwipeActions(node, droppedLeft, droppedRight); // and for the swipes of a SwipeDelegate
+        if (ItemViewModel* lv = itemViewModel(node, false))
+            lv->resetReported(); // the new sink gets every slot
     }
     node.feedbackId = handle;
 }
@@ -216,6 +280,11 @@ void collectMeasurements(Scene& scene)
         n.polledStamp = scene.measure.pollStamp;
         if (n.type == VLQT_ELEMENT_TYPE_QML)
             collectQml(scene, n); // QML root changes and signals
+        if (n.type >= VLQT_ELEMENT_TYPE_FILE_DIALOG && n.type <= VLQT_ELEMENT_TYPE_MESSAGE_DIALOG)
+            pollSystemDialog(n); // a close that waits for the dialog window
+        ItemViewModel* listView = itemViewModel(n, false);
+        if (listView)
+            listView->updateHeights(); // Row Height 0: a content that changed its size since SLOT_ROWS
         if (n.feedbackId == 0)
             continue;
         SentState& s = n.sent;
@@ -237,14 +306,50 @@ void collectMeasurements(Scene& scene)
         if (n.type == VLQT_ELEMENT_TYPE_QML)
             static_cast<QmlItem*>(n.item)->clearDropNotice(); // "signals dropped" is shown for one poll
 
-        // Button: clicked signals, always on (Bang output).
+        // Buttons: clicked (DelayButton: activated) signals, always on (Bang output).
         if (const quint32 bc = scene.elements.takeClicks(n))
             scene.events.push(VLQT_EVENT_CLICK, n.feedbackId, &bc, sizeof bc);
 
         // Value inputs: the value of the last user change, captured at the signal (protocol.h EVENT_VALUE).
         QVariant uv;
+        // Dialog: the button clicks and closes in order (EVENT_DIALOG), before the EVENT_VALUE of the close they caused. A system dialog
+        // reports what the user picked (EVENT_DIALOG_SELECTION) before its close.
+        QVariant selection;
+        if (scene.elements.takeSelection(n, selection))
+            pushSelection(scene, n, selection);
+        QVariantList records;
+        if (scene.elements.takeDialogRecords(n, records))
+            for (qsizetype i = 0; i + 1 < records.size(); i += 2) {
+                const quint32 rec[2] = {records[i].toUInt(), records[i + 1].toUInt()};
+                scene.events.push(VLQT_EVENT_DIALOG, n.feedbackId, rec, sizeof rec);
+            }
         if (scene.elements.takeUserValue(n, uv))
             pushValue(scene, n.feedbackId, uv);
+
+        // SwipeDelegate: the completed swipes per side, after the position they came with.
+        quint32 swipeLeft = 0, swipeRight = 0;
+        if (scene.elements.takeSwipeActions(n, swipeLeft, swipeRight)) {
+            if (swipeLeft > 0)
+                scene.events.push(VLQT_EVENT_LEFT_ACTION, n.feedbackId, &swipeLeft, sizeof swipeLeft);
+            if (swipeRight > 0)
+                scene.events.push(VLQT_EVENT_RIGHT_ACTION, n.feedbackId, &swipeRight, sizeof swipeRight);
+        }
+
+        // ListView: the delegate slots that show another row (EVENT_VIEW_SLOT, elements/type_views.cpp). One buffer for all
+        // polls (they run on the Qt thread): no allocation per poll.
+        static std::vector<qint32> slotRecords;
+        if (listView && listView->takeRecords(slotRecords))
+            for (size_t i = 0; i + 1 < slotRecords.size(); i += 2)
+                scene.events.push(VLQT_EVENT_VIEW_SLOT, n.feedbackId, &slotRecords[i], 2 * sizeof(qint32));
+        // The selection after a user change (one record), then the activations in order.
+        if (listView && listView->takeSelection(slotRecords))
+            scene.events.push(VLQT_EVENT_VIEW_SELECTION, n.feedbackId, slotRecords.data(), qsizetype(slotRecords.size() * sizeof(qint32)));
+        if (listView && listView->takeActivated(slotRecords))
+            for (qint32 row : slotRecords)
+                scene.events.push(VLQT_EVENT_VIEW_ACTIVATED, n.feedbackId, &row, sizeof row);
+        // TreeView: the expanded items after a user change (one record).
+        if (listView && listView->takeExpanded(slotRecords))
+            scene.events.push(VLQT_EVENT_VIEW_EXPANDED, n.feedbackId, slotRecords.data(), qsizetype(slotRecords.size() * sizeof(qint32)));
     }
 }
 
