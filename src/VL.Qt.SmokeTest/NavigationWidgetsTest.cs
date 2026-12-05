@@ -43,7 +43,7 @@ public static class NavigationWidgetsTest
     [Test, Category("navigation-hosts")]
     public static void Hosts() => Scenario.Run(RunHosts);
 
-    private const int KeyEscape = 0x01000000, DragStepMs = 12;
+    private const int KeyEscape = 0x01000000, DragStepMs = 12, SlowStepMs = 30;
 
     private static string S(IEnumerable<Rec> recs) => string.Join("; ", System.Linq.Enumerable.Select(recs, r => r.Describe()));
 
@@ -98,7 +98,8 @@ public static class NavigationWidgetsTest
     /// Qt takes the speed of a drag from the wall time between the events (a fast one flings a SwipeView or opens a Drawer from a short drag),
     /// so each move waits a little, like a hand does.
     /// </summary>
-    private static List<Rec> Drag(Rig r, float x0, float y0, float x1, float y1, int steps, int settle = 40, int releaseWaitMs = DragStepMs * 10)
+    private static List<Rec> Drag(Rig r, float x0, float y0, float x1, float y1, int steps, int settle = 40, int releaseWaitMs = DragStepMs * 10,
+        int stepMs = DragStepMs)
     {
         var recs = new List<Rec>();
         r.Mouse(TestProtocol.Mouse.Move, x0, y0);
@@ -106,7 +107,7 @@ public static class NavigationWidgetsTest
         recs.AddRange(r.Frame(1));
         for (int i = 1; i <= steps; i++)
         {
-            System.Threading.Thread.Sleep(DragStepMs);
+            System.Threading.Thread.Sleep(stepMs);
             r.Mouse(TestProtocol.Mouse.Move, x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps);
             recs.AddRange(r.Frame(1));
         }
@@ -657,8 +658,9 @@ public static class NavigationWidgetsTest
             s.Check(IsOrange(Px(a, 400, 300)) && IsBg(Px(a, 100, 300)), $"closed again: no panel, no dimming ({Px(a, 100, 300)})");
         events.Clear();
 
-        // An edge drag that does not reach the half snaps back: no event, still closed.
-        events.AddRange(Drag(r, 3, 300, 40, 300, 10));
+        // An edge drag that does not reach the half snaps back: no event, still closed. A Qt Drawer also opens or closes on a drag faster
+        // than 300 px/s, whatever its length: the short drags take 30 ms a step (about 120 px/s), the default 12 ms is at that threshold.
+        events.AddRange(Drag(r, 3, 300, 40, 300, 10, stepMs: SlowStepMs));
         s.Check(Values(events, HD).Count == 0, $"a short edge drag sends nothing ({S(events)})");
         using (var a = Grab())
             s.Check(IsOrange(Px(a, 400, 300)) && IsBg(Px(a, 100, 300)), "a short edge drag: still closed");
@@ -681,7 +683,7 @@ public static class NavigationWidgetsTest
         events.Clear();
 
         // The same with SET VALUE true at once after the release, while the Qt Drawer is still closing: it opens when it has closed.
-        events.AddRange(Drag(r, 3, 300, 40, 300, 10, settle: 1, releaseWaitMs: 0));
+        events.AddRange(Drag(r, 3, 300, 40, 300, 10, settle: 1, releaseWaitMs: 0, stepMs: SlowStepMs));
         r.Cmd.SetBool(D, Protocol.PropertyId.Value, true);
         r.Apply("drawer open at once after the short drag");
         // The opening starts when the closing has ended, so it takes a little wall time.
@@ -691,7 +693,7 @@ public static class NavigationWidgetsTest
             s.Check(IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)), $"SET VALUE true at once after a short edge drag: open ({Px(a, 150, 300)})");
 
         // A drag on the open panel that stays past the half snaps back open: no event, and SET VALUE false closes it.
-        events.AddRange(Drag(r, 190, 300, 150, 300, 10));
+        events.AddRange(Drag(r, 190, 300, 150, 300, 10, stepMs: SlowStepMs));
         s.Check(NoValues(events), $"a short drag to close sends nothing ({S(events)})");
         using (var a = Grab())
             s.Check(IsPanel(Px(a, 150, 300)) && IsDim(Px(a, 400, 300)), $"a short drag to close: still open ({Px(a, 150, 300)})");
