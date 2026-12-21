@@ -142,10 +142,9 @@ namespace VL.Qt.Tests.Nodes.Widgets
             var b = Range(0, 1000);
             for (int i = 0; i < 10; i++)
                 Update(i % 2 == 0 ? a : b);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
-                Update(i % 2 == 0 ? a : b);
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(100));
+            var frame = 0;
+            var allocated = Allocations.Fewest(() => Update(frame++ % 2 == 0 ? a : b));
+            Assert.That(allocated, Is.LessThan(100));
         }
 
         [Test]

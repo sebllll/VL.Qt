@@ -287,8 +287,9 @@ namespace VL.Qt.Qml
             public override bool Poll()
             {
                 var value = _pin.Value;
-                // A pin that gets no value (null string or spread) counts as the empty one, which QML knows.
-                if (value is null)
+                // A pin that gets no value (null string or spread) counts as the empty one, which QML knows. The IsValueType check
+                // first: unoptimized code (Debug) boxes a value type for "is null", 24 bytes per frame.
+                if (!typeof(T).IsValueType && value is null)
                     value = _typeDefault;
                 if (!IsSent)
                 {

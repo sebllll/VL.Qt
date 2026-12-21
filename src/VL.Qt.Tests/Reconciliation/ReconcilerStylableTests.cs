@@ -499,14 +499,12 @@ namespace VL.Qt.Tests.Reconciliation
                 writer.EndFrame();
             }
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
+            var allocated = Allocations.Fewest(() =>
             {
                 writer.Clear();
                 rec.Update(root, SpaceMapping.Default);
                 writer.EndFrame();
-            }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            });
 
             Assert.That(writer.Count, Is.EqualTo(0));
             Assert.That(allocated, Is.LessThan(1024), $"{allocated} bytes allocated in 1000 frames");

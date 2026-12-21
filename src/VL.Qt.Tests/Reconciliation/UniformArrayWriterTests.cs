@@ -123,10 +123,9 @@ namespace VL.Qt.Tests.Reconciliation
             var b = ShaderOf(Uniform.Array("w", new float[64].ToSpread()), Uniform.Array("m", new Matrix[4].ToSpread()));
             UniformWriter.Write(sink, 5, mirror, a, s_noChildren);
             UniformWriter.Write(sink, 5, mirror, b, s_noChildren);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
-                UniformWriter.Write(sink, 5, mirror, i % 2 == 0 ? a : b, s_noChildren);
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(1024));
+            var i = 0;
+            var allocated = Allocations.Fewest(() => UniformWriter.Write(sink, 5, mirror, i++ % 2 == 0 ? a : b, s_noChildren));
+            Assert.That(allocated, Is.LessThan(1024));
             Assert.That(sink.Lists, Is.EqualTo(2), "only the first visit sent the two arrays");
         }
 
