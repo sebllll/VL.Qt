@@ -12,6 +12,7 @@
 #include <QtGui/QMouseEvent>
 #include <QtGui/QPixmap>
 #include <QtGui/QScreen>
+#include <QtGui/qpa/qplatformscreen.h>
 #include <QtGui/qpa/qwindowsysteminterface.h>
 #include <QtQml/QJSEngine>
 #include <QtQml/QQmlEngine>
@@ -90,17 +91,22 @@ VLQT_API int vlqt_test_dialog_eyedropper(vlqt_scene* p, float x, float y, float*
         if (!button || !picker || !button->isVisible())
             return fail(VLQT_ERR_NO_DATA, "test_dialog_eyedropper: no color dialog with an eye dropper");
         click(w, button);
-        // The user's mouse: events of the window system (spontaneous, as from the platform), not sent to an object.
+        // The user's mouse: events of the window system (spontaneous, as from the platform), not sent to an object. They take native
+        // pixels, as the platform delivers them (Qt scales them by the window's device pixel ratio, which on Windows is Qt's scale
+        // factor alone): with logical positions the eye dropper sampled at 1/dpr of the point on a scaled screen.
         const QPointF local(x, y);
         const QPointF global = owner->mapToGlobal(local);
-        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, local, global, Qt::NoButton,
-            Qt::NoButton, QEvent::MouseMove);
-        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, local, global, Qt::LeftButton,
-            Qt::LeftButton, QEvent::MouseButtonPress);
-        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, local, global, Qt::NoButton,
-            Qt::LeftButton, QEvent::MouseButtonRelease);
-        // What is on the screen there (whatever window lies on top), as the eye dropper reads it.
         QScreen* screen = owner->screen();
+        const qreal dpr = owner->devicePixelRatio();
+        const QPointF nativeLocal = local * dpr;
+        const QPointF nativeGlobal = (global - screen->geometry().topLeft()) * dpr + QPointF(screen->handle()->geometry().topLeft());
+        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, nativeLocal, nativeGlobal,
+            Qt::NoButton, Qt::NoButton, QEvent::MouseMove);
+        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, nativeLocal, nativeGlobal,
+            Qt::LeftButton, Qt::LeftButton, QEvent::MouseButtonPress);
+        QWindowSystemInterface::handleMouseEvent<QWindowSystemInterface::SynchronousDelivery>(owner, nativeLocal, nativeGlobal,
+            Qt::NoButton, Qt::LeftButton, QEvent::MouseButtonRelease);
+        // What is on the screen there (whatever window lies on top), as the eye dropper reads it.
         const QPoint at = global.toPoint() - screen->geometry().topLeft();
         const QColor shown = screen->grabWindow(0, at.x(), at.y(), 1, 1).toImage().pixelColor(0, 0);
         const QColor c = picker->property("color").value<QColor>();
