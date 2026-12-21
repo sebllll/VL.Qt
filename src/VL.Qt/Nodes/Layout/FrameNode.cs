@@ -20,6 +20,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls Frame, style Basic.</remarks>
     [ProcessNode(Name = "Frame", Category = Categories.Layout, Tags = "panel, border, box, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class FrameNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, Optional<float> Padding, bool Enabled, bool AutoSize, Style? Style);

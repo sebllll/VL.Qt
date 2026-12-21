@@ -21,6 +21,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls Pane, style Basic.</remarks>
     [ProcessNode(Name = "Pane (Spectral)", Category = Categories.Layout, Tags = "panel, background, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class PaneSpectralNode : IDisposable
     {
         private readonly ElementNodeCore<Pane, PaneNode.Props> _node;

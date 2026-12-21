@@ -22,6 +22,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls ScrollView with ScrollBar or ScrollIndicator, style Basic.</remarks>
     [ProcessNode(Name = "ScrollView (Spectral)", Category = Categories.Layout, Tags = "scroll, scrollbar, scroll indicator, viewport, overflow, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class ScrollViewSpectralNode : IDisposable
     {
         private readonly ElementNodeCore<ScrollView, ScrollViewNode.Props> _node;
