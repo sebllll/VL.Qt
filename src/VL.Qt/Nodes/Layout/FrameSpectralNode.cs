@@ -21,6 +21,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls Frame, style Basic.</remarks>
     [ProcessNode(Name = "Frame (Spectral)", Category = Categories.Layout, Tags = "panel, border, box, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class FrameSpectralNode : IDisposable
     {
         private readonly ElementNodeCore<Frame, FrameNode.Props> _node;

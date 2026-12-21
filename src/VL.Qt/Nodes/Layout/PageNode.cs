@@ -21,6 +21,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls Page, style Basic.</remarks>
     [ProcessNode(Name = "Page", Category = Categories.Layout, Tags = "screen, page, header, footer, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class PageNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, string Title, Element? Header, Element? Footer, Optional<float> Padding, bool Enabled, bool AutoSize, Style? Style);

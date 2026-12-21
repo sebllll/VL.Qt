@@ -21,6 +21,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls SplitView, style Basic.</remarks>
     [ProcessNode(Name = "SplitView (Spectral)", Category = Categories.Layout, Tags = "split, splitter, panes, divider, resize, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class SplitViewSpectralNode : IDisposable
     {
         private readonly ElementNodeCore<SplitView, SplitViewNode.Props> _node;

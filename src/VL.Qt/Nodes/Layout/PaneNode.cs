@@ -20,6 +20,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls Pane, style Basic.</remarks>
     [ProcessNode(Name = "Pane", Category = Categories.Layout, Tags = "panel, background, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class PaneNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, Optional<float> Padding, bool Enabled, bool AutoSize, Style? Style);

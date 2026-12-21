@@ -20,6 +20,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls SplitView, style Basic.</remarks>
     [ProcessNode(Name = "SplitView", Category = Categories.Layout, Tags = "split, splitter, panes, divider, resize, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class SplitViewNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, SplitOrientation Orientation, Spread<float> Sizes, bool Enabled, bool AutoSize, Style? Style);

@@ -20,6 +20,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls GroupBox, style Basic.</remarks>
     [ProcessNode(Name = "GroupBox", Category = Categories.Layout, Tags = "group, frame, title, box, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class GroupBoxNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, string Title, Optional<float> Padding, bool Enabled, bool AutoSize, Style? Style);

@@ -21,6 +21,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls GroupBox, style Basic.</remarks>
     [ProcessNode(Name = "GroupBox (Spectral)", Category = Categories.Layout, Tags = "group, frame, title, box, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class GroupBoxSpectralNode : IDisposable
     {
         private readonly ElementNodeCore<GroupBox, GroupBoxNode.Props> _node;

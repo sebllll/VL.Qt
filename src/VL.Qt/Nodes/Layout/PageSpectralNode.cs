@@ -22,6 +22,7 @@ namespace VL.Qt.Nodes
     /// </summary>
     /// <remarks>QtQuick.Controls Page, style Basic.</remarks>
     [ProcessNode(Name = "Page (Spectral)", Category = Categories.Layout, Tags = "screen, page, header, footer, container, layout")]
+    [Smell(SymbolSmell.Experimental)]
     public sealed class PageSpectralNode : IDisposable
     {
         private readonly ElementNodeCore<Page, PageNode.Props> _node;

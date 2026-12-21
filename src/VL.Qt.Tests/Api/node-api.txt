@@ -1934,6 +1934,7 @@ VL.Qt | VL.Qt.Nodes.FontNodes | method Font | pin Weight | in int = 400 | (weigh
 VL.Qt | VL.Qt.Nodes.FontNodes | method Font | static VL.Qt.Elements.Font
 VL.Qt | VL.Qt.Nodes.FontNodes | type static class
 VL.Qt | VL.Qt.Nodes.FrameNode | attr ProcessNode(Name = "Frame", Category = "Qt.Elements.Layout", Tags = "panel, border, box, container, layout")
+VL.Qt | VL.Qt.Nodes.FrameNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.FrameNode | ctor | new
 VL.Qt | VL.Qt.Nodes.FrameNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.FrameNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -1959,6 +1960,7 @@ VL.Qt | VL.Qt.Nodes.FrameNode | method Update | pin Style | in VL.Qt.Styles.Styl
 VL.Qt | VL.Qt.Nodes.FrameNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.FrameNode | type sealed class
 VL.Qt | VL.Qt.Nodes.FrameSpectralNode | attr ProcessNode(Name = "Frame (Spectral)", Category = "Qt.Elements.Layout", Tags = "panel, border, box, container, layout")
+VL.Qt | VL.Qt.Nodes.FrameSpectralNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.FrameSpectralNode | ctor | new
 VL.Qt | VL.Qt.Nodes.FrameSpectralNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.FrameSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -2095,6 +2097,7 @@ VL.Qt | VL.Qt.Nodes.GridViewNode<T> | method Update | pin Slot Count | out int |
 VL.Qt | VL.Qt.Nodes.GridViewNode<T> | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.GridViewNode<T> | type sealed class
 VL.Qt | VL.Qt.Nodes.GroupBoxNode | attr ProcessNode(Name = "GroupBox", Category = "Qt.Elements.Layout", Tags = "group, frame, title, box, container, layout")
+VL.Qt | VL.Qt.Nodes.GroupBoxNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.GroupBoxNode | ctor | new
 VL.Qt | VL.Qt.Nodes.GroupBoxNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.GroupBoxNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -2121,6 +2124,7 @@ VL.Qt | VL.Qt.Nodes.GroupBoxNode | method Update | pin Title | in string = "Grou
 VL.Qt | VL.Qt.Nodes.GroupBoxNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.GroupBoxNode | type sealed class
 VL.Qt | VL.Qt.Nodes.GroupBoxSpectralNode | attr ProcessNode(Name = "GroupBox (Spectral)", Category = "Qt.Elements.Layout", Tags = "group, frame, title, box, container, layout")
+VL.Qt | VL.Qt.Nodes.GroupBoxSpectralNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.GroupBoxSpectralNode | ctor | new
 VL.Qt | VL.Qt.Nodes.GroupBoxSpectralNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.GroupBoxSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -2763,6 +2767,7 @@ VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Transform | in Strid
 VL.Qt | VL.Qt.Nodes.PageIndicatorNode | method Update | pin Value | out int | (value)
 VL.Qt | VL.Qt.Nodes.PageIndicatorNode | type sealed class
 VL.Qt | VL.Qt.Nodes.PageNode | attr ProcessNode(Name = "Page", Category = "Qt.Elements.Layout", Tags = "screen, page, header, footer, container, layout")
+VL.Qt | VL.Qt.Nodes.PageNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.PageNode | ctor | new
 VL.Qt | VL.Qt.Nodes.PageNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.PageNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -2791,6 +2796,7 @@ VL.Qt | VL.Qt.Nodes.PageNode | method Update | pin Title | in string = "" | Pin(
 VL.Qt | VL.Qt.Nodes.PageNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.PageNode | type sealed class
 VL.Qt | VL.Qt.Nodes.PageSpectralNode | attr ProcessNode(Name = "Page (Spectral)", Category = "Qt.Elements.Layout", Tags = "screen, page, header, footer, container, layout")
+VL.Qt | VL.Qt.Nodes.PageSpectralNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.PageSpectralNode | ctor | new
 VL.Qt | VL.Qt.Nodes.PageSpectralNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.PageSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -2819,6 +2825,7 @@ VL.Qt | VL.Qt.Nodes.PageSpectralNode | method Update | pin Title | in string = "
 VL.Qt | VL.Qt.Nodes.PageSpectralNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.PageSpectralNode | type sealed class
 VL.Qt | VL.Qt.Nodes.PaneNode | attr ProcessNode(Name = "Pane", Category = "Qt.Elements.Layout", Tags = "panel, background, container, layout")
+VL.Qt | VL.Qt.Nodes.PaneNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.PaneNode | ctor | new
 VL.Qt | VL.Qt.Nodes.PaneNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.PaneNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -2844,6 +2851,7 @@ VL.Qt | VL.Qt.Nodes.PaneNode | method Update | pin Style | in VL.Qt.Styles.Style
 VL.Qt | VL.Qt.Nodes.PaneNode | method Update | pin Transform | in Stride.Core.Mathematics.Matrix | (transform)
 VL.Qt | VL.Qt.Nodes.PaneNode | type sealed class
 VL.Qt | VL.Qt.Nodes.PaneSpectralNode | attr ProcessNode(Name = "Pane (Spectral)", Category = "Qt.Elements.Layout", Tags = "panel, background, container, layout")
+VL.Qt | VL.Qt.Nodes.PaneSpectralNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.PaneSpectralNode | ctor | new
 VL.Qt | VL.Qt.Nodes.PaneSpectralNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.PaneSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -3388,6 +3396,7 @@ VL.Qt | VL.Qt.Nodes.SamplerNodes | method Sampler | pin Result | out VL.Qt.Eleme
 VL.Qt | VL.Qt.Nodes.SamplerNodes | method Sampler | static VL.Qt.Elements.Sampler
 VL.Qt | VL.Qt.Nodes.SamplerNodes | type static class
 VL.Qt | VL.Qt.Nodes.ScrollViewNode | attr ProcessNode(Name = "ScrollView", Category = "Qt.Elements.Layout", Tags = "scroll, scrollbar, scroll indicator, viewport, overflow, container, layout")
+VL.Qt | VL.Qt.Nodes.ScrollViewNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.ScrollViewNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ScrollViewNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.ScrollViewNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -3419,6 +3428,7 @@ VL.Qt | VL.Qt.Nodes.ScrollViewNode | method Update | pin Value | out Stride.Core
 VL.Qt | VL.Qt.Nodes.ScrollViewNode | method Update | pin Vertical Scroll Bar | in VL.Qt.Elements.ScrollBarPolicy = AsNeeded | Pin(Visibility = PinVisibility.Optional) | (verticalScrollBar)
 VL.Qt | VL.Qt.Nodes.ScrollViewNode | type sealed class
 VL.Qt | VL.Qt.Nodes.ScrollViewSpectralNode | attr ProcessNode(Name = "ScrollView (Spectral)", Category = "Qt.Elements.Layout", Tags = "scroll, scrollbar, scroll indicator, viewport, overflow, container, layout")
+VL.Qt | VL.Qt.Nodes.ScrollViewSpectralNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.ScrollViewSpectralNode | ctor | new
 VL.Qt | VL.Qt.Nodes.ScrollViewSpectralNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.ScrollViewSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -3649,6 +3659,7 @@ VL.Qt | VL.Qt.Nodes.SplineCatmullRomNode | method Update | pin Points | in VL.Li
 VL.Qt | VL.Qt.Nodes.SplineCatmullRomNode | method Update | pin Tension | in float | (tension)
 VL.Qt | VL.Qt.Nodes.SplineCatmullRomNode | type sealed class
 VL.Qt | VL.Qt.Nodes.SplitViewNode | attr ProcessNode(Name = "SplitView", Category = "Qt.Elements.Layout", Tags = "split, splitter, panes, divider, resize, container, layout")
+VL.Qt | VL.Qt.Nodes.SplitViewNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.SplitViewNode | ctor | new
 VL.Qt | VL.Qt.Nodes.SplitViewNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.SplitViewNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
@@ -3677,6 +3688,7 @@ VL.Qt | VL.Qt.Nodes.SplitViewNode | method Update | pin Transform | in Stride.Co
 VL.Qt | VL.Qt.Nodes.SplitViewNode | method Update | pin Value | out VL.Lib.Collections.Spread<float> | (value)
 VL.Qt | VL.Qt.Nodes.SplitViewNode | type sealed class
 VL.Qt | VL.Qt.Nodes.SplitViewSpectralNode | attr ProcessNode(Name = "SplitView (Spectral)", Category = "Qt.Elements.Layout", Tags = "split, splitter, panes, divider, resize, container, layout")
+VL.Qt | VL.Qt.Nodes.SplitViewSpectralNode | attr Smell(SymbolSmell.Experimental)
 VL.Qt | VL.Qt.Nodes.SplitViewSpectralNode | ctor | new
 VL.Qt | VL.Qt.Nodes.SplitViewSpectralNode | ctor | order Node Context
 VL.Qt | VL.Qt.Nodes.SplitViewSpectralNode | ctor | pin Node Context | in VL.Core.NodeContext | (nodeContext)
