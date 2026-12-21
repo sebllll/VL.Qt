@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="sMB38XkTQFGWYerl3V4iqJ" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="sMB38XkTQFGWYerl3V4iqJ" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="xg3loqNa8qGji3wC7xSOJO" Location="VL.CoreLib" />
   <DocumentDependency Id="0d9wDN3bn0FISx6baVtyXH" Location="../../VL.Qt.vl" />
   <Patch Id="ioUlsdV5hAGcaf361CACJV">
@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="AUNpDXtMTQG7seDJlWy2SC" Bounds="85,819,830,427" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Subfolders of qtshaders count, too. The node is named like the file: RGBSplit.frag gives the node RGBSplit. A .vert with the same name belongs to it.&#xD;&#xA;- @summary in the file head is the help text of the node. An extra sampler2D becomes an image pin.&#xD;&#xA;- Every other uniform in the uniform block becomes a pin, the camel case name split into words (colorA gives Color A), in the order of the file. Supported: float, vec2, vec3, vec4, int, bool, mat4 and arrays of them (a Spread pin, see WeightedBlur.frag); a sampler2D with @element takes an element (see ElementMask.frag).&#xD;&#xA;- Annotations are // comments above the uniform or at the end of its line: @min and @max are limits of the pad only (nothing is clamped), @color turns a vec4 into a color (components 0..1), @summary is the help text of the pin.&#xD;&#xA;- Blending, Size, Transform and the hidden pins work like on ShaderEffect.&#xD;&#xA;- The nodes appear when the qtshaders folder exists next to the saved patch. New, renamed or deleted files update the node browser while vvvv runs.&#xD;&#xA;- Save the .frag and the node updates. Pins with the same name keep their links and values. A shader with a compile error shows the error with its line number at the node; the pins of the last valid state stay.&#xD;&#xA;- Unknown annotations and unsupported uniform types (uint, ivec, mat3, arrays of arrays, sampler arrays) show as warnings at the node, the pin is skipped or takes its default.&#xD;&#xA;- The shader is full Qt GLSL 440, like in the ShaderEffect node (see HowTo Write a ShaderEffect): the uniform block starts with qt_Matrix and qt_Opacity, the output is premultiplied. qtshaders/RGBSplit.frag and Stripes.frag are commented as templates, open them in an editor next to this patch.&#xD;&#xA;- Two .frag files with the same name in one qtshaders tree give an error at both nodes. A .vert without a .frag makes no node.&#xD;&#xA;- A filter (with sampler2D source) also appears as a node in Qt.Effects, same name, with Output: it chains like Blur or DropShadow on the Effect pin of an element. @padding in the file head (DIP) lets it draw beyond the element. See HowTo Chain Effects.">
+          <Pad Id="AUNpDXtMTQG7seDJlWy2SC" Bounds="85,819,1556,398" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Subfolders of qtshaders count, too. The node is named like the file: RGBSplit.frag gives the node RGBSplit. A .vert with the same name belongs to it.&#xD;&#xA;- @summary in the file head is the help text of the node. An extra sampler2D becomes an image pin.&#xD;&#xA;- Every other uniform in the uniform block becomes a pin, the camel case name split into words (colorA gives Color A), in the order of the file. Supported: float, vec2, vec3, vec4, int, bool, mat4 and arrays of them (a Spread pin, see WeightedBlur.frag); a sampler2D with @element takes an element (see ElementMask.frag).&#xD;&#xA;- Annotations are // comments above the uniform or at the end of its line: @min and @max are limits of the pad only (nothing is clamped), @color turns a vec4 into a color (components 0..1), @summary is the help text of the pin.&#xD;&#xA;- Blending, Size, Transform and the hidden pins work like on ShaderEffect.&#xD;&#xA;- The nodes appear when the qtshaders folder exists next to the saved patch. New, renamed or deleted files update the node browser while vvvv runs.&#xD;&#xA;- Save the .frag and the node updates. Pins with the same name keep their links and values. A shader with a compile error shows the error with its line number at the node; the pins of the last valid state stay.&#xD;&#xA;- Unknown annotations and unsupported uniform types (uint, ivec, mat3, arrays of arrays, sampler arrays) show as warnings at the node, the pin is skipped or takes its default.&#xD;&#xA;- The shader is full Qt GLSL 440, like in the ShaderEffect node (see HowTo Write a ShaderEffect): the uniform block starts with qt_Matrix and qt_Opacity, the output is premultiplied. qtshaders/RGBSplit.frag and Stripes.frag are commented as templates, open them in an editor next to this patch.&#xD;&#xA;- Two .frag files with the same name in one qtshaders tree give an error at both nodes. A .vert without a .frag makes no node.&#xD;&#xA;- A filter (with sampler2D source) also appears as a node in Qt.Effects, same name, with Output: it chains like Blur or DropShadow on the Effect pin of an element. @padding in the file head (DIP) lets it draw beyond the element. See HowTo Chain Effects.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -61,7 +61,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="100,392,265,19" Id="AyNTEJMtpmFsnb9rtGimRO">
+          <Node Bounds="100,392,165,19" Id="AyNTEJMtpmFsnb9rtGimRO">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -71,10 +71,10 @@
             </p:NodeReference>
             <Pin Id="vWU1ThNxTqF7f83LHZHxEI" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="cdvsg1An7AGUjDhLa87EzT" Name="Size" Kind="InputPin" DefaultValue="4, 1.2" />
-            <Pin Id="WBw90G8wGvFecMP4QmMFLE" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="WBw90G8wGvFecMP4QmMFLE" Name="Transform" Kind="InputPin" />
             <Pin Id="JbzEeKi2iuGrlX9EuaKuiI" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="e05WrJcT49FTKDnF0CkIIK" Name="Text" Kind="InputPin" />
-            <Pin Id="iNjTOLarAuGzFsQtkRdWSV" Name="Font Family" Kind="InputPin" IsHidden="true" />
+            <Pin Id="iNjTOLarAuGzFsQtkRdWSV" Name="Font Family" Kind="InputPin" />
             <Pin Id="IUlzQqN78vFoLt1QRQqZfF" Name="Font Size" Kind="InputPin" DefaultValue="0.9" />
             <Pin Id="ZlPzVIHCwpGGFGlwxaGG8N" Name="Weight" Kind="InputPin" DefaultValue="700" />
             <Pin Id="U8k2wfsHQkGFM1xwvRgY7A" Name="Italic" Kind="InputPin" IsHidden="true" />
@@ -86,6 +86,11 @@
             <Pin Id="A3nLrxaEJOGQsnjBcL8CJF" Name="Line Height" Kind="InputPin" IsHidden="true" />
             <Pin Id="CJVM7R2YlXGieoARbsu1zV" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
             <Pin Id="mWsKnGrzOxG9E2Z9tPnCWG" Name="Autofit" Kind="InputPin" IsHidden="true" />
+            <Pin Id="CfbKvzxpaLVLsPZvWFCMbe" Name="Render Type" Kind="InputPin" IsHidden="true" />
+            <Pin Id="PPpxH49KchZNbpS7X4EWvj" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="OhKPs2emkJXPow4lVhfqyF" Name="Format" Kind="InputPin" IsHidden="true" />
+            <Pin Id="MGc87DYe6ezMfaR1SCvN6O" Name="Text Style Sheet" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Ob64zSBlwIuPR1CNeMoGVi" Name="Rich Text" Kind="InputPin" IsHidden="true" />
             <Pin Id="Gd0gY10zumGHtd1SrJUK1T" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="TsuTZn6iIzF8Pbul8ODRuJ" Name="Clip" Kind="InputPin" IsHidden="true" />
             <Pin Id="rTyruAWz6mFbGewlsbplaQ" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -94,13 +99,14 @@
             <Pin Id="19SmwQKO7xFjSMX7JcE1iP" Name="Effect" Kind="InputPin" IsHidden="true" />
             <Pin Id="PzXAbh1x6aGjCmfcUrv9eN" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="CGPnUIxxVZGgeIAuwbFUbS" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="VqrgSSI4EA3Lt6PrXbjKki" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="5PgBZ1ClRfFjyTBxlfASYU" Comment="Text" Bounds="142,362,50,15" ShowValueBox="true" isIOBox="true" Value="SPLIT">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="100,576,145,19" Id="gHzkAiWRvoG1YePvU3xHGQ">
+          <Node Bounds="100,576,125,19" Id="gHzkAiWRvoG1YePvU3xHGQ">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Shaders.Examples" LastDependency="VL.Qt.Shaders">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessNode" Name="RGBSplit" />
@@ -109,12 +115,12 @@
             <Pin Id="QRKKQ8MKoXqLVw2UuKIwYh" Name="Input Sampler" Kind="InputPin" IsHidden="true" />
             <Pin Id="qTlSdFlZdqFPOybCTKoPAH" Name="Amount" Kind="InputPin" />
             <Pin Id="SvsKUw6ZcSG36SbIrhnKMF" Name="Direction" Kind="InputPin" DefaultValue="1, 0.25" />
-            <Pin Id="OswCGVtmWlF9MBDGeiNhoN" Name="Tint" Kind="InputPin" IsHidden="true" />
+            <Pin Id="OswCGVtmWlF9MBDGeiNhoN" Name="Tint" Kind="InputPin" />
             <Pin Id="a812Mq1NE0Gn0qtYrgpgkS" Name="Scanlines" Kind="InputPin" />
-            <Pin Id="ttczhU4B9CGzNJdi4WnEZA" Name="Blending" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ttczhU4B9CGzNJdi4WnEZA" Name="Blending" Kind="InputPin" />
             <Pin Id="QqjeRTupO4F5yyLzFnFRAM" Name="Mesh Resolution" Kind="InputPin" IsHidden="true" />
-            <Pin Id="3LonJcDms9F01lc1g8PkxI" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="6jwnzhdkm0FBSsciuUkh3J" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="3LonJcDms9F01lc1g8PkxI" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="iOVVZuJN1nFTNcj0iOBW4K" Name="Transform" Kind="InputPin" />
             <Pin Id="K1PoI2KzxaGcB9GAdzLbfM" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="PnENRA6gveF80vc20O1pVK" Name="Opacity" Kind="InputPin" IsHidden="true" />
@@ -124,10 +130,10 @@
             <Pin Id="Mmk9qqP7GwG4Hi4bSiY3bJ" Name="Output" Kind="OutputPin" />
             <Pin Id="9c2wTMm7FHGDhxdmh6iqxD" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="vSmS637v58F7S9XCNxQ8yI" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="sJPfGQwlp0FdpmpRdHIrCV" Name="Error" Kind="OutputPin" />
             <Pin Id="LNEQ9XPVcjG8EZHv2kkYdK" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Unh2ZJ8absqMZv6tM0UfbK" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="240,542,80,19" Id="07z4GxiAmxGvhvc1DvcSVU">
+          <Node Bounds="220,550,80,19" Id="07z4GxiAmxGvhvc1DvcSVU">
             <p:NodeReference LastCategoryFullName="2D.Transform" LastDependency="CoreLibBasics.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="OperationCallFlag" Name="TransformSRT" />
@@ -163,8 +169,8 @@
             <Pin Id="mmXzSXqmhnGbB0ijuIguEL" Name="Color B" Kind="InputPin" />
             <Pin Id="SgGB1543YDGYXPOIySLcuQ" Name="Blending" Kind="InputPin" DefaultValue="True" />
             <Pin Id="YOdnLTpkwrFTidwoztmu6S" Name="Mesh Resolution" Kind="InputPin" IsHidden="true" />
-            <Pin Id="ZMwbsSZO0PGoSkcBqsj9WC" Name="Size" Kind="InputPin" DefaultValue="2.4, 1.2" />
             <Pin Id="RY2eU6c9B4FX2n6HbK80NG" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ZMwbsSZO0PGoSkcBqsj9WC" Name="Size" Kind="InputPin" DefaultValue="2.4, 1.2" />
             <Pin Id="ltR0pr0OHhGNLa62UQrfSI" Name="Transform" Kind="InputPin" />
             <Pin Id="f7Upr65RekFgrjSDCnNbzB" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="yPrY5Mp4p8FE7vvIt5eTDS" Name="Opacity" Kind="InputPin" IsHidden="true" />
@@ -174,8 +180,8 @@
             <Pin Id="xRU4wODGljFkkKCqYcqjKK" Name="Output" Kind="OutputPin" />
             <Pin Id="Sq9Czef7NlFQZiRRDrKtRI" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="X3iexI6oLxFmmLupNSWc3N" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="Ly203Fhn4iGVf3MooY6yZT" Name="Error" Kind="OutputPin" />
             <Pin Id="AxMmPLYJcrFsfeTQH4I8BP" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="IH9utG8LCiiOsJhk9iBWsO" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="620,310,45,19" Id="80KeSmWJYqFfDV1sKCYv5N">
             <p:NodeReference LastCategoryFullName="Animation" LastDependency="VL.CoreLib.vl">
@@ -218,8 +224,8 @@
             <Pin Id="Q1sv2soKulGAK2Y2eE5ARH" Name="Input" Kind="InputPin" />
             <Pin Id="5ywNKWTJTYGxB543e3NkfP" Name="Input 2" Kind="InputPin" />
             <Pin Id="OwVaLtbv4jG5qn6bi8yZHR" Name="Output" Kind="OutputPin" />
-            <Pin Id="DHM5E9kXf7F1GZxg3OBVdF" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="y8kPLNyqinFXo5WNrR4ljQ" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="DHM5E9kXf7F1GZxg3OBVdF" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="syzqnfm7uRGFGGUW0PYZ7G" Name="Transform" Kind="InputPin" IsHidden="true" />
             <Pin Id="LoGoO71L0yF9F5RbZtmRZB" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="j65AnYlXYuFccpCdNWHYRL" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
@@ -230,6 +236,7 @@
             <Pin Id="IZaMjt6zbjFwXMAF6CGVxU" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="hMOZvV5oMwF2d8U5yFHviE" Name="Effect" Kind="InputPin" IsHidden="true" />
             <Pin Id="mNHWOAfBVAGSK1Fh0YYLwV" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="IL4imBZZkOtNXnuGTfYapF" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="100,750,85,19" Id="Wxq4KSOW6dGi4h7lGVJt8F">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
@@ -243,20 +250,20 @@
             <Pin Id="sf3uhavatVGd7GU4vTHd1P" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="uaRspw4bmgGWFqa4hWtQ5T" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="RJWNmfyaS9FUJtwPTIpL6N" Name="Input" Kind="InputPin" />
-            <Pin Id="UkrLlW6Oy5Fw7hJlap5aOS" Name="Space" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UkrLlW6Oy5Fw7hJlap5aOS" Name="Space" Kind="InputPin" />
             <Pin Id="cRr39yZgjmGqJm7DvDRxsC" Name="Clear Color" Kind="InputPin" />
             <Pin Id="TG1F1BnfDAePveQ5VMpXCZ" Name="Clear" Kind="InputPin" IsHidden="true" />
-            <Pin Id="dvvS4qbWPCG9vnBr8HTEES" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="dvvS4qbWPCG9vnBr8HTEES" Name="Enabled" Kind="InputPin" />
             <Pin Id="hUjOKnYUPiGdJtsXG7511P" Name="Title" Kind="InputPin" />
             <Pin Id="Knn5LdPAJgGkgrm797z0nN" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="seCwrmNJATGU8ma8r5JkAP" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="zxjn6vfwc7FsakUce5QWPK" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="zeRDbzrVKqFlzWVeLoiKaF" Name="Error" Kind="OutputPin" />
             <Pin Id="vVCvnAjp56FhRWY3iM9ukR" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="U2ISunueD9FK71nRkeTB3K" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="RJoF6XuXG4FgwafsJdfLAN" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="THD89yjCsnJQOVgjjXT4i1" Name="Window" Kind="InputPin" IsHidden="true" />
             <Pin Id="Q92ZZuzHt4GN2dOFW9Yt2m" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="SuG7azM6ROJNxSWBztVZvY" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="dr29XcgA4ZGhOoKLCR0RpP" Comment="Clear Color" Bounds="142,666,136,15" ShowValueBox="true" isIOBox="true" Value="0.12, 0.12, 0.16, 1">
             <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
@@ -273,7 +280,7 @@
               <Choice Kind="TypeFlag" Name="Vector2" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="HMaGnMpEEOdO9JNvbBr7sk" Comment="Translation" Bounds="317,495,35,28" ShowValueBox="true" isIOBox="true" Value="0.3, 0.4">
+          <Pad Id="HMaGnMpEEOdO9JNvbBr7sk" Comment="Translation" Bounds="297,503,35,28" ShowValueBox="true" isIOBox="true" Value="0.3, 0.4">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Vector2" />
             </p:TypeAnnotation>

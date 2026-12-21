@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="NKkGtViEzrgJ7zk4qTiI8V" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="NKkGtViEzrgJ7zk4qTiI8V" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="9vx813fG6ZBwJ2mDMZ7X1B" Location="VL.CoreLib" />
   <DocumentDependency Id="i6izFsOSl9DQx8pCxjDRZf" Location="../../VL.Qt.vl" />
   <Patch Id="SSoUflxDqaekGqILaKcJix">
@@ -25,7 +25,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="ZLppIuFu98Fnl9Mmku2bea" Bounds="85,105,640,125" ShowValueBox="true" isIOBox="true" Value="GridView [Qt] (experimental)&#xD;&#xA;- Items: the cells, any type; here 10 000 numbers&#xD;&#xA;- the region is one cell: Item, Index, Is Current and Is Selected in, the element of the cell out&#xD;&#xA;- Cell Size: the size of every cell; Flow: LeftToRight fills a row and scrolls down, TopToBottom fills a column and scrolls sideways&#xD;&#xA;- tap a cell or use the arrow keys, in all four directions: Current Index and Selection go into their channels; Selection Mode Extended: Ctrl and Shift add cells&#xD;&#xA;- On Activated: the cell tapped or confirmed with Enter, for one frame&#xD;&#xA;- Qt builds only the cells in view; Slot Count shows how many region instances run">
+          <Pad Id="ZLppIuFu98Fnl9Mmku2bea" Bounds="85,105,1025,142" ShowValueBox="true" isIOBox="true" Value="GridView [Qt] (experimental)&#xD;&#xA;- Items: the cells, any type; here 10 000 numbers&#xD;&#xA;- the region is one cell: Item, Index, Is Current and Is Selected in, the element of the cell out&#xD;&#xA;- Cell Size: the size of every cell; Flow: LeftToRight fills a row and scrolls down, TopToBottom fills a column and scrolls sideways&#xD;&#xA;- tap a cell or use the arrow keys, in all four directions: Current Index and Selection go into their channels; Selection Mode Extended: Ctrl and Shift add cells&#xD;&#xA;- On Activated: the cell tapped or confirmed with Enter, for one frame&#xD;&#xA;- Qt builds only the cells in view; Slot Count shows how many region instances run">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

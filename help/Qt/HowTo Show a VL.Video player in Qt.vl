@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="X7FaocOHn4uAnj9RoGCcA7" LanguageVersion="2026.8.0-0317-g4bf4984586" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="X7FaocOHn4uAnj9RoGCcA7" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="v1cYhfa0DO5bFrbZHcuWdM" Location="VL.CoreLib" />
   <NugetDependency Id="4cMrtW6ZZThFK2R1Qa00Nx" Location="VL.Video" />
   <DocumentDependency Id="MKkW2i4GVQy4NpjrpuWowQ" Location="../../VL.Qt.vl" />
@@ -35,7 +35,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="F5XU9xTBcE9AMXfwiPf3QU" Bounds="85,835,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Every new frame is copied from CPU memory into one QtImage; the image keeps its identity while only its content changes.&#xD;&#xA;- Frame-accurate control (Play, Seek, Rate, Loop) comes from the VL.Video player, not from Qt.&#xD;&#xA;- Prefer Push grabs frames on a thread of its own as they arrive.">
+          <Pad Id="F5XU9xTBcE9AMXfwiPf3QU" Bounds="85,784,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Every new frame is copied from CPU memory into one QtImage; the image keeps its identity while only its content changes.&#xD;&#xA;- Frame-accurate control (Play, Seek, Rate, Loop) comes from the VL.Video player, not from Qt.&#xD;&#xA;- Prefer Push grabs frames on a thread of its own as they arrive.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -92,10 +92,10 @@
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="mERqCHRjfurVgYmvhlANfI" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="wecYETY3sQQFQ4cyRs3l4R" Name="Input" Kind="InputPin" />
-            <Pin Id="zBuYBF6anAYGIOfAUu87jB" Name="Fallback" Kind="InputPin" IsHidden="true" />
+            <Pin Id="zBuYBF6anAYGIOfAUu87jB" Name="Fallback" Kind="InputPin" />
             <Pin Id="NJU7mLYyequCWu3bm1YKOY" Name="Prefer Push" Kind="InputPin" DefaultValue="True" />
             <Pin Id="U9J9W8E9UNdt1qTYcuUMJv" Name="Image" Kind="OutputPin" />
-            <Pin Id="8crCotBD7ZZjzWBrKWyV9S" Name="Error" Kind="OutputPin" />
+            <Pin Id="TkLnpJbtWEIO85FXQP0wFr" Name="Upload" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="cb5QvahEvmAEn2jkyKRART" Comment="Position" Bounds="197,200,35,28" ShowValueBox="true" isIOBox="true" Value="0.5, 0.5">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
@@ -111,7 +111,7 @@
               <Choice Kind="ProcessAppFlag" Name="Image" />
             </p:NodeReference>
             <Pin Id="MMpz1juYzP7NF4BAAplsrD" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="bc9Gb9DgirtFTbkkZNqFAo" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="bc9Gb9DgirtFTbkkZNqFAo" Name="Size" Kind="InputPin" />
             <Pin Id="7XzTEPbKSlZPpJIut8KrSZ" Name="Transform" Kind="InputPin" />
             <Pin Id="KwjXaHpt2ddQDJlHQ2yh8Z" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="YMxErSFQLuDZPGKhmeSxNV" Name="Image" Kind="InputPin" />
@@ -125,8 +125,9 @@
             <Pin Id="Fh9QlIO3HcAPG1IlZ6XxyJ" Name="Debug" Kind="InputPin" DefaultValue="False" />
             <Pin Id="Rfl4JCA8C6s6De4J8xDat4" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="MWuPEgTlnyPNY0XsAFMHs7" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="PkDkyT51i8wOxFABRJVvCJ" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,766,85,19" Id="iHt4iV6vg7gopCFOfU5oa8">
+          <Node Bounds="100,720,85,19" Id="iHt4iV6vg7gopCFOfU5oa8">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Renderer" />
@@ -138,24 +139,23 @@
             <Pin Id="EGrHUfWJlaUyuCn2OB5XPv" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="Jf8YkS74W8ncEHWpFdw7b5" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="bdGi3eYQwTciag8QqsZykI" Name="Input" Kind="InputPin" />
-            <Pin Id="thac7qUCKy6vmVLedFTnbP" Name="Space" Kind="InputPin" IsHidden="true" />
-            <Pin Id="aPFUVK0PPxJvoOeD1W0oRq" Name="Clear Color" Kind="InputPin" IsHidden="true" />
-            <Pin Id="U2GJdWNJbXSCb9kvCdiWkp" Name="Enabled" Kind="InputPin" IsHidden="true" />
-            <Pin Id="lAitFmQ3C1hNSiYq82YvZS" Name="Title" Kind="InputPin" />
+            <Pin Id="thac7qUCKy6vmVLedFTnbP" Name="Space" Kind="InputPin" />
+            <Pin Id="aPFUVK0PPxJvoOeD1W0oRq" Name="Clear Color" Kind="InputPin" />
+            <Pin Id="Lb7zZ1kUvLbObiX6WLcedr" Name="Clear" Kind="InputPin" IsHidden="true" />
+            <Pin Id="U2GJdWNJbXSCb9kvCdiWkp" Name="Enabled" Kind="InputPin" />
+            <Pin Id="lAitFmQ3C1hNSiYq82YvZS" Name="Title" Kind="InputPin" DefaultValue="HowTo Show a VL.Video player in Qt">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="d5gn3ckbqNfZLNObsRD1Q5" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="R0IcQ9kiBwhoaLFcCCAjLY" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="PiJkzDgmb0aL1L3tg1yWo8" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="IzeaKCBh066ahdZFk8GJzW" Name="Error" Kind="OutputPin" />
             <Pin Id="9q7NryclX6Ol1DzTp4xeTV" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="A7WY2NM9o4BHY3lyDGnzxY" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="aaNqAMpbpdvX7VosIlBny8" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="TuU6rXhiooVOMx0S8Zh8Mw" Name="Window" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BQxzphRJ1MhLiE7jXvZTyt" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="JnPsXentPpcP57eZmXqEHX" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="Hhuq5wD5fEIGxz3ndOIrdM" Comment="Title" Bounds="182,730,240,19" ShowValueBox="true" isIOBox="true" Value="HowTo Show a VL.Video player in Qt">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
           <ControlPoint Id="SYYssQ82jPQNHcSHKYcTci" Bounds="142,547" />
           <Pad Id="R76QLwLVs02Lxo5zWkF3kV" Comment="Debug" Bounds="182,610,35,35" ShowValueBox="true" isIOBox="true" Value="True">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
@@ -191,7 +191,6 @@
         <Link Id="zNE1oYqUwwHjJVXEUHZhdS" Ids="7K8n1aXKNNZq6Ni4Cz8WFw,wecYETY3sQQFQ4cyRs3l4R" />
         <Link Id="QynR1G6gCPo9yuZb8gnNnW" Ids="U9J9W8E9UNdt1qTYcuUMJv,SYYssQ82jPQNHcSHKYcTci,YMxErSFQLuDZPGKhmeSxNV" />
         <Link Id="Kj9Gyzp69VVLVXmqA2mC3x" Ids="cInfauPObE9EDM1FlVpbc5,bdGi3eYQwTciag8QqsZykI" />
-        <Link Id="5eqzW0xk5veNnQxhKsKCSS" Ids="Hhuq5wD5fEIGxz3ndOIrdM,lAitFmQ3C1hNSiYq82YvZS" />
         <Patch Id="HVC0Zq95bwbeglU9bmgFiq" Name="Create" />
         <Patch Id="FLgRgrIOdUO3qNon1SEqZd" Name="Update" />
         <ProcessDefinition Id="XsWtMWQ3aC2Glv7bYpV5HM">

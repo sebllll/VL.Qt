@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="fZ8QRDjcYNLkcrDc1sZsdH" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="fZ8QRDjcYNLkcrDc1sZsdH" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="nC31NbwSJRKl2MAHLi3NNt" Location="VL.CoreLib" />
   <DocumentDependency Id="K2NzCcummmxC6Baf1kItfn" Location="../../VL.Qt.vl" />
   <Patch Id="b6mn7pVXFGBSCh6PkwNsw8">
@@ -288,7 +288,9 @@
             <Pin Id="D3nt3m3RU1c2bYZd0htiuT" Name="Clear Color" Kind="InputPin" />
             <Pin Id="yjLnOsmuby5Rz9L3Ozu0tx" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="8La5QsOgaM69a4Q8AJN0ko" Name="Enabled" Kind="InputPin" />
-            <Pin Id="GcjBD2nZUYcrIhUFC98kxB" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a RoundButton, a ToolButton and a DelayButton" />
+            <Pin Id="GcjBD2nZUYcrIhUFC98kxB" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a RoundButton, a ToolButton and a DelayButton">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="DsT3bGBlgX0L0fX5k2KZxN" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="oCk7WqG24DN5j9Ft6r0Eg9" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="OL8lXJ2Zl30Mzu58JbsZGH" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />

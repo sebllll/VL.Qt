@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="DmCXp4tYm7zsAYwl9tX3sT" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="DmCXp4tYm7zsAYwl9tX3sT" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="HPX9sGXAsMjNsrSps45lu8" Location="VL.CoreLib" />
   <DocumentDependency Id="R16B4ilxLCRjjnqQolkcqF" Location="../../VL.Qt.vl" />
   <Patch Id="aDTtmoPIYnox7utxaXuxNY">
@@ -16,7 +16,7 @@
       </p:NodeReference>
       <Patch Id="Z0o63cUbo6kcPKhrSED5yx">
         <Canvas Id="6Wr8wJ1IRc1Mu61ZZ5RsPZ" CanvasType="Group">
-          <Pad Id="VC9DByY4PcNU05YH4huFWh" Bounds="85,16,300,52" ShowValueBox="true" isIOBox="true" Value="How To Style Text">
+          <Pad Id="VC9DByY4PcNU05YH4huFWh" Bounds="85,16,534,52" ShowValueBox="true" isIOBox="true" Value="How To Style Text">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -475,7 +475,9 @@
             <Pin Id="KBh0nonh8NHNN9dW4JGIXX" Name="Clear Color" Kind="InputPin" />
             <Pin Id="HV843rHSh3sNyA2glOLq3w" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="NK2tIeH1B4vLXlfDP8sjC6" Name="Enabled" Kind="InputPin" />
-            <Pin Id="Soq6NyZggpLrulBQlIOyth" Name="Title" Kind="InputPin" />
+            <Pin Id="Soq6NyZggpLrulBQlIOyth" Name="Title" Kind="InputPin" DefaultValue="HowTo Style Text">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="E7wAVl3SdBcLodU73V3RYM" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="I6F7H4WVO2DQFbSeK4WhOV" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="VdPkvzniBrXP1v3EWwi9fG" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -486,12 +488,7 @@
             <Pin Id="Ko9LJ6mwR0KMojEZsU6YdG" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="EJNItDl47H7Pdi19JuD5Ed" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="UW4VBhcnXNnlG9rYjZyE3I" Comment="Title" Bounds="122,951,230,19" ShowValueBox="true" isIOBox="true" Value="HowTo Style Text">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Node Bounds="653,650,65,19" Id="AwseoM9HeoJMHv7OL9qIO5">
+          <Node Bounds="653,680,65,19" Id="AwseoM9HeoJMHv7OL9qIO5">
             <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true" />
@@ -526,7 +523,7 @@
             <Pin Id="Frn2KqeTpNXTlJwEFcU4Jn" Name="Tag" Kind="OutputPin" />
             <Pin Id="GMfBHWFTqNsN3uIULcdnOJ" Name="Value" Kind="OutputPin" />
           </Node>
-          <Pad Id="FwngJ8ZxzlkHiUcPQGbDip" Comment="Value" Bounds="782,690,35,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="FwngJ8ZxzlkHiUcPQGbDip" Comment="Value" Bounds="785,690,35,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
@@ -574,7 +571,6 @@
         <Link Id="IhT8OdyLQFjyKlrwb8zCmi" Ids="fcKSMybZaVR48FZqHxrfSj,GC2IkMlJEGvso2G4LI1Fi8" />
         <Link Id="vW4TI0VQmx6Tz30GLy8Nrw" Ids="VfaN3w79BB36bghZahx2hL,32YAJ7ROGQjqqEhMwtJrAz" />
         <Link Id="gLM6dKP3kHtokqmXG0kA8T" Ids="CoZ2pjWPjg0Lp2CnSwuaTw,cZQCaJO5Bpb6L5KjA38Qfh" />
-        <Link Id="JJJrb5Z9UNm5YeTWHIq9sy" Ids="UW4VBhcnXNnlG9rYjZyE3I,Soq6NyZggpLrulBQlIOyth" />
         <Link Id="IyfQyuniN9wPdHeDcEiaIQ" Ids="UphfRI5MqXYNP1wY7nQinf,E6utNXggdo9NgFz6UtycYd" />
         <Link Id="VgYFhOWYslIMTtvWSLy92G" Ids="NoV3VfOrSbQLSHDJ57dsuB,Up402HN4IsT5bJY3PLFYhK" />
         <Link Id="Ohc30iENw3WNtzbCW9NqVw" Ids="NoV3VfOrSbQLSHDJ57dsuB,7Kfipq6tUi62ozhxHXcjF2" />

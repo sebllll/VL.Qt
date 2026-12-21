@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="LXlRk76jujsC4bwcDWjXPm" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="LXlRk76jujsC4bwcDWjXPm" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="rlNUJx4XVbrYnDaQQyVkiC" Location="VL.CoreLib" />
   <DocumentDependency Id="bzNF33IoeXMG7y3hsr8AK7" Location="../../VL.Qt.vl" />
   <Patch Id="e4fvsETQ0VtjD89iZaOADk">
@@ -330,7 +330,9 @@
             <Pin Id="MihRaZxVubYTMmGrtkFcMK" Name="Clear Color" Kind="InputPin" />
             <Pin Id="SIMB8afAW9AqXOMG9poepb" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="YZnBPhhb9byYXmnOr37I0M" Name="Enabled" Kind="InputPin" />
-            <Pin Id="RrnqLy3bGpvu61vAici37S" Name="Title" Kind="InputPin" DefaultValue="HowTo Use Delegate Widgets" />
+            <Pin Id="RrnqLy3bGpvu61vAici37S" Name="Title" Kind="InputPin" DefaultValue="HowTo Use Delegate Widgets">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="afF25Rc3aUfSZvQxkUGN2V" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="tq4caNW3SlB9M4z3Z0cdDe" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="Kms9ekqxhOMom60BHDCQmn" Name="Debug" Kind="InputPin" IsHidden="true" />

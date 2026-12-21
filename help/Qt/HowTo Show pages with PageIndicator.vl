@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="7zH588SyQ5CRi25yRcLMbm" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="7zH588SyQ5CRi25yRcLMbm" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="uBQLImbZ3jAjl1Hv4sNwIC" Location="VL.CoreLib" />
   <DocumentDependency Id="woeIICugOW73grbSGM1VsI" Location="../../VL.Qt.vl" />
   <Patch Id="03gayXK03y4iVzr160WjsB">
@@ -348,7 +348,9 @@
             <Pin Id="j3I9f7Hukl7RdvcWO0yFsG" Name="Clear Color" Kind="InputPin" />
             <Pin Id="bdwAJgVClSxkHqu8jrAOes" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="H3c4WyzI41JnmVpoc2VztQ" Name="Enabled" Kind="InputPin" />
-            <Pin Id="hLius9YwNFzcyKROPAxBgr" Name="Title" Kind="InputPin" DefaultValue="HowTo Show pages with PageIndicator" />
+            <Pin Id="hLius9YwNFzcyKROPAxBgr" Name="Title" Kind="InputPin" DefaultValue="HowTo Show pages with PageIndicator">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="O5XuR2naWr5N3mUeYx6lVY" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="7XmutDJJxHCs14R4jDVVIC" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="pis54c3Jyl7f9tFrWVvbQn" Name="Debug" Kind="InputPin" IsHidden="true" />

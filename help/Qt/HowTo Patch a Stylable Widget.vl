@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="Q2Q1xTw7iqEO334i2tSePT" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="Q2Q1xTw7iqEO334i2tSePT" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="kjWBdthAyloAbGz4AJaEeu" Location="VL.CoreLib" />
   <DocumentDependency Id="qOM9pat59jnkUg9xIqlRAj" Location="../../VL.Qt.vl" />
   <Patch Id="buVgaqNPeBvQYczPgzaDDq">
@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="FKsR01Qzh371EkTIbAUe20" Bounds="85,1175,830,212" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- The container calls Build with the style resolved at its position (base style, then every Group on the way) and shows the returned element.&#xD;&#xA;- Build runs every frame, after the patch was updated. Element nodes inside return the same element while nothing changes, so the scene stays untouched.&#xD;&#xA;- The getters return resolved values, also without a Style: then they come from the base style.&#xD;&#xA;- The slider sits in two Groups with different presets (Dark, Light). The Style pin of the Group is all it takes: the slider has no Style pin of its own. Hover and drag it to see the state colors change like the built-in Button.&#xD;&#xA;- The left slider is bound to a Channel, the Value IOBox shows the value you drag. The Button next to each slider is the built-in one for comparison.">
+          <Pad Id="FKsR01Qzh371EkTIbAUe20" Bounds="85,1123,830,212" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- The container calls Build with the style resolved at its position (base style, then every Group on the way) and shows the returned element.&#xD;&#xA;- Build runs every frame, after the patch was updated. Element nodes inside return the same element while nothing changes, so the scene stays untouched.&#xD;&#xA;- The getters return resolved values, also without a Style: then they come from the base style.&#xD;&#xA;- The slider sits in two Groups with different presets (Dark, Light). The Style pin of the Group is all it takes: the slider has no Style pin of its own. Hover and drag it to see the state colors change like the built-in Button.&#xD;&#xA;- The left slider is bound to a Channel, the Value IOBox shows the value you drag. The Button next to each slider is the built-in one for comparison.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -239,7 +239,7 @@
             <Pin Id="xynbSmiTjAXh7XbSHd1dp3" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="HNcjZukNrPkNHNoqxyvRUT" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,1090,85,19" Id="107cooNEx7V9kp987x1zI7">
+          <Node Bounds="100,1030,85,19" Id="107cooNEx7V9kp987x1zI7">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Renderer" />
@@ -252,10 +252,14 @@
             <Pin Id="PhS7cBJHO5jRjnhfmrmBbx" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="gDZI3NKuEVHO6Dc4TNosCl" Name="Input" Kind="InputPin" />
             <Pin Id="Bld6m6N7tmyi6Ku4Fa7zzz" Name="Space" Kind="InputPin" />
-            <Pin Id="5zvqJDqfFDXZWYHYskxewP" Name="Clear Color" Kind="InputPin" />
+            <Pin Id="5zvqJDqfFDXZWYHYskxewP" Name="Clear Color" Kind="InputPin" DefaultValue="0.4, 0.4, 0.4, 1">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="J5I9uqOmJ4cOyZps7sRFuJ" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="73wj3IsZKzgeWighxYkVGD" Name="Enabled" Kind="InputPin" />
-            <Pin Id="kYAXWbDivr3nNxuzHa0ENQ" Name="Title" Kind="InputPin" />
+            <Pin Id="kYAXWbDivr3nNxuzHa0ENQ" Name="Title" Kind="InputPin" DefaultValue="HowTo Patch a Stylable Widget">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="9YoOBGlz5JTwyaQZFdmZOI" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="xwo5AtPDxTQ9GyfNNt4mnq" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="W14dp03tx5CxGpua5mqOpk" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -266,16 +270,6 @@
             <Pin Id="SR7buqgFCwGP093LiqNdY7" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="KsCgauQmgydMU5upXDbeqo" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="5uH8QlecGzegCe29vmvvmc" Comment="Clear Color" Bounds="142,1021,136,15" ShowValueBox="true" isIOBox="true" Value="0.4, 0.4, 0.4, 1">
-            <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="RGBA" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="2ac1XZ8qGGdDlZKzcTzu4W" Comment="Title" Bounds="182,1060,240,19" ShowValueBox="true" isIOBox="true" Value="HowTo Patch a Stylable Widget">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
           <Pad Id="FdNail2f0qKLH4KxCtfNRt" Comment="" Bounds="129,520,35,28" ShowValueBox="true" isIOBox="true" Value="0.2, 0.2">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Vector2" />
@@ -1110,8 +1104,6 @@
         <Link Id="9MP3zZIjfl9u8zgCFjzpl3" Ids="Ev2GGEPU765QvQzWLe59MZ,1Vot1R0fmhWLdpgu80PCg5" />
         <Link Id="7Ckjz64lqTPiCDFLojdIWP" Ids="kIdFpvlbvmexx3bCJ7emDv,FiaHvTtDQ90yjreze4FaDD" />
         <Link Id="Cudm1NlMFcLRy7LTrKF8ua" Ids="9OTw2K4xRTo6mVef14oXob,gDZI3NKuEVHO6Dc4TNosCl" />
-        <Link Id="WUvop8uqAvEivZJbcWsazJ" Ids="5uH8QlecGzegCe29vmvvmc,5zvqJDqfFDXZWYHYskxewP" />
-        <Link Id="jyPeHxjNKl8lmd9LxXFr3t" Ids="2ac1XZ8qGGdDlZKzcTzu4W,kYAXWbDivr3nNxuzHa0ENQ" />
         <Link Id="GDzauAQKGQkPod9uDOzqWo" Ids="Hh0bU5tAgGjNAiXueY6ClZ,Gi09KaJm9qBO04EhbE4q3L" />
         <Link Id="KPb8x9f2DedL1vlKZnt0XS" Ids="GGHUvHSj4a3PSjzMsSI1q9,SPhdVW58HCFQAdrF91VnXt" />
         <Link Id="C3csUkWFpMGQJX0GNOafQm" Ids="UdVuIRBNjE3OdvtxJussXE,0TmKbHHAR4SNZexhr12P7o" />

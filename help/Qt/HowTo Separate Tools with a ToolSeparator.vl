@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="zLoiXYW7S5Fg3jmoJeQiGU" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="zLoiXYW7S5Fg3jmoJeQiGU" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="3Oqrovv20GGkfcD0Ver61N" Location="VL.CoreLib" />
   <DocumentDependency Id="bW4to3VGXhF61XuzaDaV6B" Location="../../VL.Qt.vl" />
   <Patch Id="TktVlL91wxFlgKAsFGSnxU">
@@ -378,7 +378,9 @@
             <Pin Id="D1hIJzhk6sFxYY7Jll6RHF" Name="Clear Color" Kind="InputPin" />
             <Pin Id="Cd3R3HT48UGICxjgdaxnyN" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="mSZGDSxfemF8btbvGjGvQL" Name="Enabled" Kind="InputPin" />
-            <Pin Id="ciFCAUOVeyGedYPNLjDISC" Name="Title" Kind="InputPin" DefaultValue="HowTo Separate Tools with a ToolSeparator" />
+            <Pin Id="ciFCAUOVeyGedYPNLjDISC" Name="Title" Kind="InputPin" DefaultValue="HowTo Separate Tools with a ToolSeparator">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="tGeAIbTVCXGTrloVFc6D9C" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="96SVvL8PvsGFTwgUoogabH" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="uaSoTq86uLGPNZvPXqow6K" Name="Debug" Kind="InputPin" IsHidden="true" />

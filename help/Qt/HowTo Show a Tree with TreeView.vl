@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="xcF3TwrB8NKFohn2pts57C" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="xcF3TwrB8NKFohn2pts57C" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="8PAJPKfbr2yOT2UQuVTnqX" Location="VL.CoreLib" />
   <DocumentDependency Id="H9uhw1VCG2UNsjeboPi3H2" Location="../../VL.Qt.vl" />
   <Patch Id="PA4RsV78nK9zgsXO9fjTKX">
@@ -110,7 +110,7 @@
           </Pad>
           <Pad Id="vhl6l9Gi7v37g5iXNbrQgr" Comment="Slot Count" Bounds="372,901,35,15" ShowValueBox="true" isIOBox="true" />
           <Pad Id="hYcH4RIhRhUiy33r6d8mYq" Comment="On Activated" Bounds="642,901,35,15" ShowValueBox="true" isIOBox="true" />
-          <Node Bounds="100,990,85,19" Id="vp0axnmQ9POv0uHQWDaYG5">
+          <Node Bounds="100,950,85,19" Id="vp0axnmQ9POv0uHQWDaYG5">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Renderer" />
@@ -126,7 +126,9 @@
             <Pin Id="rWQzYArIlR3NJ4kMwYxHIj" Name="Clear Color" Kind="InputPin" />
             <Pin Id="kvemUh5pTnmriDtwiLUUk8" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="kbZxuG7IrU3Fgp9MOQRdIV" Name="Enabled" Kind="InputPin" />
-            <Pin Id="2OrRXU4XYQL8ikMaT2zVqE" Name="Title" Kind="InputPin" />
+            <Pin Id="2OrRXU4XYQL8ikMaT2zVqE" Name="Title" Kind="InputPin" DefaultValue="HowTo Show a Tree with TreeView">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="0ajRrYqdhD3DKPCwYKka7L" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="XRBRAH8qHyQpbZX8k6fn29" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="E70OVCV2CnEr6ufL1GT9Nn" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
@@ -137,12 +139,7 @@
             <Pin Id="s7QK0oLPeW34mcIGZu1MKV" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="IEyjp70wwSOQSxkbXKtR39" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="DQLs53ot4SCnrtK52uwojw" Comment="Title" Bounds="182,960,240,19" ShowValueBox="true" isIOBox="true" Value="HowTo Show a Tree with TreeView">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="78zvpre3eblOPiQxn90tYy" Bounds="85,1050,605,119" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Qt builds only the rows in view; Slot Count shows how many region instances run.&#xD;&#xA;- A depth more than one deeper than the row before counts as one deeper.&#xD;&#xA;- The look of the indicator follows the Style of the TreeView (Indicator color and size).">
+          <Pad Id="78zvpre3eblOPiQxn90tYy" Bounds="85,1004,605,119" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Qt builds only the rows in view; Slot Count shows how many region instances run.&#xD;&#xA;- A depth more than one deeper than the row before counts as one deeper.&#xD;&#xA;- The look of the indicator follows the Style of the TreeView (Indicator color and size).">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -254,7 +251,6 @@
         </Canvas>
         <Link Id="yksDSW38PCY0yuKM0EoiVz" Ids="G3ypG4CTJJRdhcjRs0HrtQ,G8sFQ68ARFolnN1rob9YBd" />
         <Link Id="jy93NG4HkbzcQ2a7nQk108" Ids="SP5QwQYMV5lnemojEbZ1vL,MxTy7RFkhmcwsizgfQmXoF" />
-        <Link Id="QicDWDVQe2miChbab8Cakk" Ids="DQLs53ot4SCnrtK52uwojw,2OrRXU4XYQL8ikMaT2zVqE" />
         <Patch Id="0iLA4BOQpXCA1kX4sZWRaB" Name="Create" />
         <Patch Id="PBy5PlF7kzyS0sjID5i4XA" Name="Update" />
         <ProcessDefinition Id="IY0SNGjMkqGnXF5sEwQ3H7">

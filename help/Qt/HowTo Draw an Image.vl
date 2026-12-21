@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="9houGN2IxasmTsraacBS5I" LanguageVersion="2026.8.0-0317-g4bf4984586" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="9houGN2IxasmTsraacBS5I" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="6OVsAvmvdp9zqlqtYHurov" Location="VL.CoreLib" />
   <DocumentDependency Id="v8jRwppScZnONm5dCUX7Be" Location="../../VL.Qt.vl" />
   <Patch Id="tkT9K1l90RWTsfkT0SdRKS">
@@ -58,13 +58,14 @@
             <Pin Id="5DHYjYfNui0hqkhONZDgfb" Name="Path" Kind="InputPin" />
             <Pin Id="RC1KPA9o4xtNfZjCOC8EP5" Name="Mipmaps" Kind="InputPin" DefaultValue="False" />
             <Pin Id="PSEAT103rnYBA8nYQkxSzQ" Name="Image" Kind="OutputPin" />
+            <Pin Id="LqVHKCjSe7gMz9P0g0jKka" Name="Upload" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="B2fgrbeHAA8MDUdIdAPIRh" Comment="Anchor" Bounds="244,541,93,15" ShowValueBox="true" isIOBox="true" Value="Center">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="RectangleAnchor" />
             </p:TypeAnnotation>
           </Pad>
-          <Node Bounds="100,570,501,19" Id="JzYRI9rRXv2FLZ0m5L37sE">
+          <Node Bounds="100,570,289,19" Id="JzYRI9rRXv2FLZ0m5L37sE">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
@@ -88,6 +89,7 @@
             <Pin Id="URu5dR3F7GHNKlDJgJ7p9o" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="Osp6llMDTsHLSABLrNG0xf" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="KQ05pwIMGurM39z3VabMDZ" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="EmbirbfKCmTLWEoD6ywMY3" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="100,703,85,19" Id="aTtMAwtgAZrl0UwSk9kmZE">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.dll">
@@ -101,18 +103,20 @@
             <Pin Id="G1fOPg4RDnLLTzQbuf94Md" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="MVZAVbDmHFUMfHjzN7OdgD" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="UHMqrPrkERARGpO5iNtlor" Name="Input" Kind="InputPin" />
-            <Pin Id="uxtx5yv4MNUUmhFdmngwTA" Name="Space" Kind="InputPin" IsHidden="true" />
-            <Pin Id="n22YMrV5NQ8yKm80YUideO" Name="Clear Color" Kind="InputPin" IsHidden="true" />
-            <Pin Id="i8fqnqRinTgrW2mSiicoSi" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="uxtx5yv4MNUUmhFdmngwTA" Name="Space" Kind="InputPin" />
+            <Pin Id="n22YMrV5NQ8yKm80YUideO" Name="Clear Color" Kind="InputPin" />
+            <Pin Id="CJWt5mNE6C7MghyJjhypUj" Name="Clear" Kind="InputPin" IsHidden="true" />
+            <Pin Id="i8fqnqRinTgrW2mSiicoSi" Name="Enabled" Kind="InputPin" />
             <Pin Id="puclwZZK1herSrhtXY3Emv" Name="Title" Kind="InputPin" />
             <Pin Id="DnWKxMr9odTNmqKsyAixWS" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="TQJc15KTbG6PkcgNftO3vB" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="QGNYfHCk3viLnAJHB583Tp" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="VjQa3pC11SXsjGMwGxuoRO" Name="Error" Kind="OutputPin" />
             <Pin Id="MnDS4W03T432I0Q4Uk9yGK" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="wPOrOHhoulHsufTi95624c" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="Po7wNvQ6fy1HEQ2YwDYn5Q" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="R8o9I8DUiuHQL0NHfOwZx3" Name="Window" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KdKp35M0cjbNEofSzNKffK" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="InSSe1qL6JPMaUMOnZ4k00" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="qE0lZM9QdJAT28FqBqAiPr" Comment="Title" Bounds="182,639,115,17" ShowValueBox="true" isIOBox="true" Value="HowTo Draw an Image">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
