@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="MsSn0193ao5x63FdRTGB5i" LanguageVersion="2026.8.0-0317-g4bf4984586" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="MsSn0193ao5x63FdRTGB5i" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="TVdmTZoJJqRgedslq27pmx" Location="VL.CoreLib" />
   <DocumentDependency Id="DodQLpSviVfkZDxJThJFNY" Location="../../VL.Qt.vl" />
   <Patch Id="QdjIrJ5CG66RI01l3TrSIn">
@@ -46,7 +46,7 @@
             </p:NodeReference>
             <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
             <Pin Id="9HdWI7jKOSJnBMKZJHDvrl" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="ISSpgSJJeYaP5iV9Zja669" Name="Input" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ISSpgSJJeYaP5iV9Zja669" Name="Input" Kind="InputPin" />
             <Pin Id="j1UND8uDWccXiDfaDDyoni" Name="Points" Kind="InputPin" />
             <Pin Id="OKh0q8hNxh0kx8CbcKGjpz" Name="Devices" Kind="InputPin" />
             <Pin Id="V0nTtXmelYJwm8Tfc6E8SP" Name="Occlusion" Kind="InputPin" IsHidden="true" />
@@ -64,7 +64,7 @@
             </p:NodeReference>
             <Pin Id="bwUaBBXQgl02XyJuOwPBZk" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="9ZdTAdlWkit9t3DlopIbXd" Name="Size" Kind="InputPin" DefaultValue="10, 7" />
-            <Pin Id="Y2V6NPYmUxuNViz0Hq64SA" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Y2V6NPYmUxuNViz0Hq64SA" Name="Transform" Kind="InputPin" />
             <Pin Id="c6avaAAsaeyVxLlf83HDsb" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="czYhQbZFcZfQSNSXIL4A8R" Name="Fill Color" Kind="InputPin" DefaultValue="0.18, 0.2, 0.26, 1" />
             <Pin Id="uvTMrmfNUwqAGULjS9187h" Name="Radius" Kind="InputPin" IsHidden="true" />
@@ -78,6 +78,7 @@
             <Pin Id="mE9CbXLwvEX5bF0Ol93xax" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="VleCQuMqgkvxrVJAYC3VU9" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="S7XWk7Yny8LNETj2LlXLUo" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Rauynw1CLyENUhV52niqip" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="570,464,323,377" Id="E0zbgkCXOyrXwKEdrdk9qs">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.dll">
@@ -131,6 +132,7 @@
                 <Pin Id="EiE82mUr5W2ZdqC13MGxvB" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
                 <Pin Id="xaY3938IDiYVKb97U5pA2b" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
                 <Pin Id="VXeHPwL8W9eLOLBLX0kdH9" Name="Effect" Kind="InputPin" IsHidden="true" />
+                <Pin Id="BVkvT5KwR44NZW9pDH3iGz" Name="Enabled" Kind="InputPin" IsHidden="true" />
               </Node>
               <Node Bounds="756,722,125,19" Id="MZbftiFcPYQg4Y0LV2GGlF">
                 <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
@@ -145,7 +147,7 @@
                 <Pin Id="6JNAoDl4EqVpNfhWiuljjF" Name="Transform" Kind="InputPin" />
                 <Pin Id="5tPCyRJ4gFh93NmZLf9pE4" Name="Anchor" Kind="InputPin" />
                 <Pin Id="hV2pe4E0qRevxYCEaLTOGT" Name="Text" Kind="InputPin" />
-                <Pin Id="33xjsfumXnTz99J1kocRIj" Name="Font Family" Kind="InputPin" IsHidden="true" />
+                <Pin Id="33xjsfumXnTz99J1kocRIj" Name="Font Family" Kind="InputPin" />
                 <Pin Id="01kn92t4EjsafwnD9bqGi3" Name="Font Size" Kind="InputPin" DefaultValue="0.4" />
                 <Pin Id="BSxMepUex5j32tZguSTPPv" Name="Weight" Kind="InputPin" DefaultValue="700" />
                 <Pin Id="7Q6LGk0pwXT49sH54agJzR" Name="Italic" Kind="InputPin" IsHidden="true" />
@@ -157,6 +159,11 @@
                 <Pin Id="vuRPYOmOOztLFopb57qlZu" Name="Line Height" Kind="InputPin" IsHidden="true" />
                 <Pin Id="FftrJ4Utbh1EzvVGIGlWIK" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
                 <Pin Id="RO4qpKu4lecEGFVvTcDQTg" Name="Autofit" Kind="InputPin" IsHidden="true" />
+                <Pin Id="UjdyvSAENfxNYKzX6rLj2c" Name="Render Type" Kind="InputPin" IsHidden="true" />
+                <Pin Id="MbbNCU6aCxULZ6GveNRNYt" Name="Style" Kind="InputPin" IsHidden="true" />
+                <Pin Id="Eoi5qqFdOtBOuBVwbNDKAY" Name="Format" Kind="InputPin" IsHidden="true" />
+                <Pin Id="EfIM1ArrXiSPoOgY3IS9TT" Name="Text Style Sheet" Kind="InputPin" IsHidden="true" />
+                <Pin Id="HMmo5Qz3ZVYP7BhYBIVj9F" Name="Rich Text" Kind="InputPin" IsHidden="true" />
                 <Pin Id="EuxLdzSDVYiSQoEwXE9HAK" Name="Opacity" Kind="InputPin" IsHidden="true" />
                 <Pin Id="mNtJpskoRUux2eGMh4myW9" Name="Clip" Kind="InputPin" IsHidden="true" />
                 <Pin Id="42ukqIZsobO6IrkBRgZPD0" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -165,6 +172,7 @@
                 <Pin Id="BYzhSRVk9pz8BtzYRUhwuH" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
                 <Pin Id="fAflIowkziTla8zeVRUtx5" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
                 <Pin Id="NxZ5gcF4XeUPbQeHhkvSFd" Name="Effect" Kind="InputPin" IsHidden="true" />
+                <Pin Id="SVVvVE4TL5fLHLJUtuLkrd" Name="Enabled" Kind="InputPin" IsHidden="true" />
               </Node>
               <Node Bounds="582,773,179,19" Id="wHt4pNFutqGwTITO7hpTsQ">
                 <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.vl">
@@ -174,8 +182,8 @@
                 <Pin Id="YioNieN3MUtBiWb3Hs74eC" Name="Node Context" Kind="InputPin" IsHidden="true" />
                 <Pin Id="s35dJo4As0WMmhO0bVf4YH" Name="Input" Kind="InputPin" />
                 <Pin Id="yNLA8x1yOPEEegMYyhJJcf" Name="Input 2" Kind="InputPin" />
-                <Pin Id="L3PWx5DYGQZRWsraIGHnvL" Name="Size" Kind="InputPin" IsHidden="true" />
                 <Pin Id="DIjZX4WETvg4Jx7YR9o77H" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+                <Pin Id="L3PWx5DYGQZRWsraIGHnvL" Name="Size" Kind="InputPin" IsHidden="true" />
                 <Pin Id="IJJke2M2Vib8xw55yNFgoQ" Name="Transform" Kind="InputPin" IsHidden="true" />
                 <Pin Id="aJwchpmytk4IQviDNHsopO" Name="Anchor" Kind="InputPin" IsHidden="true" />
                 <Pin Id="oJB6X2ND8Jx5GXIOIMy1ee" Name="Opacity" Kind="InputPin" IsHidden="true" />
@@ -187,6 +195,7 @@
                 <Pin Id="TNjaN8acZocQeB9LSas1XQ" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
                 <Pin Id="LPNj6hekTBiOhF5YnfcCT2" Name="Effect" Kind="InputPin" IsHidden="true" />
                 <Pin Id="I3vSdwqObeqPVV1kRod7Xf" Name="Style" Kind="InputPin" IsHidden="true" />
+                <Pin Id="CAVkpwqmqcoNNcTRRNeQua" Name="Enabled" Kind="InputPin" IsHidden="true" />
               </Node>
               <Node Bounds="816,632,55,19" Id="l2bePklvc6QDY2Q7ImcKfc">
                 <p:NodeReference LastCategoryFullName="System.Conversion" LastDependency="CoreLibBasics.vl">
@@ -223,8 +232,8 @@
             </p:NodeReference>
             <Pin Id="GArBHMC2DnQ92xErNT7fTS" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="Y4rlqhtb0L4OwrWBfmfIyL" Name="Input" Kind="InputPin" />
-            <Pin Id="GSXAaN9EGK3S2o0pdUACai" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="p0EkezGP14vpBkogS17sbW" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GSXAaN9EGK3S2o0pdUACai" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="BcJ8wTSCXFClLH8zn5dm1i" Name="Transform" Kind="InputPin" IsHidden="true" />
             <Pin Id="n4NKqMTo1EP57VgKVaN76Z" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="Z0xqGVu7hQQVRx0XPRM2yA" Name="Opacity" Kind="InputPin" IsHidden="true" />
@@ -236,6 +245,7 @@
             <Pin Id="2VMhSRQ01CIy6iZWtRtrws" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="VorWF6l8e7RLYwBqFaiZt8" Name="Effect" Kind="InputPin" IsHidden="true" />
             <Pin Id="MnJyoVLfIQyOKQleMyp0Z4" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="LtYrkevZzCVMb4QtLtbRa7" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="98,1087,65,19" Id="hExmwczrfqSPuyX8evlulW">
             <p:NodeReference LastCategoryFullName="Qt" LastDependency="VL.Qt.vl">
@@ -249,25 +259,27 @@
             <Pin Id="YivKJlplNuRS30q4W7Gbn4" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="FgPTGHj28QcPeZ3EdIMgbU" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="TIqP7SAC4EaDBXhnkvjzBR" Name="Input" Kind="InputPin" />
-            <Pin Id="Esy5Rl39rmVkgmcSKcg7CV" Name="Space" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Esy5Rl39rmVkgmcSKcg7CV" Name="Space" Kind="InputPin" />
             <Pin Id="c7mEM2VWMvnVmaeEPTgrwi" Name="Clear Color" Kind="InputPin" />
-            <Pin Id="bHkT2Hvt0YK16ZHiWZOVUE" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="MsoNyntuiRfLhyefHed7fZ" Name="Clear" Kind="InputPin" IsHidden="true" />
+            <Pin Id="bHkT2Hvt0YK16ZHiWZOVUE" Name="Enabled" Kind="InputPin" />
             <Pin Id="eXTszN1JpFn2NjSEt4CsKY" Name="Title" Kind="InputPin" />
             <Pin Id="GyN0a72bIPZbqADLyqRmkh" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="m3G28AZcGuiGTZNqN2x7mp" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="MULdp8iQQAmOdNvhsjWhR2" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="2TheKiFEITq0hR6eoKm0aQ" Name="Error" Kind="OutputPin" />
             <Pin Id="qEFIhNbrk8Xt2klYpBNos0" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="UmSNSDP3WueWln9mbSTUKA" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="4i2RdMn2mKeFBrO6ld41Au" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="RVqn2FSYhQrP3ck1R7iw7F" Name="Window" Kind="InputPin" IsHidden="true" />
+            <Pin Id="K7vTkRLe8E9LAf8Db36qGJ" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GEE40j0Nn6tP93k7bP96Bh" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="tSDNiaAl7ygaiuzNTaxKWq" Comment="Clear Color" Bounds="150,1017,136,15" ShowValueBox="true" isIOBox="true" Value="0.1, 0.1, 0.12, 1">
+          <Pad Id="tSDNiaAl7ygaiuzNTaxKWq" Comment="Clear Color" Bounds="140,1030,136,15" ShowValueBox="true" isIOBox="true" Value="0.1, 0.1, 0.12, 1">
             <p:TypeAnnotation LastCategoryFullName="Color" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="RGBA" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="i1Aqyn0fxthDzJJaqmiSyY" Comment="Title" Bounds="200,1057,200,19" ShowValueBox="true" isIOBox="true" Value="HowTo Use Touch Points">
+          <Pad Id="i1Aqyn0fxthDzJJaqmiSyY" Comment="Title" Bounds="180,1060,200,19" ShowValueBox="true" isIOBox="true" Value="HowTo Use Touch Points">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -281,7 +293,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="J7TGdmQwBZwMio4aWYRxTy" Bounds="85,1391,830,134" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Hover on touch exists only while a finger is down (a finger does not hover).&#xD;&#xA;- Pressure and Size depend on the device, many touchscreens always report Pressure 0.5 and Size 0 x 0.&#xD;&#xA;- Holding a finger still for a long time can open a right-click on Windows (press and hold, can be switched off in the Windows pen and touch settings), unless QtNative suppresses it.&#xD;&#xA;- With Occlusion on, a finger taken by a Click or Drag element on top is not reported here.">
+          <Pad Id="J7TGdmQwBZwMio4aWYRxTy" Bounds="85,1163,830,134" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Hover on touch exists only while a finger is down (a finger does not hover).&#xD;&#xA;- Pressure and Size depend on the device, many touchscreens always report Pressure 0.5 and Size 0 x 0.&#xD;&#xA;- Holding a finger still for a long time can open a right-click on Windows (press and hold, can be switched off in the Windows pen and touch settings), unless QtNative suppresses it.&#xD;&#xA;- With Occlusion on, a finger taken by a Click or Drag element on top is not reported here.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -316,8 +328,8 @@
             <Pin Id="DK1L0AsHgDGNZ4MLhs8ibY" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="DyC5WSTvjFHORLVO4YwRWk" Name="Input" Kind="InputPin" />
             <Pin Id="S1qK2yiPs8hNju15PiE96a" Name="Input 2" Kind="InputPin" />
-            <Pin Id="RbyunvIWqpJLgzuc2HLSx0" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="IkJ93Td4sCtLwOMz2lTIAZ" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="RbyunvIWqpJLgzuc2HLSx0" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="V6IHki8dyitLT8bgLvtmN3" Name="Transform" Kind="InputPin" IsHidden="true" />
             <Pin Id="E8ssL2nCA1LL8MzDywYco1" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="K2FzAbul7jIPpdMG50RuuN" Name="Opacity" Kind="InputPin" IsHidden="true" />
@@ -329,6 +341,7 @@
             <Pin Id="DJoHprXxqFmLMyvvebf7W5" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="IlWZ8tGa9UELF1pst57Dgo" Name="Effect" Kind="InputPin" IsHidden="true" />
             <Pin Id="RKoPZ2BFRRFO9bCWC1EIBO" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="VWQzT6XAAHkMG0R1RnWaQO" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
         </Canvas>
         <Link Id="hRJRvZUYgARfsMyRNAm1VM" Ids="TDtZTXJxZXuulkHBmqfiys,j1UND8uDWccXiDfaDDyoni" />

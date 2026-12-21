@@ -4,8 +4,7 @@
 [![NuGet](https://badgen.net/nuget/v/VL.Qt?label=NuGet&color=blue)](https://www.nuget.org/packages/VL.Qt/)
 [![Build](https://github.com/sebllll/VL.Qt/actions/workflows/build.yml/badge.svg?branch=develop)](https://github.com/sebllll/VL.Qt/actions/workflows/build.yml)
 ![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-blue)
-![Linux x64](https://img.shields.io/badge/Linux-x64-blue)
-![Linux ARM64](https://img.shields.io/badge/Linux-ARM64-blue)
+![Linux](https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-blue)
 
 Qt Quick for [vvvv gamma](https://visualprogramming.net), the visual live-programming environment for .NET. You patch a tree of elements (shapes, text, images, video, widgets), VL.Qt hands it to Qt Quick and shows it in a Qt window. Made for 2D motion graphics, typography, layout and interactive UI.
 

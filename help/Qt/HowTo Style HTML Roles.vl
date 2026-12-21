@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="UiFozOef9qFsFldCaJJ0ZO" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="UiFozOef9qFsFldCaJJ0ZO" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="prsXTN4YYiFI21G3KdBcoQ" Location="VL.CoreLib" />
   <DocumentDependency Id="C5vqZshhmkFMxrNBNsOjYR" Location="../../VL.Qt.vl" />
   <Patch Id="vIUb39ltkfGUCrEITSMwiK">
@@ -253,7 +253,9 @@
             <Pin Id="XBxjWeaEm6FZpj2bV1v8AC" Name="Clear Color" Kind="InputPin" />
             <Pin Id="PsFnTWooOpF4ScbWq3bRCS" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="E6GI40AzGeGlrXC8kaEH3V" Name="Enabled" Kind="InputPin" />
-            <Pin Id="Hs6CezaGeXGABNNbx0sPWO" Name="Title" Kind="InputPin" />
+            <Pin Id="Hs6CezaGeXGABNNbx0sPWO" Name="Title" Kind="InputPin" DefaultValue="HowTo Style HTML Roles">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="HKTZlJU8s4FPPu4CYXGpHD" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="jlH09UYg3xGx7kMQ5MaaIU" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="RHBYTKn5D7Ff83inEX96KF" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
@@ -264,11 +266,6 @@
             <Pin Id="LmbaAX71klFVKULmmIl84J" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="Dzmc3Z9s5NqMTj1zW4qy1K" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="CHPTRXmhedG6eLLLtZCwGK" Comment="Title" Bounds="182,811,230,19" ShowValueBox="true" isIOBox="true" Value="HowTo Style HTML Roles">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
           <Pad Id="HWI0T0BUEW3QVyNI0Sd9v1" Comment="Size" Bounds="102,391,35,28" ShowValueBox="true" isIOBox="true" Value="2.4, 1.1">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Vector2" />
@@ -296,7 +293,6 @@
         <Link Id="hkkB5PA11YG3CmxwFQlfWN" Ids="CfPp0W2E3kFTjoCBvnz6CM,N8CRuvUG7uG0SWzWBsAuqM" />
         <Link Id="GaS9jnlQLvGYssILWi6BFG" Ids="s8efxCXUqVGi5QHdhoWMqK,3h4XcHYX44FwCmXXqQsFRC" />
         <Link Id="eOBn4X6RMIGiqdyjV9DvMF" Ids="STE0i3Vp7iGfnEY1ZKoKsN,o1dxMLwF97F81Yyr5TFGLJ" />
-        <Link Id="KcXhArd5r2FpW4H07qGh6L" Ids="CHPTRXmhedG6eLLLtZCwGK,Hs6CezaGeXGABNNbx0sPWO" />
         <Patch Id="VqT7R6UVywGo0nbYYOqC6U" Name="Create" />
         <Patch Id="TM3JShoJdMGakXSRds3b4G" Name="Update" />
         <ProcessDefinition Id="JjVwDuOlFOG6yoTCBVgyrV">

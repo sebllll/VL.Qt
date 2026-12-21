@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="5HzNoefHxEZwKHDgHcNbJV" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="5HzNoefHxEZwKHDgHcNbJV" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="zU5RAQKVzxcn1I3b7jM5nr" Location="VL.CoreLib" />
   <DocumentDependency Id="DKqAfTYu5htmHAPVLnYdLU" Location="../../VL.Qt.vl" />
   <Patch Id="4wIJ3qc92Vy871qnBdRhFt">
@@ -414,7 +414,7 @@
             <Pin Id="01Kj1aRXKrsLXjUc0FsbNK" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="FTPvKoiiaT0ODtwln5NDUx" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="FNsRUvbn2nXfpReFCMHkFW" Bounds="85,695,830,103" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- A plain value or an IOBox on Channel is the start value and sets the value from the patch whenever it changes. If the patch and the user change it in the same frame, the user wins.&#xD;&#xA;- Dial: Min and Max fall back to the Min/Max attributes of the channel, then to 0..1. With a Step the value snaps to multiples of it, also while dragging.&#xD;&#xA;- Dial Wrap on: turning past Max continues at Min and the other way round. Off: the dial stops at both ends. Input Mode Circular follows the pointer around the dial; Horizontal and Vertical turn it by dragging along that axis.&#xD;&#xA;- RangeSlider: both ends are clamped to Min..Max and From never goes above To; Step snaps both handles. Orientation Vertical puts Min at the bottom.">
+          <Pad Id="FNsRUvbn2nXfpReFCMHkFW" Bounds="85,695,1151,143" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- A plain value or an IOBox on Channel is the start value and sets the value from the patch whenever it changes. If the patch and the user change it in the same frame, the user wins.&#xD;&#xA;- Dial: Min and Max fall back to the Min/Max attributes of the channel, then to 0..1. With a Step the value snaps to multiples of it, also while dragging.&#xD;&#xA;- Dial Wrap on: turning past Max continues at Min and the other way round. Off: the dial stops at both ends. Input Mode Circular follows the pointer around the dial; Horizontal and Vertical turn it by dragging along that axis.&#xD;&#xA;- RangeSlider: both ends are clamped to Min..Max and From never goes above To; Step snaps both handles. Orientation Vertical puts Min at the bottom.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="yNj5c7NB4YnWf5eGx5fNkz" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="yNj5c7NB4YnWf5eGx5fNkz" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="kFYPWczECOMOU6oCm0npvv" Location="VL.CoreLib" />
   <DocumentDependency Id="FWj6cLNruLLjASyOzoX04D" Location="../../VL.Qt.vl" />
   <Patch Id="cUJadoA24XsaX0LVsZEj1l">
@@ -270,7 +270,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="N6d3BrSw8OTwesTj2egA13" Comment="Zoom" Bounds="722,377,35,28" ShowValueBox="true" isIOBox="true" Value="2, 2">
+          <Pad Id="N6d3BrSw8OTwesTj2egA13" Comment="Zoom" Bounds="727,380,35,28" ShowValueBox="true" isIOBox="true" Value="2, 2">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Vector2" />
             </p:TypeAnnotation>
@@ -324,7 +324,9 @@
             <Pin Id="OiP7cz6VVMitzmaFOB7Ewm" Name="Clear Color" Kind="InputPin" />
             <Pin Id="93dLJkjMALWvw3JkgXVtvE" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="m5wKwYLJ8i2SXG4BUAFO58" Name="Enabled" Kind="InputPin" />
-            <Pin Id="MLT78n9XqTa0QB4t77UA9P" Name="Title" Kind="InputPin" />
+            <Pin Id="MLT78n9XqTa0QB4t77UA9P" Name="Title" Kind="InputPin" DefaultValue="HowTo Choose a Text Render Type">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="5BhoUgOXdeVguVvhfiuHeA" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="FOOyhbUVl0FWoBd4zM2m5a" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="JOA3rC0wG6QLEmBc5SBSFz" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
@@ -335,11 +337,6 @@
             <Pin Id="bZfliNN6Uzef0p3JvK9iEp" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="E0dNbXSecVtOaKqjhBQPb6" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="E1Oz7cpUtCVsmZxcEtmdnK" Comment="Title" Bounds="122,556,230,19" ShowValueBox="true" isIOBox="true" Value="HowTo Choose a Text Render Type">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
         </Canvas>
         <Link Id="QFb5m7dHuBuXTyyL1TtZ70" Ids="lgqcLT6E0RvNucgu8OyLnY,VPDLlrSCAbr1opGW7sonvU" />
         <Link Id="kQjFjmHhPANjY6ahfMuFRS" Ids="IUNnwx9tqTdJUcMLY4XMPh,jwpLjlhfDpdRbiombfzzRZ" />
@@ -350,7 +347,6 @@
         <Link Id="OQn9G8KboSL5SxGFu1DO8M" Ids="N6d3BrSw8OTwesTj2egA13,XJoqOfwRiNUFTepYfaddfq" />
         <Link Id="BRgp4Fls3QxEI2eqFP7ZUQ" Ids="rZyUHiJ78lfkFYvD2UosRZ,VtAntfMbSUlyKnL6XUCaQD" />
         <Link Id="QShZjqfzPr2VbXTQBl7uAh" Ids="75TvfqAmB4ed9BwAFYaIdG,h0TEZaLRdI3k8neeIt7Chl" />
-        <Link Id="UNN7FZD8G4y8FUn7tiluIV" Ids="E1Oz7cpUtCVsmZxcEtmdnK,MLT78n9XqTa0QB4t77UA9P" />
         <Patch Id="0VJqdFvOv2URO4LJyU8X3d" Name="Create" />
         <Patch Id="5QbwE1GUqnxpbjW2xFTXvZ" Name="Update" />
         <ProcessDefinition Id="biaJTUrYEbVTSxKaaHAN0G">

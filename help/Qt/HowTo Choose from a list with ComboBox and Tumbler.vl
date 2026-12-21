@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="GBNzWHRJwj2cSdxkBK375w" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="GBNzWHRJwj2cSdxkBK375w" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="IyOSu5egF6urDINOOQLJDt" Location="VL.CoreLib" />
   <DocumentDependency Id="K82Q8TUjeRKtcHwpCsrA9F" Location="../../VL.Qt.vl" />
   <Patch Id="n0uGMz2FMyzL5S6HIhyPuc">
@@ -298,7 +298,7 @@
             <Pin Id="u2cWZIY87W3zkUFfXf88iR" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
             <Pin Id="EaI1BjsQUR4MrJ4lUKWJ0m" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="dMJIccLh0N17F0WjW6Ifei" Bounds="85,782,830,103" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- ComboBox: -1 means nothing is chosen (an index outside Items); Selected Item is then empty. The Tumbler always rests on an entry: an index outside Items is clamped.&#xD;&#xA;- A plain value or an IOBox on Channel is the start index and sets it whenever it changes. A Channel node on both nodes keeps them on the same entry.&#xD;&#xA;- Tumbler: the entry in the middle is the chosen one; an odd Visible Item Count keeps it in the middle. Wrap off stops the wheel at the first and the last entry.&#xD;&#xA;- Style: the frame and the text as at the other widgets (see HowTo Style a Widget).">
+          <Pad Id="dMJIccLh0N17F0WjW6Ifei" Bounds="85,782,1041,134" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- ComboBox: -1 means nothing is chosen (an index outside Items); Selected Item is then empty. The Tumbler always rests on an entry: an index outside Items is clamped.&#xD;&#xA;- A plain value or an IOBox on Channel is the start index and sets it whenever it changes. A Channel node on both nodes keeps them on the same entry.&#xD;&#xA;- Tumbler: the entry in the middle is the chosen one; an odd Visible Item Count keeps it in the middle. Wrap off stops the wheel at the first and the last entry.&#xD;&#xA;- Style: the frame and the text as at the other widgets (see HowTo Style a Widget).">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

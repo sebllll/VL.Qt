@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="IqcJjRetocnPjfz37Fqlny" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="IqcJjRetocnPjfz37Fqlny" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="VOE8ABC6xmKxGBeupXkZYD" Location="VL.CoreLib" />
   <DocumentDependency Id="PhUWWaR20lexqyzNFo9u7R" Location="../../VL.Qt.vl" />
   <Patch Id="o4H99KWBDNCP3K52w4DDnd">
@@ -140,7 +140,7 @@
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="NiPL2li0x1eNaaoFdtkCMw" Comment="To" Bounds="467,370,40,15" ShowValueBox="true" isIOBox="true" Value="200">
+          <Pad Id="NiPL2li0x1eNaaoFdtkCMw" Comment="To" Bounds="467,370,51,15" ShowValueBox="true" isIOBox="true" Value="200">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
@@ -375,7 +375,9 @@
             <Pin Id="kkKGDdk4pzAAOMik1hu254" Name="Clear Color" Kind="InputPin" />
             <Pin Id="Si4qmP8dOf6AbA0pCz1TRj" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="K1EGc0XNpUn2nYjfEKhU1W" Name="Enabled" Kind="InputPin" />
-            <Pin Id="k0GdvIw2TftA8ADdoE3rDk" Name="Title" Kind="InputPin" DefaultValue="HowTo Show progress with ProgressBar and BusyIndicator" />
+            <Pin Id="k0GdvIw2TftA8ADdoE3rDk" Name="Title" Kind="InputPin" DefaultValue="HowTo Show progress with ProgressBar and BusyIndicator">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="uF3QLfnKe6cnEaxqWI13Gz" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="Z4JND5RagzxfC4QhWDhBfE" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="Svq68VT6jyfiqAlTQ2SgNt" Name="Debug" Kind="InputPin" IsHidden="true" />

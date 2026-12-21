@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="2j3akES4YQN6SxaoHQcrHC" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="2j3akES4YQN6SxaoHQcrHC" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="woSBbyD7sP4vH9AUfJnYTe" Location="VL.CoreLib" />
   <DocumentDependency Id="2pAALIWaQHdHQBD2yRYskx" Location="../../VL.Qt.vl" />
   <Patch Id="l053ZlWoTgQlRnnbGlF7mc">
@@ -304,7 +304,9 @@
             <Pin Id="tXtHQn0jR5zDAtSSmyigFj" Name="Clear Color" Kind="InputPin" />
             <Pin Id="hNvJNBmX7yFO6xg48U7Olp" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="0syTraPb8w4spN1eaik6Pt" Name="Enabled" Kind="InputPin" />
-            <Pin Id="mP2BnvqrEIpOuulnqZk5A3" Name="Title" Kind="InputPin" DefaultValue="HowTo Step through Pages with StackView" />
+            <Pin Id="mP2BnvqrEIpOuulnqZk5A3" Name="Title" Kind="InputPin" DefaultValue="HowTo Step through Pages with StackView">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="SHZG7h1dhBO4zxgXTi59XE" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="rJHqjYxDKfsnmcmZT2bQrT" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="QomYmlexhoHTRUv6SsorvR" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="rWmMBi3yww3kVTJDJmF71P" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="rWmMBi3yww3kVTJDJmF71P" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="Ay7s3cNDWTKF5Fb98qK7bl" Location="VL.CoreLib" />
   <DocumentDependency Id="bGzKt2cFLgD5O5XXTZRMDg" Location="../../VL.Qt.vl" />
   <Patch Id="sZwnXjgUOXF4Fxww9tuYZ8">
@@ -164,7 +164,9 @@
             <Pin Id="DHRRZooRiIRMK3dTn7fBeL" Name="Clear Color" Kind="InputPin" />
             <Pin Id="Lzmo0rZkZYCOaMBABocMsc" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="SfWbs33ktTDQcGaBirEyuo" Name="Enabled" Kind="InputPin" />
-            <Pin Id="AWIukKrBh6XD4nil8Jm49D" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a CheckBox and a Switch" />
+            <Pin Id="AWIukKrBh6XD4nil8Jm49D" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a CheckBox and a Switch">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="SUQmAXVPIqGPDspWIEPaJv" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="InH8faoiZ1lLqKwDIOdCIx" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="LJJBqJZfpNMNCMNcBaHysl" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -267,11 +269,6 @@
               <Choice Kind="TypeFlag" Name="Float32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="LruWPSEdHBZOCfaD1YUj95" Comment="Title" Bounds="182,800,197,15" ShowValueBox="true" isIOBox="true" Value="HowTo Use a CheckBox and a Switch">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
         </Canvas>
         <Link Id="N4fXgUaJTJWpHSuQgYeE4g" Ids="ssKXVPmb9AEeNHSYnd1g80,ahj2Be80bJ2xN7AL972YaK" />
         <Link Id="qgfMNKFA57ceu6VOMDXDRv" Ids="vPBx2svWmIIVvepTTvvXhc,1GgahYcN6gRRN4WMzUpW5z" />
@@ -294,7 +291,6 @@
         </ProcessDefinition>
         <Link Id="I1qZdeNBj9zOHsP6bztYbb" Ids="R46BSA4zLNQPCkudEJpz2L,Tdrwy3IXbi3Nf0yx1w95tJ" />
         <Link Id="LaFyeCorT0CMWE5wSJFkRA" Ids="FRffswxM6diOV75FebMso5,T9dpThghXT4NQzDpF69Geb" />
-        <Link Id="Qmc4Y2dauy3QYo6I3uZmxA" Ids="LruWPSEdHBZOCfaD1YUj95,AWIukKrBh6XD4nil8Jm49D" />
       </Patch>
     </Node>
   </Patch>

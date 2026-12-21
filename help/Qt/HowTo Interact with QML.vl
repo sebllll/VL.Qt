@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="Qp3NssscXtBlJfiLeDakJH" LanguageVersion="2026.8.0-0435-gdc1b31244d" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="Qp3NssscXtBlJfiLeDakJH" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="wTwrg6t1K7s0d1spLuV2oa" Location="VL.CoreLib" />
   <DocumentDependency Id="nhXdQJ7HxpPZr5M91vqrSU" Location="../../VL.Qt.vl" />
   <Patch Id="Iu31wEADab43GgeK8zNnHB">
@@ -114,7 +114,9 @@
             <Pin Id="dATmZle8RezzMdU8GF7zoL" Name="Clear Color" Kind="InputPin" />
             <Pin Id="fH2iQYxztW6Zxw2eOXGcW5" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="nQfiAXsFtuqFyY6Z1GkzzS" Name="Enabled" Kind="InputPin" />
-            <Pin Id="loaCgf1Hb47ewmRxOEAN0c" Name="Title" Kind="InputPin" />
+            <Pin Id="loaCgf1Hb47ewmRxOEAN0c" Name="Title" Kind="InputPin" DefaultValue="HowTo Interact with QML">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="YiR5TYii7h1RL6WJO9PWAa" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="ZLzR4ue2gSztEKfi4bKyQb" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="AMxwNG2qPnlwyFJdz5UwBq" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
@@ -125,7 +127,7 @@
             <Pin Id="yejBJQCP5L1X6J4qsVWL5y" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="LXn9E9fr0A48GfwYrT2ZKv" Name="Enable Keyboard Shortcuts" Kind="InputPin" />
           </Node>
-          <Pad Id="vImqF1iHXDyLj7c5OPZ7Dx" Bounds="249,625,768,54" ShowValueBox="true" isIOBox="true" Value="Enable Keyboard Shortcuts (default on): the Renderer keeps F2, F5 to F7, F11 and Alt+Enter. Off: they reach the QML.">
+          <Pad Id="vImqF1iHXDyLj7c5OPZ7Dx" Bounds="377,584,768,54" ShowValueBox="true" isIOBox="true" Value="Enable Keyboard Shortcuts (default on): the Renderer keeps F2, F5 to F7, F11 and Alt+Enter. Off: they reach the QML.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -143,7 +145,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="N080exyuifuL0yw3DZNwiW" Comment="Enable Keyboard Shortcuts" Bounds="202,605,35,35" ShowValueBox="true" isIOBox="true" Value="False">
+          <Pad Id="N080exyuifuL0yw3DZNwiW" Comment="Enable Keyboard Shortcuts" Bounds="202,581,35,35" ShowValueBox="true" isIOBox="true" Value="False">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
@@ -156,7 +158,6 @@
         <Link Id="AFxrO4MNETsEVMJkU8KlY2" Ids="apg8daKUzhRsWyAgRjZpsi,IopYLF0zeYugEIUWJSNtKn" />
         <Link Id="TAednq9JmXCPwqVxlzSO4e" Ids="wkPTojzCBqUZn4dEYnY75o,5HuwgQo0SzgXITxvbOr2OH" />
         <Link Id="ziMskN8JK3ZZkKc06cz6P2" Ids="mCHOmJ6sJfN65YsrhP7Snh,98kqVYfPSQYSmYtwGh1nYD" />
-        <Link Id="ADZv3gfKK9cNB6gPxvdVr4" Ids="s1T4WNe22FHbOm98qyA3Iw,loaCgf1Hb47ewmRxOEAN0c" />
         <Patch Id="AmevxoijOlH6Vr6G5tQ62G" Name="Create" />
         <Patch Id="KiCWnFHqzs2bhapVDY7ZEa" Name="Update" />
         <ProcessDefinition Id="n14fWYXFeoYyvrxjODRBV1">

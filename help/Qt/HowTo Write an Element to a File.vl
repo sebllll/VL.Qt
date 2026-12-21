@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="J83yKw2jmciN1OiBtlLcIi" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="J83yKw2jmciN1OiBtlLcIi" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="ROGeHjaJQutPr4vaknnjmK" Location="VL.CoreLib" />
   <DocumentDependency Id="GPqZadx6Su0MUcDSG76HbJ" Location="../../VL.Qt.vl" />
   <Patch Id="CHfvpLUjiNWPu1y1YYEoQf">
@@ -45,7 +45,7 @@
             <Pin Id="CzjAQL1jL64MQM24Q4mAdu" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="NInMuCjopOVLz50gFURrDA" Name="Output" Kind="OutputPin" />
             <Pin Id="SoG8GLaomdsL0kYHzd46Ei" Name="Size" Kind="InputPin" DefaultValue="3.2, 1.6" />
-            <Pin Id="EmDORm1t5EILpvYNvZ6I3D" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="EmDORm1t5EILpvYNvZ6I3D" Name="Transform" Kind="InputPin" />
             <Pin Id="UmpQcWjvWIEQRCoHVNn6Kl" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="LXsK6MuS5MpOzrhzP0saS7" Name="Fill Color" Kind="InputPin" DefaultValue="0.9, 0.35, 0.1, 1" />
             <Pin Id="Sc7yFfYSbjWN3CExVUlCWE" Name="Radius" Kind="InputPin" DefaultValue="0.3" />
@@ -58,6 +58,7 @@
             <Pin Id="BeY9SPZx3qQLt3YnMfVGHN" Name="Debug" Kind="InputPin" DefaultValue="False" IsHidden="true" />
             <Pin Id="CNY61KrRbf2P4ID6Gssgn3" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="J2lBaw4FBguMkZTBFcUHky" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AorVvhfdA6NPPnnonRVbX7" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="139,265,165,19" Id="ERvOz0Ta0LyPj5DocUZBJV">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
@@ -70,14 +71,14 @@
             <Pin Id="VuH9qOCahdqOa6byvVIwdB" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="OY9qvgSRoR0NQYSWqf9idi" Name="Output" Kind="OutputPin" />
             <Pin Id="R4D6SRfA1t8Op2iQHTaWMp" Name="Size" Kind="InputPin" DefaultValue="3.2, 1.6" />
-            <Pin Id="NyKVaecNgZoLICiTa9ozbD" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="NyKVaecNgZoLICiTa9ozbD" Name="Transform" Kind="InputPin" />
             <Pin Id="GDuUwWnin14Pv6kTxH4hq6" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="OWa51H92xrTNnBcj6uLyjR" Name="Text" Kind="InputPin" DefaultValue="FileWriter" />
-            <Pin Id="PfZ50ePtVwJNHi7MfT8aor" Name="Font Family" Kind="InputPin" IsHidden="true" />
+            <Pin Id="PfZ50ePtVwJNHi7MfT8aor" Name="Font Family" Kind="InputPin" />
             <Pin Id="CJN9lI7wDJlO7t2TFInwOk" Name="Font Size" Kind="InputPin" DefaultValue="0.5" />
             <Pin Id="Mj8DMgu5slHNUKYgAz8v7E" Name="Weight" Kind="InputPin" DefaultValue="700" />
             <Pin Id="D6ggoZrx2enQBfWyZKzn2T" Name="Italic" Kind="InputPin" IsHidden="true" />
-            <Pin Id="KTxV5pwHjeLOLCevN66k8e" Name="Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="KTxV5pwHjeLOLCevN66k8e" Name="Color" Kind="InputPin" />
             <Pin Id="LquMJABLf9TMKLSRtGIye3" Name="Horizontal Alignment" Kind="InputPin" DefaultValue="Center" />
             <Pin Id="QWHtEWlxHKxLZXJZ9MGBiX" Name="Vertical Alignment" Kind="InputPin" DefaultValue="Center" />
             <Pin Id="EUM0mIHbQUcNbganhrnvwz" Name="Wrap" Kind="InputPin" IsHidden="true" />
@@ -85,6 +86,11 @@
             <Pin Id="DsuzKWmowNHQcYzgzsbKOt" Name="Line Height" Kind="InputPin" IsHidden="true" />
             <Pin Id="KqzxaFyETO5PuJAvYUyUkF" Name="Letter Spacing" Kind="InputPin" IsHidden="true" />
             <Pin Id="KKbOoXkSC7pMR3H70uuACa" Name="Autofit" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Up65xXHMv8bQWh4Fl05HYN" Name="Render Type" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UOy6iTgPgRFOTbEL5GFE1u" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AscuUDx2BNjK9zaBU1gV6X" Name="Format" Kind="InputPin" IsHidden="true" />
+            <Pin Id="ACr6b1TBo7POei6xqS1hEL" Name="Text Style Sheet" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Jvc2qBPCKDqQAlaKysSmcj" Name="Rich Text" Kind="InputPin" IsHidden="true" />
             <Pin Id="NgJszwhuwyRLfn8gzl681K" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="DRwFC802tnUMGg7mQr5tPd" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="CGwkjEeRK8DOVHrzyYi57B" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
@@ -92,6 +98,7 @@
             <Pin Id="QCBILOEgZsAPPUdQNYn6GL" Name="Debug" Kind="InputPin" DefaultValue="False" IsHidden="true" />
             <Pin Id="OMn1WuqeCRsN4Q7s9mnj5m" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="KrqO2UxyUWnQY5ImACUHlZ" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="SefGvSzJrFCP2fMUkwune7" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="100,300,25,19" Id="Ui17hmPDyXQPdootEmYC4x">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
@@ -105,8 +112,8 @@
             <Pin Id="NjARN8w3FGyL7nLxkN5JNQ" Name="Input" Kind="InputPin" />
             <Pin Id="BbP6AcyDVFxM4vWyu1bMIj" Name="Input 2" Kind="InputPin" />
             <Pin Id="NAu90yZVrzZMANifiXacV3" Name="Output" Kind="OutputPin" />
-            <Pin Id="OvoC1zyfXUTMEZxxADULyP" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="NbBEgdyfkVUP3Y8mk5sfFM" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="OvoC1zyfXUTMEZxxADULyP" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="OTv4T2OOBP2OgMj3eEn88a" Name="Transform" Kind="InputPin" IsHidden="true" />
             <Pin Id="PjRj18effnuQEJsgfP0ehq" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="O6X3rNGXZnmNaatidZjCRB" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
@@ -117,6 +124,7 @@
             <Pin Id="IUGYBZBdEgwLWBlvIFyeF9" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="Rk6ep0DpRu6Ou62DsPrnB8" Name="Effect" Kind="InputPin" IsHidden="true" />
             <Pin Id="TSiU17Mc0XqPDSuGhbZAxu" Name="Style" Kind="InputPin" IsHidden="true" />
+            <Pin Id="HmvIBlNdRGOL9eT6KVuU9M" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="200,460,65,19" Id="ThC8ZJPMHnCLj8ZxV3rS59">
             <p:NodeReference LastCategoryFullName="Qt.Images" LastDependency="VL.Qt.dll">
@@ -158,7 +166,7 @@
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="S2qXioXuk8wNAqLMJeTkJD" Bounds="340,534,260,46" ShowValueBox="true" isIOBox="true" Value="1  FileWriter (Element): grabs the Group on Write and writes it as PNG, Scale 2 gives 640 x 320 pixels.">
+          <Pad Id="S2qXioXuk8wNAqLMJeTkJD" Bounds="340,534,258,57" ShowValueBox="true" isIOBox="true" Value="1  FileWriter (Element): grabs the Group on Write and writes it as PNG, Scale 2 gives 640 x 320 pixels.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -167,7 +175,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="620,330,365,19" Id="BQA4gazCWEUL6chpFcAeBL">
+          <Node Bounds="620,330,305,19" Id="BQA4gazCWEUL6chpFcAeBL">
             <p:NodeReference LastCategoryFullName="Qt.Images" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Snapshot" />
@@ -178,9 +186,8 @@
             <Pin Id="Fd4AemNkupqNVmvabDA12q" Name="Grab" Kind="InputPin" />
             <Pin Id="RnZjwDs9JI3LOrIYKCBrGn" Name="Image" Kind="OutputPin" />
             <Pin Id="QkUQE7LYDj1OzMtSuZJ0J6" Name="Is Ready" Kind="OutputPin" />
-            <Pin Id="AW0XvE4TLm5LdSXHRokcan" Name="Error" Kind="OutputPin" />
           </Node>
-          <Pad Id="V34BIrseCiVNGpnYbyzvxv" Comment="Grab" Bounds="980,280,35,35" ShowValueBox="true" isIOBox="true" Value="False">
+          <Pad Id="V34BIrseCiVNGpnYbyzvxv" Comment="Grab" Bounds="922,290,35,35" ShowValueBox="true" isIOBox="true" Value="False">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
@@ -211,17 +218,17 @@
             <Pin Id="IbJPSb6vAzlPqqEWNxRIU6" Name="Is Done" Kind="OutputPin" />
             <Pin Id="sOzcuOEz8rTfswOpNQjqLT" Name="Success" Kind="OutputPin" />
           </Node>
-          <Pad Id="T175EsumSNiOAdnDYsZ5yr" Comment="File Path" Bounds="720,456,130,19" ShowValueBox="true" isIOBox="true" Value="output/FileWriterSnapshot.jpg">
+          <Pad Id="T175EsumSNiOAdnDYsZ5yr" Comment="File Path" Bounds="722,451,130,19" ShowValueBox="true" isIOBox="true" Value="output/FileWriterSnapshot.jpg">
             <p:TypeAnnotation LastCategoryFullName="IO" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Path" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="CtBR2j3gDyILlRORQDwGAS" Comment="Quality" Bounds="820,490,35,15" ShowValueBox="true" isIOBox="true" Value="75">
+          <Pad Id="CtBR2j3gDyILlRORQDwGAS" Comment="Quality" Bounds="822,500,35,15" ShowValueBox="true" isIOBox="true" Value="75">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Integer32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="OzhBa4FvCUHzOXVqX3g30P" Comment="Success" Bounds="920,560,35,35" ShowValueBox="true" isIOBox="true">
+          <Pad Id="OzhBa4FvCUHzOXVqX3g30P" Comment="Success" Bounds="922,600,35,35" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
@@ -243,20 +250,20 @@
             <Pin Id="Az8U6Bzv2WGMWGgUpqu230" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="KRqwJheK2DDM0YvVq4Sd9i" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="GNUfL8rRM2YOKXUpDj5BCR" Name="Input" Kind="InputPin" />
-            <Pin Id="JdhDOdQiLohNsaU52WXnDi" Name="Space" Kind="InputPin" IsHidden="true" />
-            <Pin Id="VTv68dRVDByN4CJ848QsQf" Name="Clear Color" Kind="InputPin" IsHidden="true" />
+            <Pin Id="JdhDOdQiLohNsaU52WXnDi" Name="Space" Kind="InputPin" />
+            <Pin Id="VTv68dRVDByN4CJ848QsQf" Name="Clear Color" Kind="InputPin" />
             <Pin Id="Ng6EqDQ3c7pNvKBM9e9tqp" Name="Clear" Kind="InputPin" IsHidden="true" />
-            <Pin Id="QGMh3vnY33EQEgxOV1lVOG" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="QGMh3vnY33EQEgxOV1lVOG" Name="Enabled" Kind="InputPin" />
             <Pin Id="LVzNL3zed6hNDGi2SNAd2x" Name="Title" Kind="InputPin" DefaultValue="HowTo Write an Element to a File" />
             <Pin Id="EPhzYXsXkAQLpGU5WXrHVy" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="AZAeZqMxZG9NlBIjUWls91" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="JZNv1S2hsb6OYaMQzrCWzg" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="EeqeUeFIODMPvDTjwb78Y6" Name="Error" Kind="OutputPin" />
             <Pin Id="FgVbS47qoV5NzjT02ndI17" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="RSGVrK4CCYDMLTchaurNFt" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="CRfy48fbvxPMvKOg7n5LMk" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="NgCp3n7S7kfN5xEhP03Af5" Name="Window" Kind="InputPin" IsHidden="true" />
             <Pin Id="D6r833ZBSGdPW7I3bCN4JH" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BDsPUzkXEXBQZNgcpkgxOi" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="N6Dpkaf3liAN7vipda2EWk" Bounds="85,700,829,290" ShowValueBox="true" isIOBox="true" Value="Notes:&#xA;- Writing is asynchronous: Is Done comes in a later frame, never in the frame of Write. It is also true when the write failed: then Success is false and the log says why.&#xA;- The format comes from the extension of File Path (png, jpg, bmp, ...). Quality (0..100) only counts for lossy formats like JPG.&#xA;- Missing folders are created, an existing file is overwritten. A relative File Path is relative to the patch.&#xA;- Premultiplied alpha is handled: transparent areas of the element stay transparent in a PNG.&#xA;- FileWriter (Element) is Snapshot and FileWriter in one node. The element has to be shown in a renderer, here the same Group goes to the Renderer.&#xA;- Scale: pixel size = size in DIP * Scale, independent of the screen's DPI scaling. The Group here is 320 x 160 DIP, so Scale 2 gives 640 x 320 pixels.&#xA;- FileWriter writes the Image of Snapshot: Write comes from Is Ready, so the file is written as soon as the snapshot is done.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">

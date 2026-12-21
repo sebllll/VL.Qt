@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="nLZCe0RibEJd3LmfISNm7E" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="nLZCe0RibEJd3LmfISNm7E" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="sYPDkVlwM7aQGl0FxCrjJE" Location="VL.CoreLib" />
   <DocumentDependency Id="yVcziyAaeHvwLC4YPXxwtj" Location="../../VL.Qt.vl" />
   <Patch Id="cDPA2qU64VKb0khqNvY4Mk">
@@ -149,7 +149,7 @@
             <Pin Id="UJSsLqCb2n9QVWDehXfssk" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="NTaoyOe9c6SMaIo0UlRqet" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="944,250,53,19" Id="KIl3GZKXPt7k8kXcrrEYz3">
+          <Node Bounds="929,250,53,19" Id="KIl3GZKXPt7k8kXcrrEYz3">
             <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Reactive" NeedsToBeDirectParent="true" />
@@ -214,7 +214,9 @@
             <Pin Id="UtPJvR5RZC6MVbuzm4SK4T" Name="Clear Color" Kind="InputPin" />
             <Pin Id="SfwOjNWGhKANAQuMQ68nc7" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="DWYMC2sT9q8PGbUMqfvDt6" Name="Enabled" Kind="InputPin" />
-            <Pin Id="txU8gt4VYuZpUY42bqCFuX" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a SpinBox" />
+            <Pin Id="txU8gt4VYuZpUY42bqCFuX" Name="Title" Kind="InputPin" DefaultValue="HowTo Use a SpinBox">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="KfZK5GKu9TEPD4RefZAHZe" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="BhE95CPQbguQawP0lroxsc" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="ByhBn81ePxSMrHYyrUEMTp" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -275,7 +277,7 @@
               <Choice Kind="TypeFlag" Name="Integer32" />
             </p:TypeAnnotation>
           </Pad>
-          <Pad Id="KMAirHifd4osp0aFVvefiT" Comment="Channel Value" Bounds="994,285,35,15" ShowValueBox="true" isIOBox="true">
+          <Pad Id="KMAirHifd4osp0aFVvefiT" Comment="Channel Value" Bounds="979,285,35,15" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="Integer32" />
             </p:TypeAnnotation>

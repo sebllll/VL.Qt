@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="LZgKhJuC133uwVh4Xd327x" LanguageVersion="2026.8.0-0317-g4bf4984586" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="LZgKhJuC133uwVh4Xd327x" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="NT4ILsseKJWvuZQjsnZTAO" Location="VL.CoreLib" />
   <DocumentDependency Id="jGPUb5f2dNt8m3jWgwUELw" Location="../../VL.Qt.vl" />
   <Patch Id="rfWq0RgHyBPpzUiuyWYEwK">
@@ -71,7 +71,7 @@
             <Pin Id="sBaN86e54Asrib8ctBtveU" Name="Path" Kind="InputPin" />
             <Pin Id="7O3JhFehiDKtUPJ7bGOEfB" Name="Mipmaps" Kind="InputPin" DefaultValue="False" />
             <Pin Id="BkYfethGcemgVNTXPRVg2G" Name="Image" Kind="OutputPin" />
-            <Pin Id="eLDcBwRIQS5mkOr7vB3jFD" Name="Error" Kind="OutputPin" />
+            <Pin Id="CPnve3noVjmLmaxniEfssm" Name="Upload" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="812,320,66,19" Id="4FOI5YkqoksrHfarwTW7VJ">
             <p:NodeReference LastCategoryFullName="Qt.Images" LastDependency="VL.Qt.dll">
@@ -82,7 +82,7 @@
             <Pin Id="m7tutMfmSKSTs9ChoAZz3C" Name="Path" Kind="InputPin" />
             <Pin Id="muIxOjVm0zXwYqoXoi15Q7" Name="Mipmaps" Kind="InputPin" DefaultValue="False" />
             <Pin Id="pzoPz6FuPoExI1cN3YXpLR" Name="Image" Kind="OutputPin" />
-            <Pin Id="t01HgLXKAsf08xlMV7Jx90" Name="Error" Kind="OutputPin" />
+            <Pin Id="UdpMuown5IlPvaJMLFUwFL" Name="Upload" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="100,430,65,19" Id="MVXArB8CWhVOQRuvJMiPvi">
             <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
@@ -94,7 +94,7 @@
             </p:NodeReference>
             <Pin Id="2zpHy4AVivUy0OEJ2WD5qU" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="Suyk2j4CpGxT8jrYOLnGKp" Name="Size" Kind="InputPin" />
-            <Pin Id="hIQOcdc4mlYFUkh59RUBXS" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="hIQOcdc4mlYFUkh59RUBXS" Name="Transform" Kind="InputPin" />
             <Pin Id="HlVptIFWKdcz1GKOqlhI97" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="jMXiOvRHO3QS3idA5ZGkFK" Name="Image" Kind="InputPin" />
             <Pin Id="ok8G9bO6CtkQ3yf1M3FtDc" Name="Fill Mode" Kind="InputPin" DefaultValue="Fit" />
@@ -107,6 +107,7 @@
             <Pin Id="CA1Oed28o9BD3PTxkDOrkz" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="e0OHY789IJ7yyPJv91kzW7" Name="Interaction" Kind="InputPin" IsHidden="true" />
             <Pin Id="pw15brCOnK8jhTnKEuMm6s" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Ik6OfNqQ8prMnSTOSp71NS" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="5vyKwjqXDOCFUHByy1qlqD" Bounds="214,319,340,38" ShowValueBox="true" isIOBox="true" Value="The picture is 6.3 x 4.2 units (1 unit = 100 DIP). The Multiply turns that into DIP for the size uniform of the shader.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
@@ -272,15 +273,15 @@
             <Pin Id="KesmiCjrdNMmJgcyMOeJ9d" Name="Input" Kind="InputPin" />
             <Pin Id="ExFd0sx0KbkMKkHttmJXHd" Name="Input Sampler" Kind="InputPin" IsHidden="true" />
             <Pin Id="RC0DiSx7XluWeO5B4auy9D" Name="Fragment Code" Kind="InputPin" />
-            <Pin Id="oM7b0x2EXYsWPkZezha659" Name="Fragment Shader" Kind="InputPin" IsHidden="true" />
+            <Pin Id="oM7b0x2EXYsWPkZezha659" Name="Fragment Shader" Kind="InputPin" />
             <Pin Id="A0f5YyUgkvdCpq0JNJ8F36" Name="Vertex Code" Kind="InputPin" IsHidden="true" />
             <Pin Id="dNsCWNp9DSgktKeWcUkWAB" Name="Vertex Shader" Kind="InputPin" IsHidden="true" />
             <Pin Id="KINZJkWiCkLbv7MPKejNjF" Name="Uniforms" Kind="InputPin" />
             <Pin Id="OgP7kjmWIxVqN4elLD4uNH" Name="Blending" Kind="InputPin" IsHidden="true" />
             <Pin Id="GtOCRz7WjThcCevs8cBOpQ" Name="Mesh Resolution" Kind="InputPin" IsHidden="true" />
-            <Pin Id="TE3mmVnSs3BLc1jj9qRbV6" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="pFpzVjBEQex0WOleJrFnbH" Name="Auto Size" Kind="InputPin" IsHidden="true" />
-            <Pin Id="SswPreCOiC5Dxh7MBdj1CV" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="TE3mmVnSs3BLc1jj9qRbV6" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="SswPreCOiC5Dxh7MBdj1CV" Name="Transform" Kind="InputPin" />
             <Pin Id="U0IQX9ogyitKSDuAfy2Fp1" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="YQNhDYufBc1sbTIpV8ipei" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="NmFMMyPuOLlWvvTCmrgs1M" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -289,10 +290,10 @@
             <Pin Id="figR0I7ppnmKMEA4ZANOa5" Name="Output" Kind="OutputPin" />
             <Pin Id="BNyje1SHkHcnNTGZPcxnU2" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="LbBvQBluUNg6M0CEmNM83T" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="Ku5PotIpueS2mwSGvDmDuo" Name="Error" Kind="OutputPin" />
             <Pin Id="Du2dPqpvavQbtuFVYmg9zB" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="SgExQdt1wCLMJegazbvTs9" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="100,1110,125,19" Id="tXJgee3WOIrz0UAFPMxaD5">
+          <Node Bounds="100,1110,105,19" Id="tXJgee3WOIrz0UAFPMxaD5">
             <p:NodeReference LastCategoryFullName="Qt.Elements.Shaders" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Shaders" NeedsToBeDirectParent="true">
@@ -306,7 +307,7 @@
             <Pin Id="E1GBVlNgogRWs2YM7UlB6H" Name="Input" Kind="InputPin" />
             <Pin Id="Eg99XlIGa5iPTjrlkuo9o4" Name="Input Sampler" Kind="InputPin" IsHidden="true" />
             <Pin Id="ZnRIuXoVORwMcucWSAdQjS" Name="Fragment Code" Kind="InputPin" />
-            <Pin Id="EHb8d6sZkRPLzLAVm2Wo4W" Name="Fragment Shader" Kind="InputPin" IsHidden="true" />
+            <Pin Id="EHb8d6sZkRPLzLAVm2Wo4W" Name="Fragment Shader" Kind="InputPin" />
             <Pin Id="hzsVSDBLKSshmqN9cDJVEO" Name="Vertex Code" Kind="InputPin" IsHidden="true" />
             <Pin Id="CrSU5kFo5e7WlhnL60Yv4J" Name="Vertex Shader" Kind="InputPin" IsHidden="true" />
             <Pin Id="xjQNioCF9lM91eGDtaYnP6" Name="Uniforms" Kind="InputPin" />
@@ -314,9 +315,9 @@
             <Pin Id="fJUPk83hw6UvZVRzDD8AMV" Name="Mesh Resolution" Kind="InputPin" IsHidden="true">
               <p:DefaultValue r:IsNull="true" />
             </Pin>
-            <Pin Id="Mfs6i6QNwpxocGch2f4AXU" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="XeL12cn1OanyzDON12I33n" Name="Auto Size" Kind="InputPin" DefaultValue="True" IsHidden="true" />
-            <Pin Id="BEHVl2gV819LsNK9ShCxSG" Name="Transform" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Mfs6i6QNwpxocGch2f4AXU" Name="Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BEHVl2gV819LsNK9ShCxSG" Name="Transform" Kind="InputPin" />
             <Pin Id="JDKrUlYUTzv97piPrJ2v67" Name="Anchor" Kind="InputPin" DefaultValue="TopLeft" IsHidden="true" />
             <Pin Id="4ppEarDoepocMFllvtsP73" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="hr8A9J71dzfgPIhtZ56Haf" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -325,8 +326,8 @@
             <Pin Id="rT4eEG26mOAllaYRn9hxHs" Name="Output" Kind="OutputPin" />
             <Pin Id="x8xn1JMXGdOatankytW2wP" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="l5ujx6ztnEPpKWsWWST4fz" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="N0spNcytyJ9bu6xlvLPZDj" Name="Error" Kind="OutputPin" />
             <Pin Id="fpo7MY2ChJmIdzdBHJ7rOW" Name="Effect" Kind="InputPin" IsHidden="true" />
+            <Pin Id="P9NhmpWvO7FL8jD6jPzgDA" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="e7tQMuVWpWsJbEGF7EbFKH" Bounds="253,1053,533,60" ShowValueBox="true" isIOBox="true" Value="Pass 1 blurs horizontally, pass 2 vertically. Pass 2 takes the Output of pass 1 as its Input; &#xD;&#xA;&#xD;&#xA;the Fragment Code, radius, size and mask are the same, only direction differs.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
@@ -354,18 +355,20 @@
             <Pin Id="ChQLOmaFWN9fiupq1tu2Xo" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="u8hKr41cCfGkz5jKBHQoBI" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="U7I1ZcXybPlklyvCXlsx1Q" Name="Input" Kind="InputPin" />
-            <Pin Id="J3ysA1R2GfTycvqA03m8ux" Name="Space" Kind="InputPin" IsHidden="true" />
-            <Pin Id="JfD3KsCWsY9qgUcApLEMkC" Name="Clear Color" Kind="InputPin" IsHidden="true" />
-            <Pin Id="3ovF06QM0Z6ucgKZptGfzm" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="J3ysA1R2GfTycvqA03m8ux" Name="Space" Kind="InputPin" />
+            <Pin Id="JfD3KsCWsY9qgUcApLEMkC" Name="Clear Color" Kind="InputPin" />
+            <Pin Id="OW53og74oh6LzxTELHiDUq" Name="Clear" Kind="InputPin" IsHidden="true" />
+            <Pin Id="3ovF06QM0Z6ucgKZptGfzm" Name="Enabled" Kind="InputPin" />
             <Pin Id="DcNIKcnB1k9ebQ9Czl1WbY" Name="Title" Kind="InputPin" />
             <Pin Id="Yib7KTNZgOcpYAjEV8WZCq" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="qrDBEy6gY83ja8GmlC1kAn" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="Jzg3m5IZHNm7Nw7JKeBJyB" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="LDOlfYES0AFQSWOxvai4J4" Name="Error" Kind="OutputPin" />
             <Pin Id="waIafqU6FqWAHhJqiEBkkZ" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="TrvF1JcastjuB6Zuw1rkqK" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="NrpKXO4rDVsJW6DbpbNZYW" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="CCeM36Z6eStNyPsBba0tts" Name="Window" Kind="InputPin" IsHidden="true" />
+            <Pin Id="MouvxZhftQBOugX4E6eo7w" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="NoFv7rAp9TdNyw0t4JRhyM" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="GmqevCTYCZ6NRk45jgqnSG" Comment="" Bounds="735,430,41,28" ShowValueBox="true" isIOBox="true" Value="100, 100">
             <p:TypeAnnotation LastCategoryFullName="2D" LastDependency="VL.CoreLib.vl">

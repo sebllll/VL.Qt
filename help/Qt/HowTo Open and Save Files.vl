@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="bnxsPih8FJO6EV0s4DON4U" LanguageVersion="2026.8.0-0439-gd54c105c77" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="bnxsPih8FJO6EV0s4DON4U" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="D2Gi5SkYxdlsr9GvaUkieS" Location="VL.CoreLib" />
   <DocumentDependency Id="uIlacGLqAgdLDA19h89H9k" Location="../../VL.Qt.vl" />
   <Patch Id="JXWj2OpAOowgQV3UMV3Blw">
@@ -535,7 +535,9 @@
             <Pin Id="ySKkBnpcm3ikblH7Zu4Dob" Name="Clear Color" Kind="InputPin" />
             <Pin Id="NJ3lfBkRNaxmrNI9OlBlaq" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="Ty29vdiGQ5YdviCmBUHXRE" Name="Enabled" Kind="InputPin" />
-            <Pin Id="WOosrMyiQj8tExGdYOYltQ" Name="Title" Kind="InputPin" DefaultValue="HowTo Open and Save Files" />
+            <Pin Id="WOosrMyiQj8tExGdYOYltQ" Name="Title" Kind="InputPin" DefaultValue="HowTo Open and Save Files">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="zfLL0WkkRlvqHBn5aFYAp1" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="sK9r1ojafYIWDersU6v6yk" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="HOBhH3oDM36kysID8q5Ezs" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -555,7 +557,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="3tSTAIDkKKE13TXaZh5pJW" Comment="Title" Bounds="462,484,90,19" ShowValueBox="true" isIOBox="true" Value="Open an image">
+          <Pad Id="3tSTAIDkKKE13TXaZh5pJW" Comment="Title" Bounds="462,471,90,19" ShowValueBox="true" isIOBox="true" Value="Open an image">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
