@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="AUD6gwXUFs1nRfavqiFvV9" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="AUD6gwXUFs1nRfavqiFvV9" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="aaiXwjHrtkJjL47pvOaP1Z" Location="VL.CoreLib" />
   <DocumentDependency Id="IlAf0GyQnPCym8Iig0190z" Location="../../VL.Qt.vl" />
   <Patch Id="l0nryAsOwIEJbJPdGvPxAl">

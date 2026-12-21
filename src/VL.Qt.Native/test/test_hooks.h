@@ -18,6 +18,7 @@ namespace vlqt::test {
 struct TestInput
 {
     Qt::MouseButtons buttons = Qt::NoButton;          // vlqt_test_send_mouse: buttons held between test events
+    Qt::KeyboardModifiers modifiers = Qt::NoModifier; // vlqt_test_set_modifiers: carried by vlqt_test_send_mouse
     QElapsedTimer clock;                              // vlqt_test_send_* / _queue_*: event timestamps
     std::vector<std::pair<int, QPointF>> touch;       // vlqt_test_send_touch: active points (id, window DIP)
     Qt::MouseButtons queuedButtons = Qt::NoButton;    // vlqt_test_queue_mouse

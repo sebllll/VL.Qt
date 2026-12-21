@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="8vvsVYzGzQiQjmWLGasixP" LanguageVersion="2026.8.0-0317-g4bf4984586" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="8vvsVYzGzQiQjmWLGasixP" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="RNhhOrqrEtMt1QzgXjhSyC" Location="VL.CoreLib" />
   <DocumentDependency Id="06CwMFEWQkmYzY5qqv1Zwq" Location="../../VL.Qt.vl" />
   <Patch Id="tS6s9cTX2MIkjODlRpY7QY">
@@ -106,18 +106,20 @@
             <Pin Id="OhulVWYVWQ2SV7UDlGu6Nk" Name="Dialog If Document Changed" Kind="InputPin" IsHidden="true" />
             <Pin Id="8w5CbtQLh6e1YcP89YKTH8" Name="Save Bounds" Kind="InputPin" IsHidden="true" />
             <Pin Id="z5rWeWbQ1YxXRwrrpg1bnJ" Name="Input" Kind="InputPin" />
-            <Pin Id="AgIxXcMWpuNPek6NCPRvVe" Name="Space" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AgIxXcMWpuNPek6NCPRvVe" Name="Space" Kind="InputPin" />
             <Pin Id="0VZNvvuFYgOzFRQzNQ5KKm" Name="Clear Color" Kind="InputPin" DefaultValue="0.05, 0.05, 0.08, 1" />
-            <Pin Id="H3uT1P6Yd58UXTAmL7GhIQ" Name="Enabled" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BLfzU7worgDOR0jjyDHsnN" Name="Clear" Kind="InputPin" IsHidden="true" />
+            <Pin Id="H3uT1P6Yd58UXTAmL7GhIQ" Name="Enabled" Kind="InputPin" />
             <Pin Id="iv1cZg86rIgU7VGtdyWvZW" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="dzlcX16gI71gN2Ae62vZGC" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="5QVp1CAowKqbhzsIiG1gBq" Name="Title" Kind="InputPin" DefaultValue="HowTo Avoid Tearing" />
             <Pin Id="87H12vpff3pLa8Xx2Z6kO3" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="qObo96O5zuORe2xCIL3fxO" Name="Error" Kind="OutputPin" />
             <Pin Id="OVf4r2DY2I8IqY9vGmZxvc" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="LgGpkuxvZoWoxcP01n1zfG" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="mZz7I7j1gmQGl05jQsErlW" Name="Debug" Kind="InputPin" IsHidden="true" />
             <Pin Id="HUjg9HJIw5DK9W0wH8Rzfr" Name="Window" Kind="InputPin" IsHidden="true" />
+            <Pin Id="VJ5B5QtOoa0QDdtydViqcH" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FDBk8lzuk0AObwJpWjvhJl" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="kFx8B1p0xKOfsm3oWSLeX9" Bounds="85,745,830,155" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Tearing: the display shows parts of two frames at once, so the edges of fast horizontal motion break into a step. The bars (one LFO through SineWave and Map to the window width, 10 units here) make it easy to see.&#xD;&#xA;- To compare, set VSync to false and look at the diagonal edges while the bars move; set it back to true and they stay clean. The pin is read when the window is created, so each change recreates the window.&#xD;&#xA;- VSync true waits for the display refresh inside Present. With several VSync windows the waits add up in one pump, so each window runs at about refresh / number of windows; the vvvv main loop is blocked with them. Tracked in VL.Qt issue 90.&#xD;&#xA;- The window size is set on the Renderer (Bounds, 1000 x 500 DIP = 10 x 5 units); the Map range matches it.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
@@ -171,6 +173,7 @@
                 <Pin Id="VUGAELIzx1nPU1oOviYSiv" Name="Debug" Kind="InputPin" IsHidden="true" />
                 <Pin Id="UjZTkyW4GeOP7Zi6XPMZUI" Name="Interaction" Kind="InputPin" IsHidden="true" />
                 <Pin Id="Gbx5wZYjQiHOKc1T6j5I6u" Name="Effect" Kind="InputPin" IsHidden="true" />
+                <Pin Id="MLWbluf6SUNMBecBbYCIGv" Name="Enabled" Kind="InputPin" IsHidden="true" />
               </Node>
               <Node Bounds="225,430,80,19" Id="GlYTdvu05mMMSNtrcTNRS0">
                 <p:NodeReference LastCategoryFullName="2D.Transform" LastDependency="CoreLibBasics.vl">
@@ -225,8 +228,8 @@
             <Pin Id="NO3krj3l8XeOUceEGHx65C" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="VMqrfFi2V9aMskDoIaAYzF" Name="Input" Kind="InputPin" />
             <Pin Id="JYB7EjnAvtbLI0ivTabCBg" Name="Output" Kind="OutputPin" />
-            <Pin Id="BRlCoSbq3NjNpngx2IZuwl" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="PihFoLJiMSdPYD3pCxDtZn" Name="Auto Size" Kind="InputPin" IsHidden="true" />
+            <Pin Id="BRlCoSbq3NjNpngx2IZuwl" Name="Size" Kind="InputPin" IsHidden="true" />
             <Pin Id="Dk9Riawjsg1MOeM2r9AHog" Name="Transform" Kind="InputPin" />
             <Pin Id="K9RNNU9C9FaN8MscroM8TK" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="QjoRUiv8nihOUSE9puDu0y" Name="Opacity" Kind="InputPin" IsHidden="true" />
@@ -237,6 +240,7 @@
             <Pin Id="F8PFCaaehV9PbdtcbQett2" Name="Style" Kind="InputPin" IsHidden="true" />
             <Pin Id="PyOw9RUtC66Pnv7yZjkEst" Name="Measured Size" Kind="OutputPin" IsHidden="true" />
             <Pin Id="TwaAySvprbpOi3tptCTX4l" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="IMTIHPyr54zNMT4Z6PswFS" Name="Enabled" Kind="InputPin" IsHidden="true" />
           </Node>
           <Pad Id="D84vXgLgT56P9nzChxfDXM" Comment="" Bounds="302,255,92,80" ShowValueBox="true" isIOBox="true">
             <p:TypeAnnotation LastCategoryFullName="Collections" LastDependency="VL.CoreLib.vl">

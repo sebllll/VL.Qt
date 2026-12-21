@@ -44,6 +44,9 @@ namespace VL.Qt
         /// <summary>Synthetic mouse event (<see cref="Wire.TestProtocol.Mouse"/>), x/y in window DIP.</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Native.Result vlqt_test_send_mouse(SceneHandle w, int type, float x, float y);
+        /// <summary>Keyboard modifiers (Qt::KeyboardModifiers) that the following <see cref="vlqt_test_send_mouse"/> events carry; 0 = none.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_set_modifiers(SceneHandle w, int modifiers);
         /// <summary>Synthetic touch point event (<see cref="Wire.TestProtocol.Touch"/>) for point id, x/y in window DIP;
         /// <see cref="Native.Result.BadArgument"/> = unknown type or id state.</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
@@ -64,6 +67,19 @@ namespace VL.Qt
         /// <summary>Key press + release with text (UTF-8, may be null) to the focus item.</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern Native.Result vlqt_test_send_key_text(SceneHandle w, int key, int modifiers, [MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
+        /// <summary>Clicks the standard button (Qt's StandardButton) of a system dialog that Qt Quick draws in a window of its own;
+        /// <see cref="Native.Result.NoData"/> = no such window or button.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_dialog_click(SceneHandle w, int button);
+        /// <summary>Clicks the eye dropper of a ColorDialog that Qt Quick draws, then clicks (x, y) of this window with window system
+        /// events; rgba (8) = the color of the dialog's color field afterwards, then the color on the screen at that point.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_dialog_eyedropper(SceneHandle w, float x, float y, [Out] float[] rgba);
+        /// <summary>Grabs the window of a system dialog that Qt Quick draws into a PNG file: its size and title bar in logical pixels,
+        /// its device pixel ratio; <see cref="Native.Result.NoData"/> = no such window.</summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern Native.Result vlqt_test_dialog_grab(SceneHandle w, [MarshalAs(UnmanagedType.LPUTF8Str)] string pngPath, out int width,
+            out int height, out int frameTop, out float dpr);
 
         // --- Probes (vlqt_test.h) ---
 
@@ -119,6 +135,14 @@ namespace VL.Qt
         /// <summary>Frames of all windows rendered outside the pump since the start (an Expose rendered in the window procedure).</summary>
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern uint vlqt_test_frames_outside_pump();
+        /// <summary>
+        /// The driver's swap interval of the window, read right before its last swap, for the one VSync window per pump of X11:
+        /// 1 = this window waits for the refresh, 0 = it presents without waiting, -1 = not read (VSync off, not X11 with OpenGL
+        /// or no GLX swap control, offscreen scene, no frame since the recording started). The first call starts the recording:
+        /// call it once before the frames to check.
+        /// </summary>
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int vlqt_test_window_swap_interval(SceneHandle window);
         /// <summary>
         /// Makes the shared graphics device lost (<see cref="Wire.TestProtocol.DeviceLost"/>); QtNative rebuilds device,
         /// windows and resources in the next pumps. <see cref="Native.Result.Unsupported"/> = not possible (no shared device, REMOVE

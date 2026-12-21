@@ -57,7 +57,8 @@ VLQT_API vlqt_scene* vlqt_window_create(float x, float y, int width, int height,
         w->engine = newEngine();
         w->window = std::make_unique<QQuickWindow>();
         // Swap interval is read from the requested format when the swap chain is created (first show), so it cannot
-        // change afterwards. 0 = Present never waits (default), >0 = VSync.
+        // change afterwards. 0 = Present never waits (default), >0 = VSync. On X11 the render gate sets 0 on all VSync
+        // windows but one (app/render_gate.h).
         // Start from the window's own format: QQuickWindow adds depth 24 + stencil 8 to the default format. Without
         // them the OpenGL default framebuffer has no depth buffer and Qt Quick's opaque pass (front to back, depth
         // test) inverts the stacking order (Linux/GL only, D3D11 always gets a depth-stencil).

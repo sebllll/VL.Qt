@@ -66,7 +66,7 @@ A handler sends only changes against what its feedback got last (`HandlerSent`);
 
 ### Keyboard and focus
 
-A `Key` node makes its element focusable and reports the keys the element gets while it has the keyboard focus. It is sized for what patches ask for: arrow keys that move or step something, a key per cue, a shortcut on an element. It is not a text input (that is `Input (String)`) and not a global keyboard (that is vvvv's own `Keyboard` of the renderer window).
+A `Key` node makes its element focusable and reports the keys the element gets while it has the keyboard focus. It is sized for what patches ask for: arrow keys that move or step something, a key per cue, a shortcut on an element. It is not a text input (that is `TextField`) and not a global keyboard (that is vvvv's own `Keyboard` of the renderer window).
 
 **Events.** `KeyHandler` is an event filter at the owner item; it records every `KeyPress` and `KeyRelease` the item receives and accepts it, so a key the node reports does not go on to the parent items. A record is the Qt key, the modifiers and two flags: release and auto-repeat. All records go out (`KEY`, at most 256 per poll); the C# side drops auto-repeats unless `Auto Repeat` is on, and maps `Qt::Key` plus the modifiers to vvvv's `Keys` (the inverse of `InputMapping.ToQtKey`), so a shortcut is one value such as `Control, S`. A key without a vvvv value is not reported. `Pressed Keys` is kept in C# from the presses and releases and emptied when `FOCUS` goes to 0, so no key stays held. Typed text (`QKeyEvent::text`, input methods) is not reported.
 
@@ -78,9 +78,9 @@ A `Key` node makes its element focusable and reports the keys the element gets w
 - *Focus pin*: `TAKE_FOCUS` changing from false to true calls `forceActiveFocus` on the item; the node sends true for the frame of a rising edge of `Focus` and false after it. A request before the REPARENT is applied at the REPARENT. This is the way for patches without a pointer (a kiosk that starts with the focus on one element).
 - Tab and Backtab are keys like any other: there is no focus chain.
 
-**Losing the focus.** The rules of `FocusRelease` hold unchanged: a press outside the focused element releases it, and another element that takes the focus takes it. The focus owner of a Key element is the element itself, or the user QML element around the focus item (one owner as a whole, [user-qml.md](user-qml.md)). **Esc** is an ordinary key for a Key element and keeps the focus; only `Input (String)` and `Input (Int)` use it to discard an edit. DESTROY of the handler releases the focus if its item holds it, so no invisible focus owner eats the keys.
+**Losing the focus.** The rules of `FocusRelease` hold unchanged: a press outside the focused element releases it, and another element that takes the focus takes it. The focus owner of a Key element is the element itself, or the user QML element around the focus item (one owner as a whole, [user-qml.md](user-qml.md)). **Esc** is an ordinary key for a Key element and keeps the focus; only `TextField` and `SpinBox` use it to discard an edit. DESTROY of the handler releases the focus if its item holds it, so no invisible focus owner eats the keys.
 
-**With other input.** Keys reach the focused item first. A widget (`Input (String)`, `Slider`, ...) or a `Keys` handler in user QML uses its keys itself; only keys it leaves (does not accept) bubble to the item of the element and reach a Key node there. The renderer keys (`Enable Keyboard Shortcuts`: F2, F5 to F7, F11, Alt+Enter) are taken by the window filter before any item. Offscreen scenes get keys only while focused ([offscreen-input.md](offscreen-input.md#keyboard-focus)); the rules above apply inside the scene.
+**With other input.** Keys reach the focused item first. A widget (`TextField`, `Slider`, ...) or a `Keys` handler in user QML uses its keys itself; only keys it leaves (does not accept) bubble to the item of the element and reach a Key node there. The renderer keys (`Enable Keyboard Shortcuts`: F2, F5 to F7, F11, Alt+Enter) are taken by the window filter before any item. Offscreen scenes get keys only while focused ([offscreen-input.md](offscreen-input.md#keyboard-focus)); the rules above apply inside the scene.
 
 ### Change of the feedback
 
@@ -110,7 +110,7 @@ A new feedback (BIND with another id) or DESTROY resets the sent state of the ol
 - **Qt's `Keys` attached property in a QML handler file:** a QML object per handler for what one event filter does, and the press-to-focus rule would still need C++.
 - **Click-to-focus by a `TapHandler`:** its exclusive grab would take the press from `Click` and from the elements below; deciding in `FocusRelease` before delivery leaves the press alone.
 - **A `Focused` input (focus while true):** two elements with true would fight every frame; an edge is a request, like a click.
-- **Text and input methods on the Key node:** a second text path beside `Input (String)`; left out until a patch needs it.
+- **Text and input methods on the Key node:** a second text path beside `TextField`; left out until a patch needs it.
 
 ## Open questions
 

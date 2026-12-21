@@ -13,7 +13,8 @@ $root = (Resolve-Path "$PSScriptRoot\..").Path
 # Qt modules: current deploy + modules planned for v1 (QuickEffects for MultiEffect, Layouts, ...).
 $qtAllowed = ('Core Gui Network OpenGL Qml QmlMeta QmlModels QmlWorkerScript QmlCore QmlLocalStorage QmlXmlListModel ' +
               'Quick QuickShapes QuickEffects QuickLayouts QuickTemplates2 QuickControls2 QuickControls2Basic ' +
-              'QuickControls2Impl QuickControls2BasicStyleImpl ShaderTools Svg Concurrent Multimedia MultimediaQuick') -split ' ' | ForEach-Object { "Qt6$_.dll" }
+              'QuickControls2Impl QuickControls2BasicStyleImpl QuickDialogs2 QuickDialogs2QuickImpl QuickDialogs2Utils LabsFolderListModel ' +
+              'ShaderTools Svg Concurrent Multimedia MultimediaQuick') -split ' ' | ForEach-Object { "Qt6$_.dll" }
 # Known GPL-only modules: listed only to give a precise message (everything not whitelisted fails anyway).
 $qtDenied = '^Qt6(Quick3D\w*|Charts\w*|DataVisualization\w*|Graphs\w*|QuickTimeline\w*|VirtualKeyboard\w*|Mqtt|Coap|Opcua\w*)\.dll$'
 # Non-Qt DLLs we ship or may get from windeployqt; vlqt_testkit.dll (own code, MIT) is built for the SmokeTest, not packed.
@@ -26,6 +27,7 @@ $ffmpegDll = '^(avcodec|avformat|avutil|swresample|swscale)-\d+\.dll$'
 $pluginDirs = 'platforms', 'imageformats', 'iconengines', 'generic', 'tls', 'networkinformation', 'qmltooling', 'multimedia'
 $qmlModules = 'QML', 'QtQml', 'QtQml\Models', 'QtQml\WorkerScript', 'QtQuick', 'QtQuick\Shapes', 'QtQuick\Effects',
               'QtQuick\Layouts', 'QtQuick\Templates', 'QtQuick\Window', 'QtMultimedia',
+              'QtQuick\Dialogs', 'QtQuick\Dialogs\quickimpl', 'Qt\labs\folderlistmodel', # system dialogs (#528): Qt Quick Dialogs and its fallback, which lists the folder with Labs FolderListModel
               'QtQuick\Controls', 'QtQuick\Controls\impl', 'QtQuick\Controls\Basic', 'QtQuick\Controls\Basic\impl' # Button; style VLQt (embedded in vlqt) falls back to Basic and uses Basic.impl (#213, #292)
 # Required in the repo for LGPL compliance.
 $requiredDocs = 'LICENSE', 'LICENSES.md', 'LICENSES\LGPL-3.0.txt', 'LICENSES\LGPL-2.1.txt', 'LICENSES\GPL-3.0.txt', 'LICENSES\Qt-NOTICE.md'

@@ -219,17 +219,20 @@ namespace VL.Qt.Reconciliation
         }
 
         /// <summary>
-        /// EVENT_VALUE: u16 value type, u16 0, then the value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8).
-        /// Sent only after a user change, so allocating the string is fine. Keeps the last change until it is taken.
+        /// EVENT_VALUE: u16 value type, u16 0, then the value encoded like SET (i32, f32, bool u8, string u32 len + UTF-8, vec2, f32 array
+        /// u32 count + floats). Sent only after a user change, so allocating the string or array is fine. Keeps the last change until it
+        /// is taken, with the unit scale of the window, for a value that is a length (ScrollView, SplitView).
         /// </summary>
-        private static bool ApplyValue(ReadOnlySpan<byte> payload, ElementFeedback feedback, int index)
+        private static bool ApplyValue(ReadOnlySpan<byte> payload, ElementFeedback feedback, int index, in SpaceMapping mapping)
         {
             if (payload.Length < 4)
                 return false;
             ushort type = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(payload);
             var v = payload.Slice(4);
             int bits = 0;
+            int bitsY = 0;
             string? str = null;
+            float[]? floats = null;
             switch (type)
             {
                 case Protocol.ValueType.I32:
@@ -247,6 +250,19 @@ namespace VL.Qt.Reconciliation
                     if (n > (uint)(v.Length - 4)) return false;
                     str = Encoding.UTF8.GetString(v.Slice(4, (int)n));
                     break;
+                case Protocol.ValueType.Vec2:
+                    if (v.Length < 8) return false;
+                    bits = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(v);
+                    bitsY = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(v.Slice(4));
+                    break;
+                case Protocol.ValueType.F32Array:
+                    if (v.Length < 4) return false;
+                    uint count = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(v);
+                    if (count > (uint)(v.Length - 4) / 4) return false;
+                    floats = new float[count];
+                    for (int i = 0; i < floats.Length; i++)
+                        floats[i] = System.Buffers.Binary.BinaryPrimitives.ReadSingleLittleEndian(v.Slice(4 + 4 * i));
+                    break;
                 default:
                     return false;
             }
@@ -254,7 +270,10 @@ namespace VL.Qt.Reconciliation
             s.HasPendingValue = true;
             s.PendingValueType = type;
             s.PendingValue = bits;
+            s.PendingValueY = bitsY;
             s.PendingString = str;
+            s.PendingFloats = floats;
+            s.PendingUnitScale = mapping.UnitScale;
             return true;
         }
 
@@ -351,7 +370,7 @@ namespace VL.Qt.Reconciliation
                     m.MediaDuration = r.ReadF32(4);
                     return true;
                 case Protocol.EventId.Value:
-                    return ApplyValue(r.Payload, feedback, index);
+                    return ApplyValue(r.Payload, feedback, index, mapping);
                 case Protocol.EventId.QmlProperty:
                     if (!QmlEventDecoder.TryDecodeProperty(r.Payload, mapping, out var qmlName, out var qmlValue)) return false;
                     feedback.SetQmlProperty(index, qmlName, qmlValue);
@@ -389,6 +408,50 @@ namespace VL.Qt.Reconciliation
                         fs.FocusCount += focused ? 1 : -1;
                     }
                     fs.IsFocused = fs.FocusCount > 0;
+                    return true;
+                case Protocol.EventId.Dialog:
+                    if (len < 8) return false;
+                    feedback.AddDialogRecord(index, new DialogRecord((DialogButton)r.ReadU32(0), (DialogResult)r.ReadU32(4)));
+                    return true;
+                case Protocol.EventId.DialogSelection:
+                    // u16 value type, u16 0, value; allocates per pick only.
+                    if (len < 4 || !QmlEventDecoder.TryReadValue(r.Payload.Slice(4), (ushort)(r.ReadU32(0) & 0xFFFF), mapping, out var selection, out _))
+                        return false;
+                    feedback.SetDialogSelection(index, selection);
+                    return true;
+                case Protocol.EventId.ViewSlot:
+                    if (len < 8) return false;
+                    feedback.AddSlotRecord(index, r.ReadI32(0), r.ReadI32(4));
+                    return true;
+                case Protocol.EventId.ViewSelection:
+                {
+                    // Only on a user change: the array is allocated per change, not per frame.
+                    if (len % 4 != 0) return false;
+                    var rows = len == 0 ? Array.Empty<int>() : new int[len / 4];
+                    for (int i = 0; i < rows.Length; i++)
+                        rows[i] = r.ReadI32(4 * i);
+                    feedback.SetSelection(index, rows);
+                    return true;
+                }
+                case Protocol.EventId.ViewExpanded:
+                {
+                    // Only on a user change: the array is allocated per change, not per frame.
+                    if (len % 4 != 0) return false;
+                    var items = len == 0 ? Array.Empty<int>() : new int[len / 4];
+                    for (int i = 0; i < items.Length; i++)
+                        items[i] = r.ReadI32(4 * i);
+                    feedback.SetExpanded(index, items);
+                    return true;
+                }
+                case Protocol.EventId.ViewActivated:
+                    if (len < 4) return false;
+                    feedback.SetActivated(index, r.ReadI32(0));
+                    return true;
+                case Protocol.EventId.LeftAction or Protocol.EventId.RightAction:
+                    if (len < 4) return false;
+                    int swipes = (int)Math.Min(r.ReadU32(0), int.MaxValue);
+                    if (swipes > 0)
+                        feedback.AddSwipeActions(index, r.Event == Protocol.EventId.LeftAction, swipes);
                     return true;
                 case Protocol.EventId.Error:
                     // Sent only on change (allocation is fine); empty = cleared.

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -53,16 +54,21 @@ void main() {
                 if (!File.Exists(Path.Combine(source, lib)))
                     continue;
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                if (Directory.Exists(target))
-                    Directory.Delete(target);
-                if (OperatingSystem.IsWindows())
+                var existing = new DirectoryInfo(target);
+                if (existing.Exists && existing.LinkTarget == null && existing.EnumerateFileSystemInfos().Any())
                 {
-                    using var p = Process.Start(new ProcessStartInfo("cmd", $"/c mklink /J \"{target}\" \"{source}\"")
-                        { CreateNoWindow = true, RedirectStandardOutput = true })!;
-                    p.WaitForExit();
+                    // A real folder with the native files of a package (VL.CoreLib): link the entries of QtNative into it.
+                    foreach (var entry in new DirectoryInfo(source).EnumerateFileSystemInfos())
+                    {
+                        var path = Path.Combine(target, entry.Name);
+                        if (!File.Exists(path) && !Directory.Exists(path))
+                            Link(path, entry.FullName, entry is DirectoryInfo);
+                    }
+                    return;
                 }
-                else
-                    Directory.CreateSymbolicLink(target, source);
+                if (existing.Exists)
+                    Directory.Delete(target);
+                Link(target, source, directory: true);
                 return;
             }
             // On the CI a missing library is a broken build, not a reason to skip; locally the test is ignored with the reason
@@ -71,6 +77,21 @@ void main() {
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CI")))
                 Assert.Fail(reason);
             Assert.Ignore(reason);
+        }
+
+        // A junction or hard link on Windows (a symbolic link needs a privilege there), a symbolic link elsewhere.
+        private static void Link(string path, string target, bool directory)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                using var p = Process.Start(new ProcessStartInfo("cmd", $"/c mklink {(directory ? "/J" : "/H")} \"{path}\" \"{target}\"")
+                    { CreateNoWindow = true, RedirectStandardOutput = true })!;
+                p.WaitForExit();
+            }
+            else if (directory)
+                Directory.CreateSymbolicLink(path, target);
+            else
+                File.CreateSymbolicLink(path, target);
         }
 
         private static string Reflect(string source, int stage)

@@ -18,6 +18,8 @@
   <!-- Test host needs the real assemblies at runtime (VL.Qt's references are compile-only). -->
   <ItemGroup>
     <PackageReference Include="VL.Core" Version="$(VvvvVersion)" />
+    <!-- Only FlattenTreeNodeTests (extern alias): VL.CoreLib's namespace VL.Lib.Collections.Spread hides VL.Core's Spread. -->
+    <PackageReference Include="VL.CoreLib" Version="$(VvvvVersion)" Aliases="corelib" />
     <PackageReference Include="Stride.Core.Mathematics" Version="$(StrideMathematicsVersion)" />
   </ItemGroup>
 

@@ -4,8 +4,7 @@
 [![NuGet](https://badgen.net/nuget/v/VL.Qt?label=NuGet&color=blue)](https://www.nuget.org/packages/VL.Qt/)
 [![Build](https://github.com/sebllll/VL.Qt/actions/workflows/build.yml/badge.svg?branch=develop)](https://github.com/sebllll/VL.Qt/actions/workflows/build.yml)
 ![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-blue)
-![Linux x64](https://img.shields.io/badge/Linux-x64-blue)
-![Linux ARM64](https://img.shields.io/badge/Linux-ARM64-blue)
+![Linux](https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-blue)
 
 Qt Quick for [vvvv gamma](https://visualprogramming.net), the visual live-programming environment for .NET. You patch a tree of elements (shapes, text, images, video, widgets), VL.Qt hands it to Qt Quick and shows it in a Qt window. Made for 2D motion graphics, typography, layout and interactive UI.
 
@@ -18,8 +17,9 @@ Qt Quick for [vvvv gamma](https://visualprogramming.net), the visual live-progra
 | [**Elements**](docs/help-patches.md#basics) | Rectangle, Circle, Text, Image, Video, Group, Row, Column, Grid, Flow, ShaderEffect, QmlElement, Labeled; the same element can be placed several times in the tree |
 | [**Paths**](docs/shapes.md) | Line, Polyline, Polygon and Path elements with fill and stroke, Bezier and spline generators, a `Qt.Paths` builder chain |
 | [**Text**](docs/text.md) | one `TextStyle` for `Text` and widgets with variable font axes and OpenType features; HTML with a style sheet per role (bold, headings, code, links); rich text chained from `Span` and `Paragraph`; clickable links; three render types |
-| [**Layout**](docs/coordinates.md#layout) | automatic sizing and spacing with Row/Column, Grid and Flow (wrapping), also fed with a spread of elements |
-| [**Widgets**](docs/help-patches.md#widgets-and-styles) | Button, Toggle, Slider (Float), Input (String), Input (Int), with value channels |
+| [**Layout**](docs/coordinates.md#layout) | automatic sizing and spacing with Row/Column, Grid and Flow (wrapping), also fed with a spread of elements; containers Frame, Pane, GroupBox, Page, ScrollView and SplitView (experimental) |
+| [**Widgets**](docs/help-patches.md#widgets-and-styles) | Button, RoundButton, ToolButton, DelayButton, CheckBox, RadioButton, Switch, Slider (Float), RangeSlider, Dial (Float), TextField, TextArea, SpinBox, ComboBox, Tumbler, ProgressBar, BusyIndicator, PageIndicator, TabBar, SwipeView, StackView, Drawer, Popup, Dialog, ToolTip, Menu, MenuItem, MenuBar, MenuSeparator, ToolSeparator, ItemDelegate, CheckDelegate, RadioDelegate, SwitchDelegate, SwipeDelegate, FileDialog, FolderDialog, ColorDialog, FontDialog, MessageDialog, with value channels |
+| [**Item views**](docs/item-views.md) | ListView, GridView, TableView and TreeView with header views and FlattenTree: only the rows in view are built, the patch inside the region describes one row, current index, selection and expanded rows come back as pins (experimental) |
 | [**Styles**](docs/styles.md) | own base style VLQt, `Style` pin on widgets and Group, Dark/Light presets, `IStylable` for self-patched widgets |
 | [**Interaction**](docs/help-patches.md#interaction) | hover, press, click and pointer position as channels on every element; drag, mouse wheel, multitouch, keys, links in text |
 | [**Images**](docs/images.md) | LoadImage (Async), ToQtImage from other libraries, VideoSourceToQtImage, Snapshot of any element as `IImage`, FileWriter (Element) saves any element as PNG/JPG |
@@ -64,7 +64,7 @@ Start with `HowTo Style Text`, `HowTo Show HTML Text` and `HowTo Build Rich Text
 <details>
 <summary><b>Layout</b></summary>
 
-`Row` and `Column` stack elements, `Grid` puts them into cells and `Flow` wraps them into lines; each has a Spectral variant that takes a spread of elements. Sizes come from the content, alignment and spacing are pins.
+`Row` and `Column` stack elements, `Grid` puts them into cells and `Flow` wraps them into lines (category `Qt.Elements.Layout`); each has a Spectral variant that takes a spread of elements. Sizes come from the content, alignment and spacing are pins. The containers `Frame`, `Pane`, `GroupBox`, `Page`, `ScrollView` and `SplitView` (experimental) frame, scroll or split their content in the look of the widgets.
 
 <img src="docs/images/grid-flow.png" width="820" alt="Grid (Spectral) with twelve tiles in four columns, Flow (Spectral) with tags of different widths wrapped into centered lines; Debug on shows the spacing">
 

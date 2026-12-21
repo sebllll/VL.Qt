@@ -146,6 +146,11 @@ void GroupItem::updatePolish()
         xf->oy = oy;
     }
     setImplicitSize(r - l, b - t);
+    if (const QSizeF extent(r, b); extent != extent_) {
+        extent_ = extent;
+        if (extentChanged)
+            extentChanged();
+    }
     if (moved) {
         syncEffectBounds();
         if (placed)

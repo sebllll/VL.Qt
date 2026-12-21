@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="mcE6k4dZBMuAX4e7hOwsUn" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="mcE6k4dZBMuAX4e7hOwsUn" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="GhE9mdbtYAqPXd1KsQCF9T" Location="VL.CoreLib" />
   <DocumentDependency Id="jdiB711ktDCB0LErUx9jGh" Location="../../VL.Qt.vl" />
   <Patch Id="VQCJKNDIWLzxVIhGscdb7e">
@@ -134,7 +134,9 @@
             <Pin Id="1iWwQK23Il3fnoSeDEsKu0" Name="Clear Color" Kind="InputPin" />
             <Pin Id="AiUPO0f8K8OMkPUXVzusTh" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="67Mi3FsLSfWIGG79FcvPZx" Name="Enabled" Kind="InputPin" />
-            <Pin Id="uK9CxfPF4SmV6AChDCDlU7" Name="Title" Kind="InputPin" />
+            <Pin Id="uK9CxfPF4SmV6AChDCDlU7" Name="Title" Kind="InputPin" DefaultValue="HowTo Use custom fonts">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="OKSQCzUIFphM75b60phoX8" Name="Borderless" Kind="InputPin" IsHidden="true" />
             <Pin Id="VcwDWctHFyHNBP88GGpTHF" Name="Fullscreen" Kind="InputPin" IsHidden="true" />
             <Pin Id="O8OHKwZwnjaPq0vUXmu6AW" Name="Debug" Kind="InputPin" IsHidden="true" />
@@ -145,11 +147,6 @@
             <Pin Id="IsZEHslce6bPTPWFQVWWfC" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="Lt3fuAbaeDxPLRz1G1dRTm" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
-          <Pad Id="0yAS6CGSue07rBEgmvRZfe" Comment="Title" Bounds="322,526,140,19" ShowValueBox="true" isIOBox="true" Value="HowTo Use custom fonts">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
         </Canvas>
         <Link Id="9HI6mhkn0F1N8TrC4OYPqI" Ids="D7i6kLhEUwLTSKnHgjCRkO,DABBNc2iPJX7W40cxB2YmM" />
         <Link Id="PzJZa9MwcmlytT2xTAXf7p" Ids="H3gH8mgKVAEB8oYGvcKQ2R,3o8AjCisJa0mt7HlpURgL7" />
@@ -158,7 +155,6 @@
         <Link Id="2EhiDjaS0eT6KWMyXemWr1" Ids="SXD3j1Bm3j7OK2SUYsVCp0,OBOUjh6Uitd9pF0sJP69uf" />
         <Link Id="RPq6WTTlsV5VsdAfKnr9Li" Ids="ToRdvjXKttxVBo0LJiAxMd,gjgGKMPdgwdbxTjU2pvMq9" />
         <Link Id="PgTtyXlsFhlOka7Rz8VJFa" Ids="iNX6nVxNb6czWWIuHlYRQ3,MLHWjfeObvcnObUh8zxL7m" />
-        <Link Id="qyJtMKr3qUl3CpxqRitHJa" Ids="0yAS6CGSue07rBEgmvRZfe,uK9CxfPF4SmV6AChDCDlU7" />
         <Patch Id="iTW4WTgl1gUlvvpy7dkDWl" Name="Create" />
         <Patch Id="72JjzUhwPxvnb4MS0V2HkD" Name="Update" />
         <ProcessDefinition Id="jK38b8nSMtLWexhzJX0wEo">

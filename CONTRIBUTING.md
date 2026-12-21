@@ -14,6 +14,7 @@ Thank you for your interest in VL.Qt. Bug reports, ideas and pull requests are w
 
 - Every change goes in through a pull request; nobody pushes to `develop` or `main` directly (a ruleset enforces it).
 - Branch from `develop` and open your pull request against `develop`; it is squash-merged. `main` only receives releases (a pull request `develop` to `main` with a merge commit, then a `v*` tag, see [docs/maintaining/](docs/maintaining/release.md)). A hotfix for a release branches from `main`, goes into `main`, and `main` is then merged into `develop`.
+- Issues that only land together (a parent issue and its sub-issues) can collect on a branch of their own, `feat/<parent>-<topic>`, branched from `develop`. The pull requests of the sub-issues go against it, `develop` is merged into it regularly, and one pull request brings it into `develop` at the end. The CI starts only for pull requests against `develop` and `main`; on the collecting branch, start it at checkpoints with `gh workflow run build.yml --ref <branch>`.
 - Where the branch lives:
   - Contributors fork the repository, push the branch to their fork and open the pull request from there. The CI of a pull request from a fork starts after a maintainer approves it.
   - Maintainers push the branch to this repository instead of a fork, with the remote and branch named explicitly (`git push origin HEAD:fix/12-short-topic`). The pull request is the same.

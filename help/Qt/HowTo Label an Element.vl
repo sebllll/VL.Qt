@@ -34,7 +34,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="4JSFEqRauIaODRO4x4AIDK" Bounds="85,706,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Here Labeled takes Slider, Toggle, Input (Int), Input (String) and Button, each with a Text.&#xD;&#xA;- One IOBox on Label Width of all Labeled nodes keeps the elements aligned.&#xD;&#xA;- Labeled is built from a Text and a Row/Column, so its Output goes into a Column like any other element.">
+          <Pad Id="4JSFEqRauIaODRO4x4AIDK" Bounds="85,706,830,95" ShowValueBox="true" isIOBox="true" Value="Notes:&#xD;&#xA;- Here Labeled takes Slider, CheckBox, SpinBox, TextField and Button, each with a Text.&#xD;&#xA;- One IOBox on Label Width of all Labeled nodes keeps the elements aligned.&#xD;&#xA;- Labeled is built from a Text and a Row/Column, so its Output goes into a Column like any other element.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -54,10 +54,12 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="100,417,105,19" Id="v7cAPTS4lqgvPqatXoRfbB">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Slider (Float)" />
             </p:NodeReference>
@@ -118,12 +120,14 @@
             </p:ValueBoxSettings>
           </Pad>
           <Node Bounds="242,417,65,19" Id="13MXE384mL3NqdQKDKvGRD">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Toggle" />
+              <Choice Kind="ProcessAppFlag" Name="CheckBox" />
             </p:NodeReference>
             <Pin Id="ubE8Y4AxKJxFKYSoiFybAE" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="F5sQr9EGXXnMKmZ9PP5qhW" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -132,7 +136,6 @@
             <Pin Id="BEhCCEuDeY5LFyK1Ss46Sx" Name="Anchor" Kind="InputPin" IsHidden="true" />
             <Pin Id="EMtD5P5ID5WDifwplxTmcF" Name="Channel" Kind="InputPin" />
             <Pin Id="gATsFrsJxr9ZEjPUGwWWO6" Name="Output" Kind="OutputPin" />
-            <Pin Id="VxCzLlzCdptMbDcWpWxKeG" Name="Look" Kind="InputPin" IsHidden="true" />
             <Pin Id="P6hXliA31TLN6M1GSZ4uvr" Name="Enabled" Kind="InputPin" IsHidden="true" />
             <Pin Id="RbnVD6wfqGkNyXrOIMLgF9" Name="Opacity" Kind="InputPin" IsHidden="true" />
             <Pin Id="BhGmLRi143DPBD3p9OZfoQ" Name="Clip" Kind="InputPin" IsHidden="true" />
@@ -175,12 +178,14 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="384,417,85,19" Id="0R1EoZIf4m6I4fSBOcFCcq">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Input (Int)" />
+              <Choice Kind="ProcessAppFlag" Name="SpinBox" />
             </p:NodeReference>
             <Pin Id="InTKsodU8mXaVrT6sEXYgd" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="Rs2Ixyo1yr8MZfMwp8wsBt" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -235,12 +240,14 @@
             </p:TypeAnnotation>
           </Pad>
           <Node Bounds="526,417,65,19" Id="NoL4arxzgjUwCI42xlSFEc">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Input" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Input" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Input (String)" />
+              <Choice Kind="ProcessAppFlag" Name="TextField" />
             </p:NodeReference>
             <Pin Id="yo6S6x2WWdDHIPSFebeV5V" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="MBYn50jsgPQLXFSIG8RlDS" Name="Size" Kind="InputPin" IsHidden="true" />
@@ -288,10 +295,12 @@
             <Pin Id="BehkXlXse4MNPWVVBN0tPe" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Node Bounds="668,417,65,19" Id="3WU9PevTFCCCWZdZhFQMwp">
-            <p:NodeReference LastCategoryFullName="Qt.Widgets" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Widgets.Button" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Button" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Widgets" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Button" />
             </p:NodeReference>
@@ -340,10 +349,12 @@
             <Pin Id="JWuBrrBZMlAPgbiMrUdnL9" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Node Bounds="100,580,857,19" Id="JgYDGiene0w5NFIfpoY94j">
-            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Column" />
             </p:NodeReference>

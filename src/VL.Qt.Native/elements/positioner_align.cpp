@@ -38,6 +38,8 @@ void PositionerAlign::align()
     const qreal start = vertical ? m_positioner->topPadding() : m_positioner->leftPadding();
     const qreal end = vertical ? m_positioner->bottomPadding() : m_positioner->rightPadding();
     const qreal extent = (vertical ? m_positioner->height() : m_positioner->width()) - start - end;
+    // Main axis: where the next laid-out child starts (Row: x, Column: y).
+    qreal next = vertical ? m_positioner->leftPadding() : m_positioner->topPadding();
     for (QQuickItem* c : QQuickItemPrivate::get(m_positioner)->childItems) {
         if (!QQuickItemPrivate::get(c)->explicitVisible)
             continue;
@@ -45,6 +47,12 @@ void PositionerAlign::align()
             c->setY(start + (extent - c->height()) * m_factor);
         else
             c->setX(start + (extent - c->width()) * m_factor);
+        if (c->width() > 0 && c->height() > 0)
+            next = (vertical ? c->x() + c->width() : c->y() + c->height()) + m_positioner->spacing();
+        else if (vertical)
+            c->setX(next);
+        else
+            c->setY(next);
     }
 }
 

@@ -40,6 +40,19 @@ constexpr float kDotOff = 2.5f;
 enum class Stroke { Solid, Dash, Dot };
 constexpr float kHatch = 6.f;  // hatch distance of spacing gaps, item space
 
+// The child items of an element; the elements a host (TabBar, SwipeView, StackView, Drawer) keeps are not its child items but
+// found by their host, as in Scene::destroySubtree.
+QList<QQuickItem*> childrenOf(const Scene& scene, const ElementEntry& n)
+{
+    if (!n.def->attachChild)
+        return n.item->childItems();
+    QList<QQuickItem*> hosted;
+    for (const auto& kv : scene.nodes)
+        if (kv.second.navHost == n.item)
+            hosted.push_back(kv.second.item);
+    return hosted;
+}
+
 // The gaps of a Grid or Flow: between the lines (rows, or columns when !rowsAsLines) over the inner width, and between
 // the children of a line over the line's height. The children (item space, laid-out only) come in layout order; a child
 // that starts below the end of the current line starts the next one.
@@ -277,7 +290,7 @@ void DebugOverlay::drawNode(const ElementEntry& n)
         // Grid and Flow have gaps in two directions: the children rects are collected and the gaps found after the loop.
         const bool twoDimensional = n.type == VLQT_ELEMENT_TYPE_GRID || n.type == VLQT_ELEMENT_TYPE_FLOW;
         std::vector<QRectF> placed;
-        for (const QQuickItem* c : item->childItems()) {
+        for (const QQuickItem* c : childrenOf(m_scene, n)) {
             if (!m_scene.ids.count(c) || !c->isVisible() || c->width() <= 0 || c->height() <= 0)
                 continue;
             const auto* g = isGroup(c) ? static_cast<const GroupItem*>(c) : nullptr;

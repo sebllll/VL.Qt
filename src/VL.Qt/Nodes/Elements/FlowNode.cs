@@ -20,7 +20,7 @@ namespace VL.Qt.Nodes
     /// keep theirs). Ctrl+/Ctrl- adds/removes inputs.
     /// Lengths in units of the renderer's space (DIPTopLeft: 1 unit = 100 DIP).
     /// </summary>
-    [ProcessNode(Name = "Flow", Category = Categories.Elements)]
+    [ProcessNode(Name = "Flow", Category = Categories.Layout)]
     public sealed class FlowNode : IDisposable
     {
         internal readonly record struct Props(ImmutableArray<Element> Children, FlowDirection Direction, float Spacing, float Padding,

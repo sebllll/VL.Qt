@@ -164,11 +164,19 @@ VLQT_API int vlqt_test_send_mouse(vlqt_scene* p, int type, float x, float y)
         }
         in.buttons = buttons;
         const QPointF local(x, y);
-        QMouseEvent ev(t, local, local, window->mapToGlobal(local), button, buttons, Qt::NoModifier, source, testMouseDevice());
+        QMouseEvent ev(t, local, local, window->mapToGlobal(local), button, buttons, in.modifiers, source, testMouseDevice());
         if (!in.clock.isValid())
             in.clock.start();
         ev.setTimestamp(quint64(in.clock.elapsed()) + 1); // monotonic (TapHandler compares timestamps)
         QCoreApplication::sendEvent(window, &ev);
+        return 0;
+    });
+}
+
+VLQT_API int vlqt_test_set_modifiers(vlqt_scene* p, int modifiers)
+{
+    return withWindow(p, "vlqt_test_set_modifiers", VLQT_ERR_UNSUPPORTED, [&](SceneHandle& h) -> int {
+        inputOf(h).modifiers = Qt::KeyboardModifiers(modifiers);
         return 0;
     });
 }

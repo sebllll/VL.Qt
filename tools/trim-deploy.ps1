@@ -36,8 +36,6 @@ foreach ($style in 'Fusion', 'Imagine', 'Material', 'Universal', 'FluentWinUI3',
 }
 $remove += @{ P = 'qml\QtQuick\NativeStyle';  R = 'Native style base (Windows/macOS styles), not used (#213).' }
 $remove += @{ P = 'Qt6QuickNativeStyle.dll';  R = 'Only imported by the NativeStyle/Windows style plugins (dumpbin /dependents).' }
-$remove += @{ P = 'qml\QtQuick\Layouts';      R = 'QtQuick.Layouts: only pulled in by the removed styles, no element uses it.' }
-$remove += @{ P = 'Qt6QuickLayouts.dll';      R = 'Only imported by the Layouts plugin and the removed styles (dumpbin /dependents).' }
 $remove += @{ P = 'qml\QtQuick\Controls\*.qml'; R = 'Loose QML sources; qmldir prefer :/qt-project.org/... loads the copies compiled into the plugin DLLs.' }
 $remove += @{ P = 'qml\QtQuick\Controls\*\*.qml'; R = 'same as above (Basic, impl).' }
 $remove += @{ P = 'qml\QtQuick\Controls\*\*\*.qml'; R = 'same as above (Basic\impl).' }

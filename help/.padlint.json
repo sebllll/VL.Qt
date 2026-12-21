@@ -26,6 +26,12 @@
       "reason": "the topic of the patch: switch V Sync off to see tearing"
     },
     {
+      "patch": "Qt/HowTo Blur An Element.vl",
+      "id": "4R1NMqAXKaPNKPzDpaTN5M",
+      "rule": "default-iobox",
+      "reason": "feature text explains Angle (0 = horizontal)"
+    },
+    {
       "patch": "Qt/HowTo Draw Text.vl",
       "id": "CNHe3eXhBsvLYFGU4utHU4",
       "rule": "default-iobox",
@@ -44,6 +50,72 @@
       "reason": "feature text: Anchor Center or TopLeft; shows the pin to switch"
     },
     {
+      "patch": "Qt/HowTo Show Items in a GridView.vl",
+      "id": "RQG0BaAhHFDLnIU1H8rWSr",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show Items in a GridView.vl",
+      "id": "QGVBqlsUpZVDsLz5dUf6MH",
+      "rule": "iobox-offset",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show Items in a GridView.vl",
+      "id": "MsX9CXc50u7L4XnL3t6WoZ",
+      "rule": "stretched-node",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Long List with ListView.vl",
+      "id": "EdVnrOeXGKcLktyc6MeiRI",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Long List with ListView.vl",
+      "id": "JFMOftAO1gCNXKWXcRuy18",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Long List with ListView.vl",
+      "id": "HvuPeB96ubgONDMpj1zgoA",
+      "rule": "stretched-node",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Table with TableView.vl",
+      "id": "fDjkdqXPDgrobYVpC5ZJ2C",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Table with TableView.vl",
+      "id": "pdSY4owWbwGjxGUQNWPMOy",
+      "rule": "default-iobox",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Table with TableView.vl",
+      "id": "MFFEo3wUKnqQLusWOiRyuA",
+      "rule": "stretched-node",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show a Tree with TreeView.vl",
+      "id": "JFiECLx335mOjX93aFSALq",
+      "rule": "stretched-node",
+      "reason": ""
+    },
+    {
+      "patch": "Qt/HowTo Show progress with ProgressBar and BusyIndicator.vl",
+      "id": "nZZufDjWiPsR674Fv3Fh5u",
+      "rule": "default-iobox",
+      "reason": "Running toggle: the user switches the spinner off and on"
+    },
+    {
       "patch": "Qt/HowTo Take a Snapshot.vl",
       "id": "IBj3qi333xdOYB26t4gRZW",
       "rule": "default-iobox",
@@ -54,12 +126,6 @@
       "id": "2UCV6uVWWIB23HhtVYQrGT",
       "rule": "default-iobox",
       "reason": "feature text compares Buttons None and Left"
-    },
-    {
-      "patch": "Qt/HowTo Blur An Element.vl",
-      "id": "4R1NMqAXKaPNKPzDpaTN5M",
-      "rule": "default-iobox",
-      "reason": "feature text explains Angle (0 = horizontal)"
     },
     {
       "patch": "Qt/HowTo Use a Button.vl",

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="KlRk6HhWJGRVA1Q4cvKPo7" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="KlRk6HhWJGRVA1Q4cvKPo7" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="JdGdvGxSDsQqULXrcsN8O8" Location="VL.CoreLib" />
   <DocumentDependency Id="O6Iqy7eyZIvvHocZ8jK7x2" Location="../../VL.Qt.vl" />
   <Patch Id="lgKs6W3neLBPl9HirmnGxl">
@@ -16,7 +16,7 @@
       </p:NodeReference>
       <Patch Id="EYRR12ZTogcpxPMJ8HA8uO">
         <Canvas Id="lJARiD9evEKQ9aJlPiFse7" CanvasType="Group">
-          <Pad Id="WlvJrDVP8ZvcklU0nJ0ioY" Bounds="85,16,380,52" ShowValueBox="true" isIOBox="true" Value="How To Show HTML Text">
+          <Pad Id="WlvJrDVP8ZvcklU0nJ0ioY" Bounds="85,16,612,55" ShowValueBox="true" isIOBox="true" Value="How To Show HTML Text">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -208,10 +208,12 @@
             <Pin Id="uimgRyjHWj4kUWXYwIgZqe" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Node Bounds="100,698,845,19" Id="h9KPLYpNlP9HIKuTh0e3m1">
-            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Row" />
             </p:NodeReference>
@@ -253,7 +255,9 @@
             <Pin Id="I0Zne6dKFMc3UQw6j6U9mI" Name="Clear Color" Kind="InputPin" />
             <Pin Id="ryqtNE4oqsYoBgMDW2MXjx" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="euUvgxvZwfZEsJ2qqKsmaa" Name="Enabled" Kind="InputPin" />
-            <Pin Id="xaSqHLE8aWjOTS3BqrW0US" Name="Title" Kind="InputPin" />
+            <Pin Id="xaSqHLE8aWjOTS3BqrW0US" Name="Title" Kind="InputPin" DefaultValue="HowTo Show HTML Text">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="twXPRtja7tnIQd7AA2Yacv" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="o67jilstu4rIAWtXB2nzPj" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="BpCQZqmC3M5YZgBThEQ2VZ" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
@@ -264,11 +268,6 @@
             <Pin Id="UjXoqJnoU0mAn03XllFdgX" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="QfZpPrs68SnNcMy5qkopQI" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="KXGhm8xi8z9i8ao8aSzeBO" Comment="Title" Bounds="182,740,230,19" ShowValueBox="true" isIOBox="true" Value="HowTo Show HTML Text">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
           <Pad Id="UjVKwvPXZCPPC3ePCg0ftJ" Comment="Spacing" Bounds="662,661,35,15" ShowValueBox="true" isIOBox="true" Value="0.2">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Float32" />
@@ -290,7 +289,6 @@
         <Link Id="iCRf539x9HLu3KnzkufBAD" Ids="Vl0d92d764pN0V9HJ6yIWx,bbH5m87w8A5IjI15CR06N7" />
         <Link Id="IWEuzILHdSGcOceIuwq3sz" Ids="csxhThGwpGk5Qkctl1vdDs,sZVLYsM3DA4zsT2yynOAfO" />
         <Link Id="pGXs17Cxdf3KMOVHbHApMM" Ids="BJU83bEwZxuUL9Rv0Bk7r9,ZjJBMS8NZYE7fvkmRYEaDZ" />
-        <Link Id="60doaIDsH0fdkdtqqe64qA" Ids="KXGhm8xi8z9i8ao8aSzeBO,xaSqHLE8aWjOTS3BqrW0US" />
         <Patch Id="nyfJrycPDFoaBLLZ0XNUvw" Name="Create" />
         <Patch Id="UpNhbI1P3QoWGFRCtnVb2v" Name="Update" />
         <ProcessDefinition Id="LAqv9thQk2qFD2QEqHy5dK">

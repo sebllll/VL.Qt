@@ -20,7 +20,7 @@ namespace VL.Qt.Nodes
     /// (children with Opacity 0 keep theirs). Takes all children as one Spread input (for ForEach regions) instead of a pin group.
     /// Lengths in units of the renderer's space (DIPTopLeft: 1 unit = 100 DIP).
     /// </summary>
-    [ProcessNode(Name = "Grid (Spectral)", Category = Categories.Elements)]
+    [ProcessNode(Name = "Grid (Spectral)", Category = Categories.Layout)]
     public sealed class GridSpectralNode : IDisposable
     {
         private readonly ElementNodeCore<Grid, GridNode.Props> _node;

@@ -32,6 +32,10 @@
 		<VLDocument link="Qt\HowTo Layout with Grid and Flow.vl" tags="grid flow wrap tags gallery" />
 		<VLDocument link="Qt\HowTo Layout a Spread with Grid and Flow (Spectral).vl" tags="spread foreach gallery keypad tag cloud" />
 		<VLDocument link="Qt\HowTo Label an Element.vl" tags="" />
+		<VLDocument link="Qt\HowTo Frame Content.vl" tags="frame pane groupbox panel border container padding title" />
+		<VLDocument link="Qt\HowTo Build a Page.vl" tags="page header footer toolbar content container" />
+		<VLDocument link="Qt\HowTo Scroll Content.vl" tags="scrollview scroll scrollbar flickable viewport offset" />
+		<VLDocument link="Qt\HowTo Split an Area.vl" tags="splitview split pane handle resize divider" />
 	</Topic>
 	<Topic title="Interaction">
 		<VLDocument link="Qt\HowTo React to Hover and Click.vl" tags="mouse" />
@@ -45,10 +49,34 @@
 	</Topic>
 	<Topic title="Widgets and Styles">
 		<VLDocument link="Qt\HowTo Use a Button.vl" tags="bang" />
-		<VLDocument link="Qt\HowTo Use a Toggle.vl" tags="checkbox switch" />
+		<VLDocument link="Qt\HowTo Use a CheckBox and a Switch.vl" tags="checkbox switch" />
+		<VLDocument link="Qt\HowTo Choose with RadioButtons.vl" tags="radio group choice" />
+		<VLDocument link="Qt\HowTo Use a RoundButton, a ToolButton and a DelayButton.vl" tags="roundbutton toolbutton delaybutton hold" />
 		<VLDocument link="Qt\HowTo Use a Slider.vl" tags="" />
-		<VLDocument link="Qt\HowTo Use Input (String).vl" tags="text textfield" />
-		<VLDocument link="Qt\HowTo Use Input (Int).vl" tags="numberbox" />
+		<VLDocument link="Qt\HowTo Use a TextField.vl" tags="text textfield" />
+		<VLDocument link="Qt\HowTo Use a SpinBox.vl" tags="numberbox" />
+		<VLDocument link="Qt\HowTo Set values with Dial and RangeSlider.vl" tags="dial knob rangeslider range" />
+		<VLDocument link="Qt\HowTo Choose from a list with ComboBox and Tumbler.vl" tags="combobox dropdown tumbler wheel list" />
+		<VLDocument link="Qt\HowTo Enter several lines with TextArea.vl" tags="textarea multiline text" />
+		<VLDocument link="Qt\HowTo Show progress with ProgressBar and BusyIndicator.vl" tags="progress progressbar busy spinner loading wait indicator" />
+		<VLDocument link="Qt\HowTo Show pages with PageIndicator.vl" tags="pageindicator pages dots pager slideshow indicator" />
+		<VLDocument link="Qt\HowTo Navigate Pages with TabBar and SwipeView.vl" tags="tabbar tabbutton tabs swipeview pages swipe carousel navigation" />
+		<VLDocument link="Qt\HowTo Step through Pages with StackView.vl" tags="stackview stack pages push pop wizard navigation" />
+		<VLDocument link="Qt\HowTo Open a Drawer.vl" tags="drawer side panel menu sheet overlay navigation" />
+		<VLDocument link="Qt\HowTo Show a ToolTip.vl" tags="tooltip hint help text hover popup" />
+		<VLDocument link="Qt\HowTo Open a Popup.vl" tags="popup popover overlay panel flyout menu" />
+		<VLDocument link="Qt\HowTo Show a Long List with ListView.vl" tags="listview list items rows delegate virtual scroll" />
+		<VLDocument link="Qt\HowTo Show Items in a GridView.vl" tags="gridview grid items cells tiles delegate virtual scroll" />
+		<VLDocument link="Qt\HowTo Show a Tree with TreeView.vl" tags="treeview tree outline hierarchy folders expand collapse delegate virtual scroll" />
+		<VLDocument link="Qt\HowTo Show a Table with TableView.vl" tags="tableview table columns rows header cells delegate virtual scroll" />
+		<VLDocument link="Qt\HowTo Ask with a Dialog.vl" tags="dialog modal message box confirm ok cancel alert popup" />
+		<VLDocument link="Qt\HowTo Build a Menu Bar.vl" tags="menubar menu menuitem menuseparator submenu checkable file menu" />
+		<VLDocument link="Qt\HowTo Open a Menu.vl" tags="menu popup context open close policy overlay" />
+		<VLDocument link="Qt\HowTo Use Delegate Widgets.vl" tags="delegate itemdelegate checkdelegate radiodelegate switchdelegate swipedelegate swipe action row list item highlighted icon" />
+		<VLDocument link="Qt\HowTo Separate Tools with a ToolSeparator.vl" tags="toolseparator separator divider line toolbar row column" />
+		<VLDocument link="Qt\HowTo Open and Save Files.vl" tags="file dialog open save browse folder directory picker path system dialog" />
+		<VLDocument link="Qt\HowTo Pick a Color and a Font.vl" tags="color picker font picker choose colour typeface system dialog" />
+		<VLDocument link="Qt\HowTo Show a Message Box.vl" tags="message box alert confirm yes no ok system dialog" />
 		<VLDocument link="Qt\HowTo Style a Widget.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Control Parts.vl" tags="" />
 		<VLDocument link="Qt\HowTo Style Widgets with a Group.vl" tags="" />

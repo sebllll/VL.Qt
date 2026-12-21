@@ -41,7 +41,6 @@ for style in Fusion Imagine Material Universal FluentWinUI3 Windows Native macOS
     remove+=("libQt6QuickControls2$style*.so*|Controls style $style libraries (only NEEDED by its style plugin).")
 done
 remove+=('qml/QtQuick/NativeStyle|Native style base, not used (#213).' 'libQt6QuickNativeStyle.so*|Only NEEDED by the native styles.')
-remove+=('qml/QtQuick/Layouts|QtQuick.Layouts: only imported by the removed styles.' 'libQt6QuickLayouts.so*|Only NEEDED by the Layouts plugin and the removed styles.')
 # Kept on purpose: all wayland-shell-integration plugins (xdg-shell is the default; fullscreen-shell-v1, ivi-shell,
 # qt-shell, wl-shell are what kiosk/embedded compositors may offer, 64 KB each), both decoration plugins, ibus input
 # context (DBus is a hard import of Qt6Gui anyway), Svg (adwaita decoration, Image{source: *.svg}).

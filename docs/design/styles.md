@@ -1,6 +1,6 @@
 # Styles
 
-The nodes that build, merge and read styles for interactive elements (widgets such as Button, Slider, Checkbox, TextField). The code is `src/VL.Qt/Styles/` (the style record and the static nodes) and `src/VL.Qt/Nodes/Style/` (the setter nodes); the user page is [../styles.md](../styles.md).
+The nodes that build, merge and read styles for interactive elements (widgets such as Button, Slider, CheckBox, TextField). The code is `src/VL.Qt/Styles/` (the style record and the static nodes) and `src/VL.Qt/Nodes/Style/` (the setter nodes); the user page is [../styles.md](../styles.md).
 
 ## Context
 - A style is an immutable C# record. Every field is `Optional<T>`; "not set" means inherit from the parent. It holds a shared set (colours per state, font, radius, padding, border) plus sub-objects per control type. The font part is a `TextStyle` per state (see "One text type" below).

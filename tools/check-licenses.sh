@@ -23,6 +23,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Same Qt modules as check-licenses.ps1, plus the Linux platform-support libraries of qtbase/qtwayland (LGPL-3.0).
 qt_allowed=' Core Gui Network OpenGL Qml QmlMeta QmlModels QmlWorkerScript QmlCore QmlLocalStorage QmlXmlListModel
   Quick QuickShapes QuickEffects QuickLayouts QuickTemplates2 QuickControls2 QuickControls2Basic QuickControls2Impl QuickControls2BasicStyleImpl
+  QuickDialogs2 QuickDialogs2QuickImpl QuickDialogs2Utils LabsFolderListModel
   ShaderTools Svg Concurrent Multimedia MultimediaQuick
   DBus XcbQpa WaylandClient WlShellIntegration EglFSDeviceIntegration EglFsKmsSupport EglFsKmsGbmSupport '
 # Known GPL-only/commercial modules: listed only to give a precise message (everything not whitelisted fails anyway).
@@ -40,7 +41,7 @@ plugin_dirs=' platforms imageformats iconengines generic tls networkinformation 
   wayland-decoration-client wayland-graphics-integration-client wayland-shell-integration '
 qml_modules=' QML QtQml QtQml/Models QtQml/WorkerScript QtQuick QtQuick/Shapes QtQuick/Effects QtQuick/Layouts
   QtQuick/Templates QtQuick/Window QtMultimedia QtQuick/Controls QtQuick/Controls/impl QtQuick/Controls/Basic
-  QtQuick/Controls/Basic/impl '
+  QtQuick/Controls/Basic/impl QtQuick/Dialogs QtQuick/Dialogs/quickimpl Qt/labs/folderlistmodel '
 required_docs='LICENSE LICENSES.md LICENSES/LGPL-3.0.txt LICENSES/LGPL-2.1.txt LICENSES/GPL-3.0.txt LICENSES/Qt-NOTICE.md LICENSES/ICU.txt LICENSES/DejaVu-Fonts.txt'
 
 errors=0

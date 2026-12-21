@@ -16,6 +16,8 @@ class QQuickMatrix4x4; // QtQuick/private/qquicktranslate_p.h
 namespace vlqt {
 
 class EffectChain;     // effects/effect_chain.h
+struct NavState;       // elements/type_navigation.cpp
+struct LayoutState;    // elements/type_layout_containers.cpp
 struct TextStyleTable; // elements/text_style.h
 struct TransformState; // elements/geometry.h
 struct TypeDef;        // elements/element_types.h
@@ -35,6 +37,9 @@ struct ElementEntry {
     SentState sent;              // last EVENT_MEASURED / EVENT_SCENE_BOUNDS sent for sink
     QQuickItem* effectSource = nullptr; // SHADER: current source item (see Elements::clearEffectSource)
     std::vector<QPointer<QQuickItem>> textureGroups; // SHADER: Groups of texture uniforms, one proxy reference each
+    QQuickItem* navHost = nullptr;      // the host (navigation widget, layout container) this element is attached to through TypeDef::attachChild
+    std::shared_ptr<NavState> nav;      // host types: the children in order and what the type keeps (type_navigation.cpp), null until used
+    std::shared_ptr<LayoutState> container; // layout containers: the same for Frame ... SplitView (type_layout_containers.cpp), null until used
     std::vector<quint32> handlers;      // ids of the input handlers attached to this item, scene/handlers.h
     QObject* mask = nullptr;            // TextMask (Text items with input handlers), scene/handlers.h updateTextMask
     std::shared_ptr<TextStyleTable> textStyles; // TEXT, RICH_TEXT and widgets: style table of SET_TEXT_STYLES, null until the first one

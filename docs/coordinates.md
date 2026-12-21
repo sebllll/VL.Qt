@@ -13,7 +13,7 @@ y points down in all of them, as in Skia. The help patch `HowTo Choose a Space` 
 
 ## Layout
 
-`Row` and `Column` lay out their children with spacing, padding and alignment. Fed with a spread of elements they lay out the whole spread (`HowTo Layout a Spread with Row and Column (Spectral)`).
+`Row` and `Column` (category `Qt.Elements.Layout`, like `Grid` and `Flow` below) lay out their children with spacing, padding and alignment. Fed with a spread of elements they lay out the whole spread (`HowTo Layout a Spread with Row and Column (Spectral)`).
 
 <img src="images/layout.png" width="820" alt="Column with centered children, Row with bottom aligned children, nested Row and Column">
 

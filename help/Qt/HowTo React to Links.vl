@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="VMQtoe5Sw2wzECvZ71SsgZ" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="VMQtoe5Sw2wzECvZ71SsgZ" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="XWvD6QwwcgORTYLsYJfdMK" Location="VL.CoreLib" />
   <DocumentDependency Id="f0CZ18MezaMXAXKBvpdIld" Location="../../VL.Qt.vl" />
   <Patch Id="fz4NNIkL75OVCp5lmWkSxX">
@@ -377,10 +377,12 @@
             <Pin Id="0sIsmmCsTeX3OzJeByxcAg" Name="Scene Bounds" Kind="OutputPin" IsHidden="true" />
           </Node>
           <Node Bounds="100,800,2105,19" Id="w2kLk5cezL7YA5kwBIER1X">
-            <p:NodeReference LastCategoryFullName="Qt.Elements" LastDependency="VL.Qt.dll">
+            <p:NodeReference LastCategoryFullName="Qt.Elements.Layout" LastDependency="VL.Qt.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+              <CategoryReference Kind="Category" Name="Layout" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Elements" NeedsToBeDirectParent="true">
+                  <p:OuterCategoryReference Kind="Category" Name="Qt" NeedsToBeDirectParent="true" />
+                </p:OuterCategoryReference>
               </CategoryReference>
               <Choice Kind="ProcessAppFlag" Name="Row" />
             </p:NodeReference>
@@ -422,7 +424,9 @@
             <Pin Id="ZgDBnU7yEM8yg9Y8erVKGw" Name="Clear Color" Kind="InputPin" />
             <Pin Id="5j24Z4rDuqe61NJsv8Te96" Name="Clear" Kind="InputPin" IsHidden="true" />
             <Pin Id="KHXFSUgJrUoMzUISaKWmjY" Name="Enabled" Kind="InputPin" />
-            <Pin Id="KY9KywrsYlwOufvi7lLwzD" Name="Title" Kind="InputPin" />
+            <Pin Id="KY9KywrsYlwOufvi7lLwzD" Name="Title" Kind="InputPin" DefaultValue="HowTo React to Links">
+              <p:ShowValueInPlace p:Type="Boolean">true</p:ShowValueInPlace>
+            </Pin>
             <Pin Id="3W5qqRZWxr8a37yjhCYqw2" Name="Is Visible" Kind="OutputPin" IsHidden="true" />
             <Pin Id="IIip8rTQfEZoXuN4Uq9I2Y" Name="Perf" Kind="OutputPin" IsHidden="true" />
             <Pin Id="4EtjeFxarfSuC5zSvEc8vn" Name="Client Bounds" Kind="OutputPin" IsHidden="true" />
@@ -433,11 +437,6 @@
             <Pin Id="uwGQkm3tGXmfBsybkgYlA5" Name="Multisample Count" Kind="InputPin" IsHidden="true" />
             <Pin Id="Ov36eM6BjRJMtr0kpMxil1" Name="Enable Keyboard Shortcuts" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Pad Id="gm9D08dIjEurX6NRFritmy" Comment="Title" Bounds="122,836,230,19" ShowValueBox="true" isIOBox="true" Value="HowTo React to Links">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
           <Node Bounds="580,500,53,19" Id="Mab9aQfQK8iPVb0OYHLXwg">
             <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -475,7 +474,6 @@
         <Link Id="NKdm9lQEwVc5XskFNz9ZlT" Ids="P73z0Lxq8ZbLXWurfyfy6m,XHygzYEikN8AImRblGRFUZ" />
         <Link Id="oAaJPpXRwCSoRBIeVTxf2x" Ids="qjm8qIaFHKKCjVnAOK8zYy,l8PvQTLGRC9wdMmSVhs9b8" />
         <Link Id="O53dIt9wMWju0vn11fxoQl" Ids="6p4y5Dh7cWAdmyzFGnxB3K,mNHoyy1J8VOh3XVxdrChEc" />
-        <Link Id="8l6xTj6wnAVgvbslvwXnMZ" Ids="gm9D08dIjEurX6NRFritmy,KY9KywrsYlwOufvi7lLwzD" />
         <Patch Id="WLiFR2i6snBxpTTTFpetXP" Name="Create" />
         <Patch Id="tPZK06WHn6w360W4RewWOZ" Name="Update" />
         <ProcessDefinition Id="UJqC0RyV0VMu91j3jKTYEE">

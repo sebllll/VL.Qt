@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="SKHzDjbnzhoOK4q8wRYo5S" LanguageVersion="2026.8.0-0328-g2d427d5a66" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="SKHzDjbnzhoOK4q8wRYo5S" LanguageVersion="2026.8.2-cli-0004-ga049d7f4c1" Version="0.128">
   <NugetDependency Id="E2yU3BADh0GMkNrZRag1BC" Location="VL.CoreLib" />
   <DocumentDependency Id="zOuGpOiu9kGMBNTdBoukgS" Location="../../VL.Qt.vl" />
   <Patch Id="gWEhQCY8xvF588JbrwI09M">
@@ -329,7 +329,7 @@
             <Pin Id="9R1oaOhZ2wG7Nq6rNNEJ3R" Name="List Item" Kind="InputPin" IsHidden="true" />
             <Pin Id="Cr5QGyK4N9FHlFGUiXURjF" Name="Output" Kind="OutputPin" />
           </Node>
-          <Pad Id="SDp7D3sFv8NLY6Iu2qZWGq" Comment="Path" Bounds="362,1272,200,19" ShowValueBox="true" isIOBox="true" Value="fonts/RobotoFlex-VF.ttf">
+          <Pad Id="SDp7D3sFv8NLY6Iu2qZWGq" Comment="Path" Bounds="362,1272,48,15" ShowValueBox="true" isIOBox="true" Value="fonts/RobotoFlex-VF.ttf">
             <p:TypeAnnotation LastCategoryFullName="IO" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="Path" />
             </p:TypeAnnotation>

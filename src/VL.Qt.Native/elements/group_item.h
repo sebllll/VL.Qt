@@ -25,6 +25,8 @@ class GroupItem final : public QQuickItem
 public:
     std::shared_ptr<TransformState> xf; // Elements::initGeometry
     std::function<void()> placed;       // re-places the group after the origin of its bounds changed (initGeometry)
+    // The content group of a host (ScrollView, type_layout_containers.cpp): called after the extent changed.
+    std::function<void()> extentChanged;
     QPointer<QObject> effectHolder;     // first stage of the effect chain (Elements::setEffectChain): frameLeft/frameTop follow the bounds
 
     // Takes a proxy that the effects may still sample in this frame; its owner deletes it after the next frame.
@@ -46,6 +48,10 @@ public:
 
     void setAutoSize(bool on);
 
+    // The extent of the children from the origin (0, 0): the right and bottom edge of the group bounds, never negative. Unlike the
+    // implicit size it does not count what lies left of / above the origin.
+    QSizeF extent() const { return extent_; }
+
     // The group bounds have to be recomputed (next polish).
     void invalidate()
     {
@@ -62,6 +68,7 @@ protected:
 private:
     bool autoSize_ = true;
     bool dirty_ = true;
+    QSizeF extent_;
     // Kept here alone: proxyRefs_ >= 0, proxy_ only while proxyRefs_ > 0, proxyRetire_ connected while proxy_ exists.
     QPointer<QQuickShaderEffectSource> proxy_; // texture of the whole group bounds for ShaderEffects
     int proxyRefs_ = 0;                        // Input/texture uniform uses of proxy_

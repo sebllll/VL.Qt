@@ -17,7 +17,7 @@ namespace VL.Qt.Nodes
     /// Connect to Renderer [Qt] or a Group.
     /// </summary>
     /// <remarks>QtQuick.Controls Button, style Basic.</remarks>
-    [ProcessNode(Name = "Button", Category = Categories.Widgets)]
+    [ProcessNode(Name = "Button", Category = Categories.WidgetButtons)]
     public sealed class ButtonNode : IDisposable
     {
         internal readonly record struct Props(string Text, bool Enabled, bool AutoRepeat, bool AutoSize, Style? Style);

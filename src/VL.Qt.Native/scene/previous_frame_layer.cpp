@@ -120,6 +120,9 @@ PreviousFrameLayer::PreviousFrameLayer(QQuickWindow* window, QQuickItem* root)
     source->setHideSource(true); // the root is drawn only into the source, the window draws the source
     // The view samples the texture as it is: no flip for ShaderEffect texture coordinates.
     source->setTextureMirroring(QQuickShaderEffectSource::NoMirroring);
+    // The window draws the texture 1:1; linear filtering is not exact on every driver (Mesa d3d12 gives values off by
+    // one at MSAA edges), nearest copies the pixels.
+    source->setSmooth(false);
     m_source = source;
 
     auto* view = new PreviousFrameView(root, source);

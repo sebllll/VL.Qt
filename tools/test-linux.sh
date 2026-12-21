@@ -129,7 +129,7 @@ elif [ "$PLATFORM" = offscreen ]; then
     export QT_QUICK_BACKEND="${QT_QUICK_BACKEND:-rhi}"
     [ -n "${DISPLAY:-}" ] || echo "WARN no DISPLAY: offscreen has no OpenGL without an X server (use --software)" >&2
     # llvmpipe also on an X server of another GLX vendor: libglvnd picks the vendor of the X screen (NVIDIA), whose
-    # default framebuffer keeps the first size of offscreen's hidden X window (black, noisy or old grabs, offscreen_glx.h).
+    # default framebuffer keeps the first size of offscreen's hidden X window (black, noisy or old grabs, platform/glx.h).
     # Under WSLg Mesa is the vendor anyway. VLQT_GPU other than software keeps the vendor of the X screen.
     if [ "$VLQT_GPU" = software ] && [ -z "${__GLX_VENDOR_LIBRARY_NAME:-}" ]; then
         if ldconfig -p 2>/dev/null | grep -q 'libGLX_mesa\.so\.0'; then

@@ -162,7 +162,7 @@ public static class KeyRouteTest
         v = Values(recs, HT);
         Check(v.Count == 1 && v[0].ValueType == Protocol.ValueType.String && v[0].Str == "4297", $"key route textfield arrow left + Enter -> \"4297\" ({S(recs)})");
 
-        // SpinBox (Input (Int)): typed digits + Enter -> valueModified.
+        // SpinBox (SpinBox): typed digits + Enter -> valueModified.
         Click(170, 170); // text area between the indicators
         Frame();
         PostKey(0x23 /* VK_END */);
