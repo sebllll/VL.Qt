@@ -14,7 +14,7 @@ namespace VL.Qt.Tests.Elements
     public class ElementTypeTests
     {
         // Every concrete element type of the library, so a new one is covered without a list to keep.
-        private static readonly Type[] AllTypes = typeof(Element).Assembly.GetTypes()
+        internal static readonly Type[] AllTypes = typeof(Element).Assembly.GetTypes()
             // StylableElement is a placeholder: it has no parameterless constructor and Built is mutable by design.
             .Where(t => t.IsSubclassOf(typeof(Element)) && !t.IsAbstract && t != typeof(StylableElement))
             .OrderBy(t => t.Name, StringComparer.Ordinal)
