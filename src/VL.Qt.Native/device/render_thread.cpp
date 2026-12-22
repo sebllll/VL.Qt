@@ -1,5 +1,6 @@
 #include "device/render_thread.h"
 
+#include "app/animation_clock.h"
 #include "app/last_error.h"
 #include "app/thread_name.h"
 #include "offscreen/offscreen.h"
@@ -31,7 +32,10 @@ RenderThread::RenderThread(int index)
     m_thread.start();
     m_context = new QObject();
     m_context->moveToThread(&m_thread);
-    post([name] { setCurrentThreadName(name.constData()); });
+    post([name] {
+        setCurrentThreadName(name.constData());
+        vlqt::clock::install();
+    });
 }
 
 void logJobError(std::exception_ptr error)

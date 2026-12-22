@@ -115,7 +115,7 @@ Limits:
 
 ## Time: animations and timers
 
-QML animations (`Behavior`, `NumberAnimation`, `SpringAnimation`, states with transitions, ...) run on the frame clock of the renderer (the same clock as everything else, see [Timing](design/timing.md)): they are deterministic and follow the time of the patch.
+QML animations (`Behavior`, `NumberAnimation`, `SpringAnimation`, `OpacityAnimator` and the other `Animator` types, states with transitions, ...) run on the frame clock of the renderer (the same clock as everything else, see [Timing](design/timing.md)): they are deterministic and follow the time of the patch.
 
 A QML **`Timer`** runs on wall time, it does not follow the frame clock. Use animations or drive the time from the patch (a property) where timing must be reproducible.
 

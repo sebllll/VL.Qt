@@ -1,6 +1,7 @@
 // The frames of bound offscreen scenes: render_batch orders Qt's GPU against the foreign context with the two fences, one
 // sequence per executor of the scenes (a render thread, or inline on the main thread). Windows only (CMakeLists.txt).
 #include "offscreen/offscreen_scene.h"
+#include "app/animation_clock.h"
 #include "app/exports.h"
 #include "device/context_lock.h"
 #include "device/device.h"
@@ -99,14 +100,15 @@ void renderAndSignal(OffscreenScene* s, unsigned long long writeValue)
     s->renders++;
 }
 
-// The batch, the same for both thread modes: per scene the read signal on the foreign context and polish (main
-// thread); one flush of the foreign context, so Qt's GPU need not wait for the host's next flush; per executor one
-// blocking job that waits for the read value, begins the frame and syncs its scenes (the main thread waits, items stay
-// untouched); the foreign context's GPU wait for each write value (it waits for a value signalled later, its CPU never
-// waits); then per executor one posted job that renders, ends the frame, signals the write value and flushes. The next
-// batch waits for these renders before anything else (finishPostedRenders): at most one frame in flight per scene,
-// and the main thread runs ahead of the render threads by at most one batch. Software devices: the job is blocking
-// and the wait is queued after it. Inline (Render Threads 0) every job runs at once on the main thread, in that order.
+// The batch, the same for both thread modes: per scene the read signal on the foreign context and polish (main thread);
+// one flush of the foreign context, so Qt's GPU need not wait for the host's next flush; per executor one blocking job
+// that waits for the read value, begins the frame and syncs its scenes (the main thread waits, items stay untouched),
+// then on a render thread advances that thread's animations (Animator types) to the clock; the foreign context's GPU
+// wait for each write value (it waits for a value signalled later, its CPU never waits); then per executor one posted
+// job that renders, ends the frame, signals the write value and flushes. The next batch waits for these renders before
+// anything else (finishPostedRenders): at most one frame in flight per scene, and the main thread runs ahead of the
+// render threads by at most one batch. Software devices: the job is blocking and the wait is queued after it. Inline
+// (Render Threads 0) every job runs at once on the main thread, in that order.
 void renderScenes(const std::vector<OffscreenScene*>& scenes, ID3D11DeviceContext4* foreign)
 {
     for (OffscreenScene* s : scenes) {
@@ -138,9 +140,15 @@ void renderScenes(const std::vector<OffscreenScene*>& scenes, ID3D11DeviceContex
         if (!b.used)
             continue;
         const auto& list = b.lists[b.current];
-        b.executor.call([&list] {
+        const bool onRenderThread = b.executor.thread() != nullptr;
+        const qint64 time = vlqt::clock::time();
+        b.executor.call([&list, onRenderThread, time] {
             for (const auto& [s, writeValue] : list)
                 beginAndSync(s);
+            // After the sync, as in Qt's threaded render loop: a sync sets the scene graph nodes of changed items anew.
+            // Inline, render_batch advanced the main thread's driver already.
+            if (onRenderThread)
+                vlqt::clock::advanceRenderThread(time);
         });
     }
     for (const ExecutorBatch& b : s_batches)

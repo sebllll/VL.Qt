@@ -27,15 +27,14 @@ class VlqtAnimationDriver : public QAnimationDriver
 {
 public:
     qint64 elapsed() const override { return m_ms - m_startMs; }
-    // seconds is finite and in range (vlqt::clock::advance): the cast to qint64 is undefined behaviour otherwise.
     // The driver time never runs backwards: a time below the current one is ignored (animations hold until the clock
     // passes the old time again), whichever caller advances the clock (several apps, offscreen renders).
-    void setTime(double seconds)
+    void setTime(qint64 ms)
     {
-        const qint64 ms = qint64(seconds * 1000.0);
         if (ms > m_ms)
             m_ms = ms;
     }
+    qint64 time() const { return m_ms; }
 protected:
     void start() override
     {
@@ -46,8 +45,9 @@ private:
     qint64 m_ms = 0;
     qint64 m_startMs = 0;
 };
-// The driver and the keep-alive timer live as long as the process, like the QGuiApplication: never deleted.
-VlqtAnimationDriver* g_driver = nullptr;
+// The driver of this thread. Drivers and keep-alive timers live as long as the process, like the QGuiApplication and
+// the render threads: never deleted.
+thread_local VlqtAnimationDriver* t_driver = nullptr;
 
 // An animation timer that is always registered and never paused: QUnifiedTimer then never stops the driver (no
 // "no animations" stop, no pause-only phase on the wall clock) and never resets its time base. It animates nothing and
@@ -66,15 +66,15 @@ namespace vlqt::clock {
 
 void install()
 {
-    g_driver = new VlqtAnimationDriver();
-    g_driver->install();
-    // Starts the driver at the next event processing and keeps it running (VlqtAnimationDriver); lives as long as g_driver.
+    t_driver = new VlqtAnimationDriver();
+    t_driver->install();
+    // Starts the driver at the next event processing and keeps it running (VlqtAnimationDriver); lives as long as t_driver.
     QUnifiedTimer::startAnimationTimer(new VlqtKeepAlive());
 }
 
 int advance(double seconds)
 {
-    if (!g_driver)
+    if (!t_driver)
         return fail(VLQT_ERR_NOT_INITIALIZED, "advance_animations: app not initialized");
     // A NaN, an infinite or a huge time of a broken clock would overflow the conversion to milliseconds.
     const double ms = seconds * 1000.0;
@@ -85,9 +85,22 @@ int advance(double seconds)
     // call ran in processEvents after the tick, so an animation restarted every frame was never advanced and stood
     // still. Delivering the queued calls first gives it this tick, like Qt's own loop does before a vsync tick.
     QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
-    g_driver->setTime(seconds);
-    g_driver->advance();
+    // In range (checked above): the cast to qint64 is undefined behaviour otherwise.
+    t_driver->setTime(qint64(ms));
+    t_driver->advance();
     return VLQT_OK;
+}
+
+qint64 time()
+{
+    return t_driver->time();
+}
+
+void advanceRenderThread(qint64 ms)
+{
+    // No sendPostedEvents as in advance: it would run the render jobs queued on this thread inside the current one.
+    t_driver->setTime(ms);
+    t_driver->advance();
 }
 
 } // namespace vlqt::clock
