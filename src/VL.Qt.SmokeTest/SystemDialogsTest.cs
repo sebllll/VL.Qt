@@ -31,6 +31,7 @@ public static class SystemDialogsTest
     private const uint WmCommand = 0x0111, WmSetText = 0x000C, WmClose = 0x0010, WmQuit = 0x0012;
     private const int IdOk = 1, IdCancel = 2;
     private const int Ok = 0x400, Yes = 0x4000, No = 0x10000, Cancel = 0x400000;
+    private const string WindowTitle = "VL.Qt system dialogs";
     private const string Win32DialogClass = "#" + "32770";
     // Qt's debug line (qt.qpa.dialogs, switched on in QtHost) at the end of the thread it runs a native dialog in.
     private const string DialogThreadEnd = "< QWindowsDialogThread::run";
@@ -54,8 +55,25 @@ public static class SystemDialogsTest
     private static extern IntPtr CreateWindowExW(uint exStyle, string cls, string title, uint style, int x, int y, int w, int h,
         IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
     [DllImport("user32.dll")] private static extern bool DestroyWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int w, int h, uint flags);
+    [DllImport("user32.dll")] private static extern bool ClientToScreen(IntPtr hwnd, ref Int2 point);
+    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Bounds rect);
+    [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+    [DllImport("gdi32.dll")] private static extern uint GetPixel(IntPtr dc, int x, int y);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
     [DllImport("user32.dll")] private static extern int GetMessageW(out Message msg, IntPtr hwnd, uint min, uint max);
     [DllImport("user32.dll")] private static extern IntPtr DispatchMessageW(in Message msg);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Bounds
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Message
@@ -144,7 +162,7 @@ public static class SystemDialogsTest
         public Dialogs(Scenario s)
         {
             S = s;
-            R = new Rig(s, "VL.Qt system dialogs");
+            R = new Rig(s, WindowTitle);
         }
 
         /// <summary>Creates an element of type with its setup commands; returns its id (handle = 100 + id).</summary>
@@ -367,30 +385,86 @@ public static class SystemDialogsTest
         EyeDropper(d, id);
     }
 
+    /// <summary>The windows of any process that lie over the point of the screen (native pixels), from the top down to the one named last.</summary>
+    private static string WindowsAt(Int2 point, IntPtr last)
+    {
+        const int dwmwaCloaked = 14;
+        var list = new List<string>();
+        EnumWindows((h, _) =>
+        {
+            GetWindowRect(h, out var r);
+            if (IsWindowVisible(h) && point.X >= r.Left && point.X < r.Right && point.Y >= r.Top && point.Y < r.Bottom
+                && !(DwmGetWindowAttribute(h, dwmwaCloaked, out int cloaked, sizeof(int)) == 0 && cloaked != 0))
+            {
+                GetWindowThreadProcessId(h, out uint pid);
+                string process;
+                try
+                {
+                    using var p = Process.GetProcessById((int)pid);
+                    process = p.ProcessName;
+                }
+                catch (ArgumentException)
+                {
+                    process = "ended";
+                }
+                list.Add(h == last ? "the test window" : $"'{Class(h)}' of {process} ({r.Left}, {r.Top}, {r.Right}, {r.Bottom})");
+            }
+            return h != last;
+        }, IntPtr.Zero);
+        return string.Join(" > ", list);
+    }
+
+    private static Color4 ScreenColor(Int2 point)
+    {
+        var dc = GetDC(IntPtr.Zero);
+        uint bgr = GetPixel(dc, point.X, point.Y);
+        ReleaseDC(IntPtr.Zero, dc);
+        return new Color4((bgr & 255) / 255f, (bgr >> 8 & 255) / 255f, (bgr >> 16 & 255) / 255f, 1);
+    }
+
     /// <summary>
     /// The eye dropper of the ColorDialog (it works only because the dialog is not modal: a modal one blocked the events of the app's
     /// window, through which Qt's eye dropper takes the mouse): a red square in the corner of the app's window, clicked with the mouse
-    /// of the window system after the eye dropper button; the color field takes the color the screen shows there. Cancel closes it.
+    /// of the window system after the eye dropper button; the color field takes the red the screen shows there. Cancel closes it.
+    /// The eye dropper reads the screen, and a test run in the background opens its window behind the one the user works in: the test
+    /// window lies on top of all others during the check, without taking the focus.
     /// </summary>
     private static void EyeDropper(Dialogs d, uint id)
     {
+        const int at = 20;
+        // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE.
+        const uint keepPlace = 0x13;
+        IntPtr topmost = new(-1), notTopmost = new(-2);
         d.Create(Protocol.ElementType.Rectangle, i =>
         {
-            d.R.Cmd.SetVec2(i, Protocol.PropertyId.Size, 40, 40);
+            d.R.Cmd.SetVec2(i, Protocol.PropertyId.Size, 2 * at, 2 * at);
             d.R.Cmd.SetColor(i, Protocol.PropertyId.Color, 1, 0, 0, 1);
         }, dialog: false);
+        var window = TopLevel().Find(h => Title(h) == WindowTitle);
         var log = new Log();
         d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
         d.R.Apply("open for the eye dropper");
         d.Frames(log, id, 25);
+
+        int pixels = (int)(at * GetDpiForWindow(window) / 96);
+        var point = new Int2(pixels, pixels);
+        ClientToScreen(window, ref point);
+        static bool IsRed(float r, float g, float b) => Math.Abs(r - 1) < 0.02f && g < 0.02f && b < 0.02f;
+        bool ScreenIsRed() => ScreenColor(point) is var c && IsRed(c.R, c.G, c.B);
+        SetWindowPos(window, topmost, 0, 0, 0, 0, keepPlace);
+        var sw = Stopwatch.StartNew();
+        while (!ScreenIsRed() && sw.ElapsedMilliseconds < 5000)
+            d.Frames(log, id, 1);
         var rgba = new float[8];
-        var rc = NativeTest.vlqt_test_dialog_eyedropper(d.R.W, 20, 20, rgba);
+        string before = WindowsAt(point, window);
+        var rc = NativeTest.vlqt_test_dialog_eyedropper(d.R.W, at, at, rgba);
+        string after = WindowsAt(point, window);
+        SetWindowPos(window, notTopmost, 0, 0, 0, 0, keepPlace);
         d.Frames(log, id, 3);
-        // What the screen shows there: the red square, unless another window lies on top of the test window.
-        bool same = Enumerable.Range(0, 3).All(i => Math.Abs(rgba[i] - rgba[4 + i]) < 0.02f);
-        bool changed = Math.Abs(rgba[0] - 0.25f) > 0.02f || Math.Abs(rgba[1] - 0.5f) > 0.02f || Math.Abs(rgba[2] - 0.75f) > 0.02f;
         string Rgb(int o) => string.Join(", ", rgba.Skip(o).Take(3).Select(v => v.ToString("0.00")));
-        d.S.Check(rc == 0 && same && changed, $"ColorDialog: the eye dropper picks the color on the screen ({rc}, picked {Rgb(0)}, screen {Rgb(4)})");
+        d.S.Check(rc == 0 && IsRed(rgba[0], rgba[1], rgba[2]) && IsRed(rgba[4], rgba[5], rgba[6]),
+            $"ColorDialog: the eye dropper picks the red on the screen ({rc}, picked {Rgb(0)}, screen {Rgb(4)}; windows at the point before: {before}; "
+            + $"after: {after})");
         d.S.Check(NativeTest.vlqt_test_dialog_click(d.R.W, Cancel) == 0, "ColorDialog: Cancel after the eye dropper");
         d.UntilClosed(id, log);
         d.SetValueFalse(id);
