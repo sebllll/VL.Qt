@@ -16,8 +16,8 @@ using QtRect = VL.Qt.Elements.Rectangle;
 
 // Mouse input to elements in a Group that lie left of / above its origin: an element is hit where it is drawn, whatever
 // contains the Group. Qt caches per item whether all its children lie inside it, at the first event and for good, and skips the
-// item for positions outside its (0, 0, w, h) then; so every case runs in a scene of its own, once with only a Click (press) and
-// once with only a Hover handler at the target. Window 800 x 600 DIP: Normalized has its origin at (400, 300) and 300 DIP per
+// item for positions outside its (0, 0, w, h) then; so every case runs in a scene of its own per handler: only a Click (press), only
+// a Hover or only a Drag at the target. Window 800 x 600 DIP: Normalized has its origin at (400, 300) and 300 DIP per
 // unit, DIPTopLeft has 100 DIP per unit. The cases with a letter are those of the first bug report.
 [TestFixture, NonParallelizable]
 public static class GroupInputTest
@@ -29,28 +29,31 @@ public static class GroupInputTest
     [Test, Category("group-input")]
     public static void GroupInput() => Scenario.Run(Run);
 
-    /// <summary>A scene with one target (a Click or a Hover handler), in a window or offscreen (the input path of QtTexture).</summary>
+    private enum Handler { Press, Hover, Drag }
+
+    /// <summary>A scene with one target (one handler), in a window or offscreen (the input path of QtTexture).</summary>
     private sealed class Rig : IDisposable
     {
         private readonly Scenario _s;
         private readonly string _tag;
         private readonly Space _space;
-        private readonly bool _hover;
+        private readonly Handler _handler;
         private readonly WindowScene? _window;
         private readonly OffscreenScene? _offscreen;
         private readonly HoverNode _hoverNode = new(new NodeLog().Errors);
         private readonly ClickNode _clickNode = new(new NodeLog().Errors);
+        private readonly DragNode _dragNode = new(new NodeLog().Errors);
         private readonly IChannel<bool> _state = Channel.Create(false);
         private Func<Interaction, Element> _build;
         private Interaction? _interaction;
         private Element? _tree;
 
-        public Rig(Scenario s, string tag, Space space, bool hover, bool offscreen, Func<Interaction, Element> build)
+        public Rig(Scenario s, string tag, Space space, Handler handler, bool offscreen, Func<Interaction, Element> build)
         {
             _s = s;
-            _tag = $"{tag}, {(hover ? "hover" : "press")}";
+            _tag = $"{tag}, {handler.ToString().ToLowerInvariant()}";
             _space = space;
-            _hover = hover;
+            _handler = handler;
             _build = build;
             if (offscreen)
                 _offscreen = new OffscreenScene(new OccurrenceRegistry(), new InteractionRegistry(), Width, Height);
@@ -77,17 +80,27 @@ public static class GroupInputTest
             Frames();
         }
 
-        /// <summary>Checks that the target gets the press (or the hover) at a position in DIP, or that it does not.</summary>
+        /// <summary>Checks that the target gets the press, the hover or the drag from a position in DIP, or that it does not.</summary>
         public void Expect(bool hit, float x, float y, string what)
         {
             Send(TestProtocol.Mouse.Move, x, y);
-            if (!_hover)
+            if (_handler != Handler.Hover)
                 Send(TestProtocol.Mouse.Press, x, y);
+            float end = 0;
+            if (_handler == Handler.Drag)
+            {
+                // Past the drag threshold; the target stays where it is.
+                for (int i = 0; i < 4; i++)
+                    Send(TestProtocol.Mouse.Move, x + (end += 10), y + end);
+            }
             Frames();
             _s.Check(_state.Value == hit, $"{_tag}: {what} ({x}, {y}) {(hit ? "hits" : "does not hit")} ({_state.Value})");
-            if (!_hover)
-                Send(TestProtocol.Mouse.Release, x, y);
+            if (_handler == Handler.Hover)
+                return;
+            Send(TestProtocol.Mouse.Release, x + end, y + end);
             Frames();
+            if (hit)
+                _s.Check(!_state.Value, $"{_tag}: {what} ({x}, {y}) released ({_state.Value})");
         }
 
         private void Send(int type, float x, float y)
@@ -116,9 +129,12 @@ public static class GroupInputTest
 
         private void Frame(Action? commands)
         {
-            var interaction = _hover
-                ? _hoverNode.Update(null, _state)
-                : _clickNode.Update(null, _state, null, null, null, PointerButtons.Left, PointerDevices.All);
+            var interaction = _handler switch
+            {
+                Handler.Hover => _hoverNode.Update(null, _state),
+                Handler.Drag => _dragNode.Update(null, _state, null, false, DragAxis.Both, default, default, PointerButtons.Left, PointerDevices.All),
+                _ => _clickNode.Update(null, _state, null, null, null, PointerButtons.Left, PointerDevices.All),
+            };
             if (_tree is null || !ReferenceEquals(interaction, _interaction))
             {
                 _interaction = interaction;
@@ -150,6 +166,7 @@ public static class GroupInputTest
             _offscreen?.Dispose();
             _hoverNode.Dispose();
             _clickNode.Dispose();
+            _dragNode.Dispose();
             _s.Pump(1);
         }
     }
@@ -172,9 +189,9 @@ public static class GroupInputTest
     {
         void Case(string tag, Space space, Func<Interaction, Element> build, Action<Rig> check, bool offscreen = false)
         {
-            foreach (var hover in new[] { false, true })
+            foreach (var handler in Enum.GetValues<Handler>())
             {
-                using var rig = new Rig(s, tag, space, hover, offscreen, build);
+                using var rig = new Rig(s, tag, space, handler, offscreen, build);
                 check(rig);
             }
         }
