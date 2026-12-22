@@ -20,7 +20,7 @@ set(VLQT_RID "${_vlqt_default_rid}" CACHE STRING "Target runtime identifier")
 set(VLQT_OUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../runtimes/${VLQT_RID}/native" CACHE PATH "Deployment folder")
 cmake_path(NORMAL_PATH VLQT_OUT_DIR)
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick QuickPrivate QuickControls2 QuickDialogs2 QuickDialogs2QuickImplPrivate QuickTemplates2Private Multimedia ShaderTools ShaderToolsPrivate QuickShapes QuickShapesPrivate)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick QuickPrivate QuickControls2 QuickDialogs2 QuickDialogs2Private QuickDialogs2UtilsPrivate QuickDialogs2QuickImplPrivate QuickTemplates2Private Multimedia ShaderTools ShaderToolsPrivate QuickShapes QuickShapesPrivate)
 qt_standard_project_setup()
 
 add_library(vlqt SHARED)
@@ -389,9 +389,10 @@ if(VLQT_SANITIZE)
 endif()
 # GuiPrivate: QRhi (GPU timestamps). QuickPrivate: QQuickRectangle, QQuickText (elements/type_*.cpp), QQuickPointerDeviceHandler (scene/touch_handler.h); the list of private classes is the head comment of elements/elements.h, check on Qt updates.
 # QuickControls2: QQuickStyle. QuickDialogs2: the QML module QtQuick.Dialogs of the system dialogs (elements/type_system_dialogs.cpp); the QML
-# files import it and windeployqt deploys it with its plugins. QuickDialogs2QuickImplPrivate (and QuickTemplates2Private, which its
+# files import it and windeployqt deploys it with its plugins. QuickDialogs2Private (and QuickDialogs2UtilsPrivate, which its headers
+# include): the platform's helper of a file or folder dialog (DialogThreadWatch, there). QuickDialogs2QuickImplPrivate (and QuickTemplates2Private, which its
 # headers include): the dialog Qt Quick draws for a system dialog (elements/type_system_dialogs.cpp styleQuickDialog, listed in elements/elements.h). Multimedia: QAudioBufferOutput of the audio tap (deployed for the Video element anyway).
-target_link_libraries(vlqt PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::QuickDialogs2QuickImplPrivate Qt6::QuickTemplates2Private Qt6::Multimedia)
+target_link_libraries(vlqt PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::QuickDialogs2Private Qt6::QuickDialogs2UtilsPrivate Qt6::QuickDialogs2QuickImplPrivate Qt6::QuickTemplates2Private Qt6::Multimedia)
 # ShaderToolsPrivate: QShaderBaker (runtime bake of ShaderEffect sources). rhi/qshaderbaker.h lies only in the
 # versioned include dir (include/QtShaderTools/<ver>/QtShaderTools), which just the Private target adds (RHI API,
 # limited compatibility guarantees: check on Qt updates). Qt6ShaderTools is deployed next to QtNative.

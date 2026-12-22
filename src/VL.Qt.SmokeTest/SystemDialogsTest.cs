@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using Stride.Core.Mathematics;
 using VL.Lib.Collections;
 using VL.Qt;
@@ -27,12 +28,14 @@ public static class SystemDialogsTest
     [Test, Category("system-dialogs")]
     public static void AcceptAndReject() => Scenario.Run(Run);
 
-    private const uint WmCommand = 0x0111, WmSetText = 0x000C;
+    private const uint WmCommand = 0x0111, WmSetText = 0x000C, WmClose = 0x0010, WmQuit = 0x0012;
     private const int IdOk = 1, IdCancel = 2;
     private const int Ok = 0x400, Yes = 0x4000, No = 0x10000, Cancel = 0x400000;
     private const string Win32DialogClass = "#" + "32770";
     // Qt's debug line (qt.qpa.dialogs, switched on in QtHost) at the end of the thread it runs a native dialog in.
     private const string DialogThreadEnd = "< QWindowsDialogThread::run";
+    // Qt's debug line of a close() that came before the dialog had a window.
+    private const string CloseWithoutWindow = "::close closing 0x0";
 
     private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
 
@@ -46,6 +49,25 @@ public static class SystemDialogsTest
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassNameW(IntPtr hwnd, StringBuilder text, int max);
     [DllImport("user32.dll")] private static extern bool PostMessageW(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessageW(IntPtr hwnd, uint msg, IntPtr wParam, string lParam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowTextW(IntPtr hwnd, StringBuilder text, int max);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateWindowExW(uint exStyle, string cls, string title, uint style, int x, int y, int w, int h,
+        IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+    [DllImport("user32.dll")] private static extern bool DestroyWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern int GetMessageW(out Message msg, IntPtr hwnd, uint min, uint max);
+    [DllImport("user32.dll")] private static extern IntPtr DispatchMessageW(in Message msg);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Message
+    {
+        public IntPtr Hwnd;
+        public uint Id;
+        public IntPtr WParam;
+        public IntPtr LParam;
+        public uint Time;
+        public int X;
+        public int Y;
+    }
 
     private static string Class(IntPtr h)
     {
@@ -255,6 +277,7 @@ public static class SystemDialogsTest
             FontDialog(d);
             MessageDialog(d);
             QuickChanges(d);
+            ForeignDialogs(d);
             d.R.Finish();
         }
         finally
@@ -466,6 +489,152 @@ public static class SystemDialogsTest
                         $"{name}: {how} {when} ({rounds}x): no events, the window goes ({string.Join("; ", failures)})");
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// A window of the Win32 dialog class that belongs to no element, on a thread of its own, as vvvv or another library shows one; it does
+    /// not take the focus and stays open whatever is posted to it.
+    /// </summary>
+    private sealed class ForeignDialog : IDisposable
+    {
+        private readonly Thread _thread;
+        private volatile int _closes;
+
+        public ForeignDialog()
+        {
+            using var shown = new ManualResetEventSlim();
+            _thread = new Thread(() =>
+            {
+                // WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW; WS_POPUP | WS_VISIBLE | WS_CAPTION.
+                Handle = CreateWindowExW(0x08000080, Win32DialogClass, "foreign dialog", 0x90C00000, 40, 40, 240, 80,
+                    IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                shown.Set();
+                while (GetMessageW(out var msg, IntPtr.Zero, 0, 0) > 0)
+                {
+                    if (msg.Id == WmClose)
+                        _closes++;
+                    else
+                        DispatchMessageW(msg);
+                }
+                DestroyWindow(Handle);
+            })
+            { IsBackground = true, Name = "foreign dialog" };
+            _thread.Start();
+            shown.Wait();
+        }
+
+        public IntPtr Handle { get; private set; }
+
+        /// <summary>How often the window was told to close (WM_CLOSE).</summary>
+        public int Closes => _closes;
+
+        public void Dispose()
+        {
+            PostMessageW(Handle, WmQuit, IntPtr.Zero, IntPtr.Zero);
+            _thread.Join();
+        }
+    }
+
+    private static string Title(IntPtr h)
+    {
+        var title = new StringBuilder(256);
+        GetWindowTextW(h, title, title.Capacity);
+        return title.ToString();
+    }
+
+    private static int DialogThreadEnds(int logStart) => QtHost.LogSince(logStart).Split(DialogThreadEnd).Length - 1;
+
+    /// <summary>
+    /// A native dialog closed before its window is visible closes its own window and no other dialog of the process: not one that belongs to
+    /// no element and comes up in between, and not the dialog of another element of the same window.
+    /// </summary>
+    private static void ForeignDialogs(Dialogs d)
+    {
+        var before = TopLevel();
+        List<IntPtr> New() => TopLevel().FindAll(h => !before.Contains(h) && Class(h) == Win32DialogClass);
+        void Pump(Log log, uint id, Func<bool> until)
+        {
+            var sw = Stopwatch.StartNew();
+            while (!until() && sw.ElapsedMilliseconds < 10000)
+                d.Frames(log, id, 1);
+            d.Frames(log, id, 10);
+        }
+        // What a failed check left open would fail the next one too.
+        void CloseLeft(Log log, uint id)
+        {
+            New().ForEach(h => PostMessageW(h, WmClose, IntPtr.Zero, IntPtr.Zero));
+            Pump(log, id, () => New().Count == 0);
+        }
+
+        foreach (var (type, name) in new[] { (Protocol.ElementType.FileDialog, "FileDialog"), (Protocol.ElementType.FolderDialog, "FolderDialog") })
+        {
+            foreach (bool destroy in new[] { false, true })
+            {
+                uint id = d.Create(type);
+                var log = new Log();
+                int qtLog = QtHost.LogLength;
+                d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
+                d.R.Apply($"{name} open");
+                // SET VALUE false: the foreign dialog is up before the first poll after the open looks for the element's own window.
+                // DESTROY: it comes up after that poll, before the own window (some hundred ms after the pump that starts its thread).
+                if (destroy)
+                    d.Frames(log, id, 1);
+                using (var foreign = new ForeignDialog())
+                {
+                    if (!destroy)
+                        d.Frames(log, id, 1);
+                    if (destroy)
+                        d.R.Cmd.Destroy(id);
+                    else
+                        d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, false);
+                    d.R.Apply($"{name} close beside a foreign dialog");
+                    bool Own() => New().Exists(h => h != foreign.Handle);
+                    Pump(log, id, () => DialogThreadEnds(qtLog) == 1 && !Own());
+                    d.S.Check(IsWindowVisible(foreign.Handle) && foreign.Closes == 0 && DialogThreadEnds(qtLog) == 1 && !Own() && log.Seq.Length == 0,
+                        $"{name}: {(destroy ? "DESTROY" : "SET VALUE false")} beside a foreign dialog closes its own window only "
+                        + $"(foreign: {foreign.Closes} closes; own: thread ended {DialogThreadEnds(qtLog) == 1}, window left {Own()}; events '{log.Seq}')");
+                    // The close waits for the own window: Qt's close() logs the window it closes, 0x0 before there is one.
+                    if (!destroy)
+                        d.S.Check(!QtHost.LogSince(qtLog).Contains(CloseWithoutWindow),
+                            $"{name}: SET VALUE false does not take the foreign dialog for its own window");
+                }
+                CloseLeft(log, id);
+                if (!destroy)
+                {
+                    d.R.Cmd.Destroy(id);
+                    d.R.Apply($"{name} destroy");
+                }
+            }
+        }
+
+        foreach (bool destroyFirst in new[] { true, false })
+        {
+            uint a = d.Create(Protocol.ElementType.FileDialog, i => d.R.Cmd.SetString(i, Protocol.PropertyId.Title, "first"));
+            uint b = d.Create(Protocol.ElementType.FileDialog, i => d.R.Cmd.SetString(i, Protocol.PropertyId.Title, "second"));
+            var (gone, kept, keptTitle) = destroyFirst ? (a, b, "second") : (b, a, "first");
+            var log = new Log();
+            int qtLog = QtHost.LogLength;
+            d.R.Cmd.SetBool(a, Protocol.PropertyId.Value, true);
+            d.R.Cmd.SetBool(b, Protocol.PropertyId.Value, true);
+            d.R.Apply("open two dialogs");
+            d.Frames(log, kept, 1);
+            d.R.Cmd.Destroy(gone);
+            d.R.Apply("destroy one of two dialogs");
+            Pump(log, kept, () => DialogThreadEnds(qtLog) == 1 && New().Count == 1);
+            // The shell fills the dialog after it shows; a command before that is lost.
+            d.Frames(log, kept, 20);
+            var left = New();
+            d.S.Check(left.Count == 1 && Title(left[0]) == keptTitle && log.Seq.Length == 0,
+                $"two dialogs, DESTROY of the {(destroyFirst ? "first" : "second")}: the other one stays "
+                + $"(left: {string.Join(", ", left.Select(Title))}; events '{log.Seq}')");
+            foreach (var h in left)
+                PostMessageW(h, WmCommand, (IntPtr)IdCancel, GetDlgItem(h, IdCancel));
+            d.UntilClosed(kept, log);
+            d.S.Check(log.Seq == "D(0,2) V(0)", $"two dialogs: the user closes the one that stays: D(0,2) V(0) ({log.Seq})");
+            CloseLeft(log, kept);
+            d.R.Cmd.Destroy(kept);
+            d.R.Apply("destroy the other one");
         }
     }
 }
