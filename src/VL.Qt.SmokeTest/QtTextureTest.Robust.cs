@@ -12,8 +12,9 @@ using VL.Qt;
 /// task 5.4, robustness of the Qt render thread: the thread mode in use, WARP as the foreign device (the fallback
 /// that waits for the submission), QtNative's device removed while the foreign context has a queued wait for a value
 /// that may never be signalled, and a window next to a bound scene when the device is lost. The device loss parts need
-/// VLQT_TEST_D3D11ON12=1 (set for "-Only qttexture"); the WARP part needs QtNative's device not to be in use by a window
-/// (also "-Only qttexture"); each says so and skips otherwise. A hang in QtNative stops the run through <see cref="Watchdog"/>.
+/// VLQT_TEST_D3D11ON12=1 (set for "-Only qttexture-main-thread" and "-Only qttexture-render-thread"); the WARP part
+/// needs QtNative's device not to be in use by a window (also "-Only qttexture"); each says so and skips otherwise.
+/// A hang in QtNative stops the run through <see cref="Watchdog"/>.
 /// </summary>
 public static partial class QtTextureTest
 {
@@ -235,7 +236,7 @@ public static partial class QtTextureTest
                 var lost = NativeTest.vlqt_test_device_lost(TestProtocol.DeviceLost.Remove);
                 if (lost != 0)
                 {
-                    s.Info($"never-signalled: skipped ({lost}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture)");
+                    s.Info($"never-signalled: skipped ({lost}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread)");
                     Native.vlqt_offscreen_unbind(scene);
                     Native.vlqt_scene_destroy(scene);
                     NativeTest.vlqt_test_com_release(tex);
@@ -342,7 +343,7 @@ public static partial class QtTextureTest
 
         var lost = NativeTest.vlqt_test_device_lost(TestProtocol.DeviceLost.Remove);
         if (lost != 0)
-            s.Info($"window loss: device loss skipped ({lost}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture)");
+            s.Info($"window loss: device loss skipped ({lost}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread)");
         else
         {
             long slowestMs = 0;
