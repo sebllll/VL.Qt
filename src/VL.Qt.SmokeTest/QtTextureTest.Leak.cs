@@ -298,7 +298,7 @@ public static partial class QtTextureTest
             check(grown.Count == 0, $"leak: ReportLiveDeviceObjects of QtNative's device: no type grew by more than {liveTolerance} ({string.Join("; ", grown)})");
         }
 
-        // 3. Device loss of QtNative's device with scenes bound (needs VLQT_TEST_D3D11ON12=1: -Only qttexture).
+        // 3. Device loss of QtNative's device with scenes bound (needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread).
         var scenes = new SceneHandle[3];
         var textures = new IntPtr[3];
         bool lossRan = false;
@@ -332,7 +332,7 @@ public static partial class QtTextureTest
             var lost = NativeTest.vlqt_test_device_lost(TestProtocol.DeviceLost.Remove);
             if (lost != 0)
             {
-                s.Info($"leak: device loss of QtNative's device skipped ({lost}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture)");
+                s.Info($"leak: device loss of QtNative's device skipped ({lost}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread)");
                 for (int k = 0; k < 3; k++)
                 {
                     Native.vlqt_offscreen_unbind(scenes[k]);

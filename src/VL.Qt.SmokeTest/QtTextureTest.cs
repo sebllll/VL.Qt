@@ -19,7 +19,7 @@ using VL.Qt;
 /// through the fences and read back (<c>qttexture_scene.png</c>); the full matrix is task 1.8. Task 1.5: a WARP texture
 /// moves QtNative's device while nothing renders on it, else gives ADAPTER_MISMATCH; a device loss of QtNative's device
 /// unbinds the scenes and a rebind renders again, also when the device creation after the loss fails once and QtNative
-/// retries it (needs VLQT_TEST_D3D11ON12=1, set for "-Only qttexture"); a scene
+/// retries it (needs VLQT_TEST_D3D11ON12=1, set for "-Only qttexture-main-thread" and "-Only qttexture-render-thread"); a scene
 /// keeps a released foreign device alive until unbind. Task 1.8 (QtTextureTest.Render.cs, .Leak.cs): pixels against a window
 /// render, premultiplied alpha, formats, a batch of two scenes, the leak test.
 /// </summary>
@@ -238,7 +238,7 @@ public static partial class QtTextureTest
         // (ii) Device loss of QtNative's device while A is bound.
         rc = (int)NativeTest.vlqt_test_device_lost(TestProtocol.DeviceLost.Remove);
         if (rc != 0)
-            s.Info($"device lost: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture)");
+            s.Info($"device lost: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread)");
         else
         {
             rc = Native.OffscreenRenderBatch(hwCtx, new[] { a }, 0);
@@ -297,7 +297,7 @@ public static partial class QtTextureTest
         var rc = (int)NativeTest.vlqt_test_device_lost(TestProtocol.DeviceLost.RemoveFailOnce);
         if (rc != 0)
         {
-            s.Info($"device creation fails: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture)");
+            s.Info($"device creation fails: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread)");
             return;
         }
         NativeTest.vlqt_test_d3d11_create_shared_texture(hw, w, h, B8G8R8A8Typeless, out var fresh, out var freshHandle);
