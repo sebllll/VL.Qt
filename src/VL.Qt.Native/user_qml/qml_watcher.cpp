@@ -70,6 +70,13 @@ QmlWatcher::QmlWatcher(QmlItem* owner, QQuickItem* root) : m_owner(owner), m_roo
     }
 }
 
+void QmlWatcher::reportAgain()
+{
+    for (int k = 0; k < int(m_props.size()); ++k)
+        if (m_props[size_t(k)].reported)
+            onProperty(k);
+}
+
 void QmlWatcher::take(std::vector<QmlPropertyEvent>& properties, std::vector<QmlSignalEvent>& signalEvents, bool& dropped)
 {
     dropped = m_dropped;
@@ -82,6 +89,7 @@ void QmlWatcher::take(std::vector<QmlPropertyEvent>& properties, std::vector<Qml
         const QVariant value = p.prop.read(m_root);
         if (toWireValue(value, w, &error)) {
             p.unsupported = false;
+            p.reported = true;
             properties.push_back(QmlPropertyEvent{p.name, std::move(w)});
         } else if (!p.unsupported) {
             p.unsupported = true;

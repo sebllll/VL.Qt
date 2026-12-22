@@ -98,7 +98,9 @@ Pointer and keyboard input inside the file are supported, so a widget can be wri
 
 ## Hot reload
 
-The node watches the **folder of the file** for changes of the file itself, of any `*.qml` next to it and of `qmldir` (components the file imports by relative path). On a change QtNative clears the component cache for the file, builds a new instance and sends all property values again. A new element of a file that changed on disk since QtNative last compiled it also reads the file again, not the cached component, so a node rebuilt after a declaration change never shows the old version. The outputs start empty again (`Properties`, `Signals`), the message at the node goes when the new version compiles. Saving the file while vvvv runs is all it takes.
+The node watches the **folder of the file** for changes of the file itself, of any `*.qml` next to it and of `qmldir` (components the file imports by relative path). On a change QtNative clears the component cache for the file, builds a new instance and sends all property values again. A new element of a file that changed on disk since QtNative last compiled it also reads the file again, not the cached component, so a node rebuilt after a declaration change never shows the old version. The outputs start empty again (`Properties`, `Signals`). Saving the file while vvvv runs is all it takes.
+
+A version that does not compile, is missing or has a root that is not an `Item` does not replace the running instance: the last good one stays on screen and keeps taking the patch's values, the `Properties` output gets the properties QML had changed again, and the error shows at the node until a version compiles. Another `File` drops the old instance at once.
 
 Limits:
 
@@ -288,7 +290,7 @@ The generated node still has the optional `Properties` input (`Dictionary<string
 
 ### Errors
 
-- A file that does **not parse** (no root object, unbalanced braces, unterminated string or comment) or cannot be read (locked by the editor that saves it) keeps the pins of its last version that did, so a typo does not drop the node, its links and its values; the error shows at the node and in the log. Without an earlier good version the node has the common pins, its head tags and the parser messages, and no property or signal pins until the file parses.
+- A file that does **not parse** (no root object, unbalanced braces, unterminated string or comment) or cannot be read (locked by the editor that saves it) keeps the pins of its last version that did, so a typo does not drop the node, its links and its values; the error shows at the node and in the log. Without an earlier good version the node has the common pins, its head tags and the parser messages, and no property or signal pins until the file parses. To show the parser messages the node is built again, so its element stays empty until the file parses; an error that only Qt finds (a broken expression, an unknown type) keeps the running instance, as at `QmlElement` ([Hot reload](#hot-reload)).
 - A sibling root type that does not parse or cannot be read is **not** an error of the file: the message is a warning (with the sibling's file name) and its declarations are missing.
 - Parser messages show as messages at the node: errors, then warnings, then one info for the declarations without a pin. The same lines go to the vvvv log.
 - Compile, load and type errors of the QML itself, and values that could not be set, show at the node (warning, the message as tooltip) and in the vvvv log, as at `QmlElement`.
