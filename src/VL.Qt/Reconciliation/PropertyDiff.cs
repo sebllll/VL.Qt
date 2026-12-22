@@ -394,7 +394,7 @@ namespace VL.Qt.Reconciliation
 
         /// <summary>
         /// QmlElement: Source, the reload counter, then the properties by name: only the entries that changed since the
-        /// previous description. A new Source or Reload sends all of them again (QtNative has a new instance, protocol.h "QmlElement");
+        /// previous description. A new Source or Reload sends all of them again (QtNative builds a new instance, protocol.h "QmlElement");
         /// a key that is gone from the dictionary is not reset in QML.
         /// </summary>
         private void DiffQml(uint id, QmlElement p, QmlElement n)

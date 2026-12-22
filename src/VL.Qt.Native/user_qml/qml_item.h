@@ -7,6 +7,9 @@
  *    rebuilds the instance on QML_RELOAD (component cache of the engine cleared first) and when the file on disk changed since the last
  *    compile of the engine, and applies every property
  *    set so far again,
+ *  - keeps the running instance until the new one can replace it: a version of the same file that is missing, does not
+ *    compile or create, or has no Item as root leaves it in place (with the error, and with the changed properties reported
+ *    again). Another source drops the instance at once,
  *  - sets properties of the root by name (SET_QML_PROPERTIES, QVariant conversion, errors stay with the name until the
  *    entry is set again or the file is reloaded),
  *  - watches the properties and signals declared in the root (QmlWatcher, user_qml/qml_watcher.h; the wire form is
@@ -47,8 +50,8 @@ public:
     explicit QmlItem(QQuickItem* parent = nullptr);
     ~QmlItem() override;
 
-    /* QML_SOURCE: absolute path, empty = nothing loaded. Same path again: nothing. Another path forgets the property values
-     * set so far. The instance is built by build(), not here. */
+    /* QML_SOURCE: absolute path, empty = nothing loaded. Same path again: nothing. Another path drops the instance and
+     * forgets the property values set so far. The new instance is built by build(), not here. */
     void setSource(QQmlEngine* engine, const QString& path);
     /* QML_RELOAD: a counter value different from the last one (initially 0, the C# default that is never sent) asks build()
      * for a new instance with a cleared component cache when a file is loaded; without a file the value is only recorded. */

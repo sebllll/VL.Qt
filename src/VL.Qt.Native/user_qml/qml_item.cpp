@@ -106,11 +106,16 @@ void QmlItem::setSource(QQmlEngine* engine, const QString& path)
 {
     if (engine == m_engine && path == m_path)
         return;
-    // The values belong to the old file: the patch sends all values for the new one after QML_SOURCE (protocol.h), and a
-    // name the new file does not declare would otherwise be applied again at every build ("the root has no such property").
+    // The instance and the values belong to the old file. The instance goes now: build() keeps the running one when the
+    // new version brings none, and that is only right for the same file. The patch sends all values for the new file after
+    // QML_SOURCE (protocol.h), and a name it does not declare would otherwise be applied again at every build ("the root has
+    // no such property").
     if (path != m_path) {
+        teardown();
         m_values.clear();
         m_order.clear();
+        m_propErrors.clear();
+        m_dropNotice = false;
     }
     m_engine = engine;
     m_path = path;
@@ -216,21 +221,23 @@ void QmlItem::flushRetired()
 
 void QmlItem::rebuild(bool clearCache)
 {
-    teardown();
     m_loadError.clear();
-    m_propErrors.clear(); // the properties below are applied again and report again
-    m_dropNotice = false;
-    m_rootSized = false;
     auto finish = [this] {
         syncImplicit();
         updateErrorText();
     };
+    // Every attempt that brings no new instance ends here: the running one, if any, stays and takes the patch's values
+    // (it is of this file, setSource drops any other), and the error says why.
+    auto keep = [this, &finish](const QString& error) {
+        m_loadError = error;
+        if (m_watcher)
+            m_watcher->reportAgain(); // the patch has emptied its outputs for the reload
+        finish();
+    };
     if (!m_engine || m_path.isEmpty())
         return finish();
-    if (!QFileInfo::exists(m_path)) {
-        m_loadError = QStringLiteral("%1: file not found").arg(m_path);
-        return finish();
-    }
+    if (!QFileInfo::exists(m_path))
+        return keep(QStringLiteral("%1: file not found").arg(m_path));
     // A file that changed on disk is read again even when no reload came (see FileStamps); one that did not change keeps
     // its compiled component, so that creating QML elements does not clear the cache of the other items.
     const bool changedOnDisk = FileStamps::of(m_engine)->changedSince(QFileInfo(m_path));
@@ -254,36 +261,34 @@ void QmlItem::rebuild(bool clearCache)
         loaded = load();
     }
     QQmlComponent& component = *loaded;
-    if (component.isLoading()) {
-        m_loadError = QStringLiteral("%1: the file did not load synchronously").arg(m_path);
-        return finish();
-    }
+    if (component.isLoading())
+        return keep(QStringLiteral("%1: the file did not load synchronously").arg(m_path));
     // Creation in three steps instead of component.create(): the root exists, the watcher is connected and the values set so
     // far go in as initial properties (Qt refuses a root with a `required property` that has no value at completeCreate),
     // and only then the bindings and handlers of the file run, so that what QML derives from the values is reported.
     QObject* obj = component.isError() ? nullptr : component.beginCreate(m_engine->rootContext());
     auto* item = qobject_cast<QQuickItem*>(obj);
-    if (item) {
-        QQmlEngine::setObjectOwnership(item, QQmlEngine::CppOwnership);
-        m_root = item;
-        m_watcher = new QmlWatcher(this, item);
-        for (const QByteArray& name : std::as_const(m_order))
-            applyProperty(name, m_values.value(name), &component);
-    }
-    if (obj)
-        component.completeCreate();
     if (!obj) {
-        m_loadError = errorLines(component);
-        if (m_loadError.isEmpty())
-            m_loadError = QStringLiteral("%1: the file could not be created").arg(m_path);
-        return finish();
+        const QString errors = errorLines(component);
+        return keep(errors.isEmpty() ? QStringLiteral("%1: the file could not be created").arg(m_path) : errors);
     }
     if (!item) {
+        component.completeCreate();
         const QString type = nativeClassName(obj);
         delete obj;
-        m_loadError = QStringLiteral("%1: the root must be an Item (QQuickItem), it is a %2").arg(m_path, type);
-        return finish();
+        return keep(QStringLiteral("%1: the root must be an Item (QQuickItem), it is a %2").arg(m_path, type));
     }
+    // The new instance replaces the running one here, before its bindings and handlers run.
+    teardown();
+    m_propErrors.clear(); // the properties below are applied again and report again
+    m_dropNotice = false;
+    m_rootSized = false;
+    QQmlEngine::setObjectOwnership(item, QQmlEngine::CppOwnership);
+    m_root = item;
+    m_watcher = new QmlWatcher(this, item);
+    for (const QByteArray& name : std::as_const(m_order))
+        applyProperty(name, m_values.value(name), &component);
+    component.completeCreate();
     // Runtime errors of the creation (e.g. a failing binding) stay in the component's error list.
     if (component.isError())
         m_loadError = errorLines(component);

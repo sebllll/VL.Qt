@@ -27,7 +27,8 @@ using static Pixels;
 // (not the wall clock), a Behavior retargeted by a value set every frame follows it (help example, LFO), every value type both ways,
 // every list type both ways (also empty, strings of every padding, 65536 elements, a var list, lists made by QML, list signal
 // arguments, the limit), property errors, compile / load errors (syntax, missing module, root is not
-// an Item, missing file) and recovery, reload after a file change (also a component next to the file), Auto Size.
+// an Item, missing file) and recovery, reload after a file change (also a component next to the file), a reload that brings
+// no new instance (the running one stays), Auto Size.
 // Grabs go to <outDir>/qml_*.png.
 [TestFixture, NonParallelizable]
 public static class QmlTest
@@ -664,26 +665,61 @@ public static class QmlTest
         }
         ReloadChecks("first reload (counter 0 -> 1)", 1);
         ReloadChecks("second reload (counter 1 -> 2)", 2);
-        // A broken file: error, nothing drawn; the fixed file comes back.
+        // A version that brings no instance (does not compile, root is not an Item, file gone): the running one stays with its
+        // error, takes the patch's values and reports again what QML had changed (the node empties its outputs at a reload).
+        void KeptChecks(string which, int counter, string error, int steps, int barEnd)
+        {
+            cmd.SetI32(R, Protocol.PropertyId.QmlReload, counter);
+            CheckApply($"SET QML_RELOAD {counter} ({which})");
+            var rs = Poll();
+            rs.AddRange(Flat(Frames(3)));
+            s.Check(Regex.IsMatch(Err(HR), error), $"{which}: EVENT_ERROR ('{Err(HR)}')");
+            s.Check(measured[HR] == (300, 100), $"{which}: the size of the running instance stays ({measured[HR]})");
+            var again = PropNames(rs, HR);
+            again.Sort(StringComparer.Ordinal);
+            s.Check(again.SequenceEqual(new[] { "shown", "steps" }) && Props(rs, HR, "steps") is [int n] && n == steps,
+                $"{which}: what QML had changed is reported again, not what only the patch set ({string.Join(", ", again)}; steps {string.Join(", ", Props(rs, HR, "steps"))})");
+            using (var a = s.Grab(w, $"qml_kept{counter}.png"))
+                s.Check(IsBlue(Px(a, 380, 330)) && IsYellow(Px(a, barEnd - 10, 390)) && IsBlue(Px(a, barEnd + 10, 390)),
+                    $"{which}: the old instance is drawn ({Px(a, 380, 330)}, {Px(a, barEnd - 10, 390)}, {Px(a, barEnd + 10, 390)})");
+        }
         File.WriteAllText(reloadFile, "import QtQuick\n\nItem {\n    width: 10 +\n}\n");
-        cmd.SetI32(R, Protocol.PropertyId.QmlReload, 3);
-        CheckApply("SET QML_RELOAD 3 (broken file)");
-        Flat(Frames(3));
-        s.Check(Regex.IsMatch(Err(HR), @"reload\.qml:\d+:\d+: "), $"reload of a broken file: EVENT_ERROR with file:line ('{Err(HR)}')");
-        using (var a = s.Grab(w, "qml_broken.png"))
-            s.Check(IsBg(Px(a, 150, 330)) && IsBg(Px(a, 150, 390)), $"nothing of the old instance is drawn ({Px(a, 150, 330)})");
+        KeptChecks("broken file", 3, @"reload\.qml:\d+:\d+: ", steps: 1, barEnd: 250);
+        SetProps(R, p => p.F32("progress", 0.75f));
+        CheckApply("SET progress while the file is broken");
+        recs = Flat(Frames(80));
+        s.Check(Props(recs, HR, "steps") is [2] && Regex.IsMatch(Err(HR), "reload"), $"the old instance takes the value and keeps its error ({S(recs)}; '{Err(HR)}')");
+        File.WriteAllText(reloadFile, "import QtQml\n\nQtObject {}\n");
+        KeptChecks("root that is not an Item", 4, "root must be an Item", steps: 2, barEnd: 325);
+        File.Delete(reloadFile);
+        KeptChecks("deleted file", 5, "not found", steps: 2, barEnd: 325);
         File.WriteAllText(reloadFile, testText);
-        cmd.SetI32(R, Protocol.PropertyId.QmlReload, 4);
-        CheckApply("SET QML_RELOAD 4 (fixed file)");
+        cmd.SetI32(R, Protocol.PropertyId.QmlReload, 6);
+        CheckApply("SET QML_RELOAD 6 (fixed file)");
         Flat(Frames(80));
         s.Check(Err(HR) == "", $"the fixed file loads, the error is cleared ('{Err(HR)}')");
         using (var a = s.Grab(w, "qml_fixed.png"))
-            s.Check(IsBlue(Px(a, 150, 330)) && IsWhite(Px(a, 150, 390)) && IsBlue(Px(a, 250, 390)), $"the fixed file is drawn with the patch's properties ({Px(a, 150, 330)}, {Px(a, 150, 390)})");
+            s.Check(IsBlue(Px(a, 150, 330)) && IsBg(Px(a, 380, 330)) && IsWhite(Px(a, 240, 390)) && IsBlue(Px(a, 260, 390)),
+                $"the fixed file is drawn with the patch's properties, also the one set while broken ({Px(a, 150, 330)}, {Px(a, 380, 330)}, {Px(a, 240, 390)})");
         // The same counter again changes nothing; a new element with the same file still works (engine cache).
-        cmd.SetI32(R, Protocol.PropertyId.QmlReload, 4);
-        CheckApply("SET QML_RELOAD 4 again");
+        cmd.SetI32(R, Protocol.PropertyId.QmlReload, 6);
+        CheckApply("SET QML_RELOAD 6 again");
         recs = Flat(Frames(3));
         s.Check(Err(HR) == "" && PropNames(recs, HR).Count == 0, "the same counter does not reload");
+        // Another Source drops the instance of the old file at once, whether the new one loads or not; so does an empty one.
+        foreach (var (source, what) in new[] { (syntax, "a broken Source"), ("", "an empty Source") })
+        {
+            cmd.SetString(R, Protocol.PropertyId.QmlSource, reloadFile);
+            CheckApply("SET QML_SOURCE reload.qml");
+            Flat(Frames(3));
+            using (var a = s.Grab(w, "qml_source_loaded.png"))
+                s.Check(!IsBg(Px(a, 150, 330)), $"reload.qml is drawn again ({Px(a, 150, 330)})");
+            cmd.SetString(R, Protocol.PropertyId.QmlSource, source);
+            CheckApply($"SET QML_SOURCE {what}");
+            Flat(Frames(3));
+            using (var a = s.Grab(w, "qml_source_dropped.png"))
+                s.Check(IsBg(Px(a, 150, 330)) && IsBg(Px(a, 150, 390)), $"{what}: nothing of the old instance is drawn ({Px(a, 150, 330)})");
+        }
 
         // ---- 7. Auto Size off: the size of the element is the size of the root -------------------------------------------------
         cmd.SetBool(Q, Protocol.PropertyId.AutoSize, false);

@@ -54,6 +54,9 @@ public:
     /* The watched property k does not report while it is suppressed (the patch's own set); -1 = none. */
     void suppress(int k) { m_suppress = k; }
 
+    /* The properties take() has sent count as changed again, with the value they have now (not the others: the patch
+     * gets only what QML changes). For a reload that keeps this instance. */
+    void reportAgain();
     bool hasEvents() const { return !m_dirty.empty() || !m_signals.empty() || m_dropped; }
     /* The changes since the last call: last value of each changed property, every emitted signal. dropped: signals were
      * dropped over the cap since the last call. */
@@ -66,6 +69,7 @@ private:
         QMetaProperty prop;
         QByteArray name;
         bool dirty = false;
+        bool reported = false;    // take() has sent it (reportAgain)
         bool unsupported = false; // last value had no wire type (reported once through the owner's errors)
     };
     struct Sig {

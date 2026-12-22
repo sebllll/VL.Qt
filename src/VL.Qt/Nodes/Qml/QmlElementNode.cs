@@ -71,7 +71,8 @@ namespace VL.Qt.Nodes
 
         /// <param name="file">The .qml file, its root must be an Item. A relative path is taken from the working directory of the app (vvvv
         /// resolves a Path IOBox against the document). Empty = nothing loaded. The file and the *.qml and qmldir next to it are watched:
-        /// saving one reloads the element and sends all properties again; the outputs start empty again.</param>
+        /// saving one reloads the element and sends all properties again; the outputs start empty again. A version that does not compile leaves the
+        /// last good one on screen and shows the error at the node.</param>
         /// <param name="properties">Values for properties of the QML root by name (float, double, int, bool, string, Color4, Vector2/3/4,
         /// RectangleF, or a Spread of one of these for a list property: at most 65536 elements, compared by content). Only entries that
         /// changed are sent. A key that is removed is not reset in QML. Unknown names and values QML cannot convert show at the node and
