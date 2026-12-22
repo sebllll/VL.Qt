@@ -52,6 +52,7 @@ sequenceDiagram
     M->>R: blocking job
     R->>Q: Wait(read, n)
     R->>R: beginFrame, sync (items untouched by main)
+    R->>R: advance animators to the clock
     R-->>M: job done
     M->>S: Wait(write, n) per scene
     M->>R: posted job, main goes on
@@ -73,9 +74,10 @@ With a software device (WARP) as the foreign device, a foreign context that wait
 
 | Object or call | Thread |
 |---|---|
-| `QQuickWindow`, items, `vlqt_scene_apply`, reconciler (`OffscreenScene`, `CommandWriter`), animation driver, `polishItems`, input events, `setGeometry` | main |
+| `QQuickWindow`, items, `vlqt_scene_apply`, reconciler (`OffscreenScene`, `CommandWriter`), animation clock (the main thread's driver), `polishItems`, input events, `setGeometry` | main |
 | `QQuickRenderControl::prepareThread` | main, once at create, before `initialize` |
 | `initialize`, `beginFrame`, `sync`, `render`, `endFrame`, `invalidate`, the scene's `QRhi` and scene graph, `setRenderTarget` + `ensureCustomRenderTarget` in unbind | render thread (`sync` and the calls the main thread waits for: blocking job) |
+| the render thread's animation driver for the `Animator` types of its scenes ([timing.md](timing.md#render-threads)) | render thread: installed at its start, advanced after `sync` in the same blocking job |
 | `bind` (open texture, fences: device calls are free-threaded) | main; its unbind and `initialize` run as blocking jobs on the render thread |
 | unbind, Stride device loss, `vlqt_scene_destroy` | main, after a blocking job on the render thread (it runs after every posted render, so it drains): unbind there; destroy also `invalidate` and deletes the `QRhi` there, then the main thread deletes window and render control |
 | QtNative device loss (`device::Listener`) and adapter move | main; `lost` and `restored` run per scene as blocking jobs on its render thread |
