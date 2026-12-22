@@ -150,6 +150,14 @@ internal static class QtHost
             SetEnv("QSG_RHI_DEBUG_LAYER", "1");
             _putenv_s("QSG_RHI_DEBUG_LAYER", "1");
         }
+        // SystemDialogsTest reads from the Qt log when a native dialog's thread has ended. A caller's own rules come after it.
+        if (OperatingSystem.IsWindows())
+        {
+            var rules = Environment.GetEnvironmentVariable("QT_LOGGING_RULES");
+            rules = "qt.qpa.dialogs.debug=true" + (string.IsNullOrEmpty(rules) ? "" : ";" + rules);
+            SetEnv("QT_LOGGING_RULES", rules);
+            _putenv_s("QT_LOGGING_RULES", rules);
+        }
         InitResult = AppInit();
         InitError = InitResult == 0 ? "" : Native.LastError();
         // The thread mode of an own-process run (OwnProcess), before the first offscreen scene.

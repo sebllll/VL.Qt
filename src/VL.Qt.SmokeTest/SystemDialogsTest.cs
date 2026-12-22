@@ -31,6 +31,8 @@ public static class SystemDialogsTest
     private const int IdOk = 1, IdCancel = 2;
     private const int Ok = 0x400, Yes = 0x4000, No = 0x10000, Cancel = 0x400000;
     private const string Win32DialogClass = "#" + "32770";
+    // Qt's debug line (qt.qpa.dialogs, switched on in QtHost) at the end of the thread it runs a native dialog in.
+    private const string DialogThreadEnd = "< QWindowsDialogThread::run";
 
     private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
 
@@ -403,7 +405,8 @@ public static class SystemDialogsTest
     /// without a pump between, one pump and 30 pumps later. A native dialog closed before its window is visible closes once it is
     /// (type_system_dialogs.cpp: a close() before Qt had started the dialog's thread killed the process, a DESTROY after left the window
     /// open); the closes in the same apply and one pump after the open run DialogRounds times (default 2; VLQT_SMOKE_DIALOGROUNDS=20 for a
-    /// thorough check).
+    /// thorough check). A native dialog comes up some hundred ms after the open, long after the close here, or never: no window right after
+    /// the close says nothing. Each round waits until the thread Qt runs the dialog in has ended, so no dialog comes up in a later round.
     /// </summary>
     private static void QuickChanges(Dialogs d)
     {
@@ -417,6 +420,7 @@ public static class SystemDialogsTest
         bool Left() => TopLevel().Exists(h => !before.Contains(h));
         foreach (var (type, name) in types)
         {
+            bool native = type is Protocol.ElementType.FileDialog or Protocol.ElementType.FolderDialog;
             foreach (bool destroy in new[] { false, true })
             {
                 string how = destroy ? "DESTROY" : "SET VALUE false";
@@ -428,6 +432,10 @@ public static class SystemDialogsTest
                     {
                         uint id = d.Create(type);
                         var log = new Log();
+                        int qtLog = QtHost.LogLength;
+                        // Qt starts the thread in the first pump after the open; a DESTROY before that takes the start with it.
+                        bool threadRuns = native && !(destroy && pumps < 1);
+                        bool Closed() => !Left() && (!threadRuns || QtHost.LogSince(qtLog).Contains(DialogThreadEnd));
                         d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, true);
                         if (pumps >= 0)
                         {
@@ -439,13 +447,14 @@ public static class SystemDialogsTest
                         else
                             d.R.Cmd.SetBool(id, Protocol.PropertyId.Value, false);
                         d.R.Apply($"{name} {how}");
-                        // The dialog's window goes, at once or once a native one has come up.
+                        // Up to 5 s for a native dialog to come up and 5 s to close, as OpenNative and UntilClosed.
                         var sw = Stopwatch.StartNew();
                         d.Frames(log, id, 5);
-                        while (sw.ElapsedMilliseconds < 5000 && Left())
+                        bool closed;
+                        while (!(closed = Closed()) && sw.ElapsedMilliseconds < (native ? 10000 : 5000))
                             d.Frames(log, id, 1);
-                        if (log.Seq.Length != 0 || Left())
-                            failures.Add($"round {round}: events '{log.Seq}', window left {Left()}");
+                        if (log.Seq.Length != 0 || !closed)
+                            failures.Add($"round {round}: events '{log.Seq}', closed {closed} after {sw.ElapsedMilliseconds} ms");
                         if (!destroy)
                         {
                             d.R.Cmd.Destroy(id);
