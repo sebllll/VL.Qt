@@ -15,11 +15,11 @@ using VL.Qt;
 /// (QtTexture) task 1.7: self-test of the TEST ONLY exports that stand in for Stride's device (vlqt.h): a second
 /// D3D11 device on QtNative's adapter and on WARP, shared textures (B8G8R8A8_TYPELESS, R16G16B16A16_FLOAT) with NT
 /// handles, readback through a staging copy, COM reference counts, and that releasing everything frees the device and
-/// leaves the process handle count where it was. Tasks 1.3/1.4: an offscreen scene bound to a shared texture, rendered
+/// does not grow the process handle count steadily. Tasks 1.3/1.4: an offscreen scene bound to a shared texture, rendered
 /// through the fences and read back (<c>qttexture_scene.png</c>); the full matrix is task 1.8. Task 1.5: a WARP texture
 /// moves QtNative's device while nothing renders on it, else gives ADAPTER_MISMATCH; a device loss of QtNative's device
 /// unbinds the scenes and a rebind renders again, also when the device creation after the loss fails once and QtNative
-/// retries it (needs VLQT_TEST_D3D11ON12=1, set for "-Only qttexture"); a scene
+/// retries it (needs VLQT_TEST_D3D11ON12=1, set for "-Only qttexture-main-thread" and "-Only qttexture-render-thread"); a scene
 /// keeps a released foreign device alive until unbind. Task 1.8 (QtTextureTest.Render.cs, .Leak.cs): pixels against a window
 /// render, premultiplied alpha, formats, a batch of two scenes, the leak test.
 /// </summary>
@@ -87,6 +87,9 @@ public static partial class QtTextureTest
         s.Check(NativeTest.vlqt_test_com_ref_count(IntPtr.Zero) == (int)Native.Result.BadArgument, "com_ref_count(null) = bad argument");
         s.Check(NativeTest.vlqt_test_com_release(IntPtr.Zero) == (int)Native.Result.BadArgument, "com_release(null) = bad argument");
         s.Check(NativeTest.vlqt_test_close_handle(IntPtr.Zero) == Native.Result.BadArgument, "close_handle(null) = bad argument");
+        // A value beyond the handle table. Not a closed handle: Windows gives its value out again, and closing it a second time would
+        // close the handle of whoever has it now.
+        s.Check(NativeTest.vlqt_test_close_handle(0x7FFFFFF0) != 0, "close_handle(a value no handle has) fails");
         s.Check(NativeTest.vlqt_test_d3d11_create_shared_texture(IntPtr.Zero, 16, 16, B8G8R8A8Typeless, out var t0, out var h0) == Native.Result.BadArgument
               && t0 == IntPtr.Zero && h0 == IntPtr.Zero, "create_shared_texture(null device) = bad argument");
 
@@ -94,26 +97,23 @@ public static partial class QtTextureTest
         RoundTrip(0, s, verbose: false);
         RoundTrip(1, s, verbose: false);
 
-        var baseline = NativeTest.vlqt_test_process_handle_count();
+        // The count is sampled every 5 rounds and checked for steady growth (CheckHandleSlope), not by comparing only the first and the
+        // last count: the test host loads assemblies on its own timers (its result cache hashes test ids, which loads
+        // System.Security.Cryptography: a file, a pool thread, events, +5 once), and when this scenario runs first, that falls into these rounds.
+        var baseline = Handles(s);
         s.Check(baseline > 0, $"process handle count {baseline}");
+        var types = HandleCensus.Take();
+        var threads = ThreadCensus.Take();
+        var counts = new List<int> { baseline };
         RoundTrip(0, s, verbose: true);
         RoundTrip(1, s, verbose: true);
-        // Several rounds: a leak of one handle per round does not hide in noise.
-        for (int i = 0; i < 20; i++)
-            RoundTrip(i % 2, s, verbose: false);
-        // Up to about 2 s for handles that close late (finalizers, threads of the process that end); a leak stays. A one-off of lazily
-        // created state may still land after the baseline (in the test host 573 -> 577 in some runs, 577 -> 577 in others): the leak
-        // tolerance absorbs it, a leak of one handle per round grows by 22.
-        var after = NativeTest.vlqt_test_process_handle_count();
-        for (int attempt = 0; attempt < 20 && after > baseline; attempt++)
+        for (int i = 1; i <= 20; i++)
         {
-            s.Pump(2);
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            System.Threading.Thread.Sleep(100);
-            after = NativeTest.vlqt_test_process_handle_count();
+            RoundTrip(i % 2, s, verbose: false);
+            if (i % 5 == 0)
+                counts.Add(Handles(s));
         }
-        s.Check(after - baseline <= handleTolerance, $"handle count back at baseline ({baseline} -> {after}, tolerance {handleTolerance})");
+        CheckHandleSlope(s, counts, counts[^1], types, threads, "test exports", "over 22 rounds of device and texture create and release, sampled every 5");
 
         // Before the first scene: QtNative can only move to WARP while no window renders on its device.
         // The robustness parts wait on the render thread and the GPU: a hang ends the run with a FAIL line (Watchdog).
@@ -135,6 +135,11 @@ public static partial class QtTextureTest
         using (new Watchdog("window loss", 90))
             WindowAndDeviceLoss(s);
     }
+
+    // QtNative keeps a free texture of an image for 60 pumps (resources/gpu_texture.cpp, idleFrames), then releases it with its view.
+    // Before a comparison of its device's reference count that spans pumps: textures that earlier parts of the run left free must
+    // not leave the device in between (full SmokeTest: 82 -> 74 in the leak test).
+    private static void SettleTexturePool(Scenario s) => s.Pump(70);
 
     // A scene of w x h DIP with a red rectangle (16, 12, 32, 24) on a transparent clear colour; null on failure.
     private static SceneHandle RectScene(int w, int h, Scenario s, string label)
@@ -233,7 +238,7 @@ public static partial class QtTextureTest
         // (ii) Device loss of QtNative's device while A is bound.
         rc = (int)NativeTest.vlqt_test_device_lost(TestProtocol.DeviceLost.Remove);
         if (rc != 0)
-            s.Info($"device lost: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture)");
+            s.Info($"device lost: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread)");
         else
         {
             rc = Native.OffscreenRenderBatch(hwCtx, new[] { a }, 0);
@@ -292,7 +297,7 @@ public static partial class QtTextureTest
         var rc = (int)NativeTest.vlqt_test_device_lost(TestProtocol.DeviceLost.RemoveFailOnce);
         if (rc != 0)
         {
-            s.Info($"device creation fails: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture)");
+            s.Info($"device creation fails: skipped ({rc}, needs VLQT_TEST_D3D11ON12=1: -Only qttexture-main-thread or qttexture-render-thread)");
             return;
         }
         NativeTest.vlqt_test_d3d11_create_shared_texture(hw, w, h, B8G8R8A8Typeless, out var fresh, out var freshHandle);
@@ -355,6 +360,7 @@ public static partial class QtTextureTest
         // taken at the same point of the lifetime.
         NativeTest.vlqt_test_device_info(SceneHandle.Null, out var qtDevice, out _);
         int QtRefs() => qtDevice != IntPtr.Zero ? NativeTest.vlqt_test_com_ref_count(qtDevice) : -1;
+        SettleTexturePool(s);
         int qtRefsBefore = QtRefs();
         var scene = Native.vlqt_offscreen_create(w, h);
         if (!check(scene != SceneHandle.Null, "scene: offscreen_create " + Native.LastError()))
@@ -535,7 +541,6 @@ public static partial class QtTextureTest
             Check(read == (int)Native.Result.BufferTooSmall && required == pixels.Length, $"{label}: empty buffer reports the required size");
 
             Check(NativeTest.vlqt_test_close_handle(handle) == 0, $"{label}: close handle");
-            Check(NativeTest.vlqt_test_close_handle(handle) != 0, $"{label}: closing a closed handle fails");
             Check(NativeTest.vlqt_test_com_release(texture) == 0, $"{label}: release texture -> 0 references");
         }
 
