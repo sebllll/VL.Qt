@@ -11,6 +11,12 @@ name: build
 # sabotage != none only x64 matters (win-x64 + linux-x64, no arm64, no .nupkg). New jobs are gated from the start (#197):
 # arm64 runs on PRs only in the public repo. pack needs shim + linux: on FULL a failed RID job (also linux-arm64) blocks the .nupkg and the
 # release; outside FULL only shim gates pack (a red linux-x64 does not hide the C# test results).
+# Same tree, no second test run: main only gets merge commits from develop, so the tag commit has the same git tree as the
+# head of the release PR, which this workflow already tested. On a tag (or a plain workflow_dispatch without `retest`) the job
+# same-tree looks for a successful pull_request run of this workflow whose head commit has the tree of GITHUB_SHA and whose
+# jobs pack, smoke and linux x64/arm64 all succeeded. If it finds one, the tag run skips the tests (linux "Tests" step, pack
+# "Test" step, job smoke) and only builds all 4 RIDs, packs and releases. Every other outcome (API error, no match, run not
+# green, job renamed) means tested != 'true' and everything runs as before. The job names it expects are listed in the script.
 on:
   push:
     tags: ['v*']
@@ -26,6 +32,10 @@ on:
         type: choice
         default: none
         options: [none, qwindows, qml-effects, qml-all]
+      retest:
+        description: 'Run the tests even if a pull request run already tested the same tree (job same-tree)'
+        type: boolean
+        default: false
 
 # A newer push to the same PR/branch cancels the running one; tags always finish (unique group per run).
 concurrency:
@@ -40,6 +50,62 @@ env:
   FULL: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.sabotage == 'none') }}
 
 jobs:
+  # Was the code of this tag (workflow_dispatch: this commit) already tested green by a pull_request run? Compared by git tree,
+  # not by run id or branch name. Never fails the workflow: any error ends with tested=false. It only reads: the token has
+  # contents + actions read, and no step checks out or runs code of the repository.
+  same-tree:
+    name: same tree already tested
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.sabotage == 'none' && !inputs.retest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tested: ${{ steps.find.outputs.tested }}
+    steps:
+      - name: Find a green pull_request run with the same tree
+        id: find
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Names of the jobs that must have succeeded in that run: the ones that run tests (the `name:` of the jobs pack,
+          # smoke and linux below; arm64 included, as the tag run would test it). A renamed job just disables the skip.
+          required=('pack (C# build, tests, .nupkg)' 'smoke (SmokeTest vs trimmed runtime, win-x64)' 'linux (linux-x64)' 'linux (linux-arm64)')
+          api="repos/$GITHUB_REPOSITORY"
+
+          # Prints the id of a matching run and returns 0; returns 1 for no match and for every error.
+          find_run() {
+            local tree runs id sha repo head_tree jobs name
+            tree=$(gh api "$api/git/commits/$GITHUB_SHA" --jq .tree.sha) || return 1
+            [ -n "$tree" ] || return 1
+            # Newest first. Only runs of this workflow file, event pull_request, conclusion success, from this repository.
+            runs=$(gh api "$api/actions/workflows/build.yml/runs?event=pull_request&status=success&per_page=100" \
+              --jq '.workflow_runs[] | [.id, .head_sha, .head_repository.full_name] | @tsv') || return 1
+            while IFS=$'\t' read -r id sha repo; do
+              [ -n "$id" ] && [ "$repo" = "$GITHUB_REPOSITORY" ] || continue
+              head_tree=$(gh api "$api/git/commits/$sha" --jq .tree.sha) || continue
+              [ "$head_tree" = "$tree" ] || continue
+              # The workflow conclusion alone is not enough (skipped jobs count as success): the test jobs must have run.
+              jobs=$(gh api "$api/actions/runs/$id/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "success") | .name') || continue
+              for name in "${required[@]}"; do
+                grep -qxF -- "$name" <<< "$jobs" || continue 2
+              done
+              echo "$id"
+              return 0
+            done <<< "$runs"
+            return 1
+          }
+
+          if run=$(find_run) && [ -n "$run" ]; then
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Same tree as the green pull_request run $run: tests and SmokeTest are skipped. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+          else
+            echo "tested=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No green pull_request run with the same tree found (or the query failed): the full tests run."
+          fi
+
   # Patch checker (TEST-02, python only, a few seconds): runs with the rest of the workflow, i.e. at the checkpoints (a PR
   # against develop made ready, a tag, workflow_dispatch). Not needed by pack/smoke. A PR that only changes paths in
   # paths-ignore above (help patches, tools/*.py) starts no workflow at all.
@@ -127,8 +193,11 @@ jobs:
   # Runs in parallel to the Windows jobs (no needs); pack consumes native-linux-<rid> (L5c, #153).
   linux:
     name: linux (${{ matrix.rid }})
+    # needs same-tree only for its output (the Tests step); !cancelled() because same-tree is skipped on PRs.
+    needs: same-tree
     # Same draft rule as shim: draft PRs do not run.
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: >-
+      !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -179,7 +248,9 @@ jobs:
           d=runtimes/${{ matrix.rid }}/native
           echo "$(find $d -type f | wc -l) files, $(du -sm $d | cut -f1) MB"
 
+      # Skipped when the tree was already tested (job same-tree); the native build and the bundle above still run for the .nupkg.
       - name: Tests (offscreen, software backend)
+        if: needs.same-tree.outputs.tested != 'true'
         env:
           VLQT_PERF_WARN_ONLY: '1'   # timing limits are not reliable on shared runners
         run: tools/test-linux.sh --rid ${{ matrix.rid }} --software --skip-native
@@ -204,7 +275,7 @@ jobs:
 
   pack:
     name: pack (C# build, tests, .nupkg)
-    needs: [shim, linux]
+    needs: [shim, linux, same-tree]
     # FULL (same expression as env.FULL, env is not available here): every shim + linux RID must succeed. Otherwise only
     # shim; linux is waited for but may fail (it uploads nothing outside FULL anyway).
     if: >-
@@ -274,7 +345,9 @@ jobs:
       - name: Build (C#, VL.Qt.Audio)
         run: dotnet build src/VL.Qt.Audio -c Release -v q -nologo -p:Version=${{ steps.ver.outputs.version }}
 
+      # Skipped when the tree was already tested (job same-tree).
       - name: Test
+        if: needs.same-tree.outputs.tested != 'true'
         run: dotnet test src/VL.Qt.Tests -c Release -nologo --logger "console;verbosity=normal" --logger "trx;LogFileName=unit.trx" --results-directory build/test-results
 
       - name: Test logs
@@ -442,7 +515,11 @@ jobs:
 
   smoke:
     name: smoke (SmokeTest vs trimmed runtime, win-x64)
-    needs: shim
+    needs: [shim, same-tree]
+    # Skipped when the tree was already tested (job same-tree). !cancelled() because same-tree is skipped on PRs; shim must
+    # still succeed (a draft PR or a failed shim skips smoke as before).
+    if: >-
+      !cancelled() && needs.shim.result == 'success' && needs.same-tree.outputs.tested != 'true'
     # Only x64: one RID proves the trimmed deployment; the arm64 runner has no GPU either.
     runs-on: windows-2022
     timeout-minutes: 15
@@ -546,8 +623,13 @@ jobs:
   # A tag on any other commit still builds and tests (pack), but publishes nothing.
   release-gate:
     name: release gate (tag on main)
-    needs: [pack, smoke]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [same-tree, pack, smoke]
+    # smoke may only be skipped because same-tree found a green run; any other skip or failure stops the release.
+    if: >-
+      !cancelled() && startsWith(github.ref, 'refs/tags/v')
+      && needs.pack.result == 'success'
+      && (needs.smoke.result == 'success'
+          || (needs.smoke.result == 'skipped' && needs.same-tree.outputs.tested == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
