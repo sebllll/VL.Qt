@@ -37,6 +37,7 @@ A Group (C# default anchor TopLeft) is a pure transform container like the Skia 
 - With `AUTO_SIZE` off, the frame is `SIZE` placed by `ANCHOR` around the group origin: `(-fx * w, -fy * h, w, h)`. The origin, and so the children, does not move; `TRANSFORM` pivots around the origin.
 - Per axis, `ANCHOR` Left/Top means the group origin (never shifted by the content); HCenter/VCenter/Right/Bottom mean that point of the frame. Content at non-negative coordinates gives the frame `(0, 0, right, bottom)`, the plain `f * size` of every other element.
 - The frame is the group's size (`EVENT_MEASURED`), hit area (the free area for handlers of the group), clip rect, scene bounds and debug overlay frame. It is recomputed once per frame (polish) after a child changed position, size, visibility or `TRANSFORM`.
+- Children get input wherever they are drawn, also left of or above the group origin and whatever contains the Group. Exception: with `CLIP` on, Qt cuts the input at `(0, 0, w, h)` instead of at the frame, so the two differ for a frame that does not start at the origin.
 - A snapshot (`vlqt_snapshot_start`) of a Group covers the frame, also the part in negative coordinates. An effect layer on a Group covers the whole frame (that part is added to the left and top padding of the MultiEffect), and so does a Group as ShaderEffect Input or texture uniform.
 
 ## Property blocks
