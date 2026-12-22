@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <memory>
+#include <vector>
 
 class QQuickShaderEffectSource;
 
@@ -66,6 +67,13 @@ protected:
     QRectF clipRect() const override;
 
 private:
+    // Children lie outside (0, 0, w, h): events there have to reach them. Qt skips an item with its whole subtree for a position
+    // outside its (0, 0, w, h) once it found that all children lie inside their parents. It asks clipRect() for that, which is
+    // the group bounds here, and a parent sees only the (0, 0, w, h) of the Group. So the answer is set to "outside" for the
+    // Group and all its ancestors, which Qt never takes back, and again when one of them gets another parent. An item with
+    // Clip on is still skipped.
+    void passInputOutside();
+
     bool autoSize_ = true;
     bool dirty_ = true;
     QSizeF extent_;
@@ -73,6 +81,7 @@ private:
     QPointer<QQuickShaderEffectSource> proxy_; // texture of the whole group bounds for ShaderEffects
     int proxyRefs_ = 0;                        // Input/texture uniform uses of proxy_
     QMetaObject::Connection proxyRetire_;      // destroyed -> retire proxy_, dropped on the last release
+    std::vector<QMetaObject::Connection> outsideWatch_; // parentChanged of this and all ancestors; empty = passInputOutside not needed yet
 };
 
 /* The item is a Group (GROUP, GroupItem). */

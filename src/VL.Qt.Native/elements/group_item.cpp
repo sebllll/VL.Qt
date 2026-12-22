@@ -1,9 +1,10 @@
-// Private Qt API: QQuickItemPrivate::explicitVisible, QQuickShaderEffectSource (group bounds proxy); check on Qt updates (list: elements/elements.h).
+// Private Qt API: QQuickItemPrivate::explicitVisible, eventHandlingChildrenWithinBounds and eventHandlingChildrenWithinBoundsSet,
+// QQuickShaderEffectSource (group bounds proxy); check on Qt updates (list: elements/elements.h).
 #include "elements/group_item.h"
 #include "elements/element_types.h"
 #include "elements/geometry.h"
 
-#include <QtQuick/private/qquickitem_p.h>               // explicitVisible of Group children
+#include <QtQuick/private/qquickitem_p.h>               // explicitVisible of Group children, eventHandlingChildrenWithinBounds
 #include <QtQuick/private/qquickshadereffectsource_p.h> // group bounds proxy
 
 #include <algorithm>
@@ -78,6 +79,23 @@ GroupItem::~GroupItem()
     // ~QQuickItem detaches the children after this part is gone: no polish() from their signals any more.
     for (QQuickItem* c : childItems())
         QObject::disconnect(c, nullptr, this, nullptr);
+    // ~QQuickItem leaves the parent and emits parentChanged.
+    for (const QMetaObject::Connection& c : outsideWatch_)
+        QObject::disconnect(c);
+}
+
+void GroupItem::passInputOutside()
+{
+    for (const QMetaObject::Connection& c : outsideWatch_)
+        QObject::disconnect(c);
+    outsideWatch_.clear();
+    for (QQuickItem* p = this; p; p = p->parentItem()) {
+        // To the top, also past an item whose flag is off already: Qt turns it off for one item without telling its parents.
+        const auto* d = QQuickItemPrivate::get(p);
+        d->eventHandlingChildrenWithinBounds = false;
+        d->eventHandlingChildrenWithinBoundsSet = true;
+        outsideWatch_.push_back(QObject::connect(p, &QQuickItem::parentChanged, this, [this] { passInputOutside(); }));
+    }
 }
 
 void GroupItem::setAutoSize(bool on)
@@ -160,6 +178,9 @@ void GroupItem::updatePolish()
         pokeGroup(this);
         markGeometry(*xf);
     }
+    // With Auto Size off the children may lie anywhere. Once: the watch keeps it true for new ancestors.
+    if (outsideWatch_.empty() && any && (!autoSize_ || l < 0 || t < 0))
+        passInputOutside();
 }
 
 bool GroupItem::contains(const QPointF& point) const

@@ -17,8 +17,9 @@
  *       Public way: partly, an endless QAbstractAnimation (duration() == -1, empty updateCurrentTime) started once also
  *       keeps the driver running, but counts as a running animation and must never be paused.
  *   QtQuick/private/qquickitem_p.h          QQuickItemPrivate: dirtyAttributes, nextDirtyItem, childItems for the
- *       change count (app/scene_change.cpp); explicitVisible (elements/group_item.cpp); childItems and explicitVisible
- *       (elements/positioner_align.cpp). Public way: no.
+ *       change count (app/scene_change.cpp); explicitVisible, eventHandlingChildrenWithinBounds and
+ *       eventHandlingChildrenWithinBoundsSet, the input outside (0, 0, w, h) of a Group (elements/group_item.cpp);
+ *       childItems and explicitVisible (elements/positioner_align.cpp). Public way: no.
  *   QtQuick/private/qquickwindow_p.h        QQuickWindowPrivate: dirtyItemList (app/scene_change.cpp),
  *       deliveryAgentPrivate() (app/input_delivery.cpp), itemsToPolish (scene/scene.cpp), renderControl (device/device.cpp),
  *       rhi, graphicsConfig, ensureCustomRenderTarget (offscreen/offscreen_scene.cpp, offscreen_binding.cpp), swapchain
