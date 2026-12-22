@@ -2,6 +2,7 @@
 #include "elements/text_style.h"
 #include "style/vl_style.h"
 
+#include <QtQuickDialogs2/private/qquickabstractdialog_p.h>
 #include <QtQuickDialogs2QuickImpl/private/qquickcolordialogimpl_p.h>
 #include <QtQuickDialogs2QuickImpl/private/qquickfontdialogimpl_p.h>
 #include <QtQuickDialogs2QuickImpl/private/qquickmessagedialogimpl_p.h>
@@ -10,7 +11,6 @@
 #include <QtQuickDialogs2QuickImpl/private/qquickplatformmessagedialog_p.h>
 
 #include <QtCore/QCoreApplication>
-#include <QtCore/QDeadlineTimer>
 #include <QtCore/QDir>
 #include <QtCore/QPointer>
 #include <QtCore/QTimer>
@@ -18,12 +18,15 @@
 #include <QtGui/QFont>
 #include <QtQuick/QQuickItem>
 
+#include <algorithm>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <processsnapshot.h>
 #endif
 
 namespace vlqt {
@@ -39,16 +42,17 @@ namespace vlqt {
 //
 // Windows, FileDialog and FolderDialog (the platform's own dialogs): Qt's helper (qwindowsdialoghelpers.cpp) starts the dialog thread from a
 // zero timer after open(), and its hide() clears the native dialog without stopping that timer; a close() before the timer ran made the
-// thread start on a null dialog and killed the process. So a close waits until the dialog window (the Win32 dialog class) is visible: setOpen
-// notes the dialog windows of the process before the open, pollSystemDialog (each poll) looks for a new visible one and lets the QML close
-// then (SystemDialogBase.qml vlqtWaitingForWindow). Visible, because Qt's close() posts WM_CLOSE only to a visible window. A fix of hide()
-// in Qt (stop the timer) makes the wait unnecessary.
-// DESTROY and RESET cannot wait: the helper goes with the item. Before its timer ran, the timer goes with it and no window comes
-// (vlqtOpenPending). After, the dialog's thread holds the native dialog and shows its window later with no one left to close it: the
-// window of such an orphan is closed once it is visible (closeOrphanDialogs). An orphan takes the first new visible dialog window; a file
-// dialog of another element that comes up in the same moment can be the one it closes.
+// thread start on a null dialog and killed the process. So a close waits until the dialog window (the Win32 dialog class) is visible:
+// pollSystemDialog (each poll) looks for it and lets the QML close then (SystemDialogBase.qml vlqtWaitingForWindow). Visible, because Qt's
+// close() posts WM_CLOSE only to a visible window. A fix of hide() in Qt (stop the timer) makes the wait unnecessary.
+// The element's own window is the one on the thread Qt started for it: the process has other windows of that class (dialogs of other elements,
+// of vvvv, of other libraries), and dialogs of one window have the same owner. DialogThreadWatch sees the thread start.
+// DESTROY and RESET cannot wait: the helper goes with the item. Before its timer ran, the timer goes with it and no window comes. After, the
+// dialog's thread holds the native dialog and shows its window later with no one left to close it: the window of such an orphan is closed
+// once it is visible (closeOrphanDialogs).
 //
-// Qt private API (listed in elements/elements.h): QQuickPlatform{Color,Font,Message}Dialog::dialog(), the dialog Qt Quick draws (styleQuickDialog).
+// Qt private API (listed in elements/elements.h): QQuickPlatform{Color,Font,Message}Dialog::dialog(), the dialog Qt Quick draws (styleQuickDialog);
+// QQuickAbstractDialog::handle(), the platform's helper of a dialog (DialogThreadWatch).
 
 namespace {
 
@@ -71,70 +75,132 @@ bool waitsForWindow(const ElementEntry& n)
 // The Win32 dialog class, the class of the window of a native file or folder dialog.
 constexpr wchar_t dialogClass[] = L"#" L"32770";
 
-// The windows of the Win32 dialog class in this process, shown or not.
-QList<qulonglong> dialogWindows()
-{
-    QList<qulonglong> list;
-    EnumWindows(
-        [](HWND h, LPARAM p) -> BOOL {
-            DWORD pid = 0;
-            GetWindowThreadProcessId(h, &pid);
-            wchar_t cls[8];
-            if (pid == GetCurrentProcessId() && GetClassNameW(h, cls, 8) == 6 && wcscmp(cls, dialogClass) == 0)
-                reinterpret_cast<QList<qulonglong>*>(p)->push_back(qulonglong(reinterpret_cast<quintptr>(h)));
-            return TRUE;
-        },
-        reinterpret_cast<LPARAM>(&list));
-    return list;
-}
+// A thread of this process. The open handle keeps its id from being given to another thread.
+struct DialogThread {
+    DWORD id = 0;
+    std::shared_ptr<void> handle;
 
-// A dialog window of the process that is visible and not in before.
-HWND newVisibleDialogWindow(const QList<qulonglong>& before)
-{
-    for (const qulonglong h : dialogWindows()) {
-        const auto w = reinterpret_cast<HWND>(quintptr(h));
-        if (!before.contains(h) && IsWindowVisible(w))
-            return w;
-    }
-    return nullptr;
-}
-
-bool dialogVisible(const ElementEntry& n)
-{
-    const QObject* d = n.item->property("vlqtDialogObject").value<QObject*>();
-    return d && d->property("visible").toBool();
-}
-
-// The destroyed elements whose dialog's thread had started before their window was visible.
-struct OrphanDialog {
-    QList<qulonglong> before; // the dialog windows before its open and those closed for other orphans since
-    QDeadlineTimer deadline;  // the thread failed to show it
+    bool ended() const { return !handle || WaitForSingleObject(handle.get(), 0) == WAIT_OBJECT_0; }
 };
-std::vector<OrphanDialog> s_orphans;
+
+quint64 ticks(const FILETIME& t)
+{
+    return quint64(t.dwHighDateTime) << 32 | t.dwLowDateTime;
+}
+
+quint64 now()
+{
+    FILETIME t;
+    GetSystemTimePreciseAsFileTime(&t);
+    return ticks(t);
+}
+
+// The thread of this process that was created in the span; none if there is none. A snapshot of this process only: one of all threads of
+// the system (Toolhelp) took up to 40 ms on the Qt thread, this one 2 ms with 800 threads in the process.
+DialogThread threadCreatedIn(quint64 from, quint64 to)
+{
+    DialogThread found;
+    HPSS snapshot = nullptr;
+    if (PssCaptureSnapshot(GetCurrentProcess(), PSS_CAPTURE_THREADS, 0, &snapshot) != ERROR_SUCCESS)
+        return found;
+    HPSSWALK walk = nullptr;
+    if (PssWalkMarkerCreate(nullptr, &walk) == ERROR_SUCCESS) {
+        PSS_THREAD_ENTRY t;
+        while (!found.handle && PssWalkSnapshot(snapshot, PSS_WALK_THREADS, walk, &t, sizeof(t)) == ERROR_SUCCESS) {
+            if (ticks(t.CreateTime) < from || ticks(t.CreateTime) > to)
+                continue;
+            if (const HANDLE h = OpenThread(SYNCHRONIZE, FALSE, t.ThreadId))
+                found = {t.ThreadId, std::shared_ptr<void>(h, CloseHandle)};
+        }
+        PssWalkMarkerFree(walk);
+    }
+    PssFreeSnapshot(GetCurrentProcess(), snapshot);
+    return found;
+}
+
+// The visible window of the Win32 dialog class on the thread.
+HWND visibleDialogWindow(const DialogThread& thread)
+{
+    HWND found = nullptr;
+    // Thread id 0 has no windows.
+    EnumThreadWindows(
+        thread.id,
+        [](HWND h, LPARAM p) -> BOOL {
+            wchar_t cls[8];
+            if (!IsWindowVisible(h) || GetClassNameW(h, cls, 8) != 6 || wcscmp(cls, dialogClass) != 0)
+                return TRUE;
+            *reinterpret_cast<HWND*>(p) = h;
+            return FALSE;
+        },
+        reinterpret_cast<LPARAM>(&found));
+    return found;
+}
+
+// Finds the thread Qt runs a native dialog in, at every open (also one that comes when the element gets a window). Qt gives no access to it,
+// but its helper starts it in its timer event: it is the thread created during that event (about 50 us, one thread at every open measured).
+// A child of the element's item.
+class DialogThreadWatch final : public QObject {
+public:
+    DialogThreadWatch(QQuickAbstractDialog* dialog, QObject* parent) : QObject(parent)
+    {
+        // Emitted by open(), before the helper's timer runs.
+        connect(dialog, &QQuickAbstractDialog::visibleChanged, this, [this, dialog] {
+            if (!dialog->isVisible())
+                return;
+            m_started = false;
+            m_thread = {};
+            dialog->handle()->installEventFilter(this);
+        });
+    }
+
+    static DialogThreadWatch* of(const QQuickItem* item)
+    {
+        return static_cast<DialogThreadWatch*>(item->property("vlqtThreadWatch").value<QObject*>());
+    }
+
+    // Qt has started the thread of the last open.
+    bool started() const { return m_started; }
+    const DialogThread& thread() const { return m_thread; }
+
+    bool eventFilter(QObject* helper, QEvent* e) override
+    {
+        if (e->type() != QEvent::Timer)
+            return false;
+        helper->removeEventFilter(this);
+        const quint64 from = now();
+        helper->event(e);
+        m_thread = threadCreatedIn(from, now());
+        m_started = true;
+        return true;
+    }
+
+private:
+    bool m_started = false;
+    DialogThread m_thread;
+};
+
+// The threads of the dialogs whose element was destroyed after their start and before their window was visible.
+std::vector<DialogThread> s_orphans;
 QPointer<QTimer> s_orphanTimer; // a child of the application: goes with it
 
 void closeOrphanDialogs()
 {
-    for (size_t i = 0; i < s_orphans.size();) {
-        const HWND w = newVisibleDialogWindow(s_orphans[i].before);
-        if (w) {
-            // What Qt's close() does with a visible dialog window.
-            PostMessageW(w, WM_CLOSE, 0, 0);
-            for (OrphanDialog& o : s_orphans)
-                o.before.push_back(qulonglong(reinterpret_cast<quintptr>(w)));
-        }
-        if (w || s_orphans[i].deadline.hasExpired())
-            s_orphans.erase(s_orphans.begin() + std::ptrdiff_t(i));
-        else
-            ++i;
-    }
+    s_orphans.erase(std::remove_if(s_orphans.begin(), s_orphans.end(),
+                        [](const DialogThread& thread) {
+                            const HWND w = visibleDialogWindow(thread);
+                            // What Qt's close() does with a visible dialog window.
+                            if (w)
+                                PostMessageW(w, WM_CLOSE, 0, 0);
+                            return w || thread.ended();
+                        }),
+        s_orphans.end());
     if (s_orphans.empty() && s_orphanTimer)
         s_orphanTimer->stop();
 }
 
-void adoptOrphanDialog(const QList<qulonglong>& before)
+void adoptOrphanDialog(const DialogThread& thread)
 {
-    s_orphans.push_back({before, QDeadlineTimer(10000)});
+    s_orphans.push_back(thread);
     if (!s_orphanTimer) {
         s_orphanTimer = new QTimer(QCoreApplication::instance());
         s_orphanTimer->setInterval(20);
@@ -177,20 +243,14 @@ void styleQuickDialog(ElementEntry& n)
 bool setOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, std::string&)
 {
 #ifdef Q_OS_WIN
-    const bool opens = v.b && waitsForWindow(n) && !dialogVisible(n);
-    if (opens) {
-        n.item->setProperty("vlqtWaitForWindow", true);
-        n.item->setProperty("vlqtWindowsBefore", QVariant::fromValue(dialogWindows()));
+    if (v.b && waitsForWindow(n) && !DialogThreadWatch::of(n.item)) {
+        if (auto* dialog = qobject_cast<QQuickAbstractDialog*>(n.item->property("vlqtDialogObject").value<QObject*>())) {
+            n.item->setProperty("vlqtThreadWatch", QVariant::fromValue<QObject*>(new DialogThreadWatch(dialog, n.item)));
+            n.item->setProperty("vlqtWaitForWindow", true);
+        }
     }
 #endif
     callQml(n.item, "vlqtSetOpen", v.b);
-#ifdef Q_OS_WIN
-    if (opens && dialogVisible(n)) {
-        // Qt's helper starts the dialog's thread from a zero timer that open() posted; this one, posted after it, runs in the same pump.
-        n.item->setProperty("vlqtOpenPending", true);
-        QTimer::singleShot(0, n.item, [item = n.item] { item->setProperty("vlqtOpenPending", false); });
-    }
-#endif
     if (v.b)
         styleQuickDialog(n);
     return true;
@@ -200,9 +260,9 @@ bool setOpen(Elements&, ElementEntry& n, const ResolvedProp&, const Value& v, st
 void closeBeforeDestroy(QQuickItem* item)
 {
 #ifdef Q_OS_WIN
-    // A dialog that opened when its element got a window (SystemDialogBase.qml, vlqtOpenPending never set) counts as started.
-    if (item->property("vlqtWaitingForWindow").toBool() && !item->property("vlqtOpenPending").toBool())
-        adoptOrphanDialog(item->property("vlqtWindowsBefore").value<QList<qulonglong>>());
+    const DialogThreadWatch* watch = DialogThreadWatch::of(item);
+    if (watch && watch->started() && item->property("vlqtWaitingForWindow").toBool())
+        adoptOrphanDialog(watch->thread());
 #endif
     callQml(item, "vlqtForceClose");
 }
@@ -330,7 +390,9 @@ void pollSystemDialog(const ElementEntry& n)
 #ifdef Q_OS_WIN
     if (!waitsForWindow(n) || !n.item->property("vlqtWaitingForWindow").toBool())
         return;
-    if (newVisibleDialogWindow(n.item->property("vlqtWindowsBefore").value<QList<qulonglong>>()))
+    const DialogThreadWatch* watch = DialogThreadWatch::of(n.item);
+    // A thread that ended without showing its dialog leaves nothing to wait for.
+    if (watch && watch->started() && (visibleDialogWindow(watch->thread()) || watch->thread().ended()))
         callQml(n.item, "vlqtDialogStarted");
 #else
     Q_UNUSED(n);

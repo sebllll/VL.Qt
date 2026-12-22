@@ -9,8 +9,8 @@
  * QT PRIVATE API - the one list, the checklist for a Qt update. Private classes are allowed here (LGPL; Qt promises no
  * compatibility for *_p.h, a limited one for qpa/ and rhi/), but every use is listed below and the file that has it
  * says so in its head comment. CMakeLists.txt links the modules GuiPrivate, QuickPrivate, QuickShapesPrivate,
- * QuickDialogs2QuickImplPrivate and ShaderToolsPrivate for them. After a Qt update: build, run tools/build.ps1 -Test, and check each entry (header path,
- * the members used). "Public way" is information only: nothing has to move to a public API.
+ * QuickDialogs2Private, QuickDialogs2QuickImplPrivate and ShaderToolsPrivate for them. After a Qt update: build, run
+ * tools/build.ps1 -Test, and check each entry (header path, the members used). "Public way" is information only: nothing has to move to a public API.
  *
  *   QtCore/private/qabstractanimation_p.h   QAbstractAnimationTimer, QUnifiedTimer::startAnimationTimer: keep-alive of
  *       the vvvv clock (app/animation_clock.cpp).
@@ -45,6 +45,9 @@
  *   QtQuickDialogs2QuickImpl/private/qquickplatform{color,font,message}dialog_p.h and qquick{color,font,message}dialogimpl_p.h
  *       QQuickPlatformColorDialog, QQuickPlatformFontDialog, QQuickPlatformMessageDialog::dialog(): the dialog Qt Quick draws
  *       for a system dialog, to style it (elements/type_system_dialogs.cpp styleQuickDialog). Public way: no.
+ *   QtQuickDialogs2/private/qquickabstractdialog_p.h   QQuickAbstractDialog::handle(): the platform's helper of a FileDialog or
+ *       FolderDialog, whose timer event starts the thread of the native dialog (elements/type_system_dialogs.cpp DialogThreadWatch).
+ *       Public way: no.
  *   QtQuick/private/qquickpath_p.h          QQuickCurve, QQuickPathData: base of ShapePathElement
  *       (elements/shape_path_element.h). Public way: no.
  *   QtQuickShapes/private/qquickshape_p.h   QQuickShape, QQuickShapePath, QQuickShapeTrim built in C++ with typed
