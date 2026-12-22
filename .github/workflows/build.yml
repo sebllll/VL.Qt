@@ -345,10 +345,11 @@ jobs:
       - name: Build (C#, VL.Qt.Audio)
         run: dotnet build src/VL.Qt.Audio -c Release -v q -nologo -p:Version=${{ steps.ver.outputs.version }}
 
-      # Skipped when the tree was already tested (job same-tree).
+      # Skipped when the tree was already tested (job same-tree). Same -p:Version as the builds: the test build writes the
+      # libraries into the output that "Pack" takes them from (--no-build).
       - name: Test
         if: needs.same-tree.outputs.tested != 'true'
-        run: dotnet test src/VL.Qt.Tests -c Release -nologo --logger "console;verbosity=normal" --logger "trx;LogFileName=unit.trx" --results-directory build/test-results
+        run: dotnet test src/VL.Qt.Tests -c Release -nologo -p:Version=${{ steps.ver.outputs.version }} --logger "console;verbosity=normal" --logger "trx;LogFileName=unit.trx" --results-directory build/test-results
 
       - name: Test logs
         if: failure()
@@ -491,6 +492,34 @@ jobs:
           if ($deps.Count -ne 2 -or -not ($deps | Where-Object { $_ -like "VL.Qt $env:PKG_VERSION*" }) -or -not ($deps | Where-Object { $_ -like 'VL.Audio *' })) { $problems += "dependencies: '$($deps -join '; ')', expected VL.Qt $env:PKG_VERSION and VL.Audio" }
           if ($problems) { throw "nuspec metadata: $($problems -join '; ')" }
           "nuspec: id {0}, version {1}, dependencies: {2}; {3} entries" -f $meta.id, $meta.version, ($deps -join '; '), $names.Count
+
+      # The nuspec takes the version from the pack command, the assemblies from the last build: compare the packed DLLs.
+      - name: Verify package (assembly versions)
+        shell: pwsh
+        env:
+          PKG_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          # 1.1.0-rc.1 -> FileVersion 1.1.0.0, ProductVersion 1.1.0-rc.1+<commit>
+          $fileVersion = ($env:PKG_VERSION -replace '-.*$') + '.0'
+          # VL.Qt is packed on FULL only (step "Pack").
+          $ids = @(if ($env:FULL -eq 'true') { 'VL.Qt' }) + 'VL.Qt.Stride', 'VL.Qt.Audio'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $problems = @()
+          foreach ($id in $ids) {
+            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "build/pack/$id.$env:PKG_VERSION.nupkg").Path)
+            try {
+              $entry = $zip.Entries | Where-Object FullName -like "lib/*/$id.dll"
+              if (-not $entry) { throw "no lib/*/$id.dll in the $id package" }
+              $dll = Join-Path $env:RUNNER_TEMP "$id.dll"
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dll, $true)
+            } finally { $zip.Dispose() }
+            $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($dll)
+            "{0}.dll: FileVersion {1}, ProductVersion {2}" -f $id, $info.FileVersion, $info.ProductVersion
+            if ($info.FileVersion -ne $fileVersion -or ($info.ProductVersion -split '\+')[0] -ne $env:PKG_VERSION) {
+              $problems += "$id.dll has FileVersion $($info.FileVersion), ProductVersion $($info.ProductVersion)"
+            }
+          }
+          if ($problems) { throw "assembly versions differ from the package version $env:PKG_VERSION`: $($problems -join '; ')" }
 
       # #315: consume the .nupkg like a vvvv export with a NuGet dependency (PackageReference from an exe project with RID,
       # dotnet publish): no NETSDK1152, VL.Qt.dll next to the exe, Qt tree structured in runtimes/<rid>/native.
