@@ -267,11 +267,14 @@ public static class GroupInputTest
             r.Expect(false, 250, 250, "left of and above the clip");
         });
 
-        Case("offscreen: left of and above the origin", Space.Normalized, i => Group(0, 0, Square(-0.5f, -0.4f, 0.6f, i)), r =>
-        {
-            r.Expect(true, 250, 180, "the target");
-            r.Expect(false, 550, 420, "beside the target");
-        }, offscreen: true);
+        if (!OperatingSystem.IsWindows() || s.QuickSoftware)
+            s.Skip("group-input offscreen: offscreen scenes need Direct3D 11");
+        else
+            Case("offscreen: left of and above the origin", Space.Normalized, i => Group(0, 0, Square(-0.5f, -0.4f, 0.6f, i)), r =>
+            {
+                r.Expect(true, 250, 180, "the target");
+                r.Expect(false, 550, 420, "beside the target");
+            }, offscreen: true);
 
         // A 1 x 1 Group with a target of 4 x 4 around its origin.
         static Group Clipped(Interaction i) => new() { AutoSize = false, Size = new Vector2(1, 1), Clip = true, Children = [Square(0, 0, 4, i)] };
