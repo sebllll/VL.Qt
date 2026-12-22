@@ -11,9 +11,9 @@ using VL.Qt;
 /// formats, a device loss of QtNative's device with scenes bound, and the foreign device released and recreated (unbound
 /// first). Afterwards the device reference counts are back at their baseline (QtNative's device counts the scene-graph
 /// resources of the scenes until they are destroyed, so it is compared after the destroy), the process handle count does not
-/// grow steadily (sampled every 100 rounds: a step of the thread pools under load passes; a failure names the growth per handle
-/// type and thread start module), and the live D3D objects of QtNative's device did not grow (debug layer, where the SDK layers
-/// are installed).
+/// grow steadily over the rounds, the foreign devices or the device losses (sampled along each: a one-time step, e.g. of the
+/// thread pools under load, passes; a failure names the growth per handle type and thread start module), and the live D3D
+/// objects of QtNative's device did not grow (debug layer, where the SDK layers are installed).
 /// </summary>
 public static partial class QtTextureTest
 {
@@ -33,6 +33,12 @@ public static partial class QtTextureTest
     private const int handleWindowRounds = 100;
     // Fewer windows (a slow machine that stops at minLeakRounds): the count after the rounds is compared with the mark instead.
     private const int minHandleWindows = 3;
+    // The foreign devices, sampled every foreignWindow devices, and the device losses, sampled after each: the first sample is
+    // the reference, so state created once by the first devices or the first loss is in it, and a leak of one handle per
+    // device or per loss grows past the tolerance.
+    private const int foreignRounds = 20;
+    private const int foreignWindow = 2;
+    private const int deviceLosses = 8;
     // Live D3D objects of one type (and the device's own reference count) that may differ.
     private const int liveTolerance = 0;
 
@@ -64,6 +70,47 @@ public static partial class QtTextureTest
             sum += c;
         return sum;
     }
+
+    // Lets finalizers close handles that wrapper objects still hold, then counts. With a reference count, it waits up to about 2 s
+    // for handles of threads and timers that close late (a leak stays, a transient drops back), so only a count that stays above the limit is reported.
+    private static int Handles(Scenario s, int reference = int.MaxValue)
+    {
+        int count = 0;
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            s.Pump(2);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            count = NativeTest.vlqt_test_process_handle_count();
+            if (reference == int.MaxValue || count - reference <= handleTolerance)
+                break;
+            System.Threading.Thread.Sleep(100);
+        }
+        return count;
+    }
+
+    // The slope: a leak per step grows in (nearly) every interval between the samples and is still growing at the end. State created
+    // once is a step in one or two intervals, and the thread pools under load ramp up and then level off or give handles back. So
+    // the count fails only when it grew beyond the tolerance, in more than half of the intervals and in more than half of those of
+    // the second half. firstTypes and firstThreads: the censuses taken with samples[0].
+    private static void CheckHandleSlope(Scenario s, List<int> samples, int last, Dictionary<string, int> firstTypes, Dictionary<string, int> firstThreads, string scope, string what)
+    {
+        int intervals = samples.Count - 1, half = intervals / 2, grown = 0, grownLate = 0;
+        for (int k = 1; k <= intervals; k++)
+            if (samples[k] > samples[k - 1])
+            {
+                grown++;
+                if (k > half)
+                    grownLate++;
+            }
+        bool leaked = last - samples[0] > handleTolerance && grown * 2 > intervals && grownLate * 2 > intervals - half;
+        s.Check(!leaked, $"{scope}: process handle count did not grow steadily {what} ({string.Join(" -> ", samples)}, grew in {grown} of {intervals} intervals, {grownLate} of the last {intervals - half}, tolerance {handleTolerance}"
+            + (leaked ? $"; since the first: {HandlesSince(firstTypes, firstThreads)})" : ")"));
+    }
+
+    private static string HandlesSince(Dictionary<string, int> types, Dictionary<string, int> threads)
+        => $"types {HandleCensus.Diff(types, HandleCensus.Take())}; threads by start module {ThreadCensus.Diff(threads, ThreadCensus.Take())}";
 
     private static void Leak(Scenario s)
     {
@@ -152,30 +199,12 @@ public static partial class QtTextureTest
             return ok;
         }
 
-        // Lets finalizers close handles that wrapper objects still hold, then counts. With a reference count, it waits up to about 2 s
-        // for handles of threads and timers that close late (a leak stays, a transient drops back), so only a count that stays above the limit is reported.
-        int Handles(int reference = int.MaxValue)
-        {
-            int count = 0;
-            for (int attempt = 0; attempt < 20; attempt++)
-            {
-                s.Pump(2);
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-                GC.Collect();
-                count = NativeTest.vlqt_test_process_handle_count();
-                if (reference == int.MaxValue || count - reference <= handleTolerance)
-                    break;
-                System.Threading.Thread.Sleep(100);
-            }
-            return count;
-        }
-
         // Warm-up: lazily created state (D3D runtime, driver, Qt's pipelines per format) stays out of the baseline.
         WarmUpMultimediaTimer();
         for (int i = 0; i < 6; i++)
             Round(i, device, context);
-        int handles0 = Handles();
+        SettleTexturePool(s);
+        int handles0 = Handles(s);
         int deviceRefs0 = NativeTest.vlqt_test_com_ref_count(device);
         int qtRefs0 = QtRefs();
         var live0 = Live();
@@ -196,7 +225,7 @@ public static partial class QtTextureTest
                 refMismatches++;
             if (rounds >= handleMarkRounds && (rounds - handleMarkRounds) % handleWindowRounds == 0)
             {
-                samples.Add(Handles());
+                samples.Add(Handles(s));
                 if (samples.Count == 1)
                 {
                     censusMark = HandleCensus.Take();
@@ -205,42 +234,30 @@ public static partial class QtTextureTest
             }
         }
         double seconds = clock.Elapsed.TotalSeconds;
-        int handles1 = Handles();
+        int handles1 = Handles(s);
         if (samples.Count > 0 && (rounds - handleMarkRounds) % handleWindowRounds != 0)
             samples.Add(handles1);
-        var censusRounds = HandleCensus.Take();
-        var threadsRounds = ThreadCensus.Take();
         int deviceRefs1 = NativeTest.vlqt_test_com_ref_count(device);
         int qtRefs1 = QtRefs();
         check(failedRounds == 0, $"leak: {rounds} rounds with size and format changes all rendered ({failedRounds} failed; {failure})");
         s.Info($"leak: {rounds} rounds in {seconds:F1} s ({seconds * 1000 / rounds:F1} ms per round)");
         check(refMismatches == 0 && deviceRefs1 == deviceRefs0, $"leak: test device references back after every round ({deviceRefs0} -> {deviceRefs1}, {refMismatches} rounds off)");
         check(qtRefs0 > 0 && qtRefs1 == qtRefs0, $"leak: QtNative device references back after {rounds} rounds ({qtRefs0} -> {qtRefs1})");
-        // The slope: a leak per round grows in (nearly) every window after the mark; growth of the thread pools is a step in one or two
-        // windows. So the count fails only when it grew beyond the tolerance and in more than half of the windows.
-        int windows = samples.Count - 1, grownWindows = 0;
-        for (int k = 1; k < samples.Count; k++)
-            if (samples[k] > samples[k - 1])
-                grownWindows++;
-        string why() => $"types {HandleCensus.Diff(censusMark, HandleCensus.Take())}; threads by start module {ThreadCensus.Diff(threadsMark, ThreadCensus.Take())}";
-        if (windows >= minHandleWindows)
-        {
-            bool leaked = handles1 - samples[0] > handleTolerance && grownWindows * 2 > windows;
-            check(!leaked, $"leak: process handle count did not grow steadily over the last {rounds - handleMarkRounds} of {rounds} rounds "
-                + $"({handles0} -> {string.Join(" -> ", samples)}, grew in {grownWindows} of {windows} windows of {handleWindowRounds} rounds, tolerance {handleTolerance}"
-                + (leaked ? $"; since the mark: {why()})" : ")"));
-        }
+        if (samples.Count > minHandleWindows)
+            CheckHandleSlope(s, samples, handles1, censusMark, threadsMark, "leak", $"over the last {rounds - handleMarkRounds} of {rounds} rounds, windows of {handleWindowRounds} (baseline {handles0})");
         else
         {
             int reference = samples.Count > 0 ? samples[0] : handles0;
-            handles1 = Handles(reference);
+            handles1 = Handles(s, reference);
             check(handles1 - reference <= handleTolerance, $"leak: process handle count did not grow after {rounds} rounds ({handles0} -> {string.Join(" -> ", samples)} -> {handles1}, tolerance {handleTolerance})"
-                + (handles1 - reference > handleTolerance ? $"; since the mark: {why()}" : ""));
+                + (handles1 - reference > handleTolerance ? $"; since the mark: {HandlesSince(censusMark, threadsMark)}" : ""));
         }
 
         // 2. The foreign device released and recreated, scenes unbound first.
-        int foreignRounds = 20;
         int foreignLeft = 0, foreignFailed = 0;
+        var foreignHandles = new List<int>();
+        var foreignTypes = censusMark;
+        var foreignThreads = threadsMark;
         for (int i = 0; i < foreignRounds; i++)
         {
             if (NativeTest.CreateDevice(0, out var d2, out var c2) != 0)
@@ -251,11 +268,21 @@ public static partial class QtTextureTest
             if (!Round(i, d2, c2))
                 foreignFailed++;
             foreignLeft += Math.Max(0, NativeTest.vlqt_test_d3d11_release_device(d2, c2));
+            if ((i + 1) % foreignWindow == 0)
+            {
+                foreignHandles.Add(Handles(s));
+                if (foreignHandles.Count == 1)
+                {
+                    foreignTypes = HandleCensus.Take();
+                    foreignThreads = ThreadCensus.Take();
+                }
+            }
         }
         int qtRefs2 = QtRefs();
-        int handles2 = Handles();
         check(foreignFailed == 0 && foreignLeft == 0, $"leak: {foreignRounds} foreign devices released and recreated, no reference left ({foreignFailed} failed rounds, {foreignLeft} references left)");
         check(qtRefs2 == qtRefs0, $"leak: QtNative device references back after the foreign device rounds ({qtRefs0} -> {qtRefs2})");
+        if (foreignHandles.Count > 1)
+            CheckHandleSlope(s, foreignHandles, foreignHandles[^1], foreignTypes, foreignThreads, "leak", $"over the foreign devices, sampled every {foreignWindow}");
 
         // Debug layer: the live objects of QtNative's device per type did not grow (after a device loss it is a new device).
         var live1 = Live();
@@ -276,7 +303,10 @@ public static partial class QtTextureTest
         var textures = new IntPtr[3];
         bool lossRan = false;
         int lossRefsFirst = 0, lossRefsLast = 0;
-        for (int round = 0; round < 3; round++)
+        var lossHandles = new List<int>();
+        var lossTypes = censusMark;
+        var lossThreads = threadsMark;
+        for (int round = 0; round < deviceLosses; round++)
         {
             for (int k = 0; k < 3; k++)
             {
@@ -349,10 +379,17 @@ public static partial class QtTextureTest
             if (round == 0)
                 lossRefsFirst = QtRefs();
             lossRefsLast = QtRefs();
+            lossHandles.Add(Handles(s));
+            if (lossHandles.Count == 1)
+            {
+                lossTypes = HandleCensus.Take();
+                lossThreads = ThreadCensus.Take();
+            }
         }
         if (lossRan)
         {
-            check(failure == null, $"leak: three device losses of QtNative's device with three scenes bound, rebind renders ({failure})");
+            check(failure == null, $"leak: {deviceLosses} device losses of QtNative's device with three scenes bound, rebind renders ({failure})");
+            CheckHandleSlope(s, lossHandles, lossHandles[^1], lossTypes, lossThreads, "leak", "over the device losses, sampled after each");
             check(lossRefsFirst > 0 && lossRefsLast == lossRefsFirst, $"leak: QtNative device references the same after each device loss ({lossRefsFirst} -> {lossRefsLast})");
             check(NativeTest.vlqt_test_com_ref_count(device) == deviceRefs0, $"leak: test device references unchanged by the device losses ({deviceRefs0} -> {NativeTest.vlqt_test_com_ref_count(device)})");
         }
@@ -360,17 +397,7 @@ public static partial class QtTextureTest
             check(failure == null, $"leak: ({failure})");
 
         // 4. Final numbers.
-        // Against the highest count of the rounds: idle workers of the Windows thread pool retire during the rounds and come back with
-        // the first foreign device (e.g. 483 -> 480 -> 486: a thread, an event, a completion port), so the end of the rounds alone can be
-        // a low point, and a step of the thread pools during the rounds is already in the peak. The foreign devices and device losses add
-        // 23 devices and about 3 handles once (sections and a file of the D3D11On12 device); a leak per device grows beyond the tolerance.
-        int handlesRef = Math.Max(handles0, handles1);
-        foreach (var sample in samples)
-            handlesRef = Math.Max(handlesRef, sample);
-        int handles3 = Handles(handlesRef);
-        s.Info($"leak: handle count {handles0} (baseline) -> {handlesRef} (peak of the rounds) -> {handles1} (rounds) -> {handles2} (foreign devices) -> {handles3} (device losses)");
-        check(handles3 - handlesRef <= handleTolerance, $"leak: process handle count did not grow at the end ({handlesRef} -> {handles3}, tolerance {handleTolerance}"
-            + (handles3 - handlesRef > handleTolerance ? $"; after the rounds: types {HandleCensus.Diff(censusRounds, HandleCensus.Take())}; threads by start module {ThreadCensus.Diff(threadsRounds, ThreadCensus.Take())})" : ")"));
+        s.Info($"leak: handle count {handles0} (baseline) -> {handles1} (rounds); foreign devices {string.Join(" -> ", foreignHandles)}; device losses {string.Join(" -> ", lossHandles)}");
         s.Info($"leak: device references: test device {deviceRefs0} -> {NativeTest.vlqt_test_com_ref_count(device)}, QtNative {qtRefs0} -> {qtRefs1} (rounds) -> {qtRefs2} (foreign devices)");
 
         check(NativeTest.vlqt_test_d3d11_release_device(device, context) == 0, "leak: test device freed");
