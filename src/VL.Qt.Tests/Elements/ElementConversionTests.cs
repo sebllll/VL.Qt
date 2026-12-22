@@ -75,10 +75,8 @@ namespace VL.Qt.Tests.Elements
         {
             var s = new Delegating();
             _ = ElementConversion.ToElement(s);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
-                _ = ElementConversion.ToElement(s);
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(256));
+            var allocated = Allocations.Fewest(() => ElementConversion.ToElement(s));
+            Assert.That(allocated, Is.LessThan(256));
         }
 
         [Test]

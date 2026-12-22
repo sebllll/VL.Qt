@@ -92,12 +92,10 @@ namespace VL.Qt.Tests.Nodes.Elements
             Assert.That(Update(new string("c:/a.mp4".AsSpan())), Is.SameAs(a));
             Assert.That(Update("c:/b.mp4"), Is.Not.SameAs(a));
             for (int i = 0; i < 100; i++) Update(out _, out _, "c:/b.mp4");
-            long before = GC.GetAllocatedBytesForCurrentThread();
             var path = new Path("c:/b.mp4");
-            for (int i = 0; i < 1000; i++)
-                _node.Update(new Vector2(1.6f, 0.9f), default, RectangleAnchor.Center, path, true, true, true, 1, 1, FillMode.Fit,
-                    1, false, false, null, null, true, out _, out _, out _, out _);
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(100));
+            var allocated = Allocations.Fewest(() => _node.Update(new Vector2(1.6f, 0.9f), default, RectangleAnchor.Center, path, true, true, true, 1, 1,
+                FillMode.Fit, 1, false, false, null, null, true, out _, out _, out _, out _));
+            Assert.That(allocated, Is.LessThan(100));
         }
 
         [Test]

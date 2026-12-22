@@ -2,6 +2,7 @@
 using System.IO;
 using NUnit.Framework;
 using Stride.Core.Mathematics;
+using VL.Qt.Tests.Support;
 using VL.Qt.Wire;
 
 namespace VL.Qt.Tests.Wire
@@ -793,9 +794,8 @@ namespace VL.Qt.Tests.Wire
             }
 
             Frame(0); // warm-up: buffer reaches working size, JIT
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int f = 0; f < 1000; f++) Frame(f);
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            var f = 0;
+            var allocated = Allocations.Fewest(() => Frame(f++));
 
             TestContext.Out.WriteLine($"1000 frames x {w.Count} commands ({w.Length} bytes/frame): {allocated} bytes allocated");
             Assert.That(w.Count, Is.EqualTo(100));

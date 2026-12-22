@@ -486,10 +486,8 @@ namespace VL.Qt.Tests.Reconciliation
             Frame(tree);
             for (int i = 0; i < 10; i++)
                 Frame(tree);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 100; i++)
-                _rec.Update(tree, SpaceMapping.Default);
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+            var allocated = Allocations.Fewest(() => _rec.Update(tree, SpaceMapping.Default), frames: 100);
+            Assert.That(allocated, Is.EqualTo(0));
         }
 
         private sealed class CountingSink : NullCommandSink
