@@ -10,6 +10,7 @@ using VL.Qt.Elements;
 using VL.Qt.Images;
 using VL.Qt.Paths;
 using VL.Qt.Reconciliation;
+using VL.Qt.Tests.Elements;
 using VL.Qt.Tests.Support;
 using VL.Qt.Wire;
 using P = VL.Qt.Wire.Protocol.PropertyId;
@@ -83,14 +84,34 @@ namespace VL.Qt.Tests.Reconciliation
             }));
         }
 
-        [Test]
-        public void DefaultElements_SendNoSets_ExceptTextFontSize()
+        // Sent for every new object, default or not, so that it does not depend on QtNative's own default.
+        private static readonly Dictionary<Type, ushort[]> s_sentOnCreation = new()
         {
-            Frame(G(new Rectangle(), new Image(), new Row(), new Column(), new Shader(), new Text(), new Grid(), new Flow(),
-                new Button(), new RoundButton(), new ToolButton(), new RadioButton(), new DelayButton(),
-                new TextArea(), new ComboBox(), new Dial(), new RangeSlider(), new Tumbler(),
-                new ProgressBar(), new BusyIndicator(), new PageIndicator()));
-            Assert.That(_sink.OfOp("SET"), Is.EqualTo(new[] { $"SET 7 FontSize f32(12)" }));
+            [typeof(Text)] = new[] { P.FontSize },
+            [typeof(FontDialog)] = new[] { P.FontSize },
+            [typeof(ListView)] = new[] { P.RowHeight },
+            [typeof(GridView)] = new[] { P.CellSize },
+            [typeof(TreeView)] = new[] { P.RowHeight, P.Indentation },
+            [typeof(TableView)] = new[] { P.RowHeight },
+        };
+
+        [TestCaseSource(typeof(ElementTypeTests), nameof(ElementTypeTests.AllTypes))]
+        public void DefaultElement_SendsOnlyCreationValues(Type type)
+        {
+            var element = (Element)Activator.CreateInstance(type, nonPublic: true)!;
+            Assert.That(PropertyDiff.DefaultOf(element.Type), Is.TypeOf(type));
+            Frame(element);
+            var sent = _sink.OfOp("SET").Select(c => c.Split(' ')[2]);
+            var expected = s_sentOnCreation.GetValueOrDefault(type, Array.Empty<ushort>()).Select(RecordingSink.PropName);
+            Assert.That(sent, Is.EqualTo(expected));
+        }
+
+        /// <summary>Also the types without a class of their own, like RichText (a Text).</summary>
+        [Test]
+        public void DefaultOf_KnowsEveryElementType()
+        {
+            foreach (var type in Enum.GetValues<ElementType>())
+                Assert.That(() => PropertyDiff.DefaultOf(type), Throws.Nothing, type.ToString());
         }
 
         [Test]

@@ -48,18 +48,13 @@ internal sealed class Rectangle : Element
 }
 ```
 
-- The parameterless constructor makes the default instance that the diff compares a new object against ([section 3](#3-the-diff)). Every default of a property is therefore the default of the Qt item, or QtNative sets it when it makes the item ([section 5](#5-qtnative)). `ReconcilerPropertyTests.DefaultElements_SendNoSets_ExceptTextFontSize` ([ReconcilerPropertyTests.cs:87](../../src/VL.Qt.Tests/Reconciliation/ReconcilerPropertyTests.cs#L87)) fails if a default element sends a `SET`.
+- The parameterless constructor makes the default instance that the diff compares a new object against ([section 3](#3-the-diff)). Every default of a property is therefore the default of the Qt item, or QtNative sets it when it makes the item ([section 5](#5-qtnative)). `ReconcilerPropertyTests.DefaultElement_SendsOnlyCreationValues` ([ReconcilerPropertyTests.cs:99](../../src/VL.Qt.Tests/Reconciliation/ReconcilerPropertyTests.cs#L99)) runs for every element type and fails if a default one sends a `SET` that its table of creation values does not list.
 - `ElementTypeTests` ([ElementTypeTests.cs:17](../../src/VL.Qt.Tests/Elements/ElementTypeTests.cs#L17)) finds every concrete element type by reflection and checks that it is sealed and has `init` properties only. There is nothing to register.
 - Lengths are in units; the diff converts them. Angles, ratios and opacity stay as they are.
 
 ## 3 The diff
 
-`PropertyDiff` ([PropertyDiff.cs](../../src/VL.Qt/Reconciliation/PropertyDiff.cs)) has one hand-written method per element type. It compares the previous description with the new one and writes a `SET` only for what changed. A new object is compared with the default instance of its type, so only non-default values go out. Four places for a new type:
-
-1. A static default instance: `s_rectangle = new()` ([PropertyDiff.cs:26](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L26)).
-2. Its row in `DefaultOf` ([PropertyDiff.cs:44](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L44)).
-3. Its case in `Write` ([PropertyDiff.cs:90](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L90)).
-4. The method ([PropertyDiff.cs:193](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L193)):
+`PropertyDiff` ([PropertyDiff.cs](../../src/VL.Qt/Reconciliation/PropertyDiff.cs)) has one hand-written method per element type. It compares the previous description with the new one and writes a `SET` only for what changed. A new object is compared with the default instance of its type, so only non-default values go out. A new type needs a static default instance with its row in `DefaultOf` ([PropertyDiff.cs:91](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L91)), and a case in `Write` ([PropertyDiff.cs:177](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L177)) with its method. A forgotten row or case throws, and the test above finds it. The method of the Rectangle ([PropertyDiff.cs:445](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L445)):
 
 ```csharp
 private void DiffRectangle(uint id, Rectangle p, Rectangle n)
@@ -72,7 +67,7 @@ private void DiffRectangle(uint id, Rectangle p, Rectangle n)
 }
 ```
 
-A length is written again when `_rescale` is set (the unit scale changed), whether or not its value did. The common properties (size, transform, opacity, ...) are `DiffCommon` ([PropertyDiff.cs:164](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L164)); the type method adds the specific ones. A property with a value type that the sink cannot write yet needs a method in `ICommandSink` ([ICommandSink.cs](../../src/VL.Qt/Wire/ICommandSink.cs)) and its writer; that is a protocol change, not part of an element.
+A length is written again when `_rescale` is set (the unit scale changed), whether or not its value did. The common properties (size, transform, opacity, ...) are `DiffCommon` ([PropertyDiff.cs:416](../../src/VL.Qt/Reconciliation/PropertyDiff.cs#L416)); the type method adds the specific ones. A property with a value type that the sink cannot write yet needs a method in `ICommandSink` ([ICommandSink.cs](../../src/VL.Qt/Wire/ICommandSink.cs)) and its writer; that is a protocol change, not part of an element.
 
 What the reconciler does with the diff (positions, creation, reuse, several places of one element) is in [reconciler](../design/reconciler.md) and [reconciler-identity](../design/reconciler-identity.md). An element does nothing for it: the node hands the reconciler a new instance when an input changed and always the same feedback slot.
 
@@ -150,7 +145,7 @@ An element with a new kind of event adds the event id to `protocol.h` and `Proto
 
 | What | Where | For the Rectangle |
 |---|---|---|
-| The diff writes the right `SET`s, converted | `src/VL.Qt.Tests/Reconciliation/ReconcilerPropertyTests.cs` | `FirstFrame_SendsOnlyNonDefaultValues_Converted` ([:73](../../src/VL.Qt.Tests/Reconciliation/ReconcilerPropertyTests.cs#L73)) |
+| The diff writes the right `SET`s, converted | `src/VL.Qt.Tests/Reconciliation/ReconcilerPropertyTests.cs` | `FirstFrame_SendsOnlyNonDefaultValues_Converted` ([:74](../../src/VL.Qt.Tests/Reconciliation/ReconcilerPropertyTests.cs#L74)) |
 | The node: defaults, change detection, outputs | `src/VL.Qt.Tests/Nodes/Elements/` | `UnchangedInputs_SameInstance_NoAllocation` ([RectangleNodeTests.cs:86](../../src/VL.Qt.Tests/Nodes/Elements/RectangleNodeTests.cs#L86)): two `Update`s with equal inputs return the same instance |
 | Every property of the type resolves in QtNative | `src/VL.Qt.SmokeTest/ElementTableTest.cs` | a row per type in `s_typeProps` ([:25](../../src/VL.Qt.SmokeTest/ElementTableTest.cs#L25)); the test reads the ids from `Protocol.cs` and fails for a type or property without a row |
 | The item renders what the properties say | `src/VL.Qt.SmokeTest/<Name>Test.cs` | `RectangleTest.Rectangle` ([RectangleTest.cs:18](../../src/VL.Qt.SmokeTest/RectangleTest.cs#L18)) |

@@ -88,8 +88,9 @@ namespace VL.Qt.Reconciliation
         private static readonly SwitchDelegate s_switchDelegate = new();
         private static readonly SwipeDelegate s_swipeDelegate = new();
 
-        private static Element DefaultOf(ElementType type) => type switch
+        internal static Element DefaultOf(ElementType type) => type switch
         {
+            ElementType.Item => s_group,
             ElementType.Rectangle => s_rectangle,
             ElementType.Text or ElementType.RichText => s_text,
             ElementType.Image => s_image,
@@ -153,7 +154,7 @@ namespace VL.Qt.Reconciliation
             ElementType.RadioDelegate => s_radioDelegate,
             ElementType.SwitchDelegate => s_switchDelegate,
             ElementType.SwipeDelegate => s_swipeDelegate,
-            _ => s_group,
+            _ => throw new InvalidOperationException($"No default instance for element type {type}."),
         };
 
         private readonly ICommandSink _sink;
@@ -383,9 +384,11 @@ namespace VL.Qt.Reconciliation
                     DiffAutoSize(id, ((QmlElement)prev).AutoSize, ((QmlElement)next).AutoSize);
                     DiffQml(id, (QmlElement)prev, (QmlElement)next);
                     break;
-                default:
+                case ElementType.Item:
                     DiffAutoSize(id, ((Group)prev).AutoSize, ((Group)next).AutoSize);
                     break;
+                default:
+                    throw new InvalidOperationException($"No diff for element type {next.Type}.");
             }
         }
 
